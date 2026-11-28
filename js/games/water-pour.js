@@ -133,7 +133,7 @@
     '.wp-goal b{font-family:var(--font-display);font-size:1.6rem;color:var(--c-blue);}',
     '.wp-count{font-weight:700;color:var(--ink-soft);font-size:1.05rem;}',
     '.wp-jugs{display:flex;justify-content:center;align-items:flex-end;gap:.9rem;width:100%;direction:rtl;}',
-    '.wp-jugbtn{display:flex;flex-direction:column;align-items:center;gap:.25rem;background:none;border:0;padding:.35rem .3rem;border-radius:var(--radius);cursor:pointer;color:var(--ink);font:inherit;min-width:5.6rem;}',
+    '.wp-jugbtn{display:flex;flex-direction:column;align-items:center;gap:.25rem;background:none;border:0;padding:.35rem .3rem;border-radius:var(--radius);cursor:pointer;color:var(--ink);font:inherit;min-width:5.6rem;touch-action:none;}',
     '.wp-jug{position:relative;width:5rem;border:4px solid var(--ink);border-top:0;border-radius:0 0 14px 14px;background:var(--surface);overflow:hidden;',
     'background-image:repeating-linear-gradient(to top,transparent 0,transparent calc(var(--u) - 2px),var(--line) calc(var(--u) - 2px),var(--line) var(--u));}',
     '.wp-water{position:absolute;left:0;right:0;bottom:0;background:var(--c-blue);transition:height .35s;',
@@ -146,6 +146,9 @@
     '.wp-jugbtn.is-hint{box-shadow:0 0 0 4px var(--c-green);}',
     '.wp-jugbtn.is-goal .wp-cap{background:var(--c-yellow);color:var(--c-on-yellow);border-radius:999px;padding:0 .55rem;}',
     '.wp-jugbtn.is-done .wp-jug{border-color:var(--c-green);}',
+    '.wp-jugbtn.is-lifted{opacity:.35;}',
+    '.wp-jugbtn.is-over,.wp-row .btn.is-over{background:var(--sun-soft);box-shadow:0 0 0 4px var(--sun);}',
+    '.wp-ghost{position:fixed;z-index:60;pointer-events:none;opacity:.9;margin:0;}',
     '.wp-row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;width:100%;}',
     '.wp-row .btn{min-height:3.2rem;padding-inline:.7rem;font-size:1.1rem;flex:0 1 auto;white-space:nowrap;}',
     '.wp-actions{flex-wrap:nowrap;gap:.4rem;}',
@@ -161,8 +164,8 @@
     benefit: 'תכנון כמה צעדים קדימה וגמישות מחשבתית',
     instructions: [
       'יש כדים בגדלים שונים. המטרה: להגיע בדיוק לכמות המים שכתובה למעלה.',
-      'לחצו על כד כדי לבחור אותו, ואז על כד אחר כדי למזוג אליו. מוזגים עד שהכד הראשון מתרוקן או שהשני מתמלא.',
-      'אפשר גם למלא כד מהברז או לרוקן אותו לכיור, בכפתורים שמתחת לכדים.',
+      'גררו כד אל כד אחר כדי למזוג אליו, או לחצו על כד ואז על כד אחר. מוזגים עד שהכד הראשון מתרוקן או שהשני מתמלא.',
+      'אפשר גם למלא כד מהברז או לרוקן אותו לכיור, בכפתורים שמתחת לכדים (או לגרור כד אל "רוקנו לכיור").',
       'אין שעון. יש "בטלו", "התחלה מחדש" ו"רמז".'
     ],
     css: css,
@@ -208,12 +211,15 @@
         var countEl = el('div', { class: 'wp-count' });
         var goal = el('div', { class: 'wp-goal' }, [el('div', null, goalText), countEl]);
         var jugBtns = [], waters = [], amts = [];
+        var dragged = false; // a drag just ended: ignore the click that follows it
         for (var i = 0; i < n; i++) (function (i) {
           waters[i] = el('div', { class: 'wp-water', style: { '--u': unit + 'px' } });
           amts[i] = el('div', { class: 'wp-amt' });
           var jug = el('div', { class: 'wp-jug', style: { height: caps[i] * unit + 'px', '--u': unit + 'px' } }, [waters[i], amts[i]]);
-          jugBtns[i] = el('button', { class: 'wp-jugbtn' + (P.target.jug === i ? ' is-goal' : ''), type: 'button', onclick: function () { tapJug(i); } },
+          jugBtns[i] = el('button', { class: 'wp-jugbtn' + (P.target.jug === i ? ' is-goal' : ''), type: 'button',
+            onclick: function () { if (dragged) { dragged = false; return; } tapJug(i); } },
             [jug, el('div', { class: 'wp-cap' }, 'כד ' + caps[i] + ' ל׳')]);
+          jugBtns[i].addEventListener('pointerdown', function (e) { startDrag(e, i); });
         })(i);
         var jugs = el('div', { class: 'wp-jugs' }, jugBtns);
         var fillBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () { tapTap('fill'); } }, 'מלאו מהברז');
@@ -225,7 +231,7 @@
         var actions = el('div', { class: 'wp-row wp-actions' }, [undoBtn, resetBtn, hintBtn]);
         var wrap = el('div', { class: 'wp-wrap' }, [goal, jugs, tapRow, actions]);
         root.appendChild(wrap);
-        var baseStatus = P.tap ? 'בחרו כד, ואז לאן למזוג' : 'אין ברז: רק מוזגים מכד לכד';
+        var baseStatus = P.tap ? 'גררו כד אל כד אחר, או בחרו כד ואז לאן למזוג' : 'אין ברז: רק מוזגים מכד לכד (גררו או בחרו)';
         ctx.setStatus(baseStatus);
         draw();
 
@@ -266,6 +272,62 @@
           if (cur[i] === caps[i]) { ctx.setStatus('הכד הזה כבר מלא'); return; }
           doMove({ t: 'pour', i: sel, j: i });
         }
+        /* Drag a jug onto another jug to pour into it, or onto the sink button to empty it (tapping still works). */
+        function startDrag(e, from) {
+          if (done || e.button > 0 || cur[from] === 0) return; // an empty jug: a tap (it says why)
+          var x0 = e.clientX, y0 = e.clientY, ghost = null, src = jugBtns[from], over = null;
+          var r = src.getBoundingClientRect();
+          function targetAt(x, y) {
+            var under = document.elementFromPoint(x, y);
+            if (!under) return null;
+            var b = under.closest('.wp-jugbtn');
+            if (b && b !== src && jugBtns.indexOf(b) >= 0) return b;
+            if (P.tap && (under === emptyBtn || emptyBtn.contains(under))) return emptyBtn;
+            return null;
+          }
+          function setOver(t) {
+            if (over === t) return;
+            if (over) over.classList.remove('is-over');
+            over = t;
+            if (over) over.classList.add('is-over');
+          }
+          function move(ev) {
+            if (!ghost) {
+              if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 10) return;
+              ghost = src.cloneNode(true);
+              ghost.className = 'wp-jugbtn wp-ghost';
+              ghost.style.width = r.width + 'px';
+              document.body.appendChild(ghost);
+              src.classList.add('is-lifted');
+              sel = -1; clearHint(); draw();
+            }
+            ev.preventDefault();
+            ghost.style.left = (ev.clientX - r.width / 2) + 'px';
+            ghost.style.top = (ev.clientY - r.height / 2) + 'px';
+            setOver(targetAt(ev.clientX, ev.clientY));
+          }
+          function up(ev) {
+            document.removeEventListener('pointermove', move);
+            document.removeEventListener('pointerup', up);
+            document.removeEventListener('pointercancel', up);
+            if (!ghost) return; // it was a tap: the click handler takes it
+            ghost.remove();
+            src.classList.remove('is-lifted');
+            setOver(null);
+            dragged = true;
+            setTimeout(function () { dragged = false; }, 400);
+            if (done || ev.type === 'pointercancel') return;
+            var t = targetAt(ev.clientX, ev.clientY);
+            if (!t) return;
+            if (t === emptyBtn) { doMove({ t: 'empty', i: from }); return; }
+            var to = jugBtns.indexOf(t);
+            if (cur[to] === caps[to]) { ctx.setStatus('הכד הזה כבר מלא'); return; }
+            doMove({ t: 'pour', i: from, j: to });
+          }
+          document.addEventListener('pointermove', move, { passive: false });
+          document.addEventListener('pointerup', up);
+          document.addEventListener('pointercancel', up);
+        }
         function tapTap(t) {
           if (done || sel < 0) return;
           doMove({ t: t, i: sel });
@@ -303,7 +365,7 @@
           ctx.feedback(ok, ok ? (hist.length <= P.opt ? 'במספר המהלכים הקטן ביותר!' : 'כל הכבוד!') : 'אפשר היה ב-' + P.opt + ' מהלכים').then(function () {
             actions.innerHTML = '';
             if (tapRow) tapRow.remove();
-            { ctx.wait(600).then(nextRound); return; } // a correct answer moves on by itself
+            { ctx.wait(2500).then(nextRound); return; } // moves on by itself, after a moment to see the result
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
               round >= ROUNDS ? 'לסיכום' : 'לחידה הבאה');
             actions.appendChild(next);
