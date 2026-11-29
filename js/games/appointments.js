@@ -299,6 +299,7 @@
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, countSolutions: countSolutions, check: check, holds: holds, ruleText: ruleText, whyText: whyText },
+    tutorial: BrainGames.followTutorial('יש פגישות, ולכל אחת כלל (למשל "ביום ב׳" או "אחרי הבנק"). שמים כל פגישה ביומן כך שכל הכללים מתקיימים.', 'לחצו על הפגישה המסומנת, ואז על המשבצת המסומנת ביומן. בסוף "בדיקה".', 'היומן מסודר! מתחילים מפגישה עם יום קבוע, ואחריה אלה שתלויות בה.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -386,6 +387,14 @@
           });
         }
         function who(d, t) { for (var i = 0; i < pos.length; i++) if (pos[i] && pos[i].d === d && pos[i].t === t) return i; return -1; }
+        root.__tutNext = function () { // "לימוד הכללים": an appointment, its square, then "בדיקה"
+          if (done) return null;
+          for (var i0 = 0; i0 < P.appts.length; i0++) {
+            var s0 = P.solution[i0], p0 = pos[i0];
+            if (!p0 || p0.d !== s0.d || p0.t !== s0.t) return cur !== i0 ? cards[i0] : cells[s0.d + ',' + s0.t];
+          }
+          return checkBtn;
+        };
         function tapCell(d, t) {
           if (done || P.busy[d + ',' + t]) return;
           clearMarks();

@@ -173,6 +173,7 @@
       'תכננו מראש ונסו להגיע לתמונה במעט מהלכים. אין מהירות, יש מחשבה.'
     ],
     css: css,
+    tutorial: BrainGames.followTutorial('מסדרים את הכדורים כמו בתמונה הקטנה. מרימים את הכדור העליון ממוט, ומניחים אותו על מוט אחר שיש בו מקום.', 'לחצו על המוט המסומן כדי להרים, ואז על המוט המסומן כדי להניח.', 'מסודר! טיפ: חושבים קודם איזה כדור צריך להגיע לתחתית.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -290,6 +291,16 @@
           skipBtn.disabled = locked;
         }
 
+        root.__tutNext = function () { // "לימוד הכללים": the rod to lift from, then the rod to put on
+          if (busy || keyOf(state) === puzzle.target) return null;
+          var path0 = shortestPath(keyOf(state), puzzle.target);
+          if (path0.length < 2) return null;
+          var nxt = fromKey(path0[1]), from = -1, to = -1;
+          for (var q = 0; q < state.length; q++) { if (nxt[q].length < state[q].length) from = q; if (nxt[q].length > state[q].length) to = q; }
+          if (from < 0 || to < 0) return null;
+          if (held === null) return pegs[from];
+          return held === from ? pegs[to] : pegs[held];
+        };
         function onPeg(p) {
           if (busy) return;
           if (held === null) {

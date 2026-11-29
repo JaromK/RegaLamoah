@@ -143,6 +143,7 @@
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, reach: reach, solve: solve, apply: apply },
+    tutorial: BrainGames.followTutorial('צריך להגיע למספר המטרה מהמספרים שלמטה: בוחרים מספר, פעולה (+ − × ÷) ועוד מספר. התוצאה הופכת למספר חדש שאפשר להמשיך איתו.', 'לחצו על המסומן: מספר, ואז פעולה, ואז עוד מספר.', 'הגעתם למטרה! טיפ: חושבים קודם איזה מספר קרוב למטרה.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -277,6 +278,17 @@
           tiles = h.tiles; log = h.log; selA = null; op = null; lastNew = null; hintStep = null; shownStep = null;
           status(); render();
         }
+        root.__tutNext = function () { // "לימוד הכללים": the next step of a solution: a number, a sign, a number
+          if (done) return null;
+          var vals0 = tiles.map(function (t) { return t.v; }), path0 = solve(vals0, P.ops, P.target);
+          if (!path0 || !path0.length) return null;
+          var s0 = path0[0], ia = -1, ib = -1;
+          tiles.forEach(function (t, q) { if (ia < 0 && t.v === s0.a) ia = q; });
+          tiles.forEach(function (t, q) { if (ib < 0 && q !== ia && t.v === s0.b) ib = q; });
+          if (selA === null || selA !== tiles[ia].id) return tilesBox.children[selA === null ? ia : tiles.map(function (t) { return t.id; }).indexOf(selA)];
+          if (op !== s0.op) return opBtns[s0.op];
+          return tilesBox.children[ib];
+        };
         function hint() {
           if (done) return;
           var vals = tiles.map(function (t) { return t.v; });

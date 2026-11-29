@@ -117,6 +117,7 @@
     ],
     css: css,
     _model: { spec: spec, makeNote: makeNote },
+    tutorial: BrainGames.followTutorial('בפתק של הרופא כתוב מתי לוקחים כל כדור. ממלאים את הקופסה לפי הפתק: בוחרים כדור, ולוחצים על הימים והשעות שלו.', 'לחצו על המסומן: שורה בפתק, ואחר כך המשבצות שלה בקופסה. בסוף "בדיקה".', 'הקופסה מוכנה! קוראים כל שורה בפתק לאט, ומסמנים רק אותה.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -163,6 +164,14 @@
           c.innerHTML = '';
           note.forEach(function (n, i) { if (box[k] && box[k][i]) c.appendChild(dot(n.pill)); });
         }
+        root.__tutNext = function () { // "לימוד הכללים": a pill, its squares, then "בדיקה"
+          if (done) return null;
+          for (var i0 = 0; i0 < note.length; i0++) {
+            var keys = Object.keys(cells).filter(function (k) { return !!note[i0].cells[k] !== !!(box[k] && box[k][i0]); });
+            if (keys.length) return cur !== i0 ? pickBtns[i0] : cells[keys[0]];
+          }
+          return checkBtn;
+        };
         function toggle(k) {
           if (done) return;
           ctx.sound('tap');
