@@ -265,6 +265,7 @@
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, countSolutions: countSolutions, clueText: clueText, holds: holds, PEOPLE: PEOPLE, PETS: PETS },
+    tutorial: BrainGames.followTutorial('בכל בית גר מישהו אחר. קוראים את הרמזים, ומחליטים מי גר איפה. אפשר לסמן ✓ ליד רמז שכבר השתמשתם בו.', 'לחצו על הבית המסומן, ובחרו את מי שגר בו (מסומן). בסוף לחצו "בדיקה".', 'פתרתם! בכל רמז שואלים: מה הוא אומר בוודאות?'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -440,6 +441,18 @@
         function showTipClue(i) {
           [].forEach.call(clueList.querySelectorAll('.wl-clue'), function (b, j) { b.classList.toggle('is-tip', j === i); });
         }
+        root.__tutNext = function () { // "לימוד הכללים": the house, then who lives there, then "בדיקה"
+          if (done) return null;
+          if (sheet && open) {
+            for (var x0 = 0; x0 < E; x0++) if ((x0 >= n) === open.pets && P.sol[x0] === open.h) return sheet.querySelectorAll('.wl-opt')[x0 - (open.pets ? n : 0)] || null;
+            return null;
+          }
+          for (var x1 = 0; x1 < E; x1++) if (at[x1] !== P.sol[x1]) {
+            var house = street.children[P.sol[x1]];
+            return house ? house.querySelectorAll('.wl-slot')[x1 >= n ? 1 : 0] : null;
+          }
+          return checkBtn;
+        };
         function hint() {
           if (done) return;
           closeSheet();

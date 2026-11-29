@@ -226,6 +226,7 @@
     ],
     css: css,
     _model: { runs: runs, solve: solve, makePuzzle: makePuzzle, freeCells: freeCells, LEVELS: LEVELS },
+    tutorial: BrainGames.followTutorial('המספרים ליד כל שורה ומעל כל טור אומרים כמה משבצות צבועות ברצף יש בה. למשל "3" = שלוש צבועות צמודות, ו"1 1" = שתי צבועות עם רווח ביניהן.', 'צבעו את המשבצת המסומנת (לחיצה = צבע, לחיצה שנייה = ✗ "ריקה"). ממשיכים עם המסומנות.', 'הציור התגלה! טיפ: מתחילים מהשורה עם המספר הגדול ביותר.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -321,6 +322,11 @@
           }
         }
 
+        root.__tutNext = function () { // "לימוד הכללים": a square of the picture not painted yet
+          if (done) return null;
+          for (var r2 = 0; r2 < R; r2++) for (var c2 = 0; c2 < C; c2++) if (grid[r2][c2] === 1 && state[r2][c2] !== 1) return cellBtns[r2][c2];
+          return null;
+        };
         function tap(r, c) {
           if (done) return;
           ctx.sound('tap');

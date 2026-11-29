@@ -379,6 +379,7 @@
     ],
     css: css,
     _model: { DRAWINGS: DRAWINGS, spec: spec, labels: labels, decoyLabels: decoyLabels, plan: plan, capacity: capacity, chooseDrawing: chooseDrawing, nameOptions: nameOptions, placeDecoys: placeDecoys, dist: dist },
+    tutorial: BrainGames.followTutorial('מחברים את הנקודות לפי הסדר: 1, 2, 3… בסוף מתגלה ציור, ונותנים לו שם.', 'לחצו על הנקודה המסומנת, ואחר כך על הבאה אחריה, עד הסוף.', 'יפה! ברמות הבאות הסדר מתחלף, למשל בקפיצות של 2, או באותיות א, ב, ג.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var sp = spec(ctx.level);
@@ -434,6 +435,7 @@
         });
 
         var pos = 0, misses = 0, stepMiss = 0, n = pl.dots.length;
+        root.__tutNext = function () { return pos < n ? btns[pos] : null; }; // "לימוד הכללים": the next dot
         var INTRO = intro(sp, order);
         ctx.setStatus(INTRO);
         update();

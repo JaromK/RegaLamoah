@@ -965,6 +965,8 @@
     }
     function guardKey(e) {
       if (bubble.contains(e.target)) return;
+      var st0 = steps[i], t0 = phase === 'say' && st0 && st0.tap ? find(st0.tap) : null;
+      if (t0 && t0.contains(e.target)) return; // typing into the marked box (a game's own text field)
       if (e.key === 'Enter' && !next.hidden) { e.preventDefault(); next.click(); }
       e.stopPropagation();
     }

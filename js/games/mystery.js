@@ -188,6 +188,7 @@
     ],
     css: css,
     _model: { spec: spec, makeCase: makeCase, holds: holds, answerIn: answerIn },
+    tutorial: BrainGames.followTutorial('כל חשוד היה במקום אחר. מהרמזים הקטנים מגלים איפה היה כל אחד, ומהרמז הגדול מגלים מי עשה את זה.', 'לחצו על "איפה?" המסומן, ובחרו את המקום המסומן. בסוף לחצו "בדיקה".', 'פתרתם את התעלומה! טיפ: מסמנים ✓ ליד רמז שכבר השתמשתם בו.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -277,8 +278,20 @@
           hintBtn.disabled = done;
         }
         function closeSheet() { if (sheet) sheet.remove(); sheet = null; }
+        var tutOpen = null;
+        root.__tutNext = function () { // "לימוד הכללים": the slot, then the right choice, then "בדיקה"
+          if (done) return null;
+          if (sheet && tutOpen) { var want = tutOpen.kind === 'place' ? C.sol.pl[tutOpen.s] : C.sol.it[tutOpen.s]; return sheet.querySelectorAll('.my-opt')[want] || null; }
+          for (var s2 = 0; s2 < pl.length; s2++) {
+            var card = cardsEl.children[s2]; if (!card) return null;
+            if (pl[s2] !== C.sol.pl[s2]) return card.querySelectorAll('.my-slot')[0];
+            if (C.items && it[s2] !== C.sol.it[s2]) return card.querySelectorAll('.my-slot')[1];
+          }
+          return checkBtn;
+        };
         function open(s, kind) {
           if (done) return;
+          tutOpen = { s: s, kind: kind };
           ctx.sound('tap'); closeSheet();
           var list = kind === 'place' ? plc : its, cur = kind === 'place' ? pl : it;
           sheet = el('div', { class: 'my-sheet', role: 'dialog' }, [
