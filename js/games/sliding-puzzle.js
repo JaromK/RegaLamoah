@@ -198,6 +198,7 @@
     ],
     css: css,
     _model: { spec: spec, scramble: scramble, solve: solve, heuristic: heuristic, makePuzzle: makePuzzle, budgetOf: budgetOf, solved: solved },
+    tutorial: BrainGames.followTutorial('יש משבצת ריקה אחת. לוחצים על משבצת שליד הריקה, והיא מחליקה אליה. מסדרים את הכול כמו בתמונה הקטנה.', 'לחצו על המשבצת המסומנת, וראו איך היא מחליקה. ממשיכים עם המסומנות עד שהכול במקום.', 'מסודר! טיפ: מסדרים קודם את השורה העליונה, ורק אחר כך את השאר.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -280,6 +281,13 @@
           ctx.setStatus(baseStatus);
           draw(); check();
         }
+        var tutMemo = { k: null, v: null }; // the next move, worked out once per position
+        root.__tutNext = function () { // "לימוד הכללים": the square to slide next
+          if (done) return null;
+          var k = a.join(',');
+          if (tutMemo.k !== k) { var r0 = solve(a, R, C, HINT_NODES); tutMemo = { k: k, v: r0 && r0.path.length ? board.children[r0.path[0]] : null }; }
+          return tutMemo.v;
+        };
         function hint() {
           if (done) return;
           hints++;

@@ -150,6 +150,7 @@
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, moves: moves, apply: apply, slack: slack },
+    tutorial: BrainGames.followTutorial('מעבירים את הדיסקים לעמוד שבתמונה. בכל פעם מעבירים דיסק אחד, העליון, ואף פעם לא שמים דיסק גדול על קטן.', 'לחצו על העמוד המסומן כדי להרים את הדיסק העליון, ואז על העמוד המסומן שאליו הוא עובר.', 'הצלחתם! טיפ: הדיסק הקטן זז הרבה, והגדול רק כשהדרך פנויה לו.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -248,6 +249,16 @@
         }
         function undo() { if (done || !hist.length) return; cur = hist.pop(); held = -1; clearHint(); ctx.setStatus(baseStatus); draw(); }
         function reset() { if (done) return; cur = P.start.slice(); hist = []; held = -1; clearHint(); ctx.setStatus(baseStatus); draw(); }
+        var tutMemo = { k: null, v: null }; // the next move, worked out once per position
+        root.__tutNext = function () { // "לימוד הכללים": the peg to tap next (lift, then put down)
+          if (done) return null;
+          var k = cur.join(',') + '|' + held;
+          if (tutMemo.k !== k) {
+            var r0 = solve(cur, P.goal), m0 = r0 && r0.path.length ? r0.path[0] : null;
+            tutMemo = { k: k, v: !m0 ? null : held < 0 ? pegs[m0.from] : held === m0.d ? pegs[m0.to] : pegs[cur[held]] };
+          }
+          return tutMemo.v;
+        };
         function hint() {
           if (done) return;
           var res = solve(cur, P.goal);

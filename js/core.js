@@ -30,7 +30,8 @@
     'odd-one-out': 4, 'synonyms': 4, 'proverbs': 4, 'analogies': 4, 'color-word': 4, 'middle-arrow': 4, 'mirror-image': 4, 'rotate-shape': 4, 'cube-count': 4,
     'photo-pick': 4, 'unique-one': 4, 'count-items': 4, 'fit-piece': 4, 'paper-fold': 3, 'shop-change': 4,
     'where-is-it': 4, 'face-names': 4, 'word-pairs': 4, 'story-recall': 3, 'whats-new': 4, 'shopping-list': 4, 'grid-memory': 4, 'follow-fish': 4, 'memory-pairs': 4, 'sequence-lights': 4, 'phone-number': 4,
-    'what-is-this': 4, 'photo-name': 4, 'word-scramble': 4, 'guess-word': 4, 'opposites': 4, 'symbol-search': 4, 'spot-difference': 4, 'seven-boom': 3
+    'what-is-this': 4, 'photo-name': 4, 'word-scramble': 4, 'guess-word': 4, 'opposites': 4, 'symbol-search': 4, 'spot-difference': 4, 'seven-boom': 3,
+    'lights-out': 4, 'hanoi': 3, 'sliding-puzzle': 3, 'water-pour': 4
   };
   var FIRST_BATCH = ['bridges', 'peg-solitaire', 'greater-less', 'math-cages', 'truth-lies', 'crowns', 'hitori', 'ships',
     'two-colors', 'skyscrapers', 'treasures', 'kakuro', 'mancala']; // moved together under the old flag 'learn-1'
@@ -80,6 +81,16 @@
       { say: ask, tap: '[data-tut="answer"]', multi: !!opts.multi, why: why }
     ]).concat(opts.after || []);
     return { level: opts.level || 1, free: true, steps: steps };
+  }
+
+  /* "לימוד הכללים" for a puzzle with a solver: the rules, then the player makes the moves the game marks
+     (root.__tutNext() = the element to tap next, or null when there is nothing left), with a word on each. */
+  function followTutorial(rules, say, why, opts) {
+    opts = opts || {};
+    function next(b) { return b.__tutNext ? b.__tutNext() : null; }
+    return { level: opts.level || 1, free: opts.free !== false, steps: [{ say: rules }].concat(opts.before || []).concat([
+      { say: say, tap: next, wait: function (b) { return !next(b); }, why: why }
+    ]) };
   }
 
   var MIN_LEVEL = 1;
@@ -371,6 +382,7 @@
     gameLevel: gameLevel,
     answerTutorial: answerTutorial,
     memoryTutorial: memoryTutorial,
+    followTutorial: followTutorial,
     MIN_LEVEL: MIN_LEVEL,
     MAX_LEVEL: MAX_LEVEL,
     START_LEVEL: START_LEVEL,

@@ -170,6 +170,7 @@
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, moves: moves, apply: apply, isGoal: isGoal },
+    tutorial: BrainGames.followTutorial('יש כדים בגדלים שונים. מוזגים מכד לכד עד שהכד מתמלא או שהראשון מתרוקן. המטרה: בדיוק כמות המים שכתובה למעלה.', 'לחצו על הכד המסומן, ואז על הכד המסומן שאליו מוזגים.', 'הצלחתם! טיפ: כד קטן ומלא עוזר למדוד כמויות.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -334,6 +335,17 @@
         }
         function undo() { if (done || !hist.length) return; cur = hist.pop(); sel = -1; clearHint(); ctx.setStatus(baseStatus); draw(); }
         function reset() { if (done) return; cur = P.start.slice(); hist = []; sel = -1; clearHint(); ctx.setStatus(baseStatus); draw(); }
+        var tutMemo = { k: null, v: null }; // the next move, worked out once per position
+        root.__tutNext = function () { // "לימוד הכללים": the jug or button to tap next
+          if (done) return null;
+          var k = cur.join(',') + '|' + sel;
+          if (tutMemo.k !== k) {
+            var r0 = solve(caps, cur, P.tap, P.target), m0 = r0 && r0.path.length ? r0.path[0] : null, v = null;
+            if (m0) v = sel !== m0.i ? (sel >= 0 ? jugBtns[sel] : jugBtns[m0.i]) : m0.t === 'pour' ? jugBtns[m0.j] : m0.t === 'fill' ? fillBtn : emptyBtn;
+            tutMemo = { k: k, v: v };
+          }
+          return tutMemo.v;
+        };
         function hint() {
           if (done) return;
           var res = solve(caps, cur, P.tap, P.target);

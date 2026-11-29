@@ -136,6 +136,7 @@
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, press: press, effect: effect },
+    tutorial: BrainGames.followTutorial('לחיצה על מנורה מחליפה אותה, וגם את השכנות שלה (למעלה, למטה, ימין ושמאל): דולקת נכבית, וכבויה נדלקת. המטרה: לכבות את כולן.', 'לחצו על המנורה המסומנת, וראו מה קורה לשכנות. אחר כך עוד אחת, עד שהכול כבוי.', 'כל האורות כבויים! ככה זה עובד: כל לחיצה משנה גם את השכנות.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -201,6 +202,13 @@
         }
         function undo() { if (done || !hist.length) return; cur = hist.pop(); clearHint(); ctx.setStatus(baseStatus); draw(); }
         function reset() { if (done) return; cur = P.start.slice(); hist = []; clearHint(); ctx.setStatus(baseStatus); draw(); }
+        var tutMemo = { k: null, v: null }; // the next move, worked out once per position
+        root.__tutNext = function () { // "לימוד הכללים": a lamp of the solution from here
+          if (done) return null;
+          var k = cur.join('');
+          if (tutMemo.k !== k) { var s0 = solve(R, C, P.shape, cur, P.goal); tutMemo = { k: k, v: s0 && s0.length ? lamps[s0[0]] : null }; }
+          return tutMemo.v;
+        };
         function hint() {
           if (done) return;
           var sol = solve(R, C, P.shape, cur, P.goal);
