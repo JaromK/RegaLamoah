@@ -160,6 +160,7 @@
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, makeMaze: makeMaze, bfs: bfs, slide: slide, bestRoute: bestRoute },
+    tutorial: BrainGames.followTutorial('מובילים את העיגול הכחול הביתה 🏠 בחצים. העיגול ממשיך לנוע עד פנייה או קיר. אפשר גם ללחוץ על המבוך עצמו.', 'לחצו על החץ המסומן. ממשיכים עם החצים המסומנים עד הבית.', 'הגעתם הביתה! טיפ: מסתכלים קדימה לאן כל דרך מובילה. "עזרה" מראה את הדרך אם נתקעים.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -320,6 +321,19 @@
           }
           walk(list);
         }
+        var tutMemo = { k: null, v: null };
+        root.__tutNext = function () { // "לימוד הכללים": the arrow that leads on along the shortest way
+          if (done) return null;
+          var k = pos.join(',') + '|' + got.join('');
+          if (tutMemo.k !== k) {
+            var left = need(), b0 = bfs(P.cells, pos[0], pos[1]), tg = P.goal;
+            if (left.length) { left.sort(function (a, c) { return b0.dist[a.r][a.c] - b0.dist[c.r][c.c]; }); tg = [left[0].r, left[0].c]; }
+            var path = pathTo(b0, tg[0], tg[1]), p1 = path[1], v = null;
+            if (p1) v = arrows[p1[0] < pos[0] ? N : p1[0] > pos[0] ? S : p1[1] > pos[1] ? E : W];
+            tutMemo = { k: k, v: v };
+          }
+          return tutMemo.v;
+        };
         function help() {
           if (done) return;
           helped = true;

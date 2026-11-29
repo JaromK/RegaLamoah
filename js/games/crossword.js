@@ -333,6 +333,11 @@
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, words: WORDS, base: base, tryPlace: tryPlace },
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'למעלה כתובה הגדרה. ממלאים את המילה שלה במשבצות המסומנות, אות אחרי אות, במקלדת שלמטה. החצים מחליפים הגדרה.' },
+      { say: 'קראו את ההגדרה. לחצו על האות המסומנת במקלדת (ואם מסומנת משבצת, לחצו עליה קודם).', tap: function (b) { return b.__tutNext && b.__tutNext(); },
+        wait: function (b) { return !(b.__tutNext && b.__tutNext()); }, why: 'מילה שלמה! האותיות שלה עוזרות למילים שחוצות אותה. ממשיכים כך לבד.' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -447,6 +452,19 @@
           return 0;
         }
         function select(w, i) { curW = w; curI = i == null ? firstOpen(w) : i; render(); }
+        var tutW = null;
+        root.__tutNext = function () { // "לימוד הכללים": one word: the next square, then its letter
+          if (done) return null;
+          if (!tutW) tutW = curW;
+          if (!tutW) return null;
+          for (var q = 0; q < tutW.cells.length; q++) {
+            var x = tutW.cells[q];
+            if (rightAt(x)) continue;
+            if (curW !== tutW || curI !== q) return cellEls[key(x)] || null;
+            return kbd.children[ABC.indexOf(base(P.grid[x[0]][x[1]]))] || null;
+          }
+          return null;
+        };
 
         function tapCell(k) {
           if (done) return;

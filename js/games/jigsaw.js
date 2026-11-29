@@ -61,6 +61,11 @@
     ],
     css: css,
     _model: { spec: spec },
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'התמונה נחתכה לחלקים והתבלבלה. מחזירים כל חלק למקום שלו: לוחצים על חלק, ואז על המקום שאליו הוא שייך (או גוררים).' },
+      { say: 'לחצו על החלק המסומן, ואז על המקום המסומן.', tap: function (b) { return b.__tutNext && b.__tutNext(); },
+        wait: function (b) { return !(b.__tutNext && b.__tutNext()); }, why: 'יפה! טיפ: מתחילים מהפינות ומהשמיים. ממשיכים כך לבד.' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -85,6 +90,7 @@
         do { at = ctx.shuffle(at); } while (at.every(function (p, i) { return p === i; }));
         ctx.shuffle(at.slice()).slice(0, Math.round(N * sp.turn)).forEach(function (p) { rot[p] = ctx.randInt(1, 3); });
         var sel = -1, done = false, helps = 0;
+        var startAt = at.slice(); // where the pieces were at the start (for "לימוד הכללים")
         var tip = null; // { p, step }: the piece the last hint was about
         // pieces that look the same (plain sky, plain wall) may swap places: found by comparing small copies
         var looks = null;
@@ -193,6 +199,18 @@
           turnBtn.disabled = done || sel < 0;
           hintBtn.disabled = peekBtn.disabled = done;
         }
+        root.__tutNext = function () { // "לימוד הכללים": two pieces: tap a piece, then where it belongs
+          if (done) return null;
+          var moved = 0;
+          for (var q = 0; q < N; q++) if (at[q] === q && startAt[q] !== q) moved++;
+          if (moved >= 2) return null;
+          for (var c2 = 0; c2 < N; c2++) if (at[c2] !== c2) {
+            var from = at.indexOf(c2);
+            if (sel < 0) return cells[from];
+            return sel === from ? cells[c2] : cells[sel];
+          }
+          return null;
+        };
         function tap(c) {
           if (done) return;
           ctx.sound('tap');
