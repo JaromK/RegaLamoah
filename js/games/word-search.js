@@ -159,6 +159,11 @@
     ],
     css: css,
     _model: { spec: spec, makeBoard: makeBoard },
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'בלוח מסתתרות המילים שברשימה: בשורה, בטור או באלכסון. מוצאים מילה ומסמנים אותה.' },
+      { say: 'לחצו על האות הראשונה של המילה (מסומנת), ואז על האות האחרונה שלה (מסומנת).', tap: function (b) { return b.__tutNext && b.__tutNext(); },
+        wait: function (b) { return !(b.__tutNext && b.__tutNext()); }, why: 'מצאתם מילה! היא נצבעה ונמחקה מהרשימה. ממשיכים כך לבד.' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -235,6 +240,13 @@
           return out;
         }
 
+        root.__tutNext = function () { // "לימוד הכללים": one word: the first letter, then the last
+          if (done || found >= 1) return null;
+          var w = B.words.filter(function (x) { return !x.found; })[0];
+          if (!w) return null;
+          if (start < 0) return cells[w.cells[0]];
+          return start === w.cells[0] ? cells[w.cells[w.cells.length - 1]] : cells[start];
+        };
         function tap(k) {
           if (done) return;
           if (start < 0) { start = k; cells[k].classList.add('is-start'); ctx.sound('tap'); ctx.setStatus('עכשיו לחצו על האות האחרונה של המילה'); return; }

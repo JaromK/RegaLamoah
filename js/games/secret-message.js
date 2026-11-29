@@ -131,6 +131,11 @@
     ],
     css: css,
     _model: { spec: spec, codeFor: codeFor, messagesFor: messagesFor, MESSAGES: MESSAGES },
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'כל אות בהודעה הוחלפה בסימן. המפתח מראה איזה סימן הוא איזו אות. מפענחים אות אחרי אות.' },
+      { say: 'לחצו על המשבצת המסומנת, ואז על האות שמתאימה לסימן שלה לפי המפתח (מסומנת).', tap: function (b) { return b.__tutNext && b.__tutNext(); },
+        wait: function (b) { return !(b.__tutNext && b.__tutNext()); }, why: 'יפה! כל אותו סימן בהודעה מתמלא באותה אות. ממשיכים כך לבד.' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -243,6 +248,16 @@
           [].forEach.call(kb.children, function (b) { b.disabled = done; });
         }
         function select(base) { if (done) return; if (given[base]) return; ctx.sound('tap'); sel = base; render(); }
+        var tutCount = 0;
+        root.__tutNext = function () { // "לימוד הכללים": two letters, then on your own
+          if (done) return null;
+          var solvedNow = used.filter(function (l) { return !given[l] && guess[l] === l; }).length;
+          if (solvedNow >= 2) return null;
+          var l = used.filter(function (x) { return guess[x] !== x; })[0];
+          if (!l) return null;
+          if (sel !== l) { var bx = boxes.filter(function (x) { return x.base === l; })[0]; return bx ? bx.b : null; }
+          return kb.children[ABC.indexOf(l)] || null;
+        };
         function put(l) {
           if (done || !sel) return;
           ctx.sound('tap');

@@ -72,6 +72,13 @@
     ],
     css: css,
     _model: { spec: spec, score: score, allCodes: allCodes },
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'המחשב בחר מספר סודי, וכל הספרות בו שונות. מנחשים מספר ולוחצים "בדיקה".' },
+      { say: 'לחצו על הספרות המסומנות, אחת אחת, ואז על "בדיקה".', tap: function (b) { return b.__tutNext && b.__tutNext(); },
+        wait: function (b) { return !(b.__tutNext && b.__tutNext()); } },
+      { say: 'ליד הניחוש כתוב: "בול" = כמה ספרות נכונות במקום הנכון, "פגיעה" = כמה ספרות נמצאות במספר אבל במקום אחר. בעזרתם מנחשים שוב, עד שכל הספרות בול.',
+        show: '.bc-row .bc-fb' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -143,6 +150,14 @@
           ctx.sound('tap'); cur.push(d); draw();
         }
         // the numbers that fit every answer so far
+        var tutPlan = null;
+        root.__tutNext = function () { // "לימוד הכללים": one guess, digit by digit, then "בדיקה"
+          if (done || guesses.length >= 1) return null;
+          if (!tutPlan) tutPlan = possible()[0];
+          for (var q = 0; q < cur.length; q++) if (cur[q] !== tutPlan[q]) return delBtn;
+          if (cur.length < sp.k) return padBtns[sp.digits.indexOf(tutPlan[cur.length])] || null;
+          return checkBtn;
+        };
         function possible() {
           return ALL.filter(function (c) {
             return guesses.every(function (g) { var s = score(c, g.code); return s.bul === g.fb.bul && s.hit === g.fb.hit; });

@@ -118,6 +118,13 @@
     ],
     css: css,
     _model: { spec: spec, score: score, allCodes: allCodes },
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'המחשב בחר קוד סודי של צבעים (למעלה, מוסתר). מנחשים: בוחרים צבעים לשורה ולוחצים "בדיקה".' },
+      { say: 'לחצו על הצבעים המסומנים, אחד אחד, ואז על "בדיקה".', tap: function (b) { return b.__tutNext && b.__tutNext(); },
+        wait: function (b) { return !(b.__tutNext && b.__tutNext()); } },
+      { say: 'ליד השורה הופיעו נקודות: ✓ ירוקה לכל צבע נכון במקום הנכון, ↔ צהובה לכל צבע נכון במקום אחר, וריקה לצבע שלא בקוד. בעזרתן מנחשים טוב יותר, עד שכל הנקודות ירוקות.',
+        show: '.cb-row.is-past .cb-fb' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -220,6 +227,14 @@
         }
         function undo() { if (done || !past.length) return; ctx.sound('tap'); cur = past.pop(); draw(); }
         // the codes that fit every answer so far
+        var tutPlan = null;
+        root.__tutNext = function () { // "לימוד הכללים": one guess, colour by colour, then "בדיקה"
+          if (done || guesses.length >= 1) return null;
+          if (!tutPlan) tutPlan = possible()[0];
+          for (var q = 0; q < cur.length; q++) if (cur[q] !== tutPlan[q]) return delBtn;
+          if (cur.length < sp.k) return palEl.children[pal.indexOf(tutPlan[cur.length])] || null;
+          return checkBtn;
+        };
         function possible() {
           return ALL.filter(function (c) {
             var code = c.map(function (x) { return pal[x]; });
