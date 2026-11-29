@@ -161,6 +161,12 @@
     ],
     css: css,
     _model: { CATS: CATS, spec: spec, match: match, norm: norm },
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'ארץ עיר: יש אות, ולכל נושא (ארץ, עיר, חי, צומח…) כותבים מילה שמתחילה באות הזאת. האות כבר כתובה בתיבה.' },
+      { say: function (b) { return b.getAttribute('data-tut-say') || 'כתבו מילה בתיבה, ולחצו "בדיקה".'; }, tap: function (b) { return b; },
+        wait: function (b) { return !!b.querySelector('.ei-row.is-ok, .ei-row.is-skip'); },
+        why: 'יפה! ככה ממשיכים לכל נושא. אם לא עולה מילה, יש "רמז" ו"דלגו".' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -217,6 +223,10 @@
           // the letter is already written in the box and cannot be deleted (user request): the player types the rest
           input.value = P.letter;
           input.setAttribute('aria-label', cat.name + ' שמתחיל באות ' + P.letter);
+          if (ctx.tutorial) { // "לימוד הכללים": an example, and the place to write it
+            var ex0 = startsWith(cat, P.letter).filter(function (w) { return w.indexOf(' ') === -1; })[0] || startsWith(cat, P.letter)[0] || '';
+            root.setAttribute('data-tut-say', 'כתבו ' + cat.name + ' שמתחיל באות ' + P.letter + (ex0 ? ', למשל "' + ex0 + '"' : '') + ', ולחצו "בדיקה".');
+          }
           input.placeholder = '';
           rows[ci].ans.appendChild(input);
           ctx.setStatus(cat.name + ' באות ' + P.letter);

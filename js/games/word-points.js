@@ -286,6 +286,7 @@
     ],
     css: css,
     _model: { LIST: LIST, score: score, options: options, makeRack: makeRack, LEVELS: LEVELS, usesMust: usesMust },
+    tutorial: BrainGames.followTutorial('בונים מילה מהאותיות שלמטה. לכל אות יש נקודות, ומשבצת צבעונית מכפילה אותן. מילה ארוכה עם אותיות יקרות שווה יותר.', 'לחצו על האותיות המסומנות לפי הסדר, ובסוף על "זו המילה".', 'מילה! הנקודות של כל האותיות התחברו. ממשיכים כך לבד.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -430,6 +431,18 @@
           finishRound(true, w);
         }
 
+        var tutWord = null;
+        root.__tutNext = function () { // "לימוד הכללים": a good word, letter by letter, then "זו המילה"
+          if (answered) return null;
+          if (!tutWord) tutWord = bestFitting().w;
+          var s0 = '', j0 = 0;
+          for (; j0 < n && slots[j0] !== -1; j0++) s0 += R.rack[slots[j0]];
+          if (tutWord.indexOf(s0) !== 0) return squares[j0 - 1] || null; // a wrong letter: take it out
+          if (s0.length === tutWord.length) return submitBtn;
+          var want = tutWord.charAt(s0.length);
+          for (var k0 = 0; k0 < R.rack.length; k0++) if (!used[k0] && R.rack[k0] === want) return tiles[k0];
+          return null;
+        };
         function hint() {
           if (answered) return;
           var b = bestFitting();

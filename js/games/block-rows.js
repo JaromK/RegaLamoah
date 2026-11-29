@@ -128,6 +128,7 @@
     ],
     css: css,
     _model: { spec: spec, SHAPES: SHAPES, turn: turn, meets: meets },
+    tutorial: BrainGames.followTutorial('מניחים חלקים על הלוח. שורה (או טור) שמתמלאת לגמרי מתנקה ונותנת נקודות. המטרה כתובה למעלה.', 'לחצו על החלק המסומן למטה, ואז על המשבצת המסומנת. הצל מראה איפה הוא ינחת; לחצו שוב כדי להניח.', 'החלק על הלוח! עכשיו ממלאים שורות לפי המטרה. ממשיכים כך לבד.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -283,6 +284,13 @@
           ghost = { at: k, r: Math.max(0, Math.min(n - d.h, r - Math.floor((d.h - 1) / 2))), c: Math.max(0, Math.min(n - d.w, c - Math.floor((d.w - 1) / 2))) };
           draw();
         }
+        root.__tutNext = function () { // "לימוד הכללים": one block: pick it, aim, put it down
+          if (done || used >= 1) return null;
+          if (sel < 0) { for (var j0 = 0; j0 < tray.length; j0++) if (tray[j0]) return trayEl.children[j0]; return null; }
+          if (ghost && fits(tray[sel], ghost.r, ghost.c)) { var x0 = tray[sel].cells[0]; return cellEls[(ghost.r + x0[0]) * n + ghost.c + x0[1]]; }
+          for (var k0 = 0; k0 < n * n; k0++) if (fits(tray[sel], Math.floor(k0 / n), k0 % n)) return cellEls[k0];
+          return null;
+        };
         function tapCell(k) {
           if (done) return;
           if (sel < 0) { ctx.setStatus('קודם בחרו חלק למטה'); return; }

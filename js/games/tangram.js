@@ -282,6 +282,13 @@
     css: css,
     _model: { makeFigure: makeFigure, makePuzzle: makePuzzle, outline: outline, spareTypes: spareTypes, matches: matches, coverage: coverage, LEVELS: LEVELS,
       tiltFigure: tiltFigure, placed: placed },
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'ממלאים את הצללית האפורה בחלקים הצבעוניים, בלי חורים ובלי לצאת ממנה.', show: '.tg-board' },
+      { say: 'אלה החלקים. גוררים חלק אל הצללית, או לוחצים עליו ואז על המקום בלוח.', show: '.tg-tray' },
+      { say: 'חלק שנבחר אפשר לסובב ("סובבו"), ואת המקבילית אפשר גם להפוך ("הפכו").', show: '.tg-actions' },
+      { say: 'לחצו "רמז" כדי לראות חלק אחד במקום שלו.', tap: function (b) { return [].filter.call(b.querySelectorAll('button'), function (x) { return x.textContent.trim() === 'רמז'; })[0]; },
+        why: 'כך החלק יושב בדיוק בצללית. עכשיו שימו את השאר בעצמכם!' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
