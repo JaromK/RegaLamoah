@@ -310,6 +310,7 @@
       'ברמות הגבוהות מאוד מסדרים מהסוף להתחלה: מספר 1 הוא השלב האחרון.'
     ],
     css: css,
+    tutorial: BrainGames.followTutorial('לכל משימה יש שלבים, והם התערבבו. מסדרים אותם: לוחצים על השלב הראשון, אחר כך על השני, וכך הלאה.', 'לחצו על השלבים המסומנים לפי הסדר, ובסוף על "בדיקה".', 'נכון! כל שלב תלוי בזה שלפניו. ממשיכים כך לבד.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(MAX_LEVEL, Math.round(Number(ctx.level)) || 1));
@@ -397,6 +398,12 @@
         });
 
         var checkBtn = el('button', { class: 'btn btn-primary btn-lg', type: 'button', disabled: true, onclick: check }, 'בדיקה');
+        root.__tutNext = function () { // "לימוד הכללים": the steps in their order, then "בדיקה"
+          if (!checkBtn.isConnected || locked) return null;
+          for (var q = 0; q < placed.length; q++) if (placed[q] !== q) return items[placed[placed.length - 1]].btn;
+          return placed.length < n ? (items[placed.length] || {}).btn || null : checkBtn;
+        };
+
         var actions = el('div', { class: 'g-actions' }, checkBtn);
 
         var titleEl = el('p', { class: 'do-title' }, extra && extra.noTitle ? 'איזו משימה זו? ❓' : task.title);

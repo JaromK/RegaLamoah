@@ -202,6 +202,7 @@
     css: css,
     _levels: LEVELS,
     _model: { isTrio: isTrio, allTrios: allTrios, makeBoard: makeBoard, sameCount: sameCount },
+    tutorial: BrainGames.followTutorial('שלישייה = שלושה קלפים שבכל תכונה (צורה, צבע, מספר, מילוי) הם או כולם שווים, או כולם שונים.', 'לחצו על שלושת הקלפים המסומנים, אחד אחד.', 'שלישייה! בדקו: בכל תכונה, או שלושתם שווים, או שלושתם שונים. ממשיכים כך לבד.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -263,6 +264,14 @@
             : need > 1 ? 'מצאו ' + need + ' שלישיות שונות בלוח' : 'מצאו שלושה קלפים שמתאימים');
         }
 
+        root.__tutNext = function () { // "לימוד הכללים": one trio, card by card
+          if (busy || foundHere >= 1) return null;
+          var t = remaining().filter(function (x) { return given < 0 || x.indexOf(given) !== -1; })[0]; // with the card given, if any
+          if (!t) return null;
+          for (var q = 0; q < picked.length; q++) if (picked[q] !== given && t.indexOf(picked[q]) === -1) return buttons[picked[q]];
+          for (var q2 = 0; q2 < 3; q2++) if (t[q2] !== given && picked.indexOf(t[q2]) === -1) return buttons[t[q2]];
+          return null;
+        };
         function tap(i) {
           if (busy || i === given) return;
           ctx.sound('tap');

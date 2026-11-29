@@ -219,6 +219,7 @@
     ],
     css: css,
     _model: { LEVELS: LEVELS, makeMap: makeMap, bestTour: bestTour },
+    tutorial: BrainGames.followTutorial('מובילים את האופניים מהמחסן לכל הבתים המסומנים, ובחזרה, בדרך הכי קצרה. לוחצים על משבצת דרך שליד האופניים.', 'לחצו על המשבצת המסומנת, וממשיכים עם המסומנות.', 'כל המשלוחים הגיעו! טיפ: מתכננים את הסדר לפני שיוצאים לדרך.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -273,6 +274,12 @@
         });
         var grid = el('div', { class: 'g-grid dr-grid', style: { '--cols': cols, '--rows': rows } }, cells);
         var undoBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: undo }, 'צעד אחורה');
+        var tutPath = null;
+        root.__tutNext = function () { // "לימוד הכללים": the next square of the best route
+          if (!tutPath) tutPath = [depot].concat(tourPath(depot, map.tour.order, open, cols, rows)); // the trail starts at the depot too
+          for (var q = 0; q < trail.length; q++) if (trail[q] !== tutPath[q]) return undoBtn;
+          return trail.length < tutPath.length ? cells[tutPath[trail.length]] : null;
+        };
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'התחלה מחדש');
         var actions = el('div', { class: 'g-actions dr-actions' }, [undoBtn, resetBtn]);
 
