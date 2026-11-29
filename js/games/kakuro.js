@@ -136,6 +136,24 @@
     return { count: count, first: first, second: second };
   }
 
+  /* for "לימוד הכללים": one step = tap the square, then the number (the ring moves to the number once the square is picked) */
+  function fillStep(cellCls, padSel, i, v, say, why) {
+    function shown(c) { var lab = c.querySelector('.mc-lab'); var t = c.textContent; return (lab ? t.slice(lab.textContent.length) : t).trim(); }
+    return {
+      say: say, why: why,
+      tap: function (b) { var c = b.querySelectorAll(cellCls)[i]; return c && c.classList.contains('is-sel') ? b.querySelectorAll(padSel)[v - 1] : c; },
+      wait: function (b) { var c = b.querySelectorAll(cellCls)[i]; return !!c && shown(c) === String(v); }
+    };
+  }
+
+  // the guided round's board: a 2×2 block of white squares with its four sums
+  function tutorialBoard() {
+    var white = [[false, false, false], [false, true, true], [false, true, true]], fill = { 4: 1, 5: 3, 7: 2, 8: 1 };
+    var runs = runsOf(white, 3, 3);
+    runs.forEach(function (run) { run.sum = run.cells.reduce(function (a, k) { return a + fill[k]; }, 0); });
+    return { R: 3, C: 3, white: white, runs: runs, map: cellRuns(runs), cells: [4, 5, 7, 8], dmax: 4, sol: fill, fixed: {}, extra: 0 };
+  }
+
   function makePuzzle(sp, rnd) {
     // try boards for a short while and keep the one that needs the fewest numbers filled in for us
     var best = null, t0 = Date.now();
@@ -221,12 +239,23 @@
       'תקועים? "רמז" מסמן משבצת ומסביר איך לחשוב עליה, בלי לגלות את התשובה. אין שעון.'
     ],
     css: css,
+    tutorial: {
+      level: 1,
+      steps: [
+        { say: 'בכל משבצת לבנה כותבים מספר. המספר במשבצת הכהה הוא הסכום של המשבצות הלבנות שאחריה, לכיוון החץ. ובאותו סכום אין מספר פעמיים.', show: '.kk-grid' },
+        fillStep('.kk-cell', '.kk-pad .g-choice', 0, 1, 'למשבצת המסומנת שני סכומים: 4 בשורה ו-3 בטור. סכום 3 בשתי משבצות הוא רק 1+2. סכום 4 הוא רק 1+3 (2+2 אסור, כי זה פעמיים 2). המספר שמשותף לשניהם: 1. לחצו על המשבצת, ואז על 1.',
+          'נכון! 1 מתאים גם לסכום 3 וגם לסכום 4.'),
+        fillStep('.kk-cell', '.kk-pad .g-choice', 1, 3, 'בשורה הזאת הסכום 4, וכבר יש 1. כמה חסר? לחצו על המשבצת, ואז על המספר.', 'נכון! 1+3=4.'),
+        fillStep('.kk-cell', '.kk-pad .g-choice', 2, 2, 'בטור הזה הסכום 3, וכבר יש 1. כמה חסר?', 'נכון! 1+2=3.'),
+        fillStep('.kk-cell', '.kk-pad .g-choice', 3, 1, 'ומה במשבצת האחרונה? בדקו גם את השורה (סכום 3) וגם את הטור (סכום 4).', 'נכון! 2+1=3 בשורה, 3+1=4 בטור.')
+      ]
+    },
     _model: { spec: spec, makePuzzle: makePuzzle, search: search },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var ROUNDS = sp.h <= 4 ? 3 : sp.h <= 5 ? 2 : 1;
+      var ROUNDS = ctx.tutorial ? 1 : sp.h <= 4 ? 3 : sp.h <= 5 ? 2 : 1;
       var move = null; // the arrow keys, for the board on show
       ctx.arrows(function (dx, dy) { if (move) move(dx, dy); });
       var round = 0, solved = 0;
@@ -239,7 +268,7 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        var P = null;
+        var P = ctx.tutorial ? tutorialBoard() : null; // the guided round's own board
         for (var t = 0; t < 4 && !P; t++) P = makePuzzle(sp, ctx);
         play(P);
       }

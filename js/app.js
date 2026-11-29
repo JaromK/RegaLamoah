@@ -748,6 +748,14 @@
 
     var startBtn = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { startGame(game, daily, level); } },
       'התחלה ברמה ' + level);
+    // a game with "לימוד הכללים": the first time it is the big button, later a small one
+    var tutBtn = null;
+    if (game.tutorial) {
+      var learnt = BG.state.tutored && BG.state.tutored[game.id];
+      tutBtn = el('button', { class: 'btn ' + (learnt ? 'btn-quiet btn-sm' : 'btn-primary btn-lg') + ' tut-start', type: 'button',
+        onclick: function () { startGame(game, daily, level, true); } }, learnt ? '🎓 לימוד הכללים שוב' : '🎓 לימוד הכללים (דקה)');
+      if (!learnt) { startBtn.className = 'btn btn-secondary'; startBtn.textContent = 'דלגו, התחלה ברמה ' + level; }
+    }
     var speakBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button', hidden: true, onclick: function () { U.speak(speakText); } }, 'הקראת ההוראות');
     function checkVoice() { if (U.canSpeak()) speakBtn.hidden = false; }
     checkVoice();
@@ -788,7 +796,7 @@
           el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: function () { openSettings({ gameId: game.id }); } },
             'שינוי רמה')
         ]),
-        el('div', { class: 'intro-actions intro-start' }, [startBtn]),
+        el('div', { class: 'intro-actions intro-start' }, tutBtn && !(BG.state.tutored && BG.state.tutored[game.id]) ? [tutBtn, startBtn] : [startBtn].concat(tutBtn ? [tutBtn] : [])),
         el('div', { class: 'intro-back' }, [
           homeButton('btn-quiet', renderHome)
         ])
@@ -848,6 +856,7 @@
 
   function endCurrent() {
     if (current) {
+      if (current.tutor) current.tutor.stop();
       current.active = false;
       stopTimers(current);
       if (typeof current.cleanup === 'function') { try { current.cleanup(); } catch (e) { console.error(e); } }
@@ -855,14 +864,133 @@
     }
   }
 
-  function startGame(game, daily, level) {
+
+  /* ---------- "לימוד הכללים": a guided first round ----------
+     A game may carry tutorial: { level, puzzle, steps }. The game plays its puzzle (ctx.tutorial) as one round, and
+     this runner walks the player through it: a bubble says what to do, a ring marks where, taps elsewhere are held
+     back, and after each move the bubble says why it was right. A step is
+       { say, tap: selector | fn(board) → element, why, wait: fn(board) → true when the step is done }   (a move)
+       { say, show: selector | fn }                                                                      (a look)
+     When the round ends (ctx.finish) the player is told "עכשיו אתם" and the real game starts. */
+  function Tutor(game, board, onDone) {
+    var T = game.tutorial, steps = T.steps, i = -1, raf = 0, phase = 'say', finished = false, gone = false;
+    var ring = el('div', { class: 'tut-ring', 'aria-hidden': 'true' });
+    var text = el('p', { class: 'tut-text' });
+    var count = el('span', { class: 'tut-count' });
+    var next = el('button', { class: 'btn btn-primary tut-next', type: 'button', onclick: onNext }, 'המשך ←');
+    var skip = el('button', { class: 'tut-skip', type: 'button', onclick: function () { stop(); onDone(true); } }, 'דלגו על הלימוד');
+    var bubble = el('div', { class: 'tut-bubble', role: 'dialog', 'aria-live': 'polite', 'aria-label': 'לימוד הכללים' }, [
+      el('div', { class: 'tut-top' }, [el('span', { class: 'tut-badge' }, '🎓 לימוד הכללים'), count]), text, el('div', { class: 'tut-row' }, [skip, next])]);
+    document.body.appendChild(ring);
+    document.body.appendChild(bubble);
+    document.body.classList.add('in-tutorial');
+
+    function find(sel) { try { return typeof sel === 'function' ? sel(board) : board.querySelector(sel); } catch (e) { return null; } }
+    function target() {
+      var st = steps[i];
+      if (!st || phase !== 'say') return null;
+      return find(st.tap || st.show);
+    }
+    // every frame: the ring follows its element (games redraw their boards), the bubble keeps clear of it
+    function place() {
+      var t = target();
+      if (t) {
+        var r = t.getBoundingClientRect();
+        ring.hidden = false;
+        ring.style.left = (r.left - 6) + 'px'; ring.style.top = (r.top - 6) + 'px';
+        ring.style.width = (r.width + 12) + 'px'; ring.style.height = (r.height + 12) + 'px';
+        bubble.classList.toggle('at-top', r.top + r.height / 2 > window.innerHeight * 0.55);
+      } else ring.hidden = true;
+      raf = requestAnimationFrame(place);
+    }
+    function say(msg, button) {
+      text.textContent = msg;
+      next.hidden = !button;
+      if (button) next.textContent = button;
+      bubble.classList.remove('shake');
+    }
+    function go(k) {
+      i = k;
+      if (i >= steps.length) { phase = 'wait'; if (finished) end(); else say('יפה! עוד רגע…', null); return; }
+      var st = steps[i];
+      phase = 'say';
+      count.textContent = 'צעד ' + (i + 1) + ' מתוך ' + steps.length;
+      say(st.say, st.tap ? null : 'המשך ←');
+    }
+    function onNext() {
+      if (phase === 'end') { stop(); onDone(false); return; }
+      go(i + 1);
+    }
+    // a move was made on the marked place: is the step done? then why it was right
+    function moved() {
+      var st = steps[i];
+      var tries = 0;
+      function look() {
+        if (gone || steps[i] !== st || phase !== 'say') return;
+        // not yet: more taps on the same place are needed, or the game is still moving (checked again for a while)
+        if (st.wait && !st.wait(board)) { if (++tries < 40) setTimeout(look, 250); return; }
+        if (st.why) { phase = 'why'; say('✓ ' + st.why, i === steps.length - 1 && !finished ? null : 'המשך ←'); if (i === steps.length - 1) lastWhy = true; }
+        else go(i + 1);
+      }
+      setTimeout(look, 120); // after the game has handled the tap
+    }
+    var lastWhy = false;
+    // taps: on the marked place they pass to the game; anywhere else on the board they are held back
+    function guardEvt(e) {
+      if (bubble.contains(e.target)) return;
+      if (e.target.closest && e.target.closest('.play-head, .confirm')) return; // leaving stays possible
+      var st = steps[i], t = phase === 'say' && st && st.tap ? find(st.tap) : null;
+      if (t && t.contains(e.target)) { if (e.type === 'click') moved(); return; }
+      e.preventDefault(); e.stopPropagation();
+      if (e.type === 'click') { bubble.classList.remove('shake'); void bubble.offsetWidth; bubble.classList.add('shake'); }
+    }
+    function guardKey(e) {
+      if (bubble.contains(e.target)) return;
+      if (e.key === 'Enter' && !next.hidden) { e.preventDefault(); next.click(); }
+      e.stopPropagation();
+    }
+    ['click', 'pointerdown', 'mousedown', 'touchstart'].forEach(function (t) { document.addEventListener(t, guardEvt, true); });
+    document.addEventListener('keydown', guardKey, true);
+    function end() {
+      phase = 'end';
+      ring.hidden = true;
+      count.textContent = '';
+      skip.hidden = true;
+      say('🎉 כל הכבוד! עכשיו אתם יודעים את הכללים. מכאן ממשיכים לבד, ויש "רמז" אם נתקעים', 'מתחילים לשחק ▶');
+    }
+    function stop() {
+      if (gone) return;
+      gone = true;
+      cancelAnimationFrame(raf);
+      ['click', 'pointerdown', 'mousedown', 'touchstart'].forEach(function (t) { document.removeEventListener(t, guardEvt, true); });
+      document.removeEventListener('keydown', guardKey, true);
+      ring.remove(); bubble.remove();
+      document.body.classList.remove('in-tutorial');
+    }
+    place();
+    go(0);
+    return {
+      // the game finished its round: the end message (after the last "why" was read)
+      finished: function () {
+        finished = true;
+        if (phase === 'why' && lastWhy) { say(text.textContent, 'המשך ←'); return; }
+        if (phase !== 'why') end();
+      },
+      stop: stop
+    };
+  }
+
+  function startGame(game, daily, level, tutorial) {
+    tutorial = !!(tutorial && game.tutorial);
     endCurrent();
     clear();
     screenGame = game;
     setDepth(origin.depth + 3); // back → "leave?", back → instructions, back → where the game was chosen
     refreshScreen = null;
     level = clampLevel(level || getLevel(game.id), game.id);
-    var timed = !!BG.state.prefs.timer;
+    var realLevel = level;
+    if (tutorial) level = game.tutorial.level || 1; // the guided round has its own small puzzle
+    var timed = !!BG.state.prefs.timer && !tutorial;
     var session = { game: game, active: true, daily: daily, cleanup: null, intervals: [], startedAt: Date.now() };
     current = session;
 
@@ -921,7 +1049,7 @@
       el('div', { class: 'play-progress-row' }, [
         el('span', { class: 'play-bar', 'aria-hidden': 'true' }, progressBar),
         progressText,
-        levelPill(level), // here rather than beside the name, which needs the room next to the home/settings/exit buttons
+        tutorial ? el('span', { class: 'level-pill tut-pill' }, '🎓 לימוד') : levelPill(level), // beside the progress, not the name
         clock
       ]),
       status,
@@ -935,7 +1063,7 @@
     }
 
     var ctx = {
-      level: level,
+      level: tutorial ? level : BG.gameLevel(game.id, level), // the game's own level scale (some skip their easy start)
       timed: timed,
       /* Timer mode only: a countdown bar above `button`'s row that presses it when time runs out.
          With the timer off (the default) it does nothing and the player sets the pace. */
@@ -1034,7 +1162,9 @@
         toast.hidden = false;
         return ctx.wait(1500).then(function () { toast.hidden = true; });
       },
+      tutorial: tutorial ? game.tutorial : null,
       finish: guard(function (result) {
+        if (tutorial) { session.tutor.finished(); return; } // the guided round: the runner says "עכשיו אתם"
         session.active = false;
         stopTimers(session);
         if (typeof session.cleanup === 'function') { try { session.cleanup(); } catch (e) { console.error(e); } }
@@ -1043,6 +1173,16 @@
       })
     };
 
+    if (tutorial) {
+      // the runner starts after the game drew its board; it ends with the real game at the player's level
+      setTimeout(function () {
+        if (!session.active) return;
+        session.tutor = Tutor(game, board, function () {
+          BG.state.tutored[game.id] = true; BG.save();
+          startGame(game, daily, realLevel);
+        });
+      }, 60);
+    }
     try {
       session.cleanup = game.start(board, ctx) || null;
     } catch (e) {

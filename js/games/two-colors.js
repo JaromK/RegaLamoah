@@ -129,18 +129,44 @@
       'שבירת כלל מסומנת בצהוב. יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
     ],
     css: css,
+    /* "לימוד הכללים": a small board where each move shows one rule */
+    tutorial: {
+      level: 1,
+      puzzle: { n: 4, given: [[1, 1, 0, 0], [2, 2, 1, 1], [1, 2, 1, 2], [2, 0, 2, 0]],
+        sol: [[1, 1, 2, 2], [2, 2, 1, 1], [1, 2, 1, 2], [2, 1, 2, 1]] },
+      steps: [
+        { say: 'צריך לצבוע כל משבצת ריקה באדום ● או בכחול ■. יש רק שני כללים, ונלמד אותם עכשיו.', show: '.tc-grid' },
+        { say: 'בשורה העליונה יש שתי אדומות צמודות. אסור שלוש באותו צבע ברצף, אז המשבצת המסומנת כחולה. לחצו עליה פעמיים (פעם אחת = אדום, פעמיים = כחול).',
+          tap: function (b) { return b.querySelectorAll('.tc-cell')[2]; },
+          wait: function (b) { return b.querySelectorAll('.tc-cell')[2].classList.contains('v2'); },
+          why: 'נכון! כלל 1: לא שלוש באותו צבע ברצף, לא לרוחב ולא לאורך.' },
+        { say: 'כלל 2: בכל שורה חצי אדומות וחצי כחולות. בשורה העליונה כבר יש שתי אדומות, אז גם האחרונה כחולה. לחצו עליה פעמיים.',
+          tap: function (b) { return b.querySelectorAll('.tc-cell')[3]; },
+          wait: function (b) { return b.querySelectorAll('.tc-cell')[3].classList.contains('v2'); },
+          why: 'נכון! שתי אדומות ושתי כחולות בשורה.' },
+        { say: 'עכשיו לאורך: בטור השני מלמעלה יש שתי כחולות צמודות. אז המשבצת שמתחתיהן אדומה. לחצו עליה פעם אחת.',
+          tap: function (b) { return b.querySelectorAll('.tc-cell')[13]; },
+          wait: function (b) { return b.querySelectorAll('.tc-cell')[13].classList.contains('v1'); },
+          why: 'נכון! גם לאורך אסור שלוש באותו צבע ברצף.' },
+        { say: 'המשבצת האחרונה: בשורה התחתונה יש כבר שתי כחולות ואדומה אחת. מה חסר? לחצו עליה.',
+          tap: function (b) { return b.querySelectorAll('.tc-cell')[15]; },
+          wait: function (b) { return b.querySelectorAll('.tc-cell')[15].classList.contains('v1'); },
+          why: 'נכון! אדומה, כדי שיהיו שתיים מכל צבע. הלוח פתור.' }
+      ]
+    },
     _model: { spec: spec, makePuzzle: makePuzzle, count: count, fits: fits, obvious: obvious },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var ROUNDS = sp.n === 4 ? 3 : 2, round = 0, good = 0;
+      var ROUNDS = ctx.tutorial ? 1 : sp.n === 4 ? 3 : 2, round = 0, good = 0;
 
       function nextRound() {
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'פתרתם ' + good + ' מתוך ' + ROUNDS + ' לוחות' }); return; }
         ctx.setProgress(round, ROUNDS);
         var P = null;
+        if (ctx.tutorial) P = JSON.parse(JSON.stringify(ctx.tutorial.puzzle)); // the guided round's own board
         for (var t = 0; t < 20 && !P; t++) P = makePuzzle(sp, ctx);
         play(P);
       }

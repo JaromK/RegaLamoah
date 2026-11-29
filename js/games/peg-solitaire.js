@@ -141,17 +141,38 @@
       'טעיתם? "↶ בטלו" או "מההתחלה". יש "רמז". אין שעון.'
     ],
     css: css,
+    tutorial: {
+      level: 1,
+      steps: [
+        { say: 'כדור קופץ מעל כדור שצמוד אליו, אל חור ריק שמיד אחריו. הכדור שקפצו מעליו יוצא מהלוח. המטרה: שיישאר כדור אחד.', show: '.ps-board' },
+        { say: 'לחצו על הכדור המסומן.', tap: function (b) { return b.querySelectorAll('.ps-cell')[4]; },
+          wait: function (b) { return b.querySelectorAll('.ps-cell')[4].classList.contains('is-sel'); },
+          why: 'החור הירוק מראה לאן הכדור יכול לקפוץ.' },
+        { say: 'עכשיו לחצו על החור הירוק.', tap: function (b) { return b.querySelectorAll('.ps-cell')[6]; },
+          wait: function (b) { return !b.querySelectorAll('.ps-cell')[5].classList.contains('peg'); },
+          why: 'הכדור קפץ מעל השכן שלו, והשכן יצא מהלוח.' },
+        { say: 'עוד קפיצה: לחצו על הכדור המסומן.', tap: function (b) { return b.querySelectorAll('.ps-cell')[7]; },
+          wait: function (b) { return b.querySelectorAll('.ps-cell')[7].classList.contains('is-sel'); } },
+        { say: 'ולחצו על החור הירוק.', tap: function (b) { return b.querySelectorAll('.ps-cell')[5]; },
+          why: 'נשאר כדור אחד. ככה מנצחים! ברמות הבאות חשוב לתכנן, כי קל להשאיר כדור לבד.' }
+      ]
+    },
     _model: { spec: spec, makePuzzle: makePuzzle, board: board, moves: moves, apply: apply, solve: solve, count: count, luck: luck },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var ROUNDS = sp.n <= 6 ? 3 : 2, round = 0, good = 0;
+      var ROUNDS = ctx.tutorial ? 1 : sp.n <= 6 ? 3 : 2, round = 0, good = 0;
 
       function nextRound() {
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'פתרתם ' + good + ' מתוך ' + ROUNDS + ' לוחות' }); return; }
         ctx.setProgress(round, ROUNDS);
+        if (ctx.tutorial) { // the guided round: three balls in a row with a gap
+          var TB = board('sq4'), TP = TB.hole.map(function () { return 0; });
+          TP[4] = 1; TP[5] = 1; TP[7] = 1;
+          play({ B: TB, peg: TP }); return;
+        }
         play(makePuzzle(sp, ctx));
       }
 

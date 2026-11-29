@@ -14,6 +14,15 @@
     return { n: 6, keepSigns: 0.36, givens: 1 };
   }
 
+  /* for "לימוד הכללים": one step = tap the square, then the number (the ring moves to the number once the square is picked) */
+  function fillStep(cellCls, padSel, i, v, say, why) {
+    return {
+      say: say, why: why,
+      tap: function (b) { var c = b.querySelectorAll(cellCls)[i]; return c && c.classList.contains('is-sel') ? b.querySelectorAll(padSel)[v - 1] : c; },
+      wait: function (b) { var c = b.querySelectorAll(cellCls)[i]; return !!c && c.textContent.trim() === String(v); }
+    };
+  }
+
   // signs: list of { a: cell, b: cell } meaning value(a) < value(b); cells are r * n + c
   function count(n, fixed, signs, limit) {
     var g = fixed.slice(), found = 0, sol = null;
@@ -106,12 +115,25 @@
       'יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
     ],
     css: css,
+    tutorial: {
+      level: 1,
+      puzzle: { n: 3, fixed: [0, 2, 3, 3, 0, 0, 2, 3, 1], signs: [{ a: 4, b: 5 }], sol: [1, 2, 3, 3, 1, 2, 2, 3, 1] },
+      steps: [
+        { say: 'ממלאים את הלוח במספרים. בכל שורה ובכל טור כל מספר מופיע פעם אחת בדיוק (כאן: 1, 2, 3).', show: '.gl-grid' },
+        fillStep('.gl-cell', '.gl-pad .g-choice', 0, 1, 'בשורה העליונה כבר יש 2 ו-3. איזה מספר חסר? לחצו על המשבצת הריקה, ואז על 1.',
+          'נכון! בכל שורה כל מספר פעם אחת.'),
+        fillStep('.gl-cell', '.gl-pad .g-choice', 4, 1, 'בשורה האמצעית חסרים 1 ו-2. הסימן ביניהן < אומר: הצד הצר קטן יותר. אז השמאלית היא 1. לחצו עליה, ואז על 1.',
+          'נכון! הצד הפתוח של הסימן פונה למספר הגדול.'),
+        fillStep('.gl-cell', '.gl-pad .g-choice', 5, 2, 'ומה נשאר למשבצת האחרונה? לחצו עליה, ואז על המספר.',
+          'נכון! 1 < 2, והלוח פתור.')
+      ]
+    },
     _model: { spec: spec, makePuzzle: makePuzzle, count: count },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var ROUNDS = sp.n === 4 ? 3 : 2, round = 0, good = 0;
+      var ROUNDS = ctx.tutorial ? 1 : sp.n === 4 ? 3 : 2, round = 0, good = 0;
       var move = null; // the arrow keys, for the board on show
       ctx.arrows(function (dx, dy) { if (move) move(dx, dy); });
 
@@ -119,7 +141,7 @@
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'פתרתם ' + good + ' מתוך ' + ROUNDS + ' לוחות' }); return; }
         ctx.setProgress(round, ROUNDS);
-        var P = null;
+        var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own board
         for (var t = 0; t < 30 && !P; t++) P = makePuzzle(sp, ctx);
         play(P);
       }

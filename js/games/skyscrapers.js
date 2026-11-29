@@ -84,6 +84,15 @@
     return { n: n, sol: sol, fixed: fixed, clues: clues };
   }
 
+  /* for "לימוד הכללים": one step = tap the square, then the number (the ring moves to the number once the square is picked) */
+  function fillStep(cellCls, padSel, i, v, say, why) {
+    return {
+      say: say, why: why,
+      tap: function (b) { var c = b.querySelectorAll(cellCls)[i]; return c && c.classList.contains('is-sel') ? b.querySelectorAll(padSel)[v - 1] : c; },
+      wait: function (b) { var c = b.querySelectorAll(cellCls)[i]; return !!c && c.textContent.trim() === String(v); }
+    };
+  }
+
   var css = [
     /* the edge numbers take a narrow strip (0.6 of a square), so the buildings get the room */
     '.sk-grid{--cl:calc(var(--cs) * .5);display:grid;grid-template-columns:var(--cl) repeat(var(--n),var(--cs)) var(--cl);',
@@ -122,12 +131,27 @@
       'יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
     ],
     css: css,
+    tutorial: {
+      level: 1,
+      puzzle: { n: 3, fixed: [0, 0, 0, 3, 1, 2, 2, 3, 1], sol: [1, 2, 3, 3, 1, 2, 2, 3, 1],
+        clues: { top: [0, 0, 1], bottom: [0, 0, 0], left: [3, 0, 0], right: [0, 0, 0] } },
+      steps: [
+        { say: 'כל מספר הוא גובה של בניין: 1 נמוך, 3 הכי גבוה. בכל שורה ובכל טור כל גובה פעם אחת.', show: '.sk-grid' },
+        { say: 'המספרים בשוליים אומרים כמה בניינים רואים מהצד הזה. בניין גבוה מסתיר את הנמוכים שמאחוריו.',
+          show: '.sk-clue[aria-label="רואים 1"]' },
+        fillStep('.sk-cell', '.sk-pad .g-choice', 2, 3, 'מלמעלה רואים בטור הזה רק בניין אחד. אז הראשון הוא הגבוה ביותר, והוא מסתיר את כל השאר. לחצו על המשבצת, ואז על 3.',
+          'נכון! רואים רק אחד כשהגבוה ביותר עומד ראשון.'),
+        fillStep('.sk-cell', '.sk-pad .g-choice', 0, 1, 'משמאל לשורה העליונה רואים 3 בניינים, כלומר את כולם. אז הם עולים מהנמוך לגבוה: 1, 2, 3. לחצו על המשבצת הראשונה, ואז על 1.',
+          'נכון! כדי לראות את כולם, כל בניין גבוה מזה שלפניו.'),
+        fillStep('.sk-cell', '.sk-pad .g-choice', 1, 2, 'ומה בין 1 ל-3? לחצו על המשבצת, ואז על המספר.', 'נכון! 1, 2, 3: רואים את שלושתם.')
+      ]
+    },
     _model: { spec: spec, makePuzzle: makePuzzle, count: count, seen: seen, lineOf: lineOf },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var ROUNDS = sp.n <= 4 ? 3 : 2, round = 0, good = 0;
+      var ROUNDS = ctx.tutorial ? 1 : sp.n <= 4 ? 3 : 2, round = 0, good = 0;
       var move = null; // the arrow keys, for the board on show
       ctx.arrows(function (dx, dy) { if (move) move(dx, dy); });
 
@@ -135,7 +159,7 @@
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'בניתם ' + good + ' מתוך ' + ROUNDS + ' ערים' }); return; }
         ctx.setProgress(round, ROUNDS);
-        var P = null;
+        var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own city
         for (var t = 0; t < 30 && !P; t++) P = makePuzzle(sp, ctx);
         play(P);
       }

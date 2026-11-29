@@ -124,6 +124,21 @@
       'כשצד אחד מתרוקן המשחק נגמר. מי שיש לו יותר זרעים במחסן מנצח. יש "רמז". אין שעון.'
     ],
     css: css,
+    tutorial: {
+      level: 1,
+      // your pits 0–5 (blue), your store 6; the computer's 7–12 and 13
+      puzzle: { s: [0, 1, 0, 0, 0, 1, 5, 0, 0, 0, 4, 0, 1, 6] },
+      steps: [
+        { say: 'הגומות הכחולות שלכם, האדומות של המחשב, ולכל אחד מחסן. בתורכם לוחצים על גומה כחולה: הזרעים שבה מתפזרים אחד אחד לגומות הבאות, לפי החצים.', show: '.mn-board' },
+        { say: 'בגומה המסומנת יש זרע אחד, והגומה הבאה אחריה היא המחסן שלכם. לחצו עליה.',
+          tap: function (b) { return b.querySelectorAll('.mn-pit')[5]; },
+          wait: function (b) { return !b.querySelectorAll('.mn-pit')[1].disabled; },
+          why: 'הזרע האחרון נפל במחסן שלכם, ולכן קיבלתם עוד תור!' },
+        { say: 'בגומה המסומנת זרע אחד, והוא ייפול לגומה הריקה שאחריה. כשהזרע האחרון נופל בגומה ריקה שלכם, לוקחים גם את כל הזרעים שמולה! לחצו עליה.',
+          tap: function (b) { return b.querySelectorAll('.mn-pit')[1]; },
+          why: 'לקחתם את הזרעים שמול הגומה הריקה! הצד שלכם התרוקן, אז המשחק נגמר, ומי שיש לו יותר במחסן מנצח.' }
+      ]
+    },
     _model: { spec: spec, sow: sow, legal: legal, search: search, computerMove: computerMove },
     start: function (root, ctx) {
       var el = ctx.el;
@@ -131,6 +146,7 @@
       var sp = spec(level);
       var s = [], hints = 0, busy = false, over = false, tip = -1;
       for (var i = 0; i < 14; i++) s.push(i === 6 || i === 13 ? 0 : sp.seeds);
+      if (ctx.tutorial) s = ctx.tutorial.puzzle.s.slice(); // the guided round starts near the end of a game
       ctx.setProgress(1, 1);
 
       var pits = [];

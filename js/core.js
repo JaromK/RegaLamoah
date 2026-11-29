@@ -19,6 +19,23 @@
     fun:       { label: 'משחקים לכיף', hue: 'fun' } // the well-known classic games (user request)
   };
 
+  /* Games with "לימוד הכללים" (a guided first round) skip their very easy first levels (user request): the player's
+     level 1 is the game's old level k, and 1–50 spread over k–50. gameLevel() turns the player's level into the level
+     the game's own tables use; saved levels moved once (state.moved['learn-1']). */
+  var LEARN_SHIFT = {
+    'bridges': 4, 'peg-solitaire': 4, 'greater-less': 5, 'math-cages': 5, 'truth-lies': 5, 'crowns': 6, 'hitori': 6, 'ships': 6,
+    'two-colors': 7, 'skyscrapers': 7, 'treasures': 7, 'kakuro': 7, 'mancala': 9
+  };
+  function gameLevel(id, L) {
+    var k = LEARN_SHIFT[id];
+    if (!k) return L;
+    return Math.max(1, Math.min(50, Math.round(k + (L - 1) * (50 - k) / 49)));
+  }
+  function fromOldLevel(id, old) {
+    var k = LEARN_SHIFT[id];
+    return Math.max(1, Math.min(50, Math.round(1 + (old - k) * 49 / (50 - k))));
+  }
+
   var MIN_LEVEL = 1;
   var MAX_LEVEL = 50;      // the usual top level
   var MAX_GAME_LEVEL = 50; // a game may set maxLevel up to this
@@ -62,7 +79,8 @@
       version: STATE_VERSION, name: '', welcomed: false,
       levels: {}, best: {}, trophies: {}, history: {}, prefs: { sound: true, bigText: false, timer: false },
       recent: {}, // names, animals and stories each game used lately (ctx.fresh), so the next rounds bring others
-      moved: { 'shadow-match-10': true } // level renumberings already applied (a new player needs none)
+      moved: { 'shadow-match-10': true, 'learn-1': true }, // level renumberings already applied (a new player needs none)
+      tutored: {} // games whose "לימוד הכללים" (guided first round) the player has done
     };
     try {
       var raw = window.localStorage.getItem(STORE_KEY);
@@ -75,12 +93,20 @@
         base.trophies = parsed.trophies || {};
         base.history = parsed.history || {};
         base.recent = parsed.recent && typeof parsed.recent === 'object' ? parsed.recent : {};
+        base.tutored = parsed.tutored && typeof parsed.tutored === 'object' ? parsed.tutored : {};
         // one-time moves of saved levels when a game's levels were renumbered
         base.moved = parsed.moved && typeof parsed.moved === 'object' ? parsed.moved : {};
         if (!base.moved['shadow-match-10']) { // "איזה צל?": old level 11 is the new level 1
           if (base.levels['shadow-match']) base.levels['shadow-match'] = Math.max(1, base.levels['shadow-match'] - 10);
           if (base.best['shadow-match']) base.best['shadow-match'] = Math.max(1, base.best['shadow-match'] - 10);
           base.moved['shadow-match-10'] = true;
+        }
+        if (!base.moved['learn-1']) { // the games that got "לימוד הכללים": their easy first levels are gone
+          Object.keys(LEARN_SHIFT).forEach(function (id) {
+            if (base.levels[id]) base.levels[id] = fromOldLevel(id, base.levels[id]);
+            if (base.best[id]) base.best[id] = fromOldLevel(id, base.best[id]);
+          });
+          base.moved['learn-1'] = true;
         }
         base.prefs = Object.assign(base.prefs, parsed.prefs || {});
         if ((parsed.version || 1) < 2) {
@@ -296,6 +322,7 @@
 
   window.BrainGames = {
     SKILLS: SKILLS,
+    gameLevel: gameLevel,
     MIN_LEVEL: MIN_LEVEL,
     MAX_LEVEL: MAX_LEVEL,
     START_LEVEL: START_LEVEL,

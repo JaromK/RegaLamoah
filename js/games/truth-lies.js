@@ -214,18 +214,42 @@
       'יש "רמז". אין שעון.'
     ],
     css: css,
+    tutorial: {
+      level: 1,
+      // the first says "the second lies", the second says "we both lie": the second lies, the first tells the truth
+      puzzle: { k: 2, w: [true, false], says: [{ s: 0, t: 'liar', a: 1 }, { s: 1, t: 'allLiars', a: 0 }] },
+      steps: [
+        { say: 'בשכונה הזאת כל אחד או תמיד אומר אמת, או תמיד משקר. מי שאומר אמת: המשפט שלו נכון. מי שמשקר: המשפט שלו לא נכון.', show: '.tl-list' },
+        { say: 'נבדוק את המשפט המסומן: "שנינו משקרים". אילו מי שאמר אותו היה דובר אמת, אז גם הוא עצמו משקר. זה לא ייתכן! אז הוא משקר.',
+          show: function (b) { return b.querySelectorAll('.tl-say')[1]; } },
+        { say: 'סמנו שהוא משקר: לחצו על "שקר" שלו.',
+          tap: function (b) { var p = b.querySelectorAll('.tl-p')[1]; return p && p.querySelectorAll('.tl-pick button')[1]; },
+          wait: function (b) { var p = b.querySelectorAll('.tl-p')[1]; return !!p && p.querySelectorAll('.tl-pick button')[1].classList.contains('is-on'); },
+          why: 'נכון! ומכיוון שהוא משקר, המשפט שלו לא נכון: לא שניהם משקרים.' },
+        { say: 'אז הראשון לא משקר: הוא דובר אמת. ובדקו: הוא אמר שהשני משקר, וזה נכון! לחצו על "אמת" שלו.',
+          tap: function (b) { var p = b.querySelectorAll('.tl-p')[0]; return p && p.querySelectorAll('.tl-pick button')[0]; },
+          wait: function (b) { var p = b.querySelectorAll('.tl-p')[0]; return !!p && p.querySelectorAll('.tl-pick button')[0].classList.contains('is-on'); },
+          why: 'נכון! כל משפט מתאים למי שאמר אותו.' },
+        { say: 'עכשיו לחצו "בדיקה".', tap: '.tl-acts .btn-primary', why: 'מצוין! ככה פותרים: מניחים, בודקים אם יש סתירה, וממשיכים.' }
+      ]
+    },
     _model: { spec: spec, makePuzzle: makePuzzle, worldsFitting: worldsFitting, truth: truth, explain: explain, puzzleKey: puzzleKey },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var ROUNDS = sp.k === 2 ? 4 : sp.k === 3 ? 3 : 2, round = 0, good = 0, seen = {};
+      var ROUNDS = ctx.tutorial ? 1 : sp.k === 2 ? 4 : sp.k === 3 ? 3 : 2, round = 0, good = 0, seen = {};
 
       function nextRound() {
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'פתרתם ' + good + ' מתוך ' + ROUNDS + ' חידות' }); return; }
         ctx.setProgress(round, ROUNDS);
         // never the same riddle twice in a game, and not the ones of the last games either (ctx.fresh remembers them)
+        if (ctx.tutorial) { // the guided round's own riddle
+          var TP = JSON.parse(JSON.stringify(ctx.tutorial.puzzle));
+          TP.ex = explain(TP.says, TP.k);
+          play(TP); return;
+        }
         var cands = [];
         for (var t = 0; t < 8; t++) {
           var Q = makePuzzle(sp, ctx, function (key) { return seen[key] || cands.some(function (c) { return puzzleKey(c) === key; }); });

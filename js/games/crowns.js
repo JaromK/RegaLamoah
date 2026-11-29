@@ -89,18 +89,37 @@
       'כלל שנשבר מסומן בצהוב. יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
     ],
     css: css,
+    tutorial: {
+      level: 1,
+      puzzle: { n: 4, area: [[0, 0, 1, 1], [0, 0, 1, 1], [2, 3, 3, 1], [3, 3, 3, 3]], sol: [1, 3, 0, 2] },
+      steps: [
+        { say: 'שמים כתר 👑 אחד בכל שורה, בכל טור ובכל אזור צבע. ושני כתרים לא נוגעים זה בזה, גם לא באלכסון.', show: '.cr-grid' },
+        { say: 'המשבצת המסומנת היא אזור שלם לבד. אז הכתר של האזור הזה חייב להיות בה. לחצו עליה פעמיים (פעם אחת = ✗ "אין כתר", פעמיים = כתר).',
+          tap: function (b) { return b.querySelectorAll('.cr-cell')[8]; }, wait: function (b) { var c = b.querySelectorAll('.cr-cell')[8]; return !!c && c.textContent.trim() === '👑'; },
+          why: 'נכון! לאזור של משבצת אחת אין מקום אחר.' },
+        { say: 'עכשיו האזור של המשבצת המסומנת: שתי משבצות בו נמצאות בטור של הכתר, ועוד אחת נוגעת בו באלכסון. נשארה רק המסומנת. שימו בה כתר.',
+          tap: function (b) { return b.querySelectorAll('.cr-cell')[1]; }, wait: function (b) { var c = b.querySelectorAll('.cr-cell')[1]; return !!c && c.textContent.trim() === '👑'; },
+          why: 'נכון! כתר אחד בכל אזור, ולא ליד כתר אחר.' },
+        { say: 'באזור של המשבצת המסומנת: השורה העליונה כבר תפוסה, ומשבצת אחת נוגעת בכתר. גם השורה של הכתר הראשון תפוסה. נשארה המסומנת.',
+          tap: function (b) { return b.querySelectorAll('.cr-cell')[7]; }, wait: function (b) { var c = b.querySelectorAll('.cr-cell')[7]; return !!c && c.textContent.trim() === '👑'; },
+          why: 'נכון! כל שורה מקבלת כתר אחד בלבד.' },
+        { say: 'הכתר האחרון בשורה התחתונה: שני טורים כבר תפוסים, ומשבצת אחת נוגעת בכתר. שימו כתר במסומנת.',
+          tap: function (b) { return b.querySelectorAll('.cr-cell')[14]; }, wait: function (b) { var c = b.querySelectorAll('.cr-cell')[14]; return !!c && c.textContent.trim() === '👑'; },
+          why: 'נכון! ארבעה כתרים: אחד בכל שורה, טור ואזור.' }
+      ]
+    },
     _model: { spec: spec, makePuzzle: makePuzzle, solve: solve },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var ROUNDS = sp.n <= 6 ? 3 : 2, round = 0, good = 0;
+      var ROUNDS = ctx.tutorial ? 1 : sp.n <= 6 ? 3 : 2, round = 0, good = 0;
 
       function nextRound() {
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'פתרתם ' + good + ' מתוך ' + ROUNDS + ' לוחות' }); return; }
         ctx.setProgress(round, ROUNDS);
-        var P = null;
+        var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own board
         for (var t = 0; t < 12 && !P; t++) P = makePuzzle(sp, ctx);
         if (!P) P = makePuzzle({ n: sp.n - 1 }, ctx) || makePuzzle({ n: 5 }, ctx); // very rare: a smaller board
         play(P);

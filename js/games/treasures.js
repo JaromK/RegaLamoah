@@ -102,18 +102,35 @@
       'שום דבר לא מתפוצץ. יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
     ],
     css: css,
+    tutorial: {
+      level: 1,
+      puzzle: { n: 3, treasure: { 0: true, 8: true }, opens: { 1: true, 3: true, 4: true, 5: true, 6: true, 7: true },
+        nums: [1, 1, 0, 1, 2, 1, 0, 1, 1], total: 2 },
+      steps: [
+        { say: 'מתחת לחלק מהמשבצות הסגורות מסתתר אוצר 💎. מספר במשבצת פתוחה = כמה אוצרות נוגעים בה מסביב (גם באלכסון).', show: '.ts-grid' },
+        { say: 'המספר 1 שמתחת למשבצת המסומנת נוגע רק במשבצת סגורה אחת: המסומנת. אז האוצר שלו חייב להיות בה. לחצו עליה.',
+          tap: function (b) { return b.querySelectorAll('.ts-cell')[0]; }, wait: function (b) { var c = b.querySelectorAll('.ts-cell')[0]; return !!c && c.textContent.trim() === '💎'; },
+          why: 'נכון! ה-1 צריך אוצר אחד, והיה רק מקום אחד.' },
+        { say: 'המספר 1 שליד המשבצת המסומנת כבר נוגע באוצר שמצאתם. אז במשבצת המסומנת אין אוצר. סמנו בה ✗: לחצו עליה פעמיים.',
+          tap: function (b) { return b.querySelectorAll('.ts-cell')[2]; }, wait: function (b) { var c = b.querySelectorAll('.ts-cell')[2]; return !!c && c.textContent.trim() === '✗'; },
+          why: 'נכון! ✗ עוזר לזכור איפה בטוח אין אוצר.' },
+        { say: 'והאוצר האחרון: המספר 1 שליד המשבצת המסומנת נוגע רק בה מבין הסגורות. לחצו עליה.',
+          tap: function (b) { return b.querySelectorAll('.ts-cell')[8]; }, wait: function (b) { var c = b.querySelectorAll('.ts-cell')[8]; return !!c && c.textContent.trim() === '💎'; },
+          why: 'נכון! מצאתם את שני האוצרות.' }
+      ]
+    },
     _model: { spec: spec, makePuzzle: makePuzzle, count: count },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var ROUNDS = sp.n === 5 ? 3 : 2, round = 0, good = 0;
+      var ROUNDS = ctx.tutorial ? 1 : sp.n === 5 ? 3 : 2, round = 0, good = 0;
 
       function nextRound() {
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'מצאתם את כל האוצרות ב-' + good + ' מתוך ' + ROUNDS + ' לוחות' }); return; }
         ctx.setProgress(round, ROUNDS);
-        var P = null;
+        var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own board
         for (var t = 0; t < 60 && !P; t++) P = makePuzzle(sp, ctx);
         play(P);
       }

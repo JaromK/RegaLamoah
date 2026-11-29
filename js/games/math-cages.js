@@ -195,6 +195,16 @@
     return count;
   }
 
+  /* for "לימוד הכללים": one step = tap the square, then the number (the ring moves to the number once the square is picked) */
+  function fillStep(cellCls, padSel, i, v, say, why) {
+    function shown(c) { var lab = c.querySelector('.mc-lab'); var t = c.textContent; return (lab ? t.slice(lab.textContent.length) : t).trim(); }
+    return {
+      say: say, why: why,
+      tap: function (b) { var c = b.querySelectorAll(cellCls)[i]; return c && c.classList.contains('is-sel') ? b.querySelectorAll(padSel)[v - 1] : c; },
+      wait: function (b) { var c = b.querySelectorAll(cellCls)[i]; return !!c && shown(c) === String(v); }
+    };
+  }
+
   function makePuzzle(spec, rnd) {
     var n = spec.n;
     for (var attempt = 0; attempt < 60; attempt++) {
@@ -255,12 +265,24 @@
       'ברמות הגבוהות יש כלובים עם סימן שאלה, למשל "6?": הסימן מוסתר, ואחת מארבע הפעולות נותנת את התוצאה.'
     ],
     css: css,
+    tutorial: {
+      level: 1,
+      puzzle: { n: 3, sol: [[1, 2, 3], [2, 3, 1], [3, 1, 2]], fixed: [[1, 0, 0], [0, 3, 1], [3, 1, 2]],
+        cages: [{ cells: [0, 3], op: '+', target: 3 }, { cells: [1, 2], op: '×', target: 6 }, { cells: [4, 5, 8], op: '+', target: 6 }, { cells: [6, 7], op: '+', target: 4 }],
+        owner: [0, 1, 1, 0, 2, 2, 3, 3, 2] },
+      steps: [
+        { say: 'בכל שורה ובכל טור כל מספר מ-1 עד 3 פעם אחת. קו עבה מקיף "כלוב", ובפינה שלו כתוב מה יוצא מהמספרים בו: 3+ = בחיבור יוצא 3, 6× = בכפל יוצא 6.', show: '.mc-grid' },
+        fillStep('.mc-cell', '.mc-pad .g-choice', 3, 2, 'בכלוב של המשבצת המסומנת כתוב 3+, ויש בו כבר 1. 1 ועוד כמה הם 3? לחצו על המשבצת, ואז על המספר.', 'נכון! 1+2=3.'),
+        fillStep('.mc-cell', '.mc-pad .g-choice', 1, 2, 'בכלוב העליון כתוב 6×: כפל. בשורה כבר יש 1, אז חסרים 2 ו-3. בטור של המשבצת המסומנת כבר יש 3, אז כאן 2.', 'נכון! בטור כבר היה 3.'),
+        fillStep('.mc-cell', '.mc-pad .g-choice', 2, 3, '2 כפול כמה הם 6?', 'נכון! 2×3=6, ובשורה 1, 2, 3.')
+      ]
+    },
     _model: { makePuzzle: makePuzzle, countSolutions: countSolutions, calc: calc, cageOk: cageOk, LEVELS: LEVELS },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = LEVELS[level - 1];
-      var ROUNDS = spec.n <= 3 ? 4 : 3;
+      var ROUNDS = ctx.tutorial ? 1 : spec.n <= 3 ? 4 : 3;
       var move = null; // the arrow keys, for the board on show
       ctx.arrows(function (dx, dy) { if (move) move(dx, dy); });
       var round = 0, solved = 0;
@@ -272,7 +294,7 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        var pz = null;
+        var pz = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own board
         for (var t = 0; t < 5 && !pz; t++) pz = makePuzzle(spec, ctx);
         play(pz);
       }

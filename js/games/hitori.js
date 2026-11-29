@@ -118,18 +118,31 @@
       'יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
     ],
     css: css,
+    tutorial: {
+      level: 1,
+      puzzle: { n: 3, g: [1, 1, 2, 2, 3, 1, 3, 2, 1], shade: [0, 1, 0, 0, 0, 0, 0, 0, 1] },
+      steps: [
+        { say: 'בכל שורה ובכל טור אסור שמספר יופיע פעמיים. משחירים מספרים כפולים עד שאין יותר כפולים. לחיצה על משבצת משחירה אותה.', show: '.hi-grid' },
+        { say: 'בשורה העליונה יש 1 פעמיים. השחירו אחד מהם: את המסומן.',
+          tap: function (b) { return b.querySelectorAll('.hi-cell')[1]; }, wait: function (b) { var c = b.querySelectorAll('.hi-cell')[1]; return !!c && c.classList.contains('is-shade'); },
+          why: 'נכון! עכשיו בשורה יש רק 1 אחד.' },
+        { say: 'בטור של המשבצת המסומנת יש 1 פעמיים. השחירו את המסומן. שימו לב: שתי משבצות שחורות לא נוגעות זו בזו מהצד, וכל הלבנות נשארות מחוברות.',
+          tap: function (b) { return b.querySelectorAll('.hi-cell')[8]; }, wait: function (b) { var c = b.querySelectorAll('.hi-cell')[8]; return !!c && c.classList.contains('is-shade'); },
+          why: 'נכון! אין כפולים, השחורות לא נוגעות, והלבנות מחוברות.' }
+      ]
+    },
     _model: { spec: spec, makePuzzle: makePuzzle, count: count, joined: joined },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var ROUNDS = sp.n <= 5 ? 3 : 2, round = 0, good = 0;
+      var ROUNDS = ctx.tutorial ? 1 : sp.n <= 5 ? 3 : 2, round = 0, good = 0;
 
       function nextRound() {
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'פתרתם ' + good + ' מתוך ' + ROUNDS + ' לוחות' }); return; }
         ctx.setProgress(round, ROUNDS);
-        var P = null;
+        var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own board
         for (var t = 0; t < 5 && !P; t++) P = makePuzzle(sp, ctx);
         play(P);
       }

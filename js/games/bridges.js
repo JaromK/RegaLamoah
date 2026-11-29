@@ -178,12 +178,25 @@
       'יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
     ],
     css: css,
+    tutorial: {
+      level: 1,
+      puzzle: { n: 4, islands: [{ r: 0, c: 0, need: 1 }, { r: 0, c: 3, need: 3 }, { r: 3, c: 3, need: 2 }] },
+      steps: [
+        { say: 'כל עיגול הוא אי, והמספר בו = כמה גשרים יוצאים ממנו. גשר הולך ישר, לרוחב או לאורך, ובין שני איים אפשר גשר אחד או שניים. בסוף כל האיים מחוברים.', show: '.br2-svg' },
+        { say: 'לאי 2 יש רק שכן אחד: האי 3. אז שני הגשרים שלו הולכים אליו. לחצו פעמיים על הקו המקווקו ביניהם (פעם אחת = גשר, פעמיים = גשר כפול).',
+          tap: function (b) { return [].find.call(b.querySelectorAll('.br2-hit'), function (l) { var t = l.getAttribute('aria-label') || ''; return t.indexOf('בין 3 ל-2') !== -1 || t.indexOf('בין 2 ל-3') !== -1; }); }, wait: function (b) { var l = (function (b) { return [].find.call(b.querySelectorAll('.br2-hit'), function (l) { var t = l.getAttribute('aria-label') || ''; return t.indexOf('בין 3 ל-2') !== -1 || t.indexOf('בין 2 ל-3') !== -1; }); })(b); return !!l && /\(2\)/.test(l.getAttribute('aria-label')); },
+          why: 'נכון! לאי 2 יש עכשיו שני גשרים.' },
+        { say: 'לאי 3 חסר עוד גשר אחד, ולאי 1 צריך גשר אחד. חברו ביניהם: לחצו פעם אחת על הקו המקווקו.',
+          tap: function (b) { return [].find.call(b.querySelectorAll('.br2-hit'), function (l) { var t = l.getAttribute('aria-label') || ''; return t.indexOf('בין 1 ל-3') !== -1 || t.indexOf('בין 3 ל-1') !== -1; }); }, wait: function (b) { var l = (function (b) { return [].find.call(b.querySelectorAll('.br2-hit'), function (l) { var t = l.getAttribute('aria-label') || ''; return t.indexOf('בין 1 ל-3') !== -1 || t.indexOf('בין 3 ל-1') !== -1; }); })(b); return !!l && /\(1\)/.test(l.getAttribute('aria-label')); },
+          why: 'נכון! לכל אי בדיוק המספר שלו, וכולם מחוברים.' }
+      ]
+    },
     _model: { spec: spec, makePuzzle: makePuzzle, count: count, edgesOf: edgesOf, obvious: obvious },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var ROUNDS = 3, round = 0, good = 0; // three boards at every level (user request)
+      var ROUNDS = ctx.tutorial ? 1 : 3, round = 0, good = 0; // three boards at every level (user request)
       var NS = 'http://www.w3.org/2000/svg';
 
       function nextRound() {
@@ -191,6 +204,11 @@
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'חיברתם ' + good + ' מתוך ' + ROUNDS + ' ארכיפלגים' }); return; }
         ctx.setProgress(round, ROUNDS);
         var P = null;
+        if (ctx.tutorial) { // the guided round's own islands; the places for bridges follow from them
+          var TI = JSON.parse(JSON.stringify(ctx.tutorial.puzzle.islands));
+          P = { n: ctx.tutorial.puzzle.n, islands: TI, edges: edgesOf(ctx.tutorial.puzzle.n, TI) };
+          P.sol = P.edges.map(function () { return 0; });
+        }
         for (var t = 0; t < 10 && !P; t++) P = makePuzzle(sp, ctx);
         if (!P) P = makePuzzle({ n: sp.n, k: sp.k - 2, loops: Math.max(0, sp.loops - 1) }, ctx) || makePuzzle(spec(8), ctx); // very rare
         play(P);

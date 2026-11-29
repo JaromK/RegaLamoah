@@ -669,3 +669,23 @@ details.tips[open] .tips-summary { margin-bottom: .6rem; }
 .cat-emoji { font-size: 2.6rem; line-height: 1; }
 .cat-name { font-size: 1.2rem; font-weight: 900; color: var(--ink); text-align: center; line-height: 1.2; }
 .cat-count { font-size: .95rem; font-weight: 700; color: var(--ink-soft); }
+
+/* ---------- "לימוד הכללים": the guided first round (app.js Tutor) ---------- */
+.tut-ring { position: fixed; z-index: 60; pointer-events: none; border-radius: 14px; border: 4px solid var(--c-purple);
+  box-shadow: 0 0 0 200vmax rgba(20, 12, 6, .38); animation: tut-pulse 1.3s ease-in-out infinite; transition: left .15s, top .15s, width .15s, height .15s; }
+@keyframes tut-pulse { 50% { border-color: var(--c-yellow); } }
+.tut-bubble { position: fixed; z-index: 61; left: 50%; transform: translateX(-50%); bottom: max(.6rem, env(safe-area-inset-bottom));
+  width: min(26rem, calc(100vw - 1.2rem)); background: var(--surface); border: 3px solid var(--c-purple); border-radius: 18px;
+  padding: .45rem .75rem .5rem; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); display: flex; flex-direction: column; gap: .25rem; }
+.tut-bubble.at-top { bottom: auto; top: max(.6rem, env(safe-area-inset-top)); }
+.tut-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.tut-badge { font-weight: 900; color: var(--c-purple); font-size: .95rem; }
+.tut-count { font-weight: 800; color: var(--ink-soft); font-size: .85rem; }
+.tut-text { margin: 0; font-weight: 800; font-size: 1.05rem; line-height: 1.38; }
+.tut-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.tut-next { min-height: 2.8rem; padding-inline: 1.2rem; }
+.tut-skip { background: none; border: 0; color: var(--ink-soft); font: inherit; font-weight: 700; font-size: .9rem; text-decoration: underline; cursor: pointer; padding: .3rem; }
+.tut-bubble.shake { animation: tut-shake .35s; }
+@keyframes tut-shake { 25% { transform: translateX(calc(-50% - 6px)); } 75% { transform: translateX(calc(-50% + 6px)); } }
+.tut-pill { background: var(--c-purple-soft); color: var(--c-purple); }
+.intro-start .tut-start + .btn { margin-top: .4rem; }

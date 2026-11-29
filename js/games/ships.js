@@ -135,18 +135,31 @@
       'יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
     ],
     css: css,
+    tutorial: {
+      level: 1,
+      puzzle: { n: 4, fleet: [2, 1], ship: { 0: true, 1: true, 11: true }, rows: [2, 0, 1, 0], cols: [1, 1, 0, 1], shown: { 0: 1 } },
+      steps: [
+        { say: 'בים מסתתרות ספינות (מתחת ללוח רואים אילו: אחת של 2 משבצות ואחת של 1). המספר ליד כל שורה וכל טור = כמה משבצות של ספינה יש בה.', show: '.sh2-grid' },
+        { say: 'חלק מספינה כבר מופיע. בשורה שלו המספר 2, וספינה היא קו ישר. אז גם המשבצת שלידו היא ספינה. לחצו עליה.',
+          tap: function (b) { return b.querySelectorAll('.sh2-cell')[1]; }, wait: function (b) { return b.querySelectorAll('.sh2-cell')[1].classList.contains('is-ship'); },
+          why: 'נכון! הספינה של 2 משבצות שלמה.' },
+        { say: 'בשורה של המשבצת המסומנת צריך משבצת ספינה אחת. שני הטורים הראשונים כבר מלאים, ובטור השלישי 0. נשארה רק המסומנת. לחצו עליה.',
+          tap: function (b) { return b.querySelectorAll('.sh2-cell')[11]; }, wait: function (b) { return b.querySelectorAll('.sh2-cell')[11].classList.contains('is-ship'); },
+          why: 'נכון! כל המספרים מתאימים, וספינות לא נוגעות זו בזו.' }
+      ]
+    },
     _model: { spec: spec, makePuzzle: makePuzzle, count: count },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var ROUNDS = sp.n === 6 ? 3 : 2, round = 0, good = 0;
+      var ROUNDS = ctx.tutorial ? 1 : sp.n === 6 ? 3 : 2, round = 0, good = 0;
 
       function nextRound() {
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'מצאתם את הצי ב-' + good + ' מתוך ' + ROUNDS + ' ימים' }); return; }
         ctx.setProgress(round, ROUNDS);
-        var P = null;
+        var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own sea
         for (var t = 0; t < 10 && !P; t++) P = makePuzzle(sp, ctx);
         play(P);
       }
