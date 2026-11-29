@@ -1,4 +1,4 @@
-/* ספינות — a fleet is hidden on the sea. The numbers at the edges say how many ship squares are in each row and
+/* צוללות — a fleet is hidden on the sea. The numbers at the edges say how many ship squares are in each row and
    column; ships never touch, not even at a corner. A few squares are shown at the start. Every puzzle has exactly
    one solution. Logic. Untimed. */
 (function () {
@@ -11,7 +11,7 @@
     if (L <= 18) return { n: 6, fleet: [3, 2, 2, 1, 1, 1], extra: 1 };
     if (L <= 30) return { n: 7, fleet: [4, 3, 2, 2, 1, 1], extra: 1 };
     if (L <= 40) return { n: 7, fleet: [4, 3, 2, 2, 1, 1], extra: 0 };
-    return { n: 8, fleet: [4, 3, 3, 2, 2, 1, 1], extra: 0 };
+    return { n: 7, fleet: [4, 3, 3, 2, 1, 1], extra: 0 }; // 7 × 7 at most: the squares stay big on a phone
   }
 
   // the squares of a ship of length len at r, c (down = vertical), or null if it leaves the sea
@@ -106,32 +106,48 @@
   }
 
   var css = [
-    '.sh2-grid{display:grid;grid-template-columns:repeat(calc(var(--n) + 1),var(--cs));grid-auto-rows:var(--cs);gap:2px;direction:ltr;justify-content:center;}',
-    '.sh2-cell{border:1px solid var(--c-blue-soft);border-radius:5px;background:var(--surface);padding:0;cursor:pointer;display:grid;place-items:center;',
-    'font-size:calc(var(--cs) * .55);line-height:1;color:var(--c-blue);}',
-    '.sh2-cell.is-ship{background:var(--c-blue);border-color:var(--c-blue);border-radius:30%;}',
-    '.sh2-cell.is-water{background:var(--c-blue-soft);}',
+    /* the sea: a blue panel; the numbers in a narrow strip so the squares stay big */
+    '.sh2-sea{background:#cfe6fb;border-radius:16px;padding:6px;box-shadow:inset 0 0 0 2px #8fbfec;}',
+    '.sh2-grid{display:grid;grid-template-columns:calc(var(--cs) * .62) repeat(var(--n),var(--cs));grid-template-rows:calc(var(--cs) * .62) repeat(var(--n),var(--cs));',
+    'gap:2px;direction:ltr;justify-content:center;}',
+    '.sh2-cell{position:relative;border:0;border-radius:6px;background:#e9f4fe;padding:0;cursor:pointer;display:grid;place-items:center;',
+    'font-size:calc(var(--cs) * .55);line-height:1;color:#3d84c9;font-weight:900;}',
+    '.sh2-cell.is-water{background:#a9d1f5;}',
+    /* a submarine part: dark body with a round window; the ends of a submarine are rounded, and its first part has a tower */
+    '.sh2-cell.is-ship{background:#2c3e57;border-radius:0;color:transparent;}',
+    '.sh2-cell.is-ship::after{content:"";width:28%;height:28%;border-radius:50%;background:#ffd23a;box-shadow:0 0 0 2px #1c2a3d;}',
+    '.sh2-cell.sub-l{border-top-left-radius:50%;border-bottom-left-radius:50%;}.sh2-cell.sub-r{border-top-right-radius:50%;border-bottom-right-radius:50%;}',
+    '.sh2-cell.sub-t{border-top-left-radius:50%;border-top-right-radius:50%;}.sh2-cell.sub-b{border-bottom-left-radius:50%;border-bottom-right-radius:50%;}',
+    '.sh2-cell.sub-one{border-radius:45%;}',
+    '.sh2-cell.sub-tower::before{content:"";position:absolute;top:-14%;left:38%;width:24%;height:30%;background:#2c3e57;border-radius:3px 3px 0 0;}',
     '.sh2-cell.is-shown{box-shadow:inset 0 0 0 3px var(--ink);cursor:default;}',
+    '.sh2-cell.is-ship.is-shown{box-shadow:0 0 0 3px #ffd23a;}',
     '.sh2-cell.is-tip{box-shadow:0 0 0 3px var(--c-purple);}',
     '.sh2-cell.is-wrong{box-shadow:0 0 0 3px var(--c-red);}',
-    '.sh2-num{display:grid;place-items:center;font-weight:900;font-size:calc(var(--cs) * .5);color:var(--ink);}',
+    '.sh2-num{display:grid;place-items:center;font-weight:900;font-size:calc(var(--cs) * .46);color:#1d4f80;}',
     '.sh2-num.is-ok{color:var(--c-green);}.sh2-num.is-over{color:var(--c-red);}',
-    '.sh2-fleet{display:flex;flex-wrap:wrap;gap:.35rem .6rem;justify-content:center;max-width:26rem;direction:ltr;}',
-    '.sh2-boat{display:flex;gap:2px;}.sh2-boat span{width:.95rem;height:.95rem;border-radius:3px;background:var(--c-blue);}',
+    '.sh2-key{margin:0;font-size:.95rem;font-weight:700;text-align:center;color:var(--ink-soft);}',
+    /* the fleet to find, drawn as the same submarines */
+    '.sh2-fleet{display:flex;flex-wrap:wrap;gap:.4rem .7rem;justify-content:center;max-width:26rem;direction:ltr;}',
+    '.sh2-boat{display:flex;}.sh2-boat span{width:1.25rem;height:1.25rem;background:#2c3e57;position:relative;display:grid;place-items:center;}',
+    '.sh2-boat span::after{content:"";width:30%;height:30%;border-radius:50%;background:#ffd23a;}',
+    '.sh2-boat span:first-child{border-top-left-radius:50%;border-bottom-left-radius:50%;}',
+    '.sh2-boat span:last-child{border-top-right-radius:50%;border-bottom-right-radius:50%;}',
+    '.sh2-boat.is-found span{background:var(--c-green);}',
     '.sh2-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:26rem;}.sh2-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}'
   ].join('');
 
   BrainGames.register({
     id: 'ships',
-    name: 'ספינות',
+    name: 'צוללות',
     skill: 'fun',
     isNew: true,
-    tagline: 'מצאו את הספינות לפי המספרים בשוליים',
+    tagline: 'מצאו את הצוללות שמסתתרות בים, לפי המספרים בשוליים',
     benefit: 'הסקת מסקנות ותכנון',
     instructions: [
-      'בים מוסתרות הספינות שבתמונה למטה. המספר בשוליים אומר כמה משבצות ספינה יש באותה שורה או טור.',
-      'ספינות לא נוגעות זו בזו, גם לא בפינה. חלק מהמשבצות כבר גלויות (במסגרת שחורה).',
-      'לחיצה על משבצת: פעם אחת ספינה ■, פעם שנייה מים ≈, פעם שלישית ריקה. מספר נצבע ירוק כשהשורה מלאה נכון.',
+      'בים מסתתרות הצוללות שמצוירות מתחת ללוח (צוללת של 3 משבצות, של 2, של 1…). כל צוללת היא קו ישר, לרוחב או לאורך.',
+      'המספר ליד כל שורה ומעל כל טור אומר כמה משבצות של צוללת יש בה. צוללות לא נוגעות זו בזו, גם לא בפינה.',
+      'לחיצה על משבצת: פעם אחת צוללת, פעם שנייה ים פתוח ≈, פעם שלישית ריקה. מספר נהיה ירוק כשהשורה נכונה.',
       'יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
     ],
     css: css,
@@ -139,13 +155,13 @@
       level: 1,
       puzzle: { n: 4, fleet: [2, 1], ship: { 0: true, 1: true, 11: true }, rows: [2, 0, 1, 0], cols: [1, 1, 0, 1], shown: { 0: 1 } },
       steps: [
-        { say: 'בים מסתתרות ספינות (מתחת ללוח רואים אילו: אחת של 2 משבצות ואחת של 1). המספר ליד כל שורה וכל טור = כמה משבצות של ספינה יש בה.', show: '.sh2-grid' },
-        { say: 'חלק מספינה כבר מופיע. בשורה שלו המספר 2, וספינה היא קו ישר. אז גם המשבצת שלידו היא ספינה. לחצו עליה.',
+        { say: 'בים מסתתרות צוללות (מתחת ללוח רואים אילו: אחת של 2 משבצות ואחת של 1). המספר ליד כל שורה וכל טור = כמה משבצות של צוללת יש בה.', show: '.sh2-grid' },
+        { say: 'חלק מצוללת כבר מופיע. בשורה שלו המספר 2, וצוללת היא קו ישר. אז גם המשבצת שלידו היא צוללת. לחצו עליה.',
           tap: function (b) { return b.querySelectorAll('.sh2-cell')[1]; }, wait: function (b) { return b.querySelectorAll('.sh2-cell')[1].classList.contains('is-ship'); },
-          why: 'נכון! הספינה של 2 משבצות שלמה.' },
-        { say: 'בשורה של המשבצת המסומנת צריך משבצת ספינה אחת. שני הטורים הראשונים כבר מלאים, ובטור השלישי 0. נשארה רק המסומנת. לחצו עליה.',
+          why: 'נכון! הצוללת של 2 משבצות שלמה.' },
+        { say: 'בשורה של המשבצת המסומנת צריך משבצת צוללת אחת. שני הטורים הראשונים כבר מלאים, ובטור השלישי 0. נשארה רק המסומנת. לחצו עליה.',
           tap: function (b) { return b.querySelectorAll('.sh2-cell')[11]; }, wait: function (b) { return b.querySelectorAll('.sh2-cell')[11].classList.contains('is-ship'); },
-          why: 'נכון! כל המספרים מתאימים, וספינות לא נוגעות זו בזו.' }
+          why: 'נכון! כל המספרים מתאימים, וצוללות לא נוגעות זו בזו.' }
       ]
     },
     _model: { spec: spec, makePuzzle: makePuzzle, count: count },
@@ -170,7 +186,7 @@
         var n = P.n, N = n * n;
         var m = Array.apply(null, { length: N }).map(function (_, i) { return P.shown[i] || 0; }); // 1 ship, 2 water
         var done = false, hints = 0, past = [], tip = null;
-        var cs = 'min(calc((100vw - 3rem) / ' + (n + 1) + ' - 2px), calc((100svh - 23rem) / ' + (n + 1) + '), 3.4rem)';
+        var cs = 'min(calc((100vw - 3.4rem - ' + (n * 2) + 'px) / ' + (n + 0.62) + '), calc((100svh - 22.5rem) / ' + (n + 0.62) + '), 4rem)';
         var grid = el('div', { class: 'sh2-grid', style: { '--n': n, '--cs': cs } });
         var cells = [], rowEls = [], colEls = [];
         grid.appendChild(el('span'));
@@ -182,15 +198,17 @@
             cells[i] = b; grid.appendChild(b);
           })(r * n + c);
         }
-        var fleet = el('div', { class: 'sh2-fleet', 'aria-label': 'הספינות: ' + P.fleet.join(', ') }, P.fleet.map(function (len) {
+        var fleet = el('div', { class: 'sh2-fleet', 'aria-label': 'הצוללות: ' + P.fleet.join(', ') }, P.fleet.map(function (len) {
           return el('span', { class: 'sh2-boat' }, Array.apply(null, { length: len }).map(function () { return el('span'); }));
         }));
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
         var acts = el('div', { class: 'g-actions sh2-acts' }, [hintBtn, undoBtn, clearBtn]);
-        root.appendChild(grid); root.appendChild(fleet); root.appendChild(acts);
-        ctx.setStatus('מצאו את ' + P.fleet.length + ' הספינות');
+        root.appendChild(el('div', { class: 'sh2-sea' }, grid));
+        root.appendChild(el('p', { class: 'sh2-key' }, 'המספר = כמה משבצות צוללת · ≈ = ים'));
+        root.appendChild(fleet); root.appendChild(acts);
+        ctx.setStatus('מצאו את ' + P.fleet.length + ' הצוללות שמתחת ללוח');
         draw();
 
         function lineCount(isRow, k, v) {
@@ -202,8 +220,15 @@
           cells.forEach(function (b, i) {
             b.className = 'sh2-cell' + (m[i] === 1 ? ' is-ship' : m[i] === 2 ? ' is-water' : '') + (P.shown[i] ? ' is-shown' : '') +
               (tip && (tip.i === i || (tip.cells && tip.cells.indexOf(i) !== -1)) ? (tip.wrong ? ' is-wrong' : ' is-tip') : '');
+            if (m[i] === 1) {
+              var rr = Math.floor(i / n), cc = i % n;
+              var L = cc > 0 && m[i - 1] === 1, R = cc < n - 1 && m[i + 1] === 1, U = rr > 0 && m[i - n] === 1, D = rr < n - 1 && m[i + n] === 1;
+              if (L || R) b.className += (L ? '' : ' sub-l sub-tower') + (R ? '' : ' sub-r');
+              else if (U || D) b.className += (U ? '' : ' sub-t sub-tower') + (D ? '' : ' sub-b');
+              else b.className += ' sub-one sub-tower';
+            }
             b.textContent = m[i] === 2 ? '≈' : '';
-            b.setAttribute('aria-label', m[i] === 1 ? 'ספינה' : m[i] === 2 ? 'מים' : 'לא ידוע');
+            b.setAttribute('aria-label', m[i] === 1 ? 'צוללת' : m[i] === 2 ? 'ים פתוח' : 'לא ידוע');
             b.disabled = done || !!P.shown[i];
           });
           for (var k = 0; k < n; k++) {
@@ -228,7 +253,7 @@
           done = true; draw();
           var ok = hints <= 2;
           if (ok) good++;
-          ctx.setStatus('מצאתם את כל הספינות!');
+          ctx.setStatus('מצאתם את כל הצוללות!');
           ctx.feedback(ok, ok ? undefined : 'מצאתם, בעזרת רמזים').then(function () { return ctx.wait(700); }).then(nextRound);
         }
         /* a hint: a wrong mark first; else a rule that decides some squares, and where; it never marks them */
@@ -236,7 +261,7 @@
           if (done) return;
           hints++;
           for (var i = 0; i < N; i++) if (m[i] && (m[i] === 1) !== !!P.ship[i]) {
-            tip = { i: i, wrong: true }; ctx.setStatus(m[i] === 1 ? 'רמז: במשבצת המסומנת באדום אין ספינה' : 'רמז: דווקא במשבצת המסומנת באדום יש ספינה'); draw(); return;
+            tip = { i: i, wrong: true }; ctx.setStatus(m[i] === 1 ? 'רמז: במשבצת המסומנת באדום אין צוללת' : 'רמז: דווקא במשבצת המסומנת באדום יש צוללת'); draw(); return;
           }
           // around a ship square: the corners are always water
           for (i = 0; i < N; i++) {
@@ -246,7 +271,7 @@
               var rr = r + d[0], cc = c + d[1];
               if (rr >= 0 && rr < n && cc >= 0 && cc < n && !m[rr * n + cc]) corners.push(rr * n + cc);
             });
-            if (corners.length) { tip = { cells: corners }; ctx.setStatus('רמז: ספינות לא נוגעות בפינות, אז בפינות של משבצת ספינה תמיד יש מים. מה בסימון הסגול?'); draw(); return; }
+            if (corners.length) { tip = { cells: corners }; ctx.setStatus('רמז: צוללות לא נוגעות בפינות, אז בפינות של משבצת צוללת תמיד יש מים. מה בסימון הסגול?'); draw(); return; }
           }
           // a line that is already full (the rest is water) or that needs all its open squares
           for (var k = 0; k < 2 * n; k++) {
@@ -255,10 +280,10 @@
             var ships = line.filter(function (x) { return m[x] === 1; }).length, open = line.filter(function (x) { return !m[x]; });
             if (!open.length) continue;
             var name = isRow ? 'בשורה' : 'בטור';
-            if (ships === need) { tip = { cells: open }; ctx.setStatus('רמז: ' + name + ' המסומנת כבר יש ' + need + ' משבצות ספינה, כמו המספר. מה יש בשאר?'); draw(); return; }
-            if (ships + open.length === need) { tip = { cells: open }; ctx.setStatus('רמז: ' + name + ' המסומנת חסרות ' + (need - ships) + ' משבצות ספינה, ובדיוק כך נשארו פתוחות. מה יש בהן?'); draw(); return; }
+            if (ships === need) { tip = { cells: open }; ctx.setStatus('רמז: ' + name + ' המסומנת כבר יש ' + need + ' משבצות צוללת, כמו המספר. מה יש בשאר?'); draw(); return; }
+            if (ships + open.length === need) { tip = { cells: open }; ctx.setStatus('רמז: ' + name + ' המסומנת חסרות ' + (need - ships) + ' משבצות צוללת, ובדיוק כך נשארו פתוחות. מה יש בהן?'); draw(); return; }
           }
-          ctx.setStatus('רמז: התחילו מהספינה הגדולה ביותר: איפה יש מספיק מקום בשורה או בטור בשבילה?');
+          ctx.setStatus('רמז: התחילו מהצוללת הגדולה ביותר: איפה יש מספיק מקום בשורה או בטור בשבילה?');
         }
       }
 
