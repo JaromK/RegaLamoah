@@ -138,8 +138,8 @@
     /* the story: what happened, the big clue, the goal */
     '.my-story{width:100%;max-width:32rem;background:var(--c-yellow-soft);border-radius:14px;padding:.35rem .6rem;display:flex;gap:.5rem;align-items:center;}',
     '.my-story .e{font-size:2rem;line-height:1;flex:none;}',
-    '.my-story p{margin:0;font-weight:800;font-size:.98rem;line-height:1.25;}',
-    '.my-story .big{display:block;margin-top:.15rem;color:var(--c-red);}',
+    '.my-story p{margin:0;font-weight:800;font-size:.95rem;line-height:1.22;}',
+    '.my-story .big{display:block;color:var(--c-red);}',
     /* suspects: a card each, with the places (and things) to fill in */
     /* one row per suspect: who, where, (what) */
     '.my-cards{display:flex;flex-direction:column;gap:.22rem;width:100%;max-width:32rem;}',
@@ -149,18 +149,18 @@
     '.my-who{display:flex;align-items:center;gap:.3rem;font-weight:900;font-size:1rem;min-width:0;}',
     '.my-who .e{font-size:1.5rem;line-height:1;}',
     '.my-slot{display:flex;align-items:center;justify-content:center;gap:.25rem;min-height:2.55rem;border-radius:10px;border:2px dashed var(--ink-soft);background:var(--surface);',
-    'color:var(--ink);font:inherit;font-weight:800;font-size:.95rem;padding:.05rem .3rem;cursor:pointer;white-space:nowrap;overflow:hidden;min-width:0;min-height:2.2rem;}',
+    'color:var(--ink);font:inherit;font-weight:800;font-size:.95rem;padding:.05rem .3rem;cursor:pointer;white-space:nowrap;overflow:hidden;min-width:0;min-height:2.05rem;}',
     '.my-slot.is-set{border-style:solid;border-color:var(--c-blue);background:var(--c-blue-soft);}',
     '.my-slot .e{font-size:1.25rem;}',
     '.my-slot:disabled{cursor:default;}',
     '.my-clues{list-style:none;margin:0;padding:0;width:100%;max-width:32rem;display:flex;flex-direction:column;gap:.15rem;}',
     '.my-clue{display:flex;gap:.4rem;align-items:center;width:100%;text-align:start;padding:.05rem .45rem;border-radius:8px;border:0;background:var(--surface-2);',
-    'color:var(--ink);font:inherit;font-size:.95rem;font-weight:700;line-height:1.28;cursor:pointer;}',
+    'color:var(--ink);font:inherit;font-size:.92rem;font-weight:700;line-height:1.25;cursor:pointer;}',
     '.my-clue .ck{flex:none;width:1.25rem;height:1.25rem;border:2px solid var(--ink-soft);border-radius:4px;display:grid;place-items:center;font-size:.85rem;}',
     '.my-clue.is-done{opacity:.55;}.my-clue.is-done .ck{background:var(--good);border-color:var(--good);color:#fff;}',
     '.my-clue.is-tip{background:var(--c-purple-soft);box-shadow:inset 0 0 0 3px var(--c-purple);opacity:1;}',
     '.my-clue.is-broken{background:var(--c-red-soft);box-shadow:inset 0 0 0 3px var(--c-red);opacity:1;}',
-    '.my-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:32rem;}.my-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
+    '.my-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:32rem;}.my-acts .btn{flex:1 1 auto;min-width:0;padding:.3rem .4rem;min-height:2.7rem;font-size:.95rem;white-space:nowrap;}',
     /* the chooser at the bottom of the screen */
     '.my-sheet{position:fixed;inset-inline:0;bottom:0;z-index:15;background:var(--surface);border-top:3px solid var(--c-blue);box-shadow:var(--shadow);',
     'padding:.8rem .8rem 1rem;display:flex;flex-direction:column;gap:.6rem;align-items:center;}',
@@ -235,7 +235,7 @@
         var marks = {}, done = false, hints = 0, checks = 0, past = [], tipS = -1, tipClue = -1, bad = {}, broken = -1, sheet = null;
 
         var story = el('div', { class: 'my-story' }, [
-          el('p', null, [cs.e + ' ' + (cs.what || ''), el('span', { class: 'big' }, '🔍 הרמז הגדול: ' + bigClue + '.')])]);
+          el('p', null, [el('span', { class: 'big' }, '🔍 הרמז הגדול: ' + bigClue + '.')])]);
         var cardsEl = el('div', { class: 'my-cards', style: { '--k': C.items ? 2 : 1 } });
         var clueEls = C.clues.map(function (c, i) {
           return el('li', null, el('button', { class: 'my-clue', type: 'button', onclick: function () { marks[i] = !marks[i]; ctx.sound('tap'); draw(); } },
@@ -250,7 +250,8 @@
         root.classList.add('g-split');
         root.appendChild(el('div', { class: 'my-main' }, [story, cardsEl]));
         root.appendChild(el('div', { class: 'g-side my-side' }, [clueList, acts]));
-        ctx.setStatus('גלו מי זה! לחצו על "איפה?" ליד כל חשוד');
+        // what happened is the line above the board; the yellow box keeps the big clue
+        ctx.setStatus(cs.e + ' ' + (cs.what || ''));
         draw();
 
         function draw() {

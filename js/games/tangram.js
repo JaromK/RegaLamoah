@@ -262,7 +262,8 @@
     '.tg-tbtn{width:3.1rem;height:3.1rem;padding:.25rem;border-radius:var(--radius-sm);border:2px solid var(--line);background:var(--surface-2);cursor:pointer;touch-action:none;}',
     '.tg-tbtn svg{width:100%;height:100%;display:block;}',
     '.tg-tbtn.is-sel{border-color:var(--sun);box-shadow:0 0 0 3px var(--sun);}',
-    '.tg-actions .btn{min-width:0;padding-inline:.8rem;}'
+    '.tg-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;width:100%;max-width:24rem;margin:0;}',
+    '.tg-actions .btn{min-width:0;padding:.3rem .4rem;min-height:2.7rem;font-size:.98rem;white-space:nowrap;}'
   ].join('');
 
   BrainGames.register({
@@ -339,11 +340,12 @@
         var flipBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: flipSel }, 'הפכו ⇆');
         var backBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: backSel }, 'החזירו');
         var hintBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: hint }, 'רמז');
-        var againBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: startOver }, 'התחלה מחדש');
+        var againBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: startOver }, 'מההתחלה');
         // board, tray and rotate/flip stay on screen while playing; undo, hint and solution sit below
         // (scroll down for them), so the board can stay big on a phone
-        var actions = el('div', { class: 'g-actions tg-actions' }, [rotBtn, flipBtn]);
-        var extra = el('div', { class: 'g-actions tg-actions tg-extra' }, [backBtn, againBtn, hintBtn]);
+        // two rows of three small buttons, so everything stays on one screen
+        var actions = el('div', { class: 'g-actions tg-actions' }, [rotBtn, flipBtn, backBtn]);
+        var extra = el('div', { class: 'g-actions tg-actions tg-extra' }, [hintBtn, againBtn]);
         root.appendChild(svg);
         root.appendChild(tray);
         root.appendChild(actions);
@@ -608,7 +610,7 @@
       }
 
       /* Once per round (and when the screen size really changes): shrink the board so the board, the tray
-         and the rotate/flip row fit one screen; the other buttons may sit below the fold. The height is the
+         and both rows of buttons fit one screen. The height is the
          small viewport (svh, address bar showing), so the board does not jump when the phone's bar hides. */
       var lastW = 0, lastH = 0;
       function screenH() {
@@ -621,7 +623,7 @@
       }
       function fitBoard() {
         var svg = root.querySelector('.tg-board');
-        var keep = root.querySelector('.tg-actions');
+        var keep = root.querySelector('.tg-extra') || root.querySelector('.tg-actions');
         if (!svg || !keep) return;
         lastW = window.innerWidth; lastH = screenH();
         svg.style.width = '';

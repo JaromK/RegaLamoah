@@ -123,6 +123,7 @@
 
   var css = [
     '.mz-wrap{width:min(100%,max(calc(100svh - 19rem), 82vw),30rem);aspect-ratio:1;position:relative;}',
+
     '.mz-svg{width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer;}',
     '.mz-bg{fill:var(--surface);}',
     '.mz-seen{fill:var(--c-blue-soft);}',
@@ -130,6 +131,9 @@
     '.mz-fog{fill:var(--surface-2);}',
     '.mz-help{stroke:var(--c-yellow);stroke-width:5px;stroke-dasharray:2 8;stroke-linecap:round;fill:none;}',
     '.mz-tok{fill:var(--c-blue);stroke:var(--surface);stroke-width:2px;}',
+    /* the dark maze explained on the board itself (over the dark part), until the first step */
+    '.mz-fognote{position:absolute;left:8%;right:8%;bottom:12%;margin:0;font-weight:800;font-size:1.02rem;text-align:center;line-height:1.35;',
+    'background:var(--c-yellow-soft);border:2px solid var(--c-yellow);border-radius:12px;padding:.4rem .6rem;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.15);}',
     '.mz-pad{display:grid;grid-template-columns:repeat(3,4.2rem);grid-template-rows:repeat(2,3.6rem);gap:.4rem;direction:ltr;justify-content:center;}',
     '.mz-arrow{border-radius:var(--radius);border:3px solid var(--c-blue);background:var(--c-blue-soft);color:var(--ink);font-size:2rem;font-weight:900;cursor:pointer;line-height:1;padding:0;}',
     '.mz-arrow:disabled{opacity:.35;cursor:default;}',
@@ -201,6 +205,11 @@
         var pad = el('div', { class: 'mz-pad' }, [helpBtn, arrow(N, '↑', 'למעלה'), bag, arrow(W, '←', 'שמאלה'), arrow(S, '↓', 'למטה'), arrow(E, '→', 'ימינה')]);
         root.classList.add('g-split');
         root.appendChild(wrap);
+        // the dark maze is explained where it is seen, so an almost empty board is not a puzzle in itself
+        var fogNote = sp.fog ? el('p', { class: 'mz-fognote' }, sp.remember
+          ? '🔦 המבוך חשוך: רואים רק את מה שליד העיגול. מה שכבר ראיתם נשאר מואר'
+          : '🔦 המבוך חשוך: רואים רק את מה שליד העיגול. זכרו את הדרך') : null;
+        if (fogNote) wrap.appendChild(fogNote);
         root.appendChild(el('div', { class: 'g-side' }, [pad, el('p', { class: 'g-hint mz-keys' }, 'אפשר גם עם החצים במקלדת')]));
         status();
         draw();
@@ -263,6 +272,7 @@
           return P.items.some(function (it, i) { return !got[i] && it.r === r && it.c === c; });
         }
         function walk(list) {
+          if (fogNote && fogNote.parentNode && list && list.length) fogNote.remove(); // the explanation goes at the first step
           if (!list.length) return;
           ctx.sound('tap');
           helpPath = null;

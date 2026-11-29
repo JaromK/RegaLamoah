@@ -276,6 +276,8 @@
     '.ap-cell.ap-full{background:var(--c-blue-soft);border-color:var(--c-blue);}',
     '.ap-cell.ap-busy{cursor:default;font-size:.95rem;font-weight:800;color:var(--ink-soft);',
     'background:repeating-linear-gradient(45deg,var(--surface-2),var(--surface-2) 5px,var(--line) 5px,var(--line) 7px);}',
+    '.ap-key{font-size:.85rem;font-weight:800;color:var(--ink-soft);align-self:end;text-align:center;white-space:nowrap;}',
+    '.ap-cell.ap-busy.ap-x{font-size:1.15rem;}',
     '.ap-cell.is-bad{border-color:var(--c-red);box-shadow:inset 0 0 0 2px var(--c-red);}',
     '.ap-check{min-height:3.3rem;font-size:1.2rem;padding-inline:2rem;}',
     '.ap-cell.is-good{border-color:var(--good);background:var(--good-soft);}'
@@ -335,14 +337,16 @@
         w.appendChild(el('div', { class: 'ap-list' }, cards));
         var cells = {};
         var grid = el('div', { class: 'ap-grid', style: { gridTemplateColumns: '4.2rem repeat(' + P.days + ',minmax(0,1fr))' } });
-        grid.appendChild(el('span'));
+        // narrow day squares cannot hold the word: a busy one shows ✕, and the corner says what ✕ means
+        var narrow = P.days > 4, anyBusy = Object.keys(P.busy).length > 0;
+        grid.appendChild(narrow && anyBusy ? el('span', { class: 'ap-key' }, '✕ = תפוס') : el('span'));
         for (var d = 0; d < P.days; d++) grid.appendChild(el('span', { class: 'ap-h' }, DAY_SHORT[d]));
         P.times.forEach(function (t) {
           grid.appendChild(el('span', { class: 'ap-t' }, TIMES[t]));
           for (var d2 = 0; d2 < P.days; d2++) (function (d, t) {
             var k = d + ',' + t, busy = P.busy[k];
-            cells[k] = el('button', { class: 'ap-cell' + (busy ? ' ap-busy' : ''), type: 'button', 'aria-label': 'יום ' + DAYS[d] + ', ' + TIMES[t] + (busy ? ', תפוס' : ''),
-              onclick: function () { tapCell(d, t); } }, busy ? 'תפוס' : '');
+            cells[k] = el('button', { class: 'ap-cell' + (busy ? ' ap-busy' + (narrow ? ' ap-x' : '') : ''), type: 'button', 'aria-label': 'יום ' + DAYS[d] + ', ' + TIMES[t] + (busy ? ', תפוס' : ''),
+              onclick: function () { tapCell(d, t); } }, busy ? (narrow ? '✕' : 'תפוס') : '');
             grid.appendChild(cells[k]);
           })(d2, t);
         });

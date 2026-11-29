@@ -79,7 +79,7 @@
     '.gm-table{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;width:100%;max-width:30rem;direction:rtl;}',
     '.gm-t{display:flex;flex-direction:column;align-items:center;background:var(--surface-2);border-radius:6px;padding:.1rem 0;line-height:1.05;}',
     '.gm-t b{font-family:var(--font-display);font-size:1.25rem;}',
-    '.gm-t span{font-size:.85rem;font-weight:700;color:var(--ink-soft);}',
+    '.gm-t span{font-size:.85rem;font-weight:800;color:var(--ink);letter-spacing:-.02em;}',
     '.gm-show{font-family:var(--font-display);font-weight:900;font-size:clamp(2.4rem,11vw,3.4rem);line-height:1.1;text-align:center;}',
     '.gm-ask{margin:0;font-size:1.25rem;font-weight:800;text-align:center;}',
     '.gm-opts{width:100%;max-width:26rem;}',

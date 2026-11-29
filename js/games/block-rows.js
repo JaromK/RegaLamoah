@@ -99,7 +99,7 @@
     '.br-mini span{width:1.2rem;height:1.2rem;border-radius:4px;display:grid;place-items:center;font-size:.85rem;color:#fff;line-height:1;}',
     '.br-mini span.e{background:transparent;}',
     '.br-mini span.br-yellow,.br-goal .sw.br-yellow{color:var(--c-on-yellow);}',
-    '.br-acts{flex-wrap:nowrap;gap:.6rem;align-items:center;width:100%;max-width:30rem;justify-content:space-between;}.br-acts .btn{white-space:nowrap;padding-inline:.8rem;}',
+    '.br-acts{flex-wrap:nowrap;gap:.6rem;align-items:center;width:100%;max-width:30rem;justify-content:space-between;}.br-acts .btn{white-space:nowrap;padding:.3rem .8rem;min-height:2.7rem;}',
     '.br-drag{position:fixed;z-index:60;pointer-events:none;opacity:.85;}',
     /* a computer screen: the board on one side, the goals and blocks on the other, so the board can be big */
     '@media (min-width:900px){',

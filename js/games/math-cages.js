@@ -233,7 +233,7 @@
     '.mc-tip{margin:0;max-width:30rem;font-size:1.05rem;font-weight:700;line-height:1.35;text-align:center;background:var(--c-purple-soft);',
     'border:2px solid var(--c-purple);border-radius:var(--radius-sm);padding:.4rem .7rem;}',
     '.mc-cell.is-clash{color:var(--bad);}',
-    '.mc-lab{position:absolute;top:2px;right:4px;font-family:var(--font-body);font-size:clamp(.75rem,3.2vw,.95rem);font-weight:800;',
+    '.mc-lab{position:absolute;top:2px;right:4px;font-family:var(--font-body);font-size:clamp(.9rem,4vw,1.1rem);font-weight:900;',
     'color:var(--logic);line-height:1;direction:ltr;}',
     '.mc-done .mc-cell{background:var(--good-soft);}',
     '.mc-pad{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:.45rem;width:100%;max-width:24rem;}',

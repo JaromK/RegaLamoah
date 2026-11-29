@@ -234,7 +234,7 @@
 
   var css = [
     '.pf-steps{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;direction:rtl;width:100%;max-width:26rem;}',
-    '.pf-step{width:min(5.4rem,22vw);display:flex;flex-direction:column;align-items:center;gap:.1rem;}',
+    '.pf-step{width:min(5.4rem,calc((100vw - 5rem) / 4));display:flex;flex-direction:column;align-items:center;gap:.1rem;}',
     '.pf-step span{font-size:.95rem;font-weight:700;color:var(--ink-soft);direction:rtl;}',
     '.pf-svg{width:100%;height:auto;display:block;}',
     '.pf-ghost{fill:none;stroke:var(--line);stroke-width:.06;stroke-dasharray:.2 .15;}',

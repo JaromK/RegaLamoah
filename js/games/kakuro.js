@@ -186,7 +186,7 @@
     '.kk-black{aspect-ratio:1;min-width:0;background:var(--ink-soft);position:relative;}',
     /* a clue cell: each sum with an arrow to where it counts — "10◂" for the row to its left, "9▾" for the column below */
     '.kk-clue{background:var(--ink);color:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;}',
-    '.kk-n{display:flex;align-items:center;gap:.05em;font-weight:900;font-size:calc(100cqw / var(--c) * .4);line-height:1;direction:ltr;white-space:nowrap;}',
+    '.kk-n{display:flex;align-items:center;gap:.05em;font-weight:900;font-size:calc(100cqw / var(--c) * .44);line-height:1;direction:ltr;white-space:nowrap;}',
     '.kk-n i{font-style:normal;font-size:.9em;color:var(--sun);}',
     '.kk-done .kk-cell{background:var(--good-soft);}',
     /* small numbers (notes): up to 9 little digits in a 3 × 3 pattern, 1 at the top right */
