@@ -122,6 +122,7 @@
       'ברמות הגבוהות שואלים גם "האם אלה היו צמד?", ויש הפסקה קצרה של חשבון לפני השאלות.'
     ],
     css: css,
+    tutorial: BrainGames.memoryTutorial('זוכרים זוגות של מילים, ואחר כך משלימים לכל מילה את בת הזוג שלה.', 'קראו את הזוגות. כשזכרתם, לחצו "זכרתי, הלאה".', 'איזו מילה הייתה בזוג? המסומנת: לחצו עליה.', 'נכון! טיפ: מדמיינים את שתי המילים יחד בתמונה אחת.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var spec = LEVELS[clampLevel(ctx.level) - 1];
@@ -285,7 +286,7 @@
           var buttons = [];
           buildChoices(q.cue, q.answer, shownWords).forEach(function (w) {
             buttons.push(el('button', {
-              class: 'g-choice', type: 'button',
+              class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && w === q.answer ? 'answer' : null,
               onclick: function () { choose(w, this); }
             }, w));
           });

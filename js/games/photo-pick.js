@@ -137,6 +137,9 @@
     css: css,
     _levels: LEVELS,
     _makeRound: makeRound,
+    tutorial: BrainGames.answerTutorial('מוצאים את התמונה שמתאימה למילה שלמעלה.',
+      'איזו תמונה מתאימה? המסומנת: לחצו עליה.',
+      'נכון! זו התמונה של המילה.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -175,7 +178,7 @@
         var side = Math.max(110, Math.floor(best.size));
         var grid = el('div', { class: 'pp-grid', style: { gridTemplateColumns: 'repeat(' + best.cols + ', ' + side + 'px)', width: 'auto', justifyContent: 'center' } });
         var btns = r.photos.map(function (o) {
-          var b = el('button', { class: 'pp-photo', type: 'button', 'aria-label': 'תמונה', onclick: function () { tap(o, b); } },
+          var b = el('button', { class: 'pp-photo', type: 'button', 'aria-label': 'תמונה', 'data-tut': ctx.tutorial && r.targets[0] === o ? 'answer' : null, onclick: function () { tap(o, b); } },
             el('img', { src: o.src, alt: '', draggable: 'false' }));
           if (spec.zoom) {
             b.style.setProperty('--pp-z', String(spec.zoom));

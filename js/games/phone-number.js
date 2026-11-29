@@ -129,6 +129,15 @@
     ],
     css: css,
     _model: { spec: spec, makeTask: makeTask, makeSession: makeSession, marks: marks, chunks: chunks, WORDS: WORDS },
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'זוכרים מספר טלפון, ואחר כך מקלידים אותו.' },
+      { say: 'קראו את המספר. כשזכרתם, לחצו "זכרתי, הלאה".', tap: function (b) { return [].filter.call(b.querySelectorAll('button'), function (x) { return !x.disabled && /זכרתי/.test(x.textContent); })[0]; },
+        wait: function (b) { return !!b.querySelector('.pn-pad'); } },
+      { say: 'הקלידו את המספר שזכרתם (טעיתם? יש מחיקה).', tap: '.pn-pad',
+        wait: function (b) { return [].some.call(b.querySelectorAll('button'), function (x) { return !x.disabled && x.textContent.trim() === 'בדיקה'; }); } },
+      { say: 'עכשיו לחצו "בדיקה".', tap: function (b) { return [].filter.call(b.querySelectorAll('button'), function (x) { return !x.disabled && x.textContent.trim() === 'בדיקה'; })[0]; },
+        why: 'יפה! טיפ: זוכרים את המספר בקבוצות קטנות, למשל 052-123-4567.' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));

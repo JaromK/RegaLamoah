@@ -99,6 +99,13 @@
     ],
     css: css,
     _model: { LEVELS: LEVELS, expectedFor: expectedFor, ORDERS: ORDERS },
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'עיגולים נדלקים אחד אחרי השני. מסתכלים, ואחר כך לוחצים עליהם באותו סדר.' },
+      { say: 'הסתכלו על הסדר. עכשיו לחצו על העיגולים לפי הסדר (המסומן הוא הבא).',
+        tap: function (b) { var k = b.__slNext ? b.__slNext() : -1; return k >= 0 ? b.querySelectorAll('.sl-pad')[k] : null; },
+        wait: function (b) { return !!b.querySelector('.sl-dot.is-done') && (!b.__slNext || b.__slNext() === -1); },
+        why: 'נכון! טיפ: אומרים לעצמכם את הסדר בשקט, למשל "אדום, כחול".' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -120,6 +127,7 @@
       var seq = [];
       var pos = 0;
       var accepting = false;
+      root.__slNext = function () { return accepting && pos < expected.length ? expected[pos] : -1; }; // for "לימוד הכללים"
       var replayUsed = false;
 
       var padEls = pads.map(function (p, i) {

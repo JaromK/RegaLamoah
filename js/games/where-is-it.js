@@ -166,6 +166,7 @@
     ],
     css: css,
     _model: { spec: spec, makeRound: makeRound, roundsFor: roundsFor, ROOMS: ROOMS },
+    tutorial: BrainGames.memoryTutorial('זוכרים איפה נמצא כל חפץ בבית, ואחר כך עונים איפה הוא.', 'הסתכלו איפה כל חפץ. כשזכרתם, לחצו "זכרתי, הלאה".', 'איפה הוא? התשובה המסומנת: לחצו עליה.', 'נכון! טיפ: מחברים כל חפץ לחדר בסיפור קטן.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -263,6 +264,7 @@
               var o = R.items[i].obj;
               var b = el('button', { class: 'g-choice', type: 'button', onclick: function () { pick(i === q.answer, b); } }, [em(o.em), el('span', null, o.name)]);
               b._ok = i === q.answer;
+              if (ctx.tutorial && b._ok) b.setAttribute('data-tut', 'answer');
               box.appendChild(b);
             });
             w.appendChild(box);
@@ -277,6 +279,7 @@
             if (!R.spots) {
               var b = el('button', { class: 'wi-room wi-btn', type: 'button', style: tint(r), onclick: function () { pick(ri === q.answer.room, b); } }, roomHead(r));
               b._ok = ri === q.answer.room;
+              if (ctx.tutorial && b._ok) b.setAttribute('data-tut', 'answer');
               btns.push(b);
               return b;
             }
@@ -284,6 +287,7 @@
               var b = el('button', { class: 'wi-spot', type: 'button', 'aria-label': r.name + ', ' + s.name,
                 onclick: function () { pick(ri === q.answer.room && si === q.answer.spot, b); } }, [em(s.em), el('span', { class: 'wi-spot-n' }, s.name)]);
               b._ok = ri === q.answer.room && si === q.answer.spot;
+              if (ctx.tutorial && b._ok) b.setAttribute('data-tut', 'answer');
               btns.push(b);
               return b;
             }))]);

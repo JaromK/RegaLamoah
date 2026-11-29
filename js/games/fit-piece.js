@@ -240,6 +240,9 @@
     ],
     css: css,
     _model: { LEVELS: LEVELS, makeRound: makeRound, fitsHole: fitsHole, normalize: normalize },
+    tutorial: BrainGames.answerTutorial('בצורה למעלה חסר חלק (המשבצות המקווקוות). מוצאים איזה חלק ממלא אותו בדיוק.',
+      'איזה חלק מתאים? המסומן: לחצו עליו.',
+      'נכון! החלק הזה ממלא בדיוק את המקום החסר.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -286,7 +289,7 @@
           var mark = el('span', { class: 'fp-mark', 'aria-hidden': 'true' }, '');
           marks.push(mark);
           return el('button', {
-            class: 'g-choice fp-opt', type: 'button',
+            class: 'g-choice fp-opt', type: 'button', 'data-tut': ctx.tutorial && idx === R.answer ? 'answer' : null,
             'aria-label': 'חלק ' + (idx + 1) + ' (' + s.length + ' משבצות)',
             onclick: function () { onPick(idx); }
           }, [el('div', { class: 'fp-mini', style: { '--n': box } }, mini), mark]);

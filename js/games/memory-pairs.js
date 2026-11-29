@@ -227,6 +227,11 @@
       'ברמות הגבוהות, אחרי כמה טעויות שני קלפים הפוכים מחליפים מקום. הם יסומנו בסגול ⇄, אז עדכנו את הזיכרון.'
     ],
     css: css,
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'כל הקלפים הפוכים. הופכים שני קלפים: אם הם זהים, מצאתם זוג. אם לא, הם חוזרים, וזוכרים מה היה איפה.' },
+      { say: 'הפכו את הקלף המסומן.', tap: '[data-tut="answer"]', multi: true, wait: function (b) { return b.querySelectorAll('[data-tut="answer"]').length <= 1; } },
+      { say: 'עכשיו הפכו את הקלף שזהה לו (מסומן).', tap: '[data-tut="answer"]', multi: true, why: 'נכון! זוג. מנסים לזכור איפה ראיתם כל תמונה.' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var spec = LEVELS[clampLevel(ctx.level) - 1];
@@ -270,6 +275,9 @@
 
       root.appendChild(grid);
       root.appendChild(hint);
+      if (ctx.tutorial) { // the guided round: one pair is marked
+        cards.filter(function (c) { return c.pic === cards[0].pic; }).forEach(function (c) { c.btn.setAttribute('data-tut', 'answer'); });
+      }
 
       ctx.setStatus(wordMode
         ? 'שימו לב: הפעם כל זוג הוא תמונה והשם שלה. מצאו את שניהם'

@@ -110,6 +110,7 @@
       'ברמות הגבוהות ביותר יש ברשימה גם מוצרים מחוקים: אותם יש כבר בבית, ולא קונים אותם. בסוף הרשימה מופיעה בלי תמונות.'
     ],
     css: css,
+    tutorial: BrainGames.memoryTutorial('זוכרים את רשימת הקניות, ואחר כך בוחרים מהמדף את מה שהיה בה.', 'קראו את הרשימה. כשזכרתם, לחצו "זכרתי, הלאה".', 'הכניסו לסל את מה שהיה ברשימה: לחצו על המסומנים.', 'יפה! כל מה שברשימה בסל.', { multi: true, after: [{ say: 'עכשיו לחצו "בדיקה".', tap: '[data-tut="check"]', why: 'נכון! ככה קונים בלי לשכוח.' }] }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = clampLevel(ctx.level);
@@ -221,7 +222,7 @@
 
           var buttons = data.shelf.map(function (it, i) {
             var b = el('button', {
-              class: 'sl2-item', type: 'button', 'aria-pressed': 'false',
+              class: 'sl2-item', type: 'button', 'aria-pressed': 'false', 'data-tut': ctx.tutorial && data.inList[it.id] ? 'answer' : null,
               onclick: function () { putIn(i); }
             }, [el('span', { class: 'sl2-em', 'aria-hidden': 'true' }, it.emoji), el('span', { class: 'sl2-word' }, it.word),
               el('span', { class: 'sl2-count', 'aria-hidden': 'true' })]);
@@ -234,7 +235,7 @@
           var bag = el('div', { class: 'sl2-bag', 'aria-live': 'polite' }, [
             el('span', { class: 'sl2-bag-icon', 'aria-hidden': 'true' }, '🛍️'), bagTitle, bagItems
           ]);
-          var checkBtn = el('button', { class: 'btn btn-primary', type: 'button', disabled: true, onclick: check }, 'בדיקה');
+          var checkBtn = el('button', { class: 'btn btn-primary', type: 'button', disabled: true, 'data-tut': ctx.tutorial ? 'check' : null, onclick: check }, 'בדיקה');
           var actions = el('div', { class: 'g-actions' }, checkBtn);
           var chips = {}; // shelf index → chip in the bag
           var bagOrder = [];

@@ -98,6 +98,7 @@
       'ברמות הגבוהות המשבצות בכמה צבעים. רק אחרי שהן נכבות תדעו איזה צבע לחפש, אז זכרו גם את הצבע.'
     ],
     css: css,
+    tutorial: BrainGames.memoryTutorial('כמה משבצות נדלקות. זוכרים איפה, ואחר כך לוחצים עליהן.', 'הסתכלו אילו משבצות דלוקות. כשזכרתם, לחצו "זכרתי, הלאה".', 'לחצו על המשבצות שהיו דלוקות (המסומנות).', 'נכון! טיפ: זוכרים את הצורה שהן יוצרות.', { multi: true }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -142,7 +143,7 @@
         var tiles = all.map(function (i) {
           var r = Math.floor(i / cols) + 1, c = (i % cols) + 1;
           return el('button', {
-            class: 'g-tile', type: 'button', disabled: true,
+            class: 'g-tile', type: 'button', disabled: true, 'data-tut': ctx.tutorial && targets[i] ? 'answer' : null,
             'aria-label': 'שורה ' + r + ', טור ' + c,
             onclick: function () { onTap(i); }
           });

@@ -112,6 +112,7 @@
       'ברמות הגבוהות דג מסתובב לפעמים פתאום, והמים נעשים עכורים לרגע. המשיכו לעקוב בעיניים.'
     ],
     css: css,
+    tutorial: BrainGames.memoryTutorial('כמה דגים מסומנים, ואז כולם שוחים. עוקבים בעיניים אחרי המסומנים, ובסוף לוחצים עליהם.', 'הסתכלו אילו דגים מסומנים, ולחצו "מוכנים". אחר כך עקבו אחריהם בעיניים.', 'לחצו על הדגים שעקבתם אחריהם (המסומנים).', 'נכון! עוקבים בעיניים בלי למצמץ.', { multi: true }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -170,7 +171,7 @@
         var fish = placeFish(N, W, H, r).map(function (p, i) {
           var a = Math.random() * Math.PI * 2;
           var btn = el('button', {
-            class: 'ff-fish', type: 'button', disabled: true, 'aria-label': 'דג',
+            class: 'ff-fish', type: 'button', disabled: true, 'aria-label': 'דג', 'data-tut': ctx.tutorial && targets[i] ? 'answer' : null,
             style: { width: size + 'px', height: size + 'px' },
             onclick: function () { onTap(i); }
           }, el('span', { class: 'ff-body', 'aria-hidden': 'true', style: { fontSize: Math.round(size * 0.62) + 'px' } }, '🐟'));

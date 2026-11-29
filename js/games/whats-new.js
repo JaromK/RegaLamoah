@@ -86,6 +86,7 @@
       'ברמות הגבוהות מאוד פריט מתחלף בפריט דומה (🍎 נהיה 🍓), או שמתווספים שני פריטים חדשים.'
     ],
     css: CSS,
+    tutorial: BrainGames.memoryTutorial('זוכרים את הפריטים. אחר כך הם מתערבבים, ומשהו משתנה: מוצאים מה.', 'הסתכלו על הפריטים. כשזכרתם, לחצו "זכרתי, הלאה".', 'מה השתנה? המסומן: לחצו עליו.', 'נכון! זה הפריט שלא היה קודם.', { multi: true }),
     start: function (root, ctx) {
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level) || 1)));
       var count = COUNTS[Math.min(30, level) - 1] - (level >= 36 && level <= 40 ? 1 : 0); // 'two' rounds add 2 items
@@ -251,7 +252,7 @@
         all.forEach(function (e) {
           var t = ctx.el('button', {
             class: 'g-tile wn-tile',
-            type: 'button',
+            type: 'button', 'data-tut': ctx.tutorial && answers.indexOf(e) !== -1 ? 'answer' : null,
             onclick: function () { answer(e, t); }
           }, e);
           tiles.push({ emoji: e, btn: t });
@@ -309,7 +310,7 @@
         cands.forEach(function (e) {
           var t = ctx.el('button', {
             class: 'g-tile wn-tile',
-            type: 'button',
+            type: 'button', 'data-tut': ctx.tutorial && e === gone ? 'answer' : null,
             onclick: function () { answer(e, t); }
           }, e);
           tiles.push({ emoji: e, btn: t });

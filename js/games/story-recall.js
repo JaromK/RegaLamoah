@@ -392,6 +392,7 @@
     ],
     css: css,
     _model: { STORIES: STORIES, spec: spec, makeRound: makeRound, pickPanels: pickPanels, COLORS: COLORS },
+    tutorial: BrainGames.memoryTutorial('קוראים סיפור קצר בתמונות, ואחר כך עונים על שאלות עליו.', 'קראו את התמונה, ולחצו "הבא" עד השאלות.', 'מה היה בסיפור? התשובה המסומנת: לחצו עליה.', 'נכון! טיפ: מספרים לעצמכם את הסיפור במילים.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var sp = spec(ctx.level);
@@ -447,7 +448,7 @@
         ctx.setStatus('שאלה ' + (i + 1) + ' מתוך ' + R.questions.length);
         var answered = false;
         var buttons = Q.options.map(function (o) {
-          var b = el('button', { class: 'g-choice' + (Q.kind === 'pic' || Q.kind === 'color' ? ' sr-pic' : ''), type: 'button', 'data-key': o.key,
+          var b = el('button', { class: 'g-choice' + (Q.kind === 'pic' || Q.kind === 'color' ? ' sr-pic' : ''), type: 'button', 'data-key': o.key, 'data-tut': ctx.tutorial && o.key === Q.answer ? 'answer' : null,
             onclick: function () { choose(o, b); } }, optionEl(Q, o));
           return b;
         });

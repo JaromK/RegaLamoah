@@ -27,7 +27,9 @@
     'two-colors': 7, 'skyscrapers': 7, 'treasures': 7, 'kakuro': 7, 'mancala': 9,
     'mental-math': 6, 'number-series': 5, 'bigger-sum': 5, 'clock-time': 4, 'fractions': 4, 'gematria': 3, 'split-evenly': 5,
     'balance-scale': 4,
-    'odd-one-out': 4, 'synonyms': 4, 'proverbs': 4, 'analogies': 4, 'color-word': 4, 'middle-arrow': 4, 'mirror-image': 4, 'rotate-shape': 4, 'cube-count': 4
+    'odd-one-out': 4, 'synonyms': 4, 'proverbs': 4, 'analogies': 4, 'color-word': 4, 'middle-arrow': 4, 'mirror-image': 4, 'rotate-shape': 4, 'cube-count': 4,
+    'photo-pick': 4, 'unique-one': 4, 'count-items': 4, 'fit-piece': 4, 'paper-fold': 3, 'shop-change': 4,
+    'where-is-it': 4, 'face-names': 4, 'word-pairs': 4, 'story-recall': 3, 'whats-new': 4, 'shopping-list': 4, 'grid-memory': 4, 'follow-fish': 4, 'memory-pairs': 4, 'sequence-lights': 4, 'phone-number': 4
   };
   var FIRST_BATCH = ['bridges', 'peg-solitaire', 'greater-less', 'math-cages', 'truth-lies', 'crowns', 'hitori', 'ships',
     'two-colors', 'skyscrapers', 'treasures', 'kakuro', 'mancala']; // moved together under the old flag 'learn-1'
@@ -61,6 +63,22 @@
       }
     });
     return { level: opts.level || 1, free: true, steps: (opts.before || []).concat(steps).concat(opts.after || []) };
+  }
+
+  /* "לימוד הכללים" for a memory game: the rules; look and remember, then the "זכרתי" button (data-tut="go", maybe
+     several, like "הבא"); then the right answer(s) (data-tut="answer"; several with opts.multi). */
+  function memoryTutorial(rules, look, ask, why, opts) {
+    opts = opts || {};
+    var steps = (opts.before || []).concat([
+      { say: rules },
+      { say: look, tap: function (b) {
+          return b.querySelector('[data-tut="go"]') || [].filter.call(b.querySelectorAll('button'), function (x) {
+            return !x.disabled && /זכרתי|^הבא$|^לשאלות$|^התחלה$|^מוכנים$/.test(x.textContent.trim());
+          })[0];
+        }, wait: function (b) { return !!b.querySelector('[data-tut="answer"]'); } },
+      { say: ask, tap: '[data-tut="answer"]', multi: !!opts.multi, why: why }
+    ]).concat(opts.after || []);
+    return { level: opts.level || 1, free: true, steps: steps };
   }
 
   var MIN_LEVEL = 1;
@@ -351,6 +369,7 @@
     SKILLS: SKILLS,
     gameLevel: gameLevel,
     answerTutorial: answerTutorial,
+    memoryTutorial: memoryTutorial,
     MIN_LEVEL: MIN_LEVEL,
     MAX_LEVEL: MAX_LEVEL,
     START_LEVEL: START_LEVEL,

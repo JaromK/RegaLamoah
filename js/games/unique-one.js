@@ -288,6 +288,9 @@
     css: css,
     _makeRound: makeRound,   // exposed for tests
     _levels: LEVELS,
+    tutorial: BrainGames.answerTutorial('לכל ציור יש זוג זהה, חוץ מציור אחד. מוצאים את הציור שאין לו זוג.',
+      'איזה ציור יחיד? המסומן: לחצו עליו.',
+      'נכון! לכל שאר הציורים יש זוג, ולזה אין.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -324,6 +327,11 @@
           });
         });
         var grid = el('div', { class: 'g-grid uo-grid', style: { '--cols': String(spec.cols), '--rows': String(Math.ceil(spec.n / spec.cols)) } }, tiles);
+        if (ctx.tutorial) { // the guided round: the drawing with no twin is marked
+          var kinds = {}; items.forEach(function (it) { kinds[key(it)] = (kinds[key(it)] || 0) + 1; });
+          var lone = items.findIndex(function (it) { return kinds[key(it)] === 1; });
+          if (lone >= 0) tiles[lone].setAttribute('data-tut', 'answer');
+        }
         root.appendChild(grid);
 
         function tap(i) {

@@ -81,6 +81,7 @@
       'ברמות הגבוהות ביותר יש גם שאלות בלי פנים: "מה המקצוע של רחל?" או "מה המקצוע של מי שגרה בחיפה?".'
     ],
     css: css,
+    tutorial: BrainGames.memoryTutorial('זוכרים את השם של כל פרצוף, ואחר כך עונים מי זה.', 'הסתכלו על הפרצופים והשמות. כשזכרתם, לחצו "זכרתי, הלאה".', 'מי זה? התשובה המסומנת: לחצו עליה.', 'נכון! טיפ: מחפשים פרט בולט בפרצוף, ומחברים אותו לשם.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = clampLevel(ctx.level);
@@ -289,7 +290,7 @@
         var answered = false;
         var buttons = choices.map(function (c) {
           return el('button', {
-            class: 'g-choice', type: 'button',
+            class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && c === p ? 'answer' : null,
             onclick: function () { choose(c); }
           }, labelOf(c));
         });
@@ -325,7 +326,7 @@
         var answered = false;
         var buttons = choices.map(function (c) {
           return el('button', {
-            class: 'g-choice fn-face-choice', type: 'button', 'aria-label': 'דמות ' + c.emoji,
+            class: 'g-choice fn-face-choice', type: 'button', 'aria-label': 'דמות ' + c.emoji, 'data-tut': ctx.tutorial && c === p ? 'answer' : null,
             onclick: function () { choose(c); }
           }, el('span', { class: 'fn-face', 'aria-hidden': 'true' }, c.emoji));
         });

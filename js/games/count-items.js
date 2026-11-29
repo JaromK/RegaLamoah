@@ -55,6 +55,9 @@
       'ברמות הגבוהות שימו לב לגודל ולכיוון: לפעמים סופרים רק את הגדולים, או רק את אלה שפונים לאותו צד.'
     ],
     css: css,
+    tutorial: BrainGames.answerTutorial('סופרים את הפריטים שהשאלה מבקשת, ובוחרים את המספר.',
+      'כמה יש? התשובה המסומנת: לחצו עליה.',
+      function (a) { return 'נכון! יש ' + a + '. טיפ: סופרים שורה אחרי שורה, כדי לא לספור פעמיים.'; }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = clampLevel(ctx.level);
@@ -194,7 +197,7 @@
         var opts = choiceSet(answer);
         var answered = false;
         var buttons = opts.map(function (v) {
-          return el('button', { class: 'g-choice', type: 'button', onclick: function () { choose(v); } }, String(v));
+          return el('button', { class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && v === answer ? 'answer' : null, onclick: function () { choose(v); } }, String(v));
         });
         root.appendChild(question);
         root.appendChild(board);

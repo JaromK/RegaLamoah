@@ -878,6 +878,7 @@
      When the round ends (ctx.finish) the player is told "עכשיו אתם" and the real game starts. */
   function Tutor(game, board, onDone) {
     var T = game.tutorial, steps = T.steps, i = -1, raf = 0, phase = 'say', finished = false, gone = false;
+    var missingSince = 0;
     var ring = el('div', { class: 'tut-ring', 'aria-hidden': 'true' });
     var text = el('p', { class: 'tut-text' });
     var count = el('span', { class: 'tut-count' });
@@ -905,6 +906,12 @@
         ring.style.width = (r.width + 12) + 'px'; ring.style.height = (r.height + 12) + 'px';
         bubble.classList.toggle('at-top', r.top + r.height / 2 > window.innerHeight * 0.55);
       } else ring.hidden = true;
+      // a move whose place does not show up (the game asked something else): after a while, let the player go on
+      var st = steps[i];
+      if (phase === 'say' && st && st.tap && !t) {
+        if (!missingSince) missingSince = Date.now();
+        else if (Date.now() - missingSince > 12000 && next.hidden) { next.hidden = false; next.textContent = 'המשך ←'; }
+      } else missingSince = 0;
       raf = requestAnimationFrame(place);
     }
     function txt(v) { try { return typeof v === 'function' ? v(board) : v; } catch (e) { return ''; } }
@@ -933,7 +940,8 @@
       function look() {
         if (gone || steps[i] !== st || phase !== 'say') return;
         // not yet: more taps on the same place are needed, or the game is still moving (checked again for a while)
-        if (st.wait && !st.wait(board)) { if (++tries < 40) setTimeout(look, 250); return; }
+        var waitFn = st.wait || (st.multi ? function (b) { return !find(st.tap); } : null);
+        if (waitFn && !waitFn(board)) { if (++tries < 40) setTimeout(look, 250); return; }
         var why = txt(st.why);
         if (why) { phase = 'why'; say('✓ ' + why, i === steps.length - 1 && !finished && !T.free ? null : 'המשך ←'); if (i === steps.length - 1) lastWhy = true; }
         else go(i + 1);
@@ -946,7 +954,12 @@
       if (bubble.contains(e.target)) return;
       if (e.target.closest && e.target.closest('.play-head, .confirm')) return; // leaving stays possible
       var st = steps[i], t = phase === 'say' && st && st.tap ? find(st.tap) : null;
-      if (t && t.contains(e.target)) { if (e.type === 'click') moved(); return; }
+      if (t && t.contains(e.target)) {
+        // several right answers: each one tapped leaves the list, the ring moves to the next
+        if (e.type === 'click' && st.multi) { var mk = t.closest('[data-tut]') || t; setTimeout(function () { mk.removeAttribute('data-tut'); }, 0); }
+        if (e.type === 'click') moved();
+        return;
+      }
       e.preventDefault(); e.stopPropagation();
       if (e.type === 'click') { bubble.classList.remove('shake'); void bubble.offsetWidth; bubble.classList.add('shake'); }
     }

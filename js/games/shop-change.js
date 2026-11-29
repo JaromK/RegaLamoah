@@ -397,6 +397,9 @@
       'padding:.35rem .7rem;border-radius:var(--radius-sm);max-width:100%;text-wrap:balance;line-height:1.35}'
     ].join(''),
     generate: makeQuestion,
+    tutorial: BrainGames.answerTutorial('מחשבים כמה עולה הקנייה, וכמה עודף מקבלים ממה ששילמנו.',
+      'כמה עודף? התשובה המסומנת: לחצו עליה.',
+      function (a) { return 'נכון! ' + a + ' עודף: מה ששילמנו פחות מה שעולה הקנייה.'; }),
     start: function (root, ctx) {
       var round = 0;
       var correct = 0;
@@ -448,7 +451,7 @@
         var grid = ctx.el('div', { class: 'g-choices sc-choices' });
         q.choices.forEach(function (val) {
           var b = ctx.el('button', {
-            class: 'g-choice', type: 'button', dir: 'ltr',
+            class: 'g-choice', type: 'button', dir: 'ltr', 'data-tut': ctx.tutorial && val === q.answer ? 'answer' : null,
             onclick: function () { choose(val, b); }
           }, money(val));
           buttons.push({ val: val, btn: b });

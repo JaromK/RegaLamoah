@@ -270,6 +270,9 @@
     _makeRound: makeRound,
     _levels: LEVELS,
     _unfold: unfold,
+    tutorial: BrainGames.answerTutorial('מקפלים דף, מנקבים בו חור, ופותחים. איך ייראה הדף הפתוח? כל חור מופיע בכל שכבה של הקיפול.',
+      'איזה דף נכון? המסומן: לחצו עליו.',
+      'נכון! כשפותחים, החור מופיע שוב בצד השני של כל קיפול, כמו במראה.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -303,7 +306,7 @@
         steps.appendChild(punch);
         var answered = false;
         var buttons = R.options.map(function (o, i) {
-          var b = el('button', { class: 'pf-opt', type: 'button', 'aria-label': 'אפשרות ' + (i + 1), onclick: function () { choose(o, b); } });
+          var b = el('button', { class: 'pf-opt', type: 'button', 'aria-label': 'אפשרות ' + (i + 1), 'data-tut': ctx.tutorial && o.ok ? 'answer' : null, onclick: function () { choose(o, b); } });
           b.appendChild(R.rev ? sheet(R.n, { reg: R.regs[R.regs.length - 1], holes: o.h, zoom: true }) : sheet(R.n, { holes: o.h, full: true }));
           return b;
         });
