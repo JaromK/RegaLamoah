@@ -145,6 +145,11 @@
       'נתקעתם? לחצו "רמז" ותקבלו את האות הבאה.'
     ],
     css: CSS,
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'האותיות של מילה התבלבלו. מסדרים אותן מחדש למילה נכונה, אות אחרי אות.' },
+      { say: 'לחצו על האותיות לפי הסדר של המילה. האות המסומנת היא הבאה.', tap: function (b) { return b.__tutNext && b.__tutNext(); },
+        wait: function (b) { return !(b.__tutNext && b.__tutNext()); }, why: 'נכון! טיפ: אם נתקעים, "רמז" מגלה את האות הבאה.' }
+    ] },
     start: function (root, ctx) {
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level) || 1)));
       var range = LEN[level - 1];
@@ -188,6 +193,13 @@
         var attempts = 0;
         var busy = false;
         var answered = false;
+        // "לימוד הכללים": the tile with the next letter of the word
+        root.__tutNext = function () {
+          var j = firstEmpty(), FB = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+          if (j < 0 || answered) return null;
+          for (var t = 0; t < tiles.length; t++) if (!tileUsed[t] && (tiles[t] === target[j] || tiles[t] === FB[target[j]])) return tileBtns[t];
+          return null;
+        };
 
         // the whole word on one line: long words get smaller slots (and letters) instead of more lines
         var slotCols = n;

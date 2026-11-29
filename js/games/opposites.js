@@ -117,6 +117,11 @@
     ],
     css: css,
     _model: { spec: spec, makeBoard: makeBoard, pairs: PAIRS },
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'מחברים כל מילה להפך שלה: לוחצים על מילה, ואז על המילה ההפוכה לה.' },
+      { say: 'לחצו על המילה המסומנת.', tap: '[data-tut="answer"]', multi: true, wait: function (b) { return b.querySelectorAll('[data-tut="answer"]').length <= 1; } },
+      { say: 'עכשיו לחצו על ההפך שלה (מסומן).', tap: '[data-tut="answer"]', multi: true, why: 'נכון! שתי מילים הפוכות.' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -141,8 +146,9 @@
         root.__op = B; // read by the automated tests
         var sel = -1, found = 0, mistakes = 0, done = false, busy = false;
         var cols = B.tiles.length > 8 ? 3 : 2;
+        var tutPair = ctx.tutorial ? (B.tiles.filter(function (t) { return t.pair >= 0; })[0] || {}).pair : undefined;
         var tiles = B.tiles.map(function (t, i) {
-          return el('button', { class: 'op-tile', type: 'button', onclick: function () { tap(i); } }, t.w);
+          return el('button', { class: 'op-tile', type: 'button', 'data-tut': tutPair !== undefined && t.pair === tutPair ? 'answer' : null, onclick: function () { tap(i); } }, t.w);
         });
         var grid = el('div', { class: 'op-grid' + (cols === 3 ? ' is-three' : ''), style: { '--cols': cols } }, tiles);
         var note = el('p', { class: 'op-note' }, B.decoys.length ? 'יש ' + (B.decoys.length === 1 ? 'מילה אחת' : B.decoys.length + ' מילים') + ' בלי זוג' : 'מצאו ' + B.pairs.length + ' זוגות');

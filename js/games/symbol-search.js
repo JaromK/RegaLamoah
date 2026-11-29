@@ -174,6 +174,12 @@
     ],
     css: css,
     _levels: LEVELS,
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'למעלה מופיע סמל. מוצאים בלוח את כל הסמלים שזהים לו, ולוחצים עליהם.' },
+      { say: 'לחצו על כל הסמלים הזהים (המסומנים).', tap: '[data-tut="answer"]', multi: true },
+      { say: 'מצאתם את כולם? לחצו "סיימתי".', tap: function (b) { return [].filter.call(b.querySelectorAll('button'), function (x) { return !x.disabled && x.textContent.trim() === 'סיימתי'; })[0]; },
+        why: 'נכון! סורקים את הלוח שורה אחרי שורה, כדי לא לפספס.' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -289,7 +295,7 @@
         var tiles = cells.map(function (sym, idx) {
           var r = Math.floor(idx / cols) + 1, c = (idx % cols) + 1;
           return el('button', {
-            class: 'g-tile', type: 'button',
+            class: 'g-tile', type: 'button', 'data-tut': ctx.tutorial && targets.indexOf(sym) !== -1 ? 'answer' : null,
             'aria-label': 'שורה ' + r + ', טור ' + c,
             'aria-pressed': 'false',
             onclick: function () { onTap(idx); }

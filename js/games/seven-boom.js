@@ -99,6 +99,9 @@
     ],
     css: css,
     _model: { spec: spec, say: say },
+    tutorial: BrainGames.answerTutorial('סופרים בתור, כל אחד מספר. במספר שמתחלק ב-7, או שיש בו את הספרה 7, אומרים "בום!" במקום המספר.',
+      'מה אומרים עכשיו? התשובה המסומנת: לחצו עליה.',
+      'נכון! בודקים: האם המספר מתחלק ב-7, או שיש בו 7?'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -185,7 +188,7 @@
         opts = ctx.shuffle(opts);
         ctx.setStatus('התור שלכם! מה אומרים?');
         opts.forEach(function (o) {
-          var b = el('button', { class: 'g-choice' + (isNaN(Number(o)) ? ' sb-boom' : ''), type: 'button', onclick: function () { answer(o, b); } }, o);
+          var b = el('button', { class: 'g-choice' + (isNaN(Number(o)) ? ' sb-boom' : ''), type: 'button', 'data-tut': ctx.tutorial && o === right ? 'answer' : null, onclick: function () { answer(o, b); } }, o);
           choices.appendChild(b);
         });
         function answer(o, b) {

@@ -152,6 +152,11 @@
     ],
     css: css,
     _model: { spec: spec, pool: pool, pickWords: pickWords, words: WORDS, needed: needed, base: base },
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'מנחשים מילה אות אחרי אות. אות שנמצאת במילה נכנסת למקום שלה; אות שלא, נספרת כטעות.' },
+      { say: 'לחצו על האות המסומנת: היא במילה.', tap: function (b) { return b.__tutNext && b.__tutNext(); },
+        wait: function (b) { return !(b.__tutNext && b.__tutNext()); }, why: 'נכון! טיפ: מתחילים באותיות נפוצות, כמו ה, ו, י, מ.' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -186,6 +191,11 @@
         var count = el('p', { class: 'gw-count' });
         root.appendChild(count);
         var keys = {};
+        root.__tutNext = function () { // "לימוד הכללים": a letter that is in the word
+          if (done) return null;
+          for (var q = 0; q < need.length; q++) if (!got[need[q]]) return keys[need[q]];
+          return null;
+        };
         var kbd = el('div', { class: 'gw-kbd' }, ABC.split('').map(function (l) {
           keys[l] = el('button', { class: 'gw-key', type: 'button', onclick: function () { guess(l); } }, l);
           return keys[l];

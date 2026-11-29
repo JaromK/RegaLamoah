@@ -244,6 +244,11 @@
     instructions: cfg.instructions,
     maxLevel: cfg.maxLevel,
     css: cfg.photo ? '' : CSS, // one copy of the rules is enough: both games are always loaded
+    tutorial: { level: 1, free: true, steps: [
+      { say: '' + (cfg.photo ? 'מה רואים בתמונה?' : 'מה זה?') + ' כותבים את השם, אות אחרי אות, מהאותיות שלמטה.' },
+      { say: 'לחצו על האותיות לפי הסדר של המילה. האות המסומנת היא הבאה.', tap: function (b) { return b.__tutNext && b.__tutNext(); },
+        wait: function (b) { return !(b.__tutNext && b.__tutNext()); }, why: 'נכון! טיפ: אם נתקעים, "רמז" מגלה את האות הבאה.' }
+    ] },
     _items: ITEMS,
     _levels: LEVELS,
     start: function (root, ctx) {
@@ -294,6 +299,13 @@
         var attempts = 0;
         var busy = false;
         var answered = false;
+        // "לימוד הכללים": the tile with the next letter of the word
+        root.__tutNext = function () {
+          var j = firstEmpty(), FB = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+          if (j < 0 || answered) return null;
+          for (var t = 0; t < tiles.length; t++) if (!tileUsed[t] && (tiles[t] === target[j] || tiles[t] === FB[target[j]])) return tileBtns[t];
+          return null;
+        };
 
         // photos: the whole name on one line (smaller slots for long names); emoji: up to 5 per line
         var slotCols = cfg.photo ? n : Math.ceil(n / Math.ceil(n / 5));

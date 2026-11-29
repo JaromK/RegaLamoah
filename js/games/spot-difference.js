@@ -247,6 +247,10 @@
       '.sd-emo{display:inline-block;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}'
     ].join(''),
     generate: makeQuestion,
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'שתי תמונות כמעט זהות. במשהו אחד הן שונות: מוצאים אותו בתמונה ב, ולוחצים עליו.' },
+      { say: 'מה השתנה? המסומן: לחצו עליו.', tap: '[data-tut="answer"]', multi: true, why: 'נכון! משווים משבצת מול משבצת.' }
+    ] },
     start: function (root, ctx) {
       var round = 0;
       var correct = 0;
@@ -282,7 +286,7 @@
             var t = which === 'a'
               ? ctx.el('div', { class: 'sd-tile' }, span)
               : ctx.el('button', {
-                class: 'sd-tile', type: 'button',
+                class: 'sd-tile', type: 'button', 'data-tut': ctx.tutorial && (i === q.target || i === q.target2) ? 'answer' : null,
                 'aria-label': label + ', שורה ' + r + ', משבצת ' + c,
                 onclick: function () { choose(i); }
               }, span);

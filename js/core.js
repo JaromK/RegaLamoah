@@ -29,7 +29,8 @@
     'balance-scale': 4,
     'odd-one-out': 4, 'synonyms': 4, 'proverbs': 4, 'analogies': 4, 'color-word': 4, 'middle-arrow': 4, 'mirror-image': 4, 'rotate-shape': 4, 'cube-count': 4,
     'photo-pick': 4, 'unique-one': 4, 'count-items': 4, 'fit-piece': 4, 'paper-fold': 3, 'shop-change': 4,
-    'where-is-it': 4, 'face-names': 4, 'word-pairs': 4, 'story-recall': 3, 'whats-new': 4, 'shopping-list': 4, 'grid-memory': 4, 'follow-fish': 4, 'memory-pairs': 4, 'sequence-lights': 4, 'phone-number': 4
+    'where-is-it': 4, 'face-names': 4, 'word-pairs': 4, 'story-recall': 3, 'whats-new': 4, 'shopping-list': 4, 'grid-memory': 4, 'follow-fish': 4, 'memory-pairs': 4, 'sequence-lights': 4, 'phone-number': 4,
+    'what-is-this': 4, 'photo-name': 4, 'word-scramble': 4, 'guess-word': 4, 'opposites': 4, 'symbol-search': 4, 'spot-difference': 4, 'seven-boom': 3
   };
   var FIRST_BATCH = ['bridges', 'peg-solitaire', 'greater-less', 'math-cages', 'truth-lies', 'crowns', 'hitori', 'ships',
     'two-colors', 'skyscrapers', 'treasures', 'kakuro', 'mancala']; // moved together under the old flag 'learn-1'
