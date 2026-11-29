@@ -634,6 +634,9 @@
     ].join(''),
     generate: makeQuestion,
     _util: { fmt12: fmt12, fmt24: fmt24, words: words, dur: dur, norm12: norm12 },
+    tutorial: BrainGames.answerTutorial('מסתכלים על השעון: המחוג הקצר מראה את השעה, והמחוג הארוך מראה את הדקות.',
+      'מה השעה? התשובה המסומנת נכונה: לחצו עליה.',
+      'נכון! קוראים קודם את המחוג הקצר (השעה), ואז את הארוך (הדקות).'),
     start: function (root, ctx) {
       var round = 0;
       var correct = 0;
@@ -685,7 +688,7 @@
           var kids = [ctx.el('span', { class: 'ct-main', dir: isRtl ? 'rtl' : 'ltr' }, mainText)];
           if (q.mode === 'both' && o.sub) kids.push(ctx.el('span', { class: 'ct-sub', dir: 'rtl' }, o.sub));
           var b = ctx.el('button', {
-            class: 'g-choice' + (isRtl ? ' ct-rtl' : ''), type: 'button',
+            class: 'g-choice' + (isRtl ? ' ct-rtl' : ''), type: 'button', 'data-tut': ctx.tutorial && o.key === q.answer ? 'answer' : null,
             onclick: function () { choose(o.key, b); }
           }, kids);
           buttons.push({ key: o.key, btn: b });

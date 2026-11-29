@@ -259,6 +259,9 @@
     _makeRound: makeRound,
     _model: { LEVELS: LEVELS, makeRound: makeRound },
     _levels: LEVELS.length,
+    tutorial: BrainGames.answerTutorial('מחלקים את הפירות שווה בשווה בין הסלסלות.',
+      'מה התשובה? המסומנת נכונה: לחצו עליה.',
+      function (a) { return 'נכון! התשובה: ' + a + '. בחלוקה שווה בכל סלסלה יש אותו מספר.'; }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -335,7 +338,7 @@
         var labels = { yes: 'כן, בלי שארית', no: 'לא, תישאר שארית' };
         var buttons = r.choices.map(function (c) {
           return el('button', {
-            class: 'g-choice', type: 'button',
+            class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && c === r.answer ? 'answer' : null,
             onclick: function () { choose(c, this); }
           }, labels[c] || String(c));
         });

@@ -345,6 +345,9 @@
       '.ns-after:empty{display:none}'
     ].join(''),
     generate: makeQuestion,
+    tutorial: BrainGames.answerTutorial('בסדרה יש חוק: כל מספר נבנה מזה שלפניו (למשל עוד 2). מוצאים את החוק, ובוחרים את המספר החסר.',
+      'איזה מספר חסר? המספר המסומן ממשיך את החוק: לחצו עליו.',
+      function (a) { return 'נכון! ' + a + ' ממשיך את החוק של הסדרה. בדקו כמה עולה (או יורד) מכל מספר לבא אחריו.'; }),
     start: function (root, ctx) {
       var round = 0;
       var correct = 0;
@@ -382,7 +385,7 @@
         var grid = ctx.el('div', { class: 'g-choices ns-choices' + (isTwo ? ' ns-pairs' : '') });
         q.choices.forEach(function (val) {
           var b = ctx.el('button', {
-            class: 'g-choice', type: 'button', dir: 'ltr',
+            class: 'g-choice', type: 'button', dir: 'ltr', 'data-tut': ctx.tutorial && val === q.answer ? 'answer' : null,
             onclick: function () { choose(val, b); }
           }, String(val));
           buttons.push({ val: val, btn: b });

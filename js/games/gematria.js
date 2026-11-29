@@ -103,6 +103,9 @@
     ],
     css: css,
     _model: { value: value, spec: spec, makeQuestion: makeQuestion },
+    tutorial: BrainGames.answerTutorial('בגימטריה לכל אות יש ערך: א=1, ב=2 … י=10, כ=20 … ק=100. הטבלה למעלה עוזרת למצוא.',
+      'מצאו בטבלה. התשובה המסומנת נכונה: לחצו עליה.',
+      'נכון! ככה משתמשים בטבלה: מוצאים את האות, וקוראים את המספר שמתחתיה.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -127,7 +130,7 @@
         var explain = el('p', { class: 'gm-explain', 'aria-live': 'polite' });
         var box = el('div', { class: 'g-choices gm-opts' + (it.words ? ' gm-words' : '') });
         it.options.forEach(function (o) {
-          var b = el('button', { class: 'g-choice', type: 'button', onclick: function () { answer(o, b); } }, o);
+          var b = el('button', { class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && o === it.answer ? 'answer' : null, onclick: function () { answer(o, b); } }, o);
           box.appendChild(b);
         });
         root.appendChild(box);

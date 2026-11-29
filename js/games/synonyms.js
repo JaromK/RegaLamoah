@@ -277,6 +277,9 @@
       'בשלבים מתקדמים תתבקשו לפעמים לבחור דווקא מילה הפוכה. קראו את השאלה בכל שלב.'
     ],
     css: CSS,
+    tutorial: BrainGames.answerTutorial('מילים נרדפות הן מילים עם אותה משמעות, למשל "מהר" ו"מהיר".',
+      'איזו מילה אומרת אותו דבר? המסומנת: לחצו עליה.',
+      function (a) { return 'נכון! "' + a + '" אומרת אותו דבר.'; }),
     start: function (root, ctx) {
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level) || 1)));
       var maxT = MAX_T[level - 1];
@@ -411,7 +414,7 @@
         var buttons = [];
         var answered = false;
         choiceWords.forEach(function (w) {
-          var b = ctx.el('button', { class: 'g-choice sy-choice', type: 'button', text: w, onclick: function () { answer(w, b); } });
+          var b = ctx.el('button', { class: 'g-choice sy-choice', type: 'button', text: w, 'data-tut': ctx.tutorial && w === ans.w ? 'answer' : null, onclick: function () { answer(w, b); } });
           buttons.push({ w: w, btn: b });
           choices.appendChild(b);
         });

@@ -232,6 +232,9 @@
     ],
     css: css,
     _model: { LEVELS: LEVELS, buildRound: buildRound, flipLR: flipLR, flipUD: flipUD },
+    tutorial: BrainGames.answerTutorial('מוצאים איך הציור ייראה במראה: מה שבצד אחד עובר לצד השני.',
+      'איזו אפשרות היא תמונת המראה? המסומנת: לחצו עליה.',
+      'נכון! במראה הצדדים מתחלפים, ולמעלה ולמטה נשארים במקום.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -283,7 +286,7 @@
         var buttons = data.options.map(function (opt, i) {
           var mark = el('span', { class: 'mi-mark', 'aria-hidden': 'true' }, '');
           var b = el('button', {
-            class: 'g-choice mi-opt', type: 'button', 'aria-label': 'אפשרות ' + (i + 1),
+            class: 'g-choice mi-opt', type: 'button', 'aria-label': 'אפשרות ' + (i + 1), 'data-tut': ctx.tutorial && opt.kind === 'answer' ? 'answer' : null,
             onclick: function () { choose(i); }
           }, [gridNode(opt.p), mark]);
           b._mark = mark;

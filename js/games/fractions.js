@@ -242,6 +242,9 @@
     ],
     css: css,
     _model: { spec: spec, makeQuestion: makeQuestion, F: F },
+    tutorial: BrainGames.answerTutorial('שבר הוא חלק מהשלם. למשל רבע (1/4) הוא חלק אחד מתוך ארבעה חלקים שווים.',
+      'מה התשובה? המסומנת נכונה: לחצו עליה.',
+      'נכון! סופרים כמה חלקים מתוך כמה חלקים שווים: המספר העליון הוא החלקים שבחרנו, והתחתון הוא כמה חלקים יש בשלם.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -282,7 +285,7 @@
         ctx.setStatus(it.text || 'כמה זה?');
         var box = el('div', { class: 'g-choices fr-opts' });
         it.options.forEach(function (o) {
-          var b = el('button', { class: 'g-choice', type: 'button', onclick: function () { answer(o, b); } }, frac(o));
+          var b = el('button', { class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && same(o, it.answer) ? 'answer' : null, onclick: function () { answer(o, b); } }, frac(o));
           b._val = o;
           box.appendChild(b);
         });

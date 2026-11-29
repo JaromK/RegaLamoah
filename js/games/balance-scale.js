@@ -397,6 +397,9 @@
     ],
     css: css,
     _model: { LEVELS: LEVELS, generate: generate, verify: verify, makeChoices: makeChoices, puzzleKey: puzzleKey },
+    tutorial: BrainGames.answerTutorial('המאזניים למעלה מאוזנים: מהם לומדים כמה שווה כל פרי. אחר כך מחשבים כמה צריך כדי לאזן את המאזניים למטה.',
+      'כמה צריך? המסומנת נכונה: לחצו עליה.',
+      function (a) { return 'נכון! ' + a + ' מאזנים את המאזניים.'; }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -505,7 +508,7 @@
 
         makeChoices(p, ctx).forEach(function (v) {
           var b = el('button', {
-            class: 'g-choice bs-choice', type: 'button', 'aria-label': v + ' ' + T.n,
+            class: 'g-choice bs-choice', type: 'button', 'aria-label': v + ' ' + T.n, 'data-tut': ctx.tutorial && v === p.ans ? 'answer' : null,
             onclick: function () { answer(v, b); }
           }, v + ' ' + T.e);
           buttons.push({ v: v, btn: b });

@@ -208,6 +208,9 @@
     css: CSS,
     _model: { FINE: FINE, CATS: CATS, pickFineRound: pickFineRound, FINE_ROUNDS: FINE_ROUNDS, N_WORDS: N_WORDS,
       ABS_ROUNDS: ABS_ROUNDS, LETTER_ROUNDS: LETTER_ROUNDS, P_HARD: P_HARD },
+    tutorial: BrainGames.answerTutorial('שלוש מילים שייכות לאותה קבוצה, ומילה אחת לא. מוצאים את זו שלא שייכת.',
+      'איזו מילה לא שייכת? המסומנת: לחצו עליה.',
+      function (a) { return 'נכון! "' + a + '" לא שייכת לקבוצה של שאר המילים.'; }),
     start: function (root, ctx) {
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level) || 1)));
       var nWords = N_WORDS[level - 1];
@@ -335,7 +338,7 @@
           var b = ctx.el('button', {
             class: 'g-choice oo-choice',
             type: 'button',
-            text: w,
+            text: w, 'data-tut': ctx.tutorial && w === oddWord ? 'answer' : null,
             onclick: function () { answer(w, b); }
           });
           buttons.push({ word: w, btn: b });

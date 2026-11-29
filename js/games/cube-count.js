@@ -194,6 +194,9 @@
     _makeRound: makeRound,
     _levels: LEVELS,
     _count: count,
+    tutorial: BrainGames.answerTutorial('סופרים כמה קוביות יש בבניין, גם קוביות שמוסתרות מאחור או מתחת.',
+      'כמה קוביות? המסומנת: לחצו עליה.',
+      function (a) { return 'נכון! ' + a + ' קוביות. כל קובייה למעלה עומדת על קובייה מתחתיה.'; }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -231,7 +234,7 @@
         var explain = el('p', { class: 'cc-explain', 'aria-live': 'polite' });
         var answered = false;
         var buttons = R.options.map(function (v) {
-          return el('button', { class: 'g-choice', type: 'button', onclick: function () { choose(v, this); } }, String(v));
+          return el('button', { class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && v === R.answer ? 'answer' : null, onclick: function () { choose(v, this); } }, String(v));
         });
         root.appendChild(el('div', { class: 'g-choices cc-choices' }, buttons));
         root.appendChild(explain);

@@ -208,6 +208,9 @@
       'אחרי כל תשובה נראה את הצירוף המלא.'
     ],
     css: CSS,
+    tutorial: BrainGames.answerTutorial('משלימים צירוף מילים מוכר, למשל "בית" ו"ספר" יוצרים "בית ספר".',
+      'איזו מילה יוצרת צירוף? המסומנת: לחצו עליה.',
+      function (a) { return 'נכון! "' + a + '" יוצרת צירוף מוכר.'; }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -256,7 +259,7 @@
         var answered = false;
 
         options.forEach(function (w) {
-          var b = el('button', { class: 'g-choice wl-choice', type: 'button', onclick: function () { answer(w, b); } }, w);
+          var b = el('button', { class: 'g-choice wl-choice', type: 'button', 'data-tut': ctx.tutorial && w === item.a ? 'answer' : null, onclick: function () { answer(w, b); } }, w);
           buttons.push({ w: w, btn: b });
           choices.appendChild(b);
         });

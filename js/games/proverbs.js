@@ -311,6 +311,9 @@
     css: CSS,
     _model: { T1: T1, T2: T2, T3: T3, T4: T4, IDIOMS: IDIOMS, HARD_IDIOMS: HARD_IDIOMS, W: W, IDIOM_ROUNDS: IDIOM_ROUNDS,
       REV_ROUNDS: REV_ROUNDS, SWAP_ROUNDS: SWAP_ROUNDS, swapRound: swapRound },
+    tutorial: BrainGames.answerTutorial('משלימים את הפתגם או הביטוי במילה שחסרה בו.',
+      'איזו מילה חסרה? המסומנת: לחצו עליה.',
+      function (a) { return 'נכון! "' + a + '" משלימה את הפתגם.'; }),
     start: function (root, ctx) {
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level) || 1)));
       var weights = W[level - 1].concat([0, 0, 0, 0]).slice(0, 4);
@@ -434,7 +437,7 @@
         var answered = false;
 
         choicesList.forEach(function (c) {
-          var b = ctx.el('button', { class: 'g-choice pv-choice', type: 'button', text: c, onclick: function () { answer(c, b); } });
+          var b = ctx.el('button', { class: 'g-choice pv-choice', type: 'button', text: c, 'data-tut': ctx.tutorial && c === answerText ? 'answer' : null, onclick: function () { answer(c, b); } });
           buttons.push({ c: c, btn: b });
           choices.appendChild(b);
         });

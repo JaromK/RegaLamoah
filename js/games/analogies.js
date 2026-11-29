@@ -156,6 +156,9 @@
     _makeRound: makeRound,
     _levels: LEVELS,
     _relations: RELATIONS,
+    tutorial: BrainGames.answerTutorial('זה כמו זה: מוצאים מה הקשר בין שתי המילים הראשונות, ומשלימים זוג שני עם אותו קשר.',
+      'איזו מילה משלימה? המסומנת: לחצו עליה.',
+      function (a) { return 'נכון! "' + a + '": אותו קשר כמו בזוג הראשון.'; }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -193,7 +196,7 @@
         var why = el('p', { class: 'an-why', 'aria-live': 'polite' });
         var answered = false;
         var buttons = R.options.map(function (o) {
-          return el('button', { class: 'g-choice', type: 'button', onclick: function () { choose(o, this); } }, o);
+          return el('button', { class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && o === R.answer ? 'answer' : null, onclick: function () { choose(o, this); } }, o);
         });
         root.appendChild(card);
         root.appendChild(el('div', { class: 'g-choices an-choices' }, buttons));

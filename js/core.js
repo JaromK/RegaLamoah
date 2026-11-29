@@ -24,8 +24,13 @@
      the game's own tables use; saved levels moved once (state.moved['learn-1']). */
   var LEARN_SHIFT = {
     'bridges': 4, 'peg-solitaire': 4, 'greater-less': 5, 'math-cages': 5, 'truth-lies': 5, 'crowns': 6, 'hitori': 6, 'ships': 6,
-    'two-colors': 7, 'skyscrapers': 7, 'treasures': 7, 'kakuro': 7, 'mancala': 9
+    'two-colors': 7, 'skyscrapers': 7, 'treasures': 7, 'kakuro': 7, 'mancala': 9,
+    'mental-math': 6, 'number-series': 5, 'bigger-sum': 5, 'clock-time': 4, 'fractions': 4, 'gematria': 3, 'split-evenly': 5,
+    'balance-scale': 4,
+    'odd-one-out': 4, 'synonyms': 4, 'proverbs': 4, 'analogies': 4, 'color-word': 4, 'middle-arrow': 4, 'mirror-image': 4, 'rotate-shape': 4, 'cube-count': 4
   };
+  var FIRST_BATCH = ['bridges', 'peg-solitaire', 'greater-less', 'math-cages', 'truth-lies', 'crowns', 'hitori', 'ships',
+    'two-colors', 'skyscrapers', 'treasures', 'kakuro', 'mancala']; // moved together under the old flag 'learn-1'
   function gameLevel(id, L) {
     var k = LEARN_SHIFT[id];
     if (!k) return L;
@@ -34,6 +39,28 @@
   function fromOldLevel(id, old) {
     var k = LEARN_SHIFT[id];
     return Math.max(1, Math.min(50, Math.round(1 + (old - k) * 49 / (50 - k))));
+  }
+
+  /* "לימוד הכללים" for a question game: the rules, then the right answer marked on the board. The game, in a guided
+     round (ctx.tutorial), puts data-tut="answer" on the right choice, and may put data-tut-say (the question in words)
+     and data-tut-why (why it is right) on its board or on the answer. The guided round ends with these steps. */
+  function answerTutorial(rules, ask, why, opts) {
+    opts = opts || {};
+    function attr(b, name) {
+      var a = b.querySelector('[data-tut="answer"]');
+      return (a && a.getAttribute(name)) || b.getAttribute(name) || '';
+    }
+    var steps = [];
+    if (rules) steps.push({ say: rules, show: opts.show || null });
+    steps.push({
+      say: function (b) { return attr(b, 'data-tut-say') || ask; },
+      tap: '[data-tut="answer"]',
+      why: function (b) {
+        var a = b.querySelector('[data-tut="answer"]');
+        return attr(b, 'data-tut-why') || (typeof why === 'function' ? why(a ? a.textContent.trim() : '', b) : why) || 'נכון!';
+      }
+    });
+    return { level: opts.level || 1, free: true, steps: (opts.before || []).concat(steps).concat(opts.after || []) };
   }
 
   var MIN_LEVEL = 1;
@@ -79,7 +106,7 @@
       version: STATE_VERSION, name: '', welcomed: false,
       levels: {}, best: {}, trophies: {}, history: {}, prefs: { sound: true, bigText: false, timer: false },
       recent: {}, // names, animals and stories each game used lately (ctx.fresh), so the next rounds bring others
-      moved: { 'shadow-match-10': true, 'learn-1': true }, // level renumberings already applied (a new player needs none)
+      moved: { 'shadow-match-10': true, 'learn-1': true, fresh: true }, // a new player has nothing to move // level renumberings already applied (a new player needs none)
       tutored: {} // games whose "לימוד הכללים" (guided first round) the player has done
     };
     try {
@@ -101,13 +128,13 @@
           if (base.best['shadow-match']) base.best['shadow-match'] = Math.max(1, base.best['shadow-match'] - 10);
           base.moved['shadow-match-10'] = true;
         }
-        if (!base.moved['learn-1']) { // the games that got "לימוד הכללים": their easy first levels are gone
-          Object.keys(LEARN_SHIFT).forEach(function (id) {
-            if (base.levels[id]) base.levels[id] = fromOldLevel(id, base.levels[id]);
-            if (base.best[id]) base.best[id] = fromOldLevel(id, base.best[id]);
-          });
-          base.moved['learn-1'] = true;
-        }
+        // the games that got "לימוד הכללים": their easy first levels are gone; each game's saved level moves once
+        Object.keys(LEARN_SHIFT).forEach(function (id) {
+          if (base.moved.fresh || base.moved['learn:' + id] || (base.moved['learn-1'] && FIRST_BATCH.indexOf(id) !== -1)) return;
+          if (base.levels[id]) base.levels[id] = fromOldLevel(id, base.levels[id]);
+          if (base.best[id]) base.best[id] = fromOldLevel(id, base.best[id]);
+          base.moved['learn:' + id] = true;
+        });
         base.prefs = Object.assign(base.prefs, parsed.prefs || {});
         if ((parsed.version || 1) < 2) {
           // v1 used levels 1–10; the same difficulty now sits on a 1–20 scale
@@ -323,6 +350,7 @@
   window.BrainGames = {
     SKILLS: SKILLS,
     gameLevel: gameLevel,
+    answerTutorial: answerTutorial,
     MIN_LEVEL: MIN_LEVEL,
     MAX_LEVEL: MAX_LEVEL,
     START_LEVEL: START_LEVEL,

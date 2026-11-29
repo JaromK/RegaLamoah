@@ -92,6 +92,9 @@
       'אין שעון. קחו את הזמן.'
     ],
     css: CSS,
+    tutorial: BrainGames.answerTutorial('שם של צבע כתוב בצבע אחר. קראו טוב מה שואלים: את צבע הכתב, או את המילה הכתובה.',
+      'קראו את השאלה. התשובה המסומנת נכונה: לחצו עליה.',
+      'נכון! המוח רוצה לקרוא את המילה; כאן מתאמנים לעצור ולבדוק מה שואלים.'),
     start: function (root, ctx) {
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level) || 1)));
       var nChoices = N_CHOICES[Math.min(30, level) - 1];
@@ -194,7 +197,7 @@
         opts.forEach(function (c) {
           var b = ctx.el('button', {
             class: 'g-choice cw-choice',
-            type: 'button',
+            type: 'button', 'data-tut': ctx.tutorial && c === target ? 'answer' : null,
             onclick: function () { answer(c, b); }
           }, [
             rule === 'match' || level >= NO_SWATCH_FROM ? null

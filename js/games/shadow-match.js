@@ -220,6 +220,9 @@
     ],
     css: css,
     _model: { spec: spec, makeQuestion: makeQuestion, key: key, GROUPS: GROUPS },
+    tutorial: BrainGames.answerTutorial('מוצאים איזה צל שייך לציור: אותה צורה בדיוק, רק שחורה.',
+      'איזה צל מתאים? המסומן: לחצו עליו.',
+      'נכון! בודקים את הצורה, ואת הצד שהציור פונה אליו.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -254,7 +257,7 @@
         box._ans = it.answer; // read by automated tests only
         var answered = false;
         it.options.forEach(function (o, i) {
-          var b = el('button', { class: 'sh-opt' + silClass(o), type: 'button', 'aria-label': 'אפשרות ' + (i + 1), onclick: function () { answer(i, b); } }, picEl(o));
+          var b = el('button', { class: 'sh-opt' + silClass(o), type: 'button', 'aria-label': 'אפשרות ' + (i + 1), 'data-tut': ctx.tutorial && i === it.answer ? 'answer' : null, onclick: function () { answer(i, b); } }, picEl(o));
           box.appendChild(b);
         });
         root.appendChild(box);

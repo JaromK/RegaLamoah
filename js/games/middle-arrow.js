@@ -212,6 +212,9 @@
     css: css,
     _makeSession: makeSession,   // exposed for tests
     _levels: LEVELS,
+    tutorial: BrainGames.answerTutorial('מסתכלים רק על החץ שהכלל מבקש (בהתחלה: האמצעי), ולא מתבלבלים מהחצים שמסביב.',
+      'לאן הוא מצביע? הכפתור המסומן: לחצו עליו.',
+      'נכון! לא מסתכלים על החצים שמסביב.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -261,7 +264,7 @@
         var buttons = {};
         var btns = dirs.map(function (d) {
           var b = el('button', {
-            class: 'g-choice ma-btn', type: 'button', 'aria-label': WORD[d],
+            class: 'g-choice ma-btn', type: 'button', 'aria-label': WORD[d], 'data-tut': ctx.tutorial && d === tr.answer ? 'answer' : null,
             html: arrowSvg(d),
             onclick: function () { answer(d); }
           });

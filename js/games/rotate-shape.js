@@ -281,6 +281,9 @@
     css: css,
     _model: { LEVELS: LEVELS, buildRound: buildRound, buildOddRound: buildOddRound, mirrorDiff: mirrorDiff,
       allKeys: allKeys, rotationKeys: rotationKeys, keyOf: keyOf, connected: connected },
+    tutorial: BrainGames.answerTutorial('מוצאים את אותה צורה, רק מסובבת. מותר לסובב, אבל לא להפוך כמו במראה.',
+      'איזו אפשרות מתאימה? המסומנת: לחצו עליה.',
+      'נכון! אם מסובבים אותה, היא בדיוק כמו הצורה.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -335,7 +338,7 @@
         var buttons = data.options.map(function (opt, i) {
           var mark = el('span', { class: 'rs-mark', 'aria-hidden': 'true' }, '');
           var b = el('button', {
-            class: 'g-choice rs-opt', type: 'button', 'aria-label': 'אפשרות ' + (i + 1),
+            class: 'g-choice rs-opt', type: 'button', 'aria-label': 'אפשרות ' + (i + 1), 'data-tut': ctx.tutorial && (isOdd ? opt.kind !== 'answer' : opt.kind === 'answer') ? 'answer' : null,
             onclick: function () { choose(i); }
           }, [gridNode(opt.s, data.box), mark]);
           b._mark = mark;

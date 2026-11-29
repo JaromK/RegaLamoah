@@ -754,7 +754,11 @@
       var learnt = BG.state.tutored && BG.state.tutored[game.id];
       tutBtn = el('button', { class: 'btn ' + (learnt ? 'btn-quiet btn-sm' : 'btn-primary btn-lg') + ' tut-start', type: 'button',
         onclick: function () { startGame(game, daily, level, true); } }, learnt ? '🎓 לימוד הכללים שוב' : '🎓 לימוד הכללים (דקה)');
-      if (!learnt) { startBtn.className = 'btn btn-secondary'; startBtn.textContent = 'דלגו, התחלה ברמה ' + level; }
+      if (!learnt) {
+        // skipping counts as seen: next time the tutorial is the small button, not the big one
+        startBtn.className = 'btn btn-secondary'; startBtn.textContent = 'דלגו, התחלה ברמה ' + level;
+        startBtn.onclick = function () { BG.state.tutored[game.id] = true; BG.save(); startGame(game, daily, level); };
+      }
     }
     var speakBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button', hidden: true, onclick: function () { U.speak(speakText); } }, 'הקראת ההוראות');
     function checkVoice() { if (U.canSpeak()) speakBtn.hidden = false; }
@@ -903,15 +907,16 @@
       } else ring.hidden = true;
       raf = requestAnimationFrame(place);
     }
+    function txt(v) { try { return typeof v === 'function' ? v(board) : v; } catch (e) { return ''; } }
     function say(msg, button) {
-      text.textContent = msg;
+      text.textContent = txt(msg) || '';
       next.hidden = !button;
       if (button) next.textContent = button;
       bubble.classList.remove('shake');
     }
     function go(k) {
       i = k;
-      if (i >= steps.length) { phase = 'wait'; if (finished) end(); else say('יפה! עוד רגע…', null); return; }
+      if (i >= steps.length) { phase = 'wait'; if (finished || T.free) end(); else say('יפה! עוד רגע…', null); return; }
       var st = steps[i];
       phase = 'say';
       count.textContent = 'צעד ' + (i + 1) + ' מתוך ' + steps.length;
@@ -929,7 +934,8 @@
         if (gone || steps[i] !== st || phase !== 'say') return;
         // not yet: more taps on the same place are needed, or the game is still moving (checked again for a while)
         if (st.wait && !st.wait(board)) { if (++tries < 40) setTimeout(look, 250); return; }
-        if (st.why) { phase = 'why'; say('✓ ' + st.why, i === steps.length - 1 && !finished ? null : 'המשך ←'); if (i === steps.length - 1) lastWhy = true; }
+        var why = txt(st.why);
+        if (why) { phase = 'why'; say('✓ ' + why, i === steps.length - 1 && !finished && !T.free ? null : 'המשך ←'); if (i === steps.length - 1) lastWhy = true; }
         else go(i + 1);
       }
       setTimeout(look, 120); // after the game has handled the tap

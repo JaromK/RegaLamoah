@@ -500,6 +500,9 @@
     ].join('\n'),
     generate: makeQuestion,
     _model: { makeQuestion: makeQuestion, makeChain: makeChain, chainSpec: chainSpec, plan: plan, stepQuestion: stepQuestion, regLevel: regLevel },
+    tutorial: BrainGames.answerTutorial('פותרים את התרגיל בראש, ובוחרים את התוצאה מבין התשובות.',
+      'מה התוצאה? התשובה הנכונה מסומנת: לחצו עליה.',
+      function (a) { return 'נכון! התוצאה היא ' + a + '. ברמות הבאות יש גם שרשראות: מתחילים ממספר, וממשיכים צעד אחר צעד.'; }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = clampL(ctx.level);
@@ -525,7 +528,7 @@
         var answered = false, buttons = [];
         var grid = el('div', { class: 'g-choices mm-choices' });
         values.forEach(function (val) {
-          var b = el('button', { class: 'g-choice', type: 'button', dir: 'ltr', onclick: function () {
+          var b = el('button', { class: 'g-choice', type: 'button', dir: 'ltr', 'data-tut': ctx.tutorial && val === answer ? 'answer' : null, onclick: function () {
             if (answered) return;
             answered = true;
             buttons.forEach(function (o) { o.btn.disabled = true; if (o.val === answer) o.btn.classList.add('is-correct'); });

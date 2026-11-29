@@ -253,6 +253,9 @@
     css: css,
     _makeTrial: makeTrial,
     _levels: LEVELS.length,
+    tutorial: BrainGames.answerTutorial('משווים שני תרגילים: איזה מהם יוצא גדול יותר? ואם יוצא אותו דבר, לוחצים "שווים".',
+      'מחשבים כל צד. המסומן הוא הגדול (או "שווים"): לחצו עליו.',
+      'נכון! מחשבים כל צד לבד, ואז משווים.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -299,6 +302,7 @@
         var eqBtn = el('button', {
           class: 'g-choice bs-eq', type: 'button', onclick: function () { choose('eq'); }
         }, 'שווים');
+        if (ctx.tutorial) (t.answer === 'a' ? A : t.answer === 'b' ? B : eqBtn).setAttribute('data-tut', 'answer');
         var explain = el('p', { class: 'bs-explain', 'aria-live': 'polite' }, '');
         var actions = el('div', { class: 'g-actions' });
 
