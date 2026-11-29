@@ -35,7 +35,8 @@
     'dot-trail': 4, 'nonogram': 4, 'who-lives-where': 4, 'mystery': 4,
     'code-breaker': 4, 'bulls-cows': 4,
     'secret-message': 3, 'word-search': 4,
-    'crossword': 3, 'jigsaw': 3, 'maze': 4
+    'crossword': 3, 'jigsaw': 3, 'maze': 4,
+    'bumper-path': 4, 'route-arrows': 4, 'brain-shift': 4
   };
   var FIRST_BATCH = ['bridges', 'peg-solitaire', 'greater-less', 'math-cages', 'truth-lies', 'crowns', 'hitori', 'ships',
     'two-colors', 'skyscrapers', 'treasures', 'kakuro', 'mancala']; // moved together under the old flag 'learn-1'

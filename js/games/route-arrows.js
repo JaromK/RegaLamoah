@@ -223,6 +223,7 @@
     ].join(''),
     generate: makeQuestion,
     _consts: { DR: DR, DC: DC },
+    tutorial: BrainGames.memoryTutorial('יש מפה עם הולך, ומתחת הוראות הליכה: חץ ומספר צעדים. זוכרים את ההוראות, ואחר כך עונים לאן הגיע ההולך.', 'קראו את ההוראות ודמיינו את ההליכה. כשזכרתם, לחצו "זכרתי, הלאה".', 'לאן הגיע? התשובה המסומנת: לחצו עליה.', 'נכון! הולכים בדמיון צעד אחר צעד, לפי כל חץ.'),
     start: function (root, ctx) {
       var round = 0;
       var correct = 0;
@@ -299,7 +300,7 @@
         }
         q.choices.forEach(function (lm) {
           var b = ctx.el('button', {
-            class: 'g-choice', type: 'button',
+            class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && lm === q.answer ? 'answer' : null,
             onclick: function () { choose(lm); }
           }, [ctx.el('span', { 'aria-hidden': 'true' }, lm.e), ctx.el('span', null, lm.n)]);
           buttons.push({ lm: lm, btn: b });

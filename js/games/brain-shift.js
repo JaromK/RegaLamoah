@@ -166,6 +166,9 @@
     ],
     css: css,
     _model: { spec: spec, makeRules: makeRules, makeButtons: makeButtons, makeCard: makeCard, answerFor: answerFor, explain: explain },
+    tutorial: BrainGames.answerTutorial('למעלה כתוב לפי מה עונים עכשיו: צבע, צורה או מספר. לוחצים על הכפתור שמתאים לכרטיס לפי הכלל הזה. הכלל מתחלף מדי פעם!',
+      'מה הכלל עכשיו? הכפתור המסומן מתאים לכרטיס לפי הכלל: לחצו עליו.',
+      'נכון! קוראים את הכלל לפני כל כרטיס, כי הוא מתחלף.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var s = spec(ctx.level);
@@ -215,7 +218,8 @@
           stage.appendChild(cardEl(c));
           ctx.setStatus(changed && s.level <= 10 ? 'שימו לב: הכלל התחלף!' : 'לחצו לפי ה' + (s.cue === 'word' ? RULE[rule].word : 'סמל'));
         }
-        btnEls.forEach(function (b) { b.className = 'g-choice bsh-btn'; b.disabled = false; });
+        btnEls.forEach(function (b) { b.className = 'g-choice bsh-btn'; b.disabled = false; b.removeAttribute('data-tut'); });
+        if (ctx.tutorial) btnEls[answerFor(c, rule, s, buttons)].setAttribute('data-tut', 'answer'); // "לימוד הכללים"
         accepting = true;
         showTrial.card = c;
       }

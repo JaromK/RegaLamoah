@@ -200,6 +200,9 @@
     ],
     css: css,
     _model: { LEVELS: LEVELS, trace: trace, makeRound: makeRound, makeDouble: makeDouble },
+    tutorial: BrainGames.answerTutorial('כדור נכנס בחץ ומתגלגל ישר. כשהוא פוגע בקיר אלכסוני הוא פונה, כמו כדור שמקפץ מקיר. איפה הוא ייצא?',
+      'עקבו בעיניים אחרי הכדור. היציאה המסומנת נכונה: לחצו עליה.',
+      'נכון! בכל קיר אלכסוני הכדור פונה ימינה או שמאלה, לפי כיוון הקיר.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -251,6 +254,7 @@
           var pos = (edge === 'T' || edge === 'B') ? 'טור ' + (i + 1) : 'שורה ' + (i + 1);
           var b = el('button', {
             class: 'bp-slot' + (isEntry ? ' bp-entry' + (spec.blind ? ' bp-later' : '') : ''), type: 'button', disabled: true,
+            'data-tut': ctx.tutorial && edge === balls[0].path.exit.edge && i === balls[0].path.exit.i ? 'answer' : null,
             'aria-label': isEntry ? 'כאן ' + (balls.length > 1 ? 'כדור ' + no : 'הכדור') + ' נכנס (' + EDGE_NAME[edge] + ', ' + pos + ')' : 'יציאה ' + EDGE_NAME[edge] + ', ' + pos,
             onclick: function () { onPick(edge, i); }
           }, isEntry ? (balls.length > 1 ? IN_ARROW[edge] + no : IN_ARROW[edge]) : el('span', { class: 'bp-dot' }));
