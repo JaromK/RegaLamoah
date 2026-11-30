@@ -74,11 +74,12 @@
   var css = [
     /* --ff-ar (width / height) is set per level: the pond grows taller as fish are added, up to the free screen height */
     '.ff-pond{--ff-ar:4/3;position:relative;width:100%;max-width:30rem;aspect-ratio:var(--ff-ar);',
-    'max-height:calc(100svh - 21rem);border-radius:var(--radius);',
+    'max-height:calc(100svh - 17.5rem);border-radius:var(--radius);',
     'background:var(--attention-soft);border:2px solid var(--line);overflow:hidden;touch-action:manipulation;}',
     '.ff-fish{position:absolute;top:0;left:0;display:grid;place-items:center;padding:0;border-radius:50%;',
     'border:3px solid transparent;background:transparent;cursor:pointer;will-change:transform;',
     'transition:background-color .25s,border-color .25s;}',
+    '.ff-fish.ff-settle{transition:transform .45s ease,background-color .25s,border-color .25s;}',
     '.ff-fish:disabled{cursor:default;}',
     '.ff-body{display:block;line-height:1;pointer-events:none;}',
     '.ff-fish.ff-target{background:var(--sun);border-color:var(--sun);}',
@@ -150,7 +151,7 @@
         stopLoop();
 
         // same water per fish at every level: 4 fish get a 4:3 pond, each extra fish adds height
-        var pond = el('div', { class: 'ff-pond', role: 'group', 'aria-label': 'בריכה', style: { '--ff-ar': String(16 / (3 * Math.max(4, N))) } });
+        var pond = el('div', { class: 'ff-pond', role: 'group', 'aria-label': 'בריכה', style: { '--ff-ar': String(Math.min(4 / 3, 12 / (3 * Math.max(4, N)))) } });
         var countLine = el('p', { class: 'ff-count', 'aria-live': 'polite' }, '');
         var readyBtn = el('button', { class: 'btn btn-primary btn-lg', type: 'button' }, 'מוכנים');
         var actions = el('div', { class: 'g-actions' }, readyBtn);
@@ -160,8 +161,8 @@
 
         var W = pond.clientWidth || 300;
         var H = pond.clientHeight || Math.round(W * 0.75);
-        // Hit area at least 56px; a little larger in roomy ponds.
-        var size = Math.max(56, Math.min(68, Math.floor(W / 5.5)));
+        // Hit area at least 48px (easy to tap), small next to the pond, so the fish have room to swim among each other
+        var size = Math.max(48, Math.min(60, Math.floor(W / 6.2)));
         var r = size / 2;
         var speed = spec.speed * W; // px per second
 
@@ -225,26 +226,8 @@
             if (f.y < r) { f.y = r; f.vy = Math.abs(f.vy); }
             if (f.y > H - r) { f.y = H - r; f.vy = -Math.abs(f.vy); }
           });
-          // Fish bump into each other gently instead of overlapping (equal-mass elastic bounce).
-          for (var a = 0; a < fish.length; a++) {
-            for (var b = a + 1; b < fish.length; b++) {
-              var p = fish[a], q = fish[b];
-              var dx = q.x - p.x, dy = q.y - p.y;
-              var d = Math.sqrt(dx * dx + dy * dy);
-              var min = 2 * r;
-              if (d < min && d > 0.0001) {
-                var nx = dx / d, ny = dy / d;
-                var push = (min - d) / 2;
-                p.x -= nx * push; p.y -= ny * push;
-                q.x += nx * push; q.y += ny * push;
-                var rel = (p.vx - q.vx) * nx + (p.vy - q.vy) * ny;
-                if (rel > 0) {
-                  p.vx -= rel * nx; p.vy -= rel * ny;
-                  q.vx += rel * nx; q.vy += rel * ny;
-                }
-              }
-            }
-          }
+          // The fish do not bounce off each other: they swim past (one in front of the other), so their paths cross
+          // and the ones to follow mix with the rest. That crossing is what the game trains.
           fish.forEach(function (f) {
             f.x = Math.max(r, Math.min(W - r, f.x));
             f.y = Math.max(r, Math.min(H - r, f.y));
@@ -277,10 +260,32 @@
             sinceDraw += dtMs;
             if (!calm || sinceDraw >= STEP_MS) { sinceDraw = 0; render(); }
             if (murk.length) setMurky(murk.some(function (m0) { return elapsed >= m0 && elapsed < m0 + 1000; }));
-            if (elapsed >= spec.ms) { setMurky(false); render(); stopSwim(); return; }
+            if (elapsed >= spec.ms) { setMurky(false); render(); settle(); return; }
             rafId = window.requestAnimationFrame(frame);
           }
           rafId = window.requestAnimationFrame(frame);
+        }
+
+        // after the swim: fish that ended on top of each other slide gently apart (a short, visible move)
+        function settle() {
+          var gap = 2 * r + 4, moved = false;
+          for (var it = 0; it < 120; it++) {
+            var any = false;
+            for (var a = 0; a < fish.length; a++) for (var b = a + 1; b < fish.length; b++) {
+              var p = fish[a], q = fish[b], dx = q.x - p.x, dy = q.y - p.y, d = Math.sqrt(dx * dx + dy * dy);
+              if (d >= gap) continue;
+              if (d < 0.01) { dx = 1; dy = 0; d = 1; }
+              var push = (gap - d) / 2, nx = dx / d, ny = dy / d;
+              p.x -= nx * push; p.y -= ny * push; q.x += nx * push; q.y += ny * push; any = true;
+            }
+            fish.forEach(function (f) { f.x = Math.max(r, Math.min(W - r, f.x)); f.y = Math.max(r, Math.min(H - r, f.y)); });
+            if (!any) break;
+            moved = true;
+          }
+          if (!moved) { stopSwim(); return; }
+          fish.forEach(function (f) { f.btn.classList.add('ff-settle'); });
+          render();
+          ctx.wait(500).then(function () { fish.forEach(function (f) { f.btn.classList.remove('ff-settle'); }); stopSwim(); });
         }
 
         var picked = {};
