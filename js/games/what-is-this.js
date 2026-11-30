@@ -344,7 +344,7 @@
 
         root.innerHTML = '';
         var catPill = ctx.el('span', { class: 'wt-cat', text: (spec.cat ? item.label + ' · ' : '') + n + ' אותיות' });
-        var pic;
+        var pic, wtRow = ctx.el('div', { class: 'wt-row' }, [hintBtn, catPill, clearBtn]);
         if (cfg.photo) {
           pic = ctx.el('div', { class: 'wt-photo' + (spec.zoom ? ' is-zoom' : ''), role: 'img', 'aria-label': 'תמונה לזיהוי' }, [
             ctx.el('img', { src: item.src, alt: '', draggable: 'false' })
@@ -359,7 +359,7 @@
           pic = ctx.el('div', { class: 'wt-pic', role: 'img', 'aria-label': 'תמונה לזיהוי' }, ctx.el('span', { 'aria-hidden': 'true' }, item.e));
         }
         root.appendChild(ctx.el('div', { class: 'wt-wrap' }, [
-          pic, ctx.el('div', { class: 'wt-row' }, [hintBtn, catPill, clearBtn]), slotsEl, tilesEl
+          pic, wtRow, slotsEl, tilesEl
         ]));
         /* the picture grows into the height that is left on this screen (phone or computer), up to a cap */
         setTimeout(function () {
@@ -492,7 +492,12 @@
           setSlotState('is-correct');
           slotBtns.forEach(function (b) { b.disabled = true; });
           say('זה ' + item.w + ' (' + item.label + ').');
-          ctx.feedback(false, 'זה ' + item.w).then(function () { return ctx.next(); }).then(nextRound);
+          ctx.feedback(false, 'זה ' + item.w).then(function () {
+            var go = ctx.next(null, wtRow); // the button takes the hint row
+            var over = document.documentElement.scrollHeight - window.innerHeight; // and the picture gives up what is still missing
+            if (over > 0) pic.style.setProperty('--p', Math.max(90, Math.floor(pic.getBoundingClientRect().height - over - 2)) + 'px');
+            return go;
+          }).then(nextRound);
         }
       }
 

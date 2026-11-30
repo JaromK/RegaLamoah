@@ -508,7 +508,11 @@
           showTip(text);
           render();
         }
-        function showTip(t) { tip.textContent = t; tip.hidden = false; ctx.setStatus('רמז'); }
+        function showTip(t) {
+          tip.textContent = t; tip.hidden = false; ctx.setStatus('רמז');
+          var over = document.documentElement.scrollHeight - window.innerHeight; // the hint line stays on the screen
+          if (over > 0) grid.style.width = Math.max(200, Math.floor(grid.getBoundingClientRect().width - over - 2)) + 'px';
+        }
 
         function reveal() {
           if (done) return;
