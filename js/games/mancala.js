@@ -125,18 +125,27 @@
     ],
     css: css,
     tutorial: {
-      level: 1,
-      // your pits 0–5 (blue), your store 6; the computer's 7–12 and 13
-      puzzle: { s: [0, 1, 0, 0, 0, 1, 5, 0, 0, 0, 4, 0, 1, 6] },
+      level: 1, free: true,
+      // your pits 0–5 (blue), your store 6; the computer's 7–12 and 13. cpu = the computer's moves in the guided round
+      puzzle: { s: [2, 0, 1, 6, 0, 0, 2, 0, 2, 1, 2, 0, 1, 3], cpu: [8, 9] },
       steps: [
         { say: 'הגומות הכחולות שלכם, האדומות של המחשב, ולכל אחד מחסן. בתורכם לוחצים על גומה כחולה: הזרעים שבה מתפזרים אחד אחד לגומות הבאות, לפי החצים.', show: '.mn-board' },
-        { say: 'בגומה המסומנת יש זרע אחד, והגומה הבאה אחריה היא המחסן שלכם. לחצו עליה.',
+        { say: 'בגומה המסומנת 2 זרעים. הם יתפזרו אחד לגומה הבאה, ואחד לזו שאחריה. לחצו עליה.',
+          tap: function (b) { return b.querySelectorAll('.mn-pit')[0]; },
+          wait: function (b) { return b.__mn.turn >= 2; },
+          why: 'הזרע האחרון נפל בגומה שכבר היו בה זרעים: לא במחסן ולא בגומה ריקה. זה תור רגיל, בלי בונוס, אז התור עבר למחשב. הוא שיחק, ועכשיו שוב תורכם.' },
+        { say: 'בגומה המסומנת 6 זרעים, יותר מהגומות שנשארו לפניה. אחרי הגומות שלכם הזרעים ממשיכים: אחד נכנס למחסן שלכם, והשאר לגומות של המחשב. לחצו עליה.',
+          tap: function (b) { return b.querySelectorAll('.mn-pit')[3]; },
+          wait: function (b) { return b.__mn.turn >= 3; },
+          why: 'זרע אחד נכנס למחסן שלכם, והוא שלכם לתמיד. שלושה זרעים עברו לצד של המחשב, ומעכשיו הם שלו. הזרע האחרון נפל אצל המחשב, אז התור עבר אליו.' },
+        { say: 'בגומה המסומנת זרע אחד, והגומה הבאה אחריה היא המחסן שלכם. לחצו עליה.',
           tap: function (b) { return b.querySelectorAll('.mn-pit')[5]; },
-          wait: function (b) { return !b.querySelectorAll('.mn-pit')[1].disabled; },
+          wait: function (b) { return b.__mn.turn >= 4; },
           why: 'הזרע האחרון נפל במחסן שלכם, ולכן קיבלתם עוד תור!' },
-        { say: 'בגומה המסומנת זרע אחד, והוא ייפול לגומה הריקה שאחריה. כשהזרע האחרון נופל בגומה ריקה שלכם, לוקחים גם את כל הזרעים שמולה! לחצו עליה.',
-          tap: function (b) { return b.querySelectorAll('.mn-pit')[1]; },
-          why: 'לקחתם את הזרעים שמול הגומה הריקה! הצד שלכם התרוקן, אז המשחק נגמר, ומי שיש לו יותר במחסן מנצח.' }
+        { say: 'בגומה המסומנת זרע אחד, והוא ייפול לגומה הריקה שאחריה. כשהזרע האחרון נופל בגומה ריקה שלכם, לוקחים למחסן גם את הזרעים שמולה! לחצו עליה.',
+          tap: function (b) { return b.querySelectorAll('.mn-pit')[4]; },
+          wait: function (b) { return b.__mn.took > 0; },
+          why: 'לקחתם את הזרע שלכם ואת הזרע של המחשב שמולו! כשצד אחד מתרוקן המשחק נגמר, ומי שיש לו יותר במחסן מנצח.' }
       ]
     },
     _model: { spec: spec, sow: sow, legal: legal, search: search, computerMove: computerMove },
@@ -144,7 +153,8 @@
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var s = [], hints = 0, busy = false, over = false, tip = -1;
+      var s = [], hints = 0, busy = false, over = false, tip = -1, turn = 0, took = 0;
+      var cpuMoves = ctx.tutorial ? ctx.tutorial.puzzle.cpu.slice() : null; // the guided round: the computer's moves are fixed
       for (var i = 0; i < 14; i++) s.push(i === 6 || i === 13 ? 0 : sp.seeds);
       if (ctx.tutorial) s = ctx.tutorial.puzzle.s.slice(); // the guided round starts near the end of a game
       ctx.setProgress(1, 1);
@@ -163,7 +173,8 @@
       var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
       var acts = el('div', { class: 'g-actions mn-acts' }, [hintBtn]);
       root.appendChild(boardEl); root.appendChild(acts);
-      root.__mn = { get s() { return s.slice(); }, get busy() { return busy; }, get over() { return over; } }; // for the automated tests
+      root.__mn = { get s() { return s.slice(); }, get busy() { return busy; }, get over() { return over; }, // for the tutorial and the tests
+        get turn() { return turn; }, get took() { return took; } };
       draw();
       yourTurn();
 
@@ -182,7 +193,7 @@
         hintBtn.disabled = busy || over;
       }
       function yourTurn() {
-        busy = false; draw();
+        busy = false; turn++; draw();
         ctx.setStatus('תורכם: לחצו על גומה כחולה');
       }
       // the seeds go one by one, so the move can be followed
@@ -202,16 +213,17 @@
         busy = true; tip = -1;
         var r = sow(s, pit, 0); r.pit = pit;
         animate(r).then(function () {
-          if (r.took) ctx.setStatus('הזרע האחרון נפל בגומה ריקה שלכם: לקחתם ' + r.took + ' זרעים!');
+          if (r.took) { took += r.took; ctx.setStatus('הזרע האחרון נפל בגומה ריקה שלכם: לקחתם ' + r.took + ' זרעים!'); }
           if (r.over) return end();
           if (r.again) { ctx.setStatus((r.took ? '' : 'הזרע האחרון נפל במחסן שלכם. ') + 'עוד תור!'); ctx.sound('good'); return ctx.wait(500).then(yourTurn); }
           return ctx.wait(r.took ? 1200 : 300).then(computer);
         });
       }
       function computer() {
+        if (cpuMoves && !cpuMoves.length) return; // the guided round is over
         ctx.setStatus('🤖 המחשב חושב…');
         return ctx.wait(500).then(function () {
-          var m = computerMove(s, sp, ctx), r = sow(s, m, 1); r.pit = m;
+          var m = cpuMoves ? cpuMoves.shift() : computerMove(s, sp, ctx), r = sow(s, m, 1); r.pit = m;
           tip = m; draw(); tip = -1;
           return ctx.wait(400).then(function () { return animate(r); }).then(function () {
             if (r.took) ctx.setStatus('🤖 המחשב לקח ' + r.took + ' זרעים מהגומה שמול הגומה הריקה שלו');
