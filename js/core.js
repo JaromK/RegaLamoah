@@ -96,8 +96,10 @@
   function followTutorial(rules, say, why, opts) {
     opts = opts || {};
     function next(b) { return b.__tutNext ? b.__tutNext() : null; }
+    // the game may say why the marked move is right (root.__tutSay()); the bubble follows each move
+    function sayNow(b) { var t = null; try { t = b.__tutSay ? b.__tutSay() : null; } catch (e) { t = null; } return t || say; }
     return { level: opts.level || 1, free: opts.free !== false, steps: [{ say: rules }].concat(opts.before || []).concat([
-      { say: say, tap: next, wait: function (b) { return !next(b); }, why: why }
+      { say: sayNow, tap: next, wait: function (b) { return !next(b); }, why: why }
     ]) };
   }
 

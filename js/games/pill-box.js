@@ -172,6 +172,19 @@
           }
           return checkBtn;
         };
+        root.__tutSay = function () { // why the marked place: the line on the note it comes from
+          if (done) return null;
+          for (var i0 = 0; i0 < note.length; i0++) {
+            var keys = Object.keys(cells).filter(function (k) { return !!note[i0].cells[k] !== !!(box[k] && box[k][i0]); });
+            if (!keys.length) continue;
+            var line = '"' + (note[i0].text || '') + '"', pill = 'כדור ' + note[i0].pill.name;
+            if (cur !== i0) return 'בפתק כתוב על הכדור ה' + note[i0].pill.name + ': ' + line + '. בחרו אותו בפתק (מסומן).';
+            var dt = keys[0].split(','), name = 'יום ' + DAY_NAMES[+dt[0]] + ' ב' + TIMES[+dt[1]];
+            return note[i0].cells[keys[0]] ? 'לפי ' + line + ', צריך ' + pill + ' ב' + name + '. לחצו על המשבצת המסומנת.'
+              : 'לפי ' + line + ', ב' + name + ' לא צריך ' + pill + '. לחצו כדי להוציא.';
+          }
+          return 'כל הכדורים במקום, לפי הפתק. לחצו "בדיקה".';
+        };
         function toggle(k) {
           if (done) return;
           ctx.sound('tap');

@@ -284,6 +284,13 @@
           draw(); check();
         }
         var tutMemo = { k: null, v: null }; // the next move, worked out once per position
+        root.__tutSay = function () { // why: in order, the first piece not yet at home is being brought to its place
+          if (done) return null;
+          for (var t0 = 1; t0 < N; t0++) if (a[t0 - 1] !== t0) {
+            return 'מסדרים לפי הסדר: עכשיו מביאים את ' + (photo && !sp.numbers ? 'החלק הבא' : 'משבצת ' + t0) + ' למקומה. לחצו על המסומנת: היא מחליקה למקום הריק.';
+          }
+          return null;
+        };
         root.__tutNext = function () { // "לימוד הכללים": the square to slide next
           if (done) return null;
           var k = a.join(',');

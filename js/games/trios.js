@@ -272,6 +272,17 @@
           for (var q2 = 0; q2 < 3; q2++) if (t[q2] !== given && picked.indexOf(t[q2]) === -1) return buttons[t[q2]];
           return null;
         };
+        root.__tutSay = function () { // why the marked cards make a trio: each feature, all the same or all different
+          var t = remaining().filter(function (x) { return given < 0 || x.indexOf(given) !== -1; })[0];
+          if (!t || busy) return null;
+          var a = B.cards[t[0]], b = B.cards[t[1]], c = B.cards[t[2]];
+          var words = { shape: SHAPE_WORDS, color: COLOR_WORDS, fill: FILL_WORDS };
+          var parts = FEATS.slice(0, f).map(function (ft, i) {
+            if (a[i] === b[i] && b[i] === c[i]) return NAMES[ft] + ': כולם ' + (ft === 'count' ? (a[i] + 1) : words[ft][a[i]][1]);
+            return NAMES[ft] + ': כולם שונים';
+          });
+          return 'לחצו על שלושת הקלפים המסומנים, אחד אחד. הם שלישייה כי ' + parts.join('; ') + '.';
+        };
         function tap(i) {
           if (busy || i === given) return;
           ctx.sound('tap');

@@ -337,6 +337,14 @@
         function undo() { if (done || !hist.length) return; cur = hist.pop(); sel = -1; clearHint(); ctx.setStatus(baseStatus); draw(); }
         function reset() { if (done) return; cur = P.start.slice(); hist = []; sel = -1; clearHint(); ctx.setStatus(baseStatus); draw(); }
         var tutMemo = { k: null, v: null }; // the next move, worked out once per position
+        root.__tutSay = function () { // why: the move in words, and the sum that reaches the target
+          if (done) return null;
+          var r0 = solve(caps, cur, P.tap, P.target), m0 = r0 && r0.path.length ? r0.path[0] : null;
+          if (!m0) return null;
+          var what = m0.t === 'pour' ? 'מוזגים מכד ' + caps[m0.i] + ' לכד ' + caps[m0.j] : m0.t === 'fill' ? 'ממלאים את כד ' + caps[m0.i] + ' מהברז' : 'מרוקנים את כד ' + caps[m0.i];
+          var how = sel !== m0.i ? 'בחרו את כד ' + caps[m0.i] + ' (מסומן)' : m0.t === 'pour' ? 'עכשיו לחצו על כד ' + caps[m0.j] : 'עכשיו לחצו על הכפתור המסומן';
+          return what + '. ' + idea() + ' ' + how + '.';
+        };
         root.__tutNext = function () { // "לימוד הכללים": the jug or button to tap next
           if (done) return null;
           var k = cur.join(',') + '|' + sel;

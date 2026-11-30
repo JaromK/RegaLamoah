@@ -278,6 +278,15 @@
           tiles = h.tiles; log = h.log; selA = null; op = null; lastNew = null; hintStep = null; shownStep = null;
           status(); render();
         }
+        root.__tutSay = function () { // why: the plan to the target, step by step, and which tap now
+          if (done) return null;
+          var path0 = solve(tiles.map(function (t) { return t.v; }), P.ops, P.target);
+          if (!path0 || !path0.length) return null;
+          var plan0 = path0.map(function (s) { return '\u2066' + s.a + ' ' + SIGN[s.op] + ' ' + s.b + ' = ' + s.r + '\u2069'; }).join(', ואז ');
+          var s0 = path0[0];
+          var now = selA === null ? 'לחצו על ' + s0.a : op !== s0.op ? 'לחצו על ' + SIGN[s0.op] : 'לחצו על ' + s0.b;
+          return 'התוכנית: ' + plan0 + ' (המטרה). ' + now + ' (מסומן).';
+        };
         root.__tutNext = function () { // "לימוד הכללים": the next step of a solution: a number, a sign, a number
           if (done) return null;
           var vals0 = tiles.map(function (t) { return t.v; }), path0 = solve(vals0, P.ops, P.target);

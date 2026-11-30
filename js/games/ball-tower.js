@@ -291,6 +291,11 @@
           skipBtn.disabled = locked;
         }
 
+        root.__tutSay = function () { // why: the ball moves toward the picture (or out of the way of one that must go under it)
+          if (busy || keyOf(state) === puzzle.target) return null;
+          return held === null ? 'מרימים את הכדור העליון מהמוט המסומן: הוא בדרך של כדור שצריך להגיע למקום אחר, או שהוא עצמו צריך לעבור. בודקים בתמונה הקטנה.'
+            : 'עכשיו מניחים אותו על המוט המסומן, שיש בו מקום.';
+        };
         root.__tutNext = function () { // "לימוד הכללים": the rod to lift from, then the rod to put on
           if (busy || keyOf(state) === puzzle.target) return null;
           var path0 = shortestPath(keyOf(state), puzzle.target);

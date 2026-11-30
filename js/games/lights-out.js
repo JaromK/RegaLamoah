@@ -205,6 +205,14 @@
         function undo() { if (done || !hist.length) return; cur = hist.pop(); clearHint(); ctx.setStatus(baseStatus); draw(); }
         function reset() { if (done) return; cur = P.start.slice(); hist = []; clearHint(); ctx.setStatus(baseStatus); draw(); }
         var tutMemo = { k: null, v: null }; // the next move, worked out once per position
+        root.__tutSay = function () { // why the marked lamp: what pressing it does to it and its neighbours
+          var t = root.__tutNext(), i = t ? lamps.indexOf(t) : -1;
+          if (i < 0) return null;
+          var off = 0, on = 0;
+          effect(R, C, P.shape, i).forEach(function (k) { if (cur[k] !== P.goal) off++; else on++; });
+          return 'לחיצה על המסומנת מחליפה אותה ואת השכנות שלה: ' + (off === 1 ? 'דולקת אחת תיכבה' : off + ' דולקות ייכבו') +
+            (on ? (on === 1 ? ', ואחת כבויה תידלק' : ', ו-' + on + ' כבויות יידלקו') + ' (נטפל בה אחר כך).' : '. לחצו עליה.');
+        };
         root.__tutNext = function () { // "לימוד הכללים": a lamp of the solution from here
           if (done) return null;
           var k = cur.join('');

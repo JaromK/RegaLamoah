@@ -264,6 +264,16 @@
         function undo() { if (done || !hist.length) return; cur = hist.pop(); held = -1; clearHint(); ctx.setStatus(baseStatus); draw(); }
         function reset() { if (done) return; cur = P.start.slice(); hist = []; held = -1; clearHint(); ctx.setStatus(baseStatus); draw(); }
         var tutMemo = { k: null, v: null }; // the next move, worked out once per position
+        root.__tutSay = function () { // why the marked move: the plan (the biggest disc out of place, the way cleared for it)
+          if (done) return null;
+          var steps = plan();
+          if (!steps.length) return null;
+          var big = steps[0], now = steps[steps.length - 1];
+          if (held >= 0) return 'עכשיו הניחו את דיסק ' + (held + 1) + ' על העמוד המסומן.';
+          var why = now.d === big.d ? 'לדיסק ' + (big.d + 1) + ' הדרך פנויה, אז הוא עובר למקומו'
+            : 'דיסק ' + (big.d + 1) + ' (הגדול שעוד לא במקום) צריך עמוד פנוי, אז קודם מזיזים את הקטנים ממנו הצידה';
+          return why + '. הרימו את דיסק ' + (now.d + 1) + ' מהעמוד המסומן.';
+        };
         root.__tutNext = function () { // "לימוד הכללים": the peg to tap next (lift, then put down)
           if (done) return null;
           var k = cur.join(',') + '|' + held;
