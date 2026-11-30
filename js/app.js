@@ -1221,7 +1221,8 @@
         progressText.textContent = 'שלב ' + cur + ' מתוך ' + total;
         progressBar.style.width = Math.round(((cur - 1) / total) * 100) + '%';
       }),
-      setStatus: guard(function (text) { status.textContent = text || ''; }),
+      // a long line (a hint, an explanation) is set a little smaller, so it takes two lines instead of three
+      setStatus: guard(function (text) { status.textContent = text || ''; status.classList.toggle('is-long', String(text || '').length > 45); }),
       sound: function (kind, note) { if (session.active) U.playSound(kind, note); },
       feedback: function (ok, message) {
         if (!session.active) return new Promise(function () {});

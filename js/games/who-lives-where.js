@@ -311,7 +311,7 @@
           } }, [el('span', { class: 'ck', 'aria-hidden': 'true' }), el('span', null, clueText(c, P, cast))])));
         });
         var checkBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: check }, 'בדיקה');
-        var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
+        var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () { hint(); fitClues(); } }, 'רמז');
         var showBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reveal }, 'פתרון');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו הכול');
@@ -324,12 +324,14 @@
         root.appendChild(street);
         root.appendChild(el('div', { class: 'g-side wl-side' }, [clueList, actions]));
         // the clue lines are tapped (✓): as tall as the screen allows — start roomy, tighten only while the page is too tall
-        setTimeout(function () { // once the round is on the screen
+        // (again after a hint: a long hint in the status line takes room, and the clue lines give it back)
+        function fitClues() {
           ['wl-clues', 'wl-clues is-many', 'wl-clues is-many is-lots', 'wl-clues is-many is-lots is-tight'].some(function (cls) {
             clueList.className = cls;
             return document.documentElement.scrollHeight <= window.innerHeight + 1;
           });
-        }, 0);
+        }
+        setTimeout(fitClues, 0); // once the round is on the screen
         var baseStatus = 'לחצו על בית ובחרו מי גר שם';
         ctx.setStatus(baseStatus);
         render();
