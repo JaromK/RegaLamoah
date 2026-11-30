@@ -63,10 +63,13 @@
     return 'במקום ' + n + ' אומרים "' + say(n, s) + '", כי ' + parts.join(', וגם ');
   }
 
-  // the rule as one or two short lines
+  // the first few numbers that are a hit for k, as examples ("4, 8, 12, 14")
+  function examples(k, contains) { var out = []; for (var x = 1; out.length < 4; x++) if (hits(x, k, contains)) out.push(x); return out.join(', '); }
+  // the rule as one or two short lines; a number other than 7 is announced, with examples
   function ruleLines(s) {
-    var out = ['"בום!" = מתחלק ב-' + s.a + (s.contains ? ' או שיש בו ' + s.a : '')];
-    if (s.b) out.push('"טראח!" = מתחלק ב-' + s.b + (s.contains ? ' או שיש בו ' + s.b : '') + '. שניהם: "בום טראח!"');
+    var out = [(s.a !== 7 ? 'שימו לב! הפעם לא 7, אלא ' + s.a + '. ' : '') + '"בום!" = מתחלק ב-' + s.a + (s.contains ? ' או שיש בו את הספרה ' + s.a : '') +
+      ' (למשל ' + examples(s.a, s.contains) + ')'];
+    if (s.b) out.push('"טראח!" = מתחלק ב-' + s.b + (s.contains ? ' או שיש בו ' + s.b : '') + ' (למשל ' + examples(s.b, s.contains) + '). שניהם: "בום טראח!"');
     if (s.down) out.push('סופרים לאחור');
     if (s.step > 1) out.push('סופרים בקפיצות של ' + s.step);
     return out;
@@ -74,6 +77,7 @@
 
   var css = [
     '.sb-rule{margin:0;max-width:26rem;text-align:center;font-size:1.05rem;line-height:1.3;font-weight:700;background:var(--sun-soft);border:2px solid var(--sun);border-radius:var(--radius-sm);padding:.4rem .7rem;}',
+    '.sb-rule.is-new{border:3px solid var(--c-red);background:var(--c-red-soft);}',
     '.sb-circle{display:flex;justify-content:center;gap:.25rem;width:100%;max-width:26rem;}',
     '.sb-seat{display:flex;flex-direction:column;align-items:center;gap:.15rem;flex:1;min-width:0;max-width:5.5rem;}',
     '.sb-face{font-size:2rem;line-height:1;width:3.2rem;height:3.2rem;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);border:3px solid var(--line);}',
@@ -100,7 +104,7 @@
       'אתם יושבים במעגל עם חברים וסופרים בתורות: 1, 2, 3…',
       'במקום מספר שמתחלק ב-7 (או שיש בו את הספרה 7) אומרים "בום!". למשל: 6, בום!, 8.',
       'כשמגיע התור שלכם, בחרו מה להגיד: את המספר הבא, או "בום!".',
-      'בהמשך: מספרים אחרים במקום 7, ספירה לאחור, ו"טראח!" למספר שני. אין שעון.'
+      'בהמשך הכלל משתנה: מספר אחר במקום 7 (למשל 4: בום ב-4, 8, 12, 14…), ספירה לאחור, ו"טראח!" למספר שני. הכלל של כל משחק כתוב תמיד למעלה, במסגרת. אין שעון.'
     ],
     css: css,
     _model: { spec: spec, say: say },
@@ -130,7 +134,7 @@
         return st.el;
       });
       var choices = el('div', { class: 'g-choices sb-choices' });
-      root.appendChild(el('p', { class: 'sb-rule' }, ruleLines(s).map(function (t, i) { return [i ? el('br') : null, t]; }).reduce(function (a, b) { return a.concat(b); }, [])));
+      root.appendChild(el('p', { class: 'sb-rule' + (s.a !== 7 || s.b ? ' is-new' : '') }, ruleLines(s).map(function (t, i) { return [i ? el('br') : null, t]; }).reduce(function (a, b) { return a.concat(b); }, [])));
       root.appendChild(el('div', { class: 'sb-circle' }, seatEls));
       root.appendChild(choices);
 
