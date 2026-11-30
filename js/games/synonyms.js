@@ -454,7 +454,7 @@
             explain.textContent = reason;
           }
           ctx.feedback(ok, ok ? null : 'התשובה הנכונה: ' + ans.w)
-            .then(function () { return ctx.wait(ok ? 900 : 2000); })
+            .then(function () { return ok ? ctx.wait(900) : ctx.next(); })
             .then(nextRound);
         }
       }

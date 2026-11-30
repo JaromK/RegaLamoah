@@ -244,7 +244,7 @@
             msg = parts.join(', ');
           }
           ctx.feedback(ok, msg).then(function () {
-            if (ok) return ctx.wait(700).then(nextRound);
+            if (ok) return ctx.wait(ctx.SOLVED_MS).then(nextRound);
             // Let the player look at the mistakes as long as they like.
             var nextBtn = el('button', {
               class: 'btn btn-primary btn-lg', type: 'button',

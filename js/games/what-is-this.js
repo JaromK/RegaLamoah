@@ -195,12 +195,12 @@
 
   var CSS = [
     '.wt-wrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:.6rem}',
-    /* picture in the middle, hint / clear on its sides: one row instead of three */
-    '.wt-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem;width:100%}',
-    '.wt-top .btn{min-width:0;padding-inline:.6rem}',
-    '.wt-mid{display:flex;flex-direction:column;align-items:center;gap:.4rem}',
-    '.wt-pic{width:6.25rem;height:6.25rem;display:grid;place-items:center;border-radius:var(--radius);',
-    'background:var(--memory-soft);border:3px solid var(--memory);font-size:4.2rem;line-height:1}',
+    /* the picture on top, as big as the screen allows (--p is set after the layout); under it one row: hint, the
+       letter count, clear */
+    '.wt-pic{--p:6.25rem;width:var(--p);height:var(--p);display:grid;place-items:center;border-radius:var(--radius);',
+    'background:var(--memory-soft);border:3px solid var(--memory);font-size:calc(var(--p) * .7);line-height:1}',
+    '.wt-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem;width:100%;max-width:22rem}',
+    '.wt-row .btn{min-width:0;min-height:3rem;padding:.3rem .6rem}',
     '.wt-cat{display:inline-block;padding:.25rem 1rem;border-radius:999px;background:var(--memory-soft);color:var(--memory);font-weight:800;font-size:1.1rem}',
     /* at most 5 slots per line; longer names wrap instead of shrinking the slots */
     '.wt-slots{--n:4;display:grid;grid-template-columns:repeat(var(--n),minmax(2.9rem,3.4rem));gap:.5rem;justify-content:center;width:100%;direction:rtl}',
@@ -211,24 +211,23 @@
     '.wt-slot.is-correct{border-style:solid;border-color:var(--good);background:var(--good-soft);color:var(--good)}',
     '.wt-slot.is-wrong{border-style:solid;border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}',
     '.wt-slot:disabled{cursor:default}',
-    '.wt-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;width:100%;max-width:17rem;direction:rtl}',
-    '.wt-tile{width:3.6rem;height:3.6rem;padding:0;border-radius:var(--radius-sm);border:2px solid var(--line);background:var(--surface);',
-    'box-shadow:var(--shadow);color:var(--ink);font-family:var(--font-display);font-weight:900;font-size:2.1rem;line-height:1;cursor:pointer;',
+    /* 5 letters to a row (fewer rows leave the height to the picture), each still a big target */
+    '.wt-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;width:100%;max-width:18.5rem;direction:rtl}',
+    '.wt-tile{width:calc((100% - 2rem) / 5);max-width:3.3rem;aspect-ratio:1;height:auto;padding:0;border-radius:var(--radius-sm);border:2px solid var(--line);background:var(--surface);',
+    'box-shadow:var(--shadow);color:var(--ink);font-family:var(--font-display);font-weight:900;font-size:1.9rem;line-height:1;cursor:pointer;',
     'transition:background-color .2s,border-color .2s}',
     '.wt-tile:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}',
     '.wt-tile.is-used{background:transparent;border-style:dashed;box-shadow:none;color:transparent}',
     '.wt-tile:disabled{cursor:default}',
     /* photo mode: a big photo on top, the whole name on one line, hint / clear under the tiles */
-    '.wt-photo{position:relative;width:100%;max-width:20rem;border-radius:var(--radius);overflow:hidden;',
+    '.wt-photo{--p:8rem;position:relative;width:100%;max-width:20rem;height:var(--p);border-radius:var(--radius);overflow:hidden;',
     'background:var(--surface);border:3px solid var(--memory)}',
     '.wt-photo img{width:100%;height:100%;display:block;object-fit:contain;transform-origin:var(--wt-ox,50%) var(--wt-oy,50%)}',
     '.wt-photo.is-zoom img{object-fit:cover;transform:scale(var(--wt-z,1))}',
 
     '.wt-slots.wt-one{grid-template-columns:repeat(var(--n),minmax(0,3.4rem));gap:min(.5rem,calc(8vw / var(--n)))}',
     '.wt-one .wt-slot{height:min(3.2rem,calc(110vw / var(--n)));font-size:min(1.8rem,calc(55vw / var(--n)))}',
-    '.wt-actions{display:flex;gap:.6rem;justify-content:center}',
-    '.wt-wrap:has(.wt-photo) .wt-tile{width:3.3rem;height:3.25rem;font-size:1.9rem}.wt-wrap:has(.wt-photo){gap:.5rem}',
-    '.wt-actions .btn{min-width:6.5rem}'
+    '.wt-wrap:has(.wt-photo){gap:.5rem}'
   ].join('');
 
   /* cfg: id, name, skill, tagline, benefit, instructions, items ({ w, n, len, tier, label } + e (emoji) or src (photo)),
@@ -312,9 +311,8 @@
           return null;
         };
 
-        // photos: the whole name on one line (smaller slots for long names); emoji: up to 5 per line
-        var slotCols = cfg.photo ? n : Math.ceil(n / Math.ceil(n / 5));
-        var slotsEl = ctx.el('div', { class: 'wt-slots' + (cfg.photo ? ' wt-one' : ''), style: { '--n': slotCols }, 'aria-label': 'השם שכתבתם' });
+        // the whole name on one line (smaller slots for long names), so the picture keeps the height
+        var slotsEl = ctx.el('div', { class: 'wt-slots wt-one', style: { '--n': n }, 'aria-label': 'השם שכתבתם' });
         var tilesEl = ctx.el('div', { class: 'wt-tiles', 'aria-label': 'אותיות' });
         // messages go to the status line above the board, so the board never grows mid-round
         var ask = spec.zoom ? 'מה רואים מקרוב?' : 'מה זה?';
@@ -346,36 +344,34 @@
 
         root.innerHTML = '';
         var catPill = ctx.el('span', { class: 'wt-cat', text: (spec.cat ? item.label + ' · ' : '') + n + ' אותיות' });
+        var pic;
         if (cfg.photo) {
-          // the photo takes the height that is left after header, status, slots, tile rows and buttons
-          var rest = 406 + Math.ceil(tiles.length / 4) * 67; // + the category line under the photo
-          var photo = ctx.el('div', { class: 'wt-photo' + (spec.zoom ? ' is-zoom' : ''), role: 'img', 'aria-label': 'תמונה לזיהוי',
-            style: { height: 'min(17rem, calc(100svh - ' + rest + 'px))' } }, [
+          pic = ctx.el('div', { class: 'wt-photo' + (spec.zoom ? ' is-zoom' : ''), role: 'img', 'aria-label': 'תמונה לזיהוי' }, [
             ctx.el('img', { src: item.src, alt: '', draggable: 'false' })
           ]);
           if (spec.zoom) {
             // a zoomed-in part near the middle, where the subject usually is
-            photo.style.setProperty('--wt-z', String(spec.zoom));
-            photo.style.setProperty('--wt-ox', (35 + Math.random() * 30).toFixed(0) + '%');
-            photo.style.setProperty('--wt-oy', (35 + Math.random() * 30).toFixed(0) + '%');
+            pic.style.setProperty('--wt-z', String(spec.zoom));
+            pic.style.setProperty('--wt-ox', (35 + Math.random() * 30).toFixed(0) + '%');
+            pic.style.setProperty('--wt-oy', (35 + Math.random() * 30).toFixed(0) + '%');
           }
-          root.appendChild(ctx.el('div', { class: 'wt-wrap' }, [
-            photo, catPill, slotsEl, tilesEl, ctx.el('div', { class: 'wt-actions' }, [hintBtn, clearBtn])
-          ]));
         } else {
-          root.appendChild(ctx.el('div', { class: 'wt-wrap' }, [
-            ctx.el('div', { class: 'wt-top' }, [
-              hintBtn,
-              ctx.el('div', { class: 'wt-mid' }, [
-                ctx.el('div', { class: 'wt-pic', role: 'img', 'aria-label': 'תמונה לזיהוי' }, ctx.el('span', { 'aria-hidden': 'true' }, item.e)),
-                catPill
-              ]),
-              clearBtn
-            ]),
-            slotsEl,
-            tilesEl
-          ]));
+          pic = ctx.el('div', { class: 'wt-pic', role: 'img', 'aria-label': 'תמונה לזיהוי' }, ctx.el('span', { 'aria-hidden': 'true' }, item.e));
         }
+        root.appendChild(ctx.el('div', { class: 'wt-wrap' }, [
+          pic, ctx.el('div', { class: 'wt-row' }, [hintBtn, catPill, clearBtn]), slotsEl, tilesEl
+        ]));
+        /* the picture grows into the height that is left on this screen (phone or computer), up to a cap */
+        setTimeout(function () {
+          if (!pic.isConnected) return;
+          var app = document.querySelector('.app');
+          var below = parseFloat(getComputedStyle(root).paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0);
+          var bottom = tilesEl.getBoundingClientRect().bottom + window.scrollY + below;
+          var h = pic.getBoundingClientRect().height + Math.floor(window.innerHeight - bottom);
+          var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+          var cap = cfg.photo ? 17 * rem : Math.min(15 * rem, pic.parentNode.getBoundingClientRect().width);
+          pic.style.setProperty('--p', Math.round(Math.max(5.5 * rem, Math.min(cap, h))) + 'px');
+        }, 0);
         render();
 
         function letterAt(j) { return slots[j] ? tiles[slots[j].ti] : ''; }
@@ -496,7 +492,7 @@
           setSlotState('is-correct');
           slotBtns.forEach(function (b) { b.disabled = true; });
           say('זה ' + item.w + ' (' + item.label + ').');
-          ctx.feedback(false, 'זה ' + item.w).then(function () { return ctx.wait(1800); }).then(nextRound);
+          ctx.feedback(false, 'זה ' + item.w).then(function () { return ctx.next(); }).then(nextRound);
         }
       }
 

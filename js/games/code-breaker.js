@@ -294,7 +294,7 @@
           if (ok) good++;
           if (won) {
             ctx.setStatus('פיצחתם את הקוד ב-' + guesses.length + ' ניחושים!');
-            ctx.feedback(ok, ok ? undefined : 'פיצחתם, בעזרת רמזים').then(function () { return ctx.wait(800); }).then(nextRound);
+            ctx.feedback(ok, ok ? undefined : 'פיצחתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
             return;
           }
           ctx.setStatus('נגמרו הניחושים. הקוד הסודי נפתח למעלה');

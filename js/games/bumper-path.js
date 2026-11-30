@@ -151,7 +151,7 @@
   }
 
   var css = [
-    '.bp-wrap{width:calc(100% + 1.5rem);max-width:min(28rem,max(calc(100svh - 15rem), 82vw));min-width:17rem;margin-inline:-.75rem;}',
+    '.bp-wrap{width:calc(100% + 1.5rem);max-width:min(28rem,max(calc(100svh - 17rem), min(82vw, 22rem)));min-width:17rem;margin-inline:-.75rem;}',
     '.bp-board{--n:4;--slot:3rem;display:grid;direction:ltr;gap:4px;width:100%;',
     'grid-template-columns:var(--slot) repeat(var(--n),minmax(0,1fr)) var(--slot);}',
     '.bp-cell{aspect-ratio:1;position:relative;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;overflow:hidden;',
@@ -211,7 +211,7 @@
       // Keep every cell and slot at least 44px wide: on narrow screens use a smaller board.
       var rem = remPx();
       var avail = Math.min(contentWidth(root) + 1.5 * rem, 28 * rem);
-      try { if (window.innerHeight) avail = Math.min(avail, Math.max(17 * rem, window.innerHeight - 15 * rem)); } catch (e) { /* ignore */ }
+      try { if (window.innerHeight) avail = Math.min(avail, Math.max(17 * rem, window.innerHeight - 17 * rem)); } catch (e) { /* ignore */ }
       while (n > 4 && (avail - 2 * 3 * rem - (n + 1) * 4) / n < MIN_TAP) n--;
       var bumpers = Math.min(spec.bumpers, n === 4 ? (spec.b4 || 5) : 14);
       var minHits = n === 4 && spec.h4 ? spec.h4 : spec.hits;
@@ -311,7 +311,7 @@
           ctx.studyTimer(readyBtn, 4000 + 1200 * bumpers);
           ready.then(function () {
             doneResolve = null;
-            actions.remove();
+            actions.hidden = true; // kept: after a mistake "הבנתי, ממשיכים" takes this row
             grid.classList.add('bp-hidden');
             return ctx.wait(350);
           }).then(startAnswer);
@@ -358,12 +358,12 @@
             if (balls.length > 1) {
               var good = oks.filter(Boolean).length;
               ctx.setStatus(ok ? 'מצוין! שני הכדורים יצאו בדיוק שם' : good ? 'כדור אחד נכון. הפתחים הירוקים הם היציאות' : 'הכדורים יצאו בפתחים הירוקים');
-              return ctx.feedback(ok, ok ? undefined : 'הכדורים יצאו בפתחים הירוקים');
+              return ctx.feedback(ok, ok ? undefined : 'הכדורים יצאו בפתחים הירוקים').then(function () { return ok; });
             }
             ctx.setStatus(ok ? 'מצוין! הכדור יצא בדיוק שם' : 'הכדור יצא בפתח הירוק');
-            return ctx.feedback(ok, ok ? undefined : 'הכדור יצא בפתח הירוק');
-          }).then(function () {
-            return ctx.wait(900);
+            return ctx.feedback(ok, ok ? undefined : 'הכדור יצא בפתח הירוק').then(function () { return ok; });
+          }).then(function (ok) {
+            return ok ? ctx.wait(900) : ctx.next(null, actions);
           }).then(nextRound);
         }
 

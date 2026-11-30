@@ -294,7 +294,7 @@
 
           ctx.setStatus(ok ? 'מצוין!' : 'הנה הצירוף המלא');
           ctx.feedback(ok, ok ? null : 'התשובה הנכונה: ' + full)
-            .then(function () { return ctx.wait((ok ? 900 : 2000) + (item.m ? 1500 : 0)); })
+            .then(function () { return ok ? ctx.wait(900 + (item.m ? 1500 : 0)) : ctx.next(); })
             .then(nextRound);
         }
       }

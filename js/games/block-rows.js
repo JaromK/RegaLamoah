@@ -430,7 +430,7 @@
           draw();
           good++;
           ctx.setStatus('כל הכבוד! השגתם את המטרה, עם ' + used + ' חלקים');
-          ctx.feedback(true, 'השגתם את המטרה!').then(function () { ctx.wait(600).then(nextRound); });
+          ctx.feedback(true, 'השגתם את המטרה!').then(function () { ctx.wait(ctx.SOLVED_MS).then(nextRound); });
         }
       }
 

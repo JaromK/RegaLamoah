@@ -372,7 +372,7 @@
           slotBtns.forEach(function (b) { b.disabled = true; });
           explain.className = 'ws-explain is-bad';
           explain.textContent = 'המילה הנכונה היא "' + word.w + '" (' + word.label + ').';
-          ctx.feedback(false, 'המילה היא: ' + word.w).then(function () { return ctx.wait(1800); }).then(nextRound);
+          ctx.feedback(false, 'המילה היא: ' + word.w).then(function () { return ctx.next(); }).then(nextRound);
         }
       }
 

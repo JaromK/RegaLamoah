@@ -379,7 +379,7 @@
             : parts.join(String.fromCharCode(10));
           ctx.setStatus(ok ? 'מצוין! מצאתם את כולם' : 'הנה התוצאה');
           ctx.feedback(ok, ok ? undefined : parts.join(' · ')).then(function () {
-            if (ok) return ctx.wait(900).then(nextRound);
+            if (ok) return ctx.wait(ctx.SOLVED_MS).then(nextRound);
             var nextBtn = el('button', {
               class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { nextBtn.disabled = true; nextRound(); }
             }, round >= ROUNDS ? 'לסיכום' : 'ללוח הבא');

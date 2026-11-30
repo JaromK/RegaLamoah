@@ -278,7 +278,7 @@
         ctx.wait(400).then(function () {
           return ctx.feedback(ok, msg || undefined);
         }).then(function () {
-          return ctx.wait(500);
+          return ok ? ctx.wait(500) : ctx.next();
         }).then(nextRound);
       }
 

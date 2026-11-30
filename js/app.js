@@ -1168,6 +1168,9 @@
         return out;
       },
       isActive: function () { return session.active; },
+      /* after a puzzle board is solved: how long it stays on the screen after the praise, before the next board
+         (about 4 s in all), so the player can look at what they built */
+      SOLVED_MS: 2500,
       /* the arrow keys of a keyboard: fn(dx, dy) with dx = +1 for right on the screen, dy = +1 for down. Register once
          per game; it stops by itself when the game ends. */
       arrows: function (fn) {
@@ -1188,14 +1191,15 @@
         });
       },
       /* After a mistake: keep the explanation on screen and wait for the player to tap "הבנתי, ממשיכים"
-         instead of moving on by itself. Resolves when tapped. */
-      next: function (label) {
+         instead of moving on by itself. Resolves when tapped. place: an element the game emptied (its own button
+         row), so the button takes that room instead of adding a row under the board. */
+      next: function (label, place) {
         return new Promise(function (resolve) {
           if (!session.active) return;
           var b = el('button', { class: 'btn btn-primary btn-lg g-next', type: 'button', onclick: function () {
             b.remove(); if (session.active) resolve();
           } }, label || 'הבנתי, ממשיכים');
-          board.appendChild(b);
+          if (place && place.isConnected) { place.innerHTML = ''; place.hidden = false; place.appendChild(b); } else board.appendChild(b);
           setTimeout(function () { try { b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 50);
         });
       },
@@ -1372,9 +1376,8 @@
     BG.state.history[dk] = BG.state.history[dk] || {};
     BG.state.history[dk][game.id] = { correct: correct, total: total, level: playedLevel };
     BG.save();
-    U.playSound('done');
-
     var leveledUp = newLevel > playedLevel;
+    U.playSound(leveledUp || wonTop ? 'win' : 'done'); // a level won: the happy fanfare
     var headline = acc >= 0.85 ? 'מצוין!' : acc >= 0.6 ? 'עבודה טובה!' : 'כל הכבוד על ההתמדה!';
     var levelMsg;
     if (wonTop) levelMsg = 'סיימתם בהצלחה את רמה ' + top + '!';

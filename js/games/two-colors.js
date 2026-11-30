@@ -249,7 +249,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('מצוין! הלוח פתור');
-          ctx.feedback(ok, ok ? undefined : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(700); }).then(nextRound);
+          ctx.feedback(ok, ok ? undefined : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         /* a hint names the rule that decides one square, and marks it; it does not colour it */
         function hint() {

@@ -319,7 +319,7 @@
           }
           ctx.setStatus(ok ? 'מצוין, בדיוק כמו במראה!' : 'הנה התמונה הנכונה');
           ctx.feedback(ok, msg).then(function () {
-            return ctx.wait(ok ? 600 : 1400);
+            return ok ? ctx.wait(600) : ctx.next();
           }).then(nextRound);
         }
       }

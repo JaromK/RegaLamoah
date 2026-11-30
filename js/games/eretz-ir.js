@@ -264,7 +264,7 @@
             rows[ci].row.classList.add(cls);
             msg.textContent = note || '';
             actions.innerHTML = '';
-            (ok ? ctx.feedback(true) : ctx.wait(note ? 1800 : 300)).then(function () { ask(ci + 1); });
+            (ok ? ctx.feedback(true) : note ? ctx.next() : ctx.wait(300)).then(function () { ask(ci + 1); });
           }
           function check() {
             if (settled) return;

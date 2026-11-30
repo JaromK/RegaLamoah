@@ -387,7 +387,7 @@
           }
           ctx.feedback(ok, ok ? (s === best ? 'מסלול מושלם!' : undefined) : msg).then(function () {
             ctx.setStatus(msg);
-            return ctx.wait(ok ? 900 : 2200);
+            return ok ? ctx.wait(ctx.SOLVED_MS) : ctx.next(); // a longer route: the message stays until the player goes on
           }).then(nextRound);
         }
       }

@@ -20,7 +20,7 @@
   var FACING = ['🚗', '🚙', '🚌', '🐟', '🐠', '🐬'];
 
   var css = [
-    '.ci-board{position:relative;width:100%;max-width:26rem;aspect-ratio:1;background:var(--surface-2);',
+    '.ci-board{position:relative;width:100%;max-width:min(26rem,calc(100svh - 21rem));aspect-ratio:1;background:var(--surface-2);',
     'border:2px solid var(--line);border-radius:var(--radius);overflow:hidden;container-type:inline-size;}',
     '.ci-item{position:absolute;line-height:1;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(var(--sc,1)) scaleX(var(--sx,1));',
     'font-size:1.6rem;font-size:calc(100cqw / var(--cols) * .7);user-select:none;-webkit-user-select:none;',

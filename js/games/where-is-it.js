@@ -310,7 +310,7 @@
               if (q.type === 'which') { var a = R.items[q.answer].obj; msg = ROOMS[q.room].inn + ': ' + a.em + ' ' + a.name; }
               else msg = it.obj.the + ': ' + placeText(R, q.answer);
             }
-            ctx.feedback(ok, msg).then(function () { return ctx.wait(ok ? 200 : 600); }).then(function () { ask(qi + 1); });
+            ctx.feedback(ok, msg).then(function () { return ok ? ctx.wait(200) : ctx.next(); }).then(function () { ask(qi + 1); });
           }
         }
       }

@@ -23,7 +23,7 @@
      level 1 is the game's old level k, and 1–50 spread over k–50. gameLevel() turns the player's level into the level
      the game's own tables use; saved levels moved once (state.moved['learn-1']). */
   var LEARN_SHIFT = {
-    'bridges': 4, 'peg-solitaire': 4, 'greater-less': 5, 'math-cages': 5, 'truth-lies': 5, 'crowns': 6, 'hitori': 6, 'ships': 6,
+    'bridges': 4, 'peg-solitaire': 4, 'greater-less': 2, 'math-cages': 5, 'truth-lies': 5, 'crowns': 6, 'hitori': 6, 'ships': 6,
     'two-colors': 7, 'skyscrapers': 7, 'treasures': 7, 'kakuro': 7, 'mancala': 9,
     'mental-math': 6, 'number-series': 5, 'bigger-sum': 5, 'clock-time': 4, 'fractions': 4, 'gematria': 3, 'split-evenly': 5,
     'balance-scale': 4,
@@ -293,7 +293,7 @@
 
   /* ---------- sound (gentle tones) ---------- */
   var audioCtx = null;
-  function tone(freq, duration, delay, type) {
+  function tone(freq, duration, delay, type, vol) {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       var t0 = audioCtx.currentTime + (delay || 0);
@@ -302,7 +302,7 @@
       osc.type = type || 'sine';
       osc.frequency.value = freq;
       gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.18, t0 + 0.03);
       gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
       osc.connect(gain); gain.connect(audioCtx.destination);
       osc.start(t0); osc.stop(t0 + duration + 0.05);
@@ -316,6 +316,12 @@
     if (kind === 'good') { tone(660, 0.18); tone(880, 0.28, 0.12); }
     else if (kind === 'bad') { tone(300, 0.3, 0, 'triangle'); }
     else if (kind === 'done') { tone(523, 0.2); tone(659, 0.2, 0.15); tone(784, 0.4, 0.3); }
+    else if (kind === 'win') { // a level won: a quick happy run up, a little skip, and a bright major chord ("ta-da!")
+      [[523, 0], [659, 0.09], [784, 0.18], [1047, 0.27]].forEach(function (n) { tone(n[0], 0.16, n[1], 'triangle', 0.2); });
+      tone(784, 0.1, 0.45, 'triangle', 0.18); tone(1047, 0.1, 0.56, 'triangle', 0.2);
+      [1047, 1319, 1568].forEach(function (f) { tone(f, 0.9, 0.7, 'triangle', 0.11); });
+      tone(523, 0.9, 0.7, 'sine', 0.12);
+    }
     else if (kind === 'tap') { tone(520, 0.08); }
     else if (kind === 'note') { tone(note || 440, 0.45); }
   }

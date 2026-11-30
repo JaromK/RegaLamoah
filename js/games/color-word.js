@@ -248,7 +248,7 @@
               ? 'המסגרת בצבע ' + frame.name
               : 'כתוב "' + word.name + '" בצבע ' + ink.name + ', לכן התשובה: ' + target.name);
           ctx.feedback(ok, msg)
-            .then(function () { return ctx.wait(ok ? 400 : 900); })
+            .then(function () { return ok ? ctx.wait(400) : ctx.next(); })
             .then(nextRound);
         }
       }

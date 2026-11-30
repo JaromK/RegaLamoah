@@ -189,7 +189,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('מצוין! כל הכתרים במקום');
-          ctx.feedback(ok, ok ? undefined : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(700); }).then(nextRound);
+          ctx.feedback(ok, ok ? undefined : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         /* a hint points at a line or an area with one place left, or at a crown in the wrong place; never puts a crown */
         function hint() {

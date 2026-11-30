@@ -324,7 +324,7 @@
             else why = 'הצורה של החלק שונה מהחור';
           }
           ctx.feedback(ok, ok ? undefined : why).then(function () {
-            return ctx.wait(900);
+            return ok ? ctx.wait(900) : ctx.next();
           }).then(nextRound);
         }
       }

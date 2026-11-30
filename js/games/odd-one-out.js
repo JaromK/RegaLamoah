@@ -378,7 +378,7 @@
             explain.textContent = reason;
           }
           ctx.feedback(ok, ok ? null : 'לא הפעם. "' + oddWord + '" היא המילה שלא שייכת.')
-            .then(function () { return ctx.wait(ok ? 900 : 2200); })
+            .then(function () { return ok ? ctx.wait(900) : ctx.next(); })
             .then(nextRound);
         }
       }

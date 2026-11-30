@@ -254,7 +254,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('מצאתם את כל הצוללות!');
-          ctx.feedback(ok, ok ? undefined : 'מצאתם, בעזרת רמזים').then(function () { return ctx.wait(700); }).then(nextRound);
+          ctx.feedback(ok, ok ? undefined : 'מצאתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         /* a hint: a wrong mark first; else a rule that decides some squares, and where; it never marks them */
         function hint() {

@@ -288,7 +288,7 @@
           var msg = swappedFrom ? 'קודם היה כאן ' + swappedFrom + ', והוא התחלף ב-' + answers[0]
             : two ? 'שני הפריטים החדשים מסומנים בירוק' : 'הפריט החדש מסומן בירוק';
           ctx.feedback(ok, ok ? null : msg)
-            .then(function () { return ctx.wait(ok ? 400 : 1300); })
+            .then(function () { return ok ? ctx.wait(400) : ctx.next(); })
             .then(nextRound);
         }
       }
@@ -336,7 +336,7 @@
           if (ok) { correct++; goneCorrect++; }
           else btn.classList.add('is-wrong');
           ctx.feedback(ok, ok ? null : 'הפריט שנעלם מסומן בירוק')
-            .then(function () { return ctx.wait(ok ? 400 : 1300); })
+            .then(function () { return ok ? ctx.wait(400) : ctx.next(); })
             .then(nextRound);
         }
       }

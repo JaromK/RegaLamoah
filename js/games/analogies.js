@@ -211,7 +211,7 @@
           if (!ok) btn.classList.add('is-wrong');
           // the relation in words: "גור הוא הגור של כלב, ועגל הוא הגור של פרה"
           why.textContent = R.A[1] + ' ' + R.rel.why + ' ' + R.A[0] + ', ו' + R.C[1] + ' ' + R.rel.why + ' ' + R.C[0] + '.';
-          ctx.feedback(ok, ok ? undefined : 'התשובה: ' + R.answer).then(function () { return ctx.wait(ok ? 900 : 1800); }).then(nextRound);
+          ctx.feedback(ok, ok ? undefined : 'התשובה: ' + R.answer).then(function () { return ok ? ctx.wait(900) : ctx.next(); }).then(nextRound);
         }
       }
 

@@ -470,7 +470,7 @@
           ctx.setStatus(hints === 99 ? 'זה הציור' : hints > 2 ? 'הציור התגלה, בעזרת רמזים' : 'מצוין! גיליתם את הציור');
           ctx.feedback(hints <= 2, hints === 99 ? 'הנה הציור' : hints > 2 ? 'בפעם הבאה נסו עם פחות רמזים' : undefined).then(function () {
             actions.innerHTML = '';
-            if (hints !== 99) { ctx.wait(600).then(nextRound); return; } // a correct answer moves on by itself
+            if (hints !== 99) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
               round >= ROUNDS ? 'לסיכום' : 'לציור הבא');
             actions.appendChild(next);

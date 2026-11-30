@@ -312,7 +312,7 @@
             else if (x === c) buttons[k].classList.add('is-wrong');
           });
           ctx.feedback(ok, ok ? undefined : (she ? 'זאת ' : 'זה ') + labelOf(p)).then(function () {
-            return ctx.wait(500);
+            return ok ? ctx.wait(500) : ctx.next();
           }).then(function () { ask(order, i + 1, people); });
         }
       }
@@ -348,7 +348,7 @@
             else if (x === c) buttons[k].classList.add('is-wrong');
           });
           ctx.feedback(ok, ok ? undefined : labelOf(p) + ' ' + (she ? 'היא ' : 'הוא ') + p.emoji).then(function () {
-            return ctx.wait(500);
+            return ok ? ctx.wait(500) : ctx.next();
           }).then(function () { ask(order, i + 1, people); });
         }
       }
@@ -380,7 +380,7 @@
             else if (x === v) buttons[k].classList.add('is-wrong');
           });
           ctx.feedback(ok, ok ? undefined : fullAnswer + ' ' + p.emoji).then(function () {
-            return ctx.wait(500);
+            return ok ? ctx.wait(500) : ctx.next();
           }).then(function () { ask(order, i + 1, people); });
         }
       }

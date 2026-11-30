@@ -224,7 +224,7 @@
           }
           ctx.setStatus(ok ? 'מצוין!' : 'המילים האמיתיות מסומנות בירוק');
           ctx.feedback(ok, ok ? undefined : 'המילים האמיתיות: ' + R.real.join(', ')).then(function () {
-            return ctx.wait(1500);
+            return ok ? ctx.wait(1500) : ctx.next();
           }).then(nextRound);
         }
       }

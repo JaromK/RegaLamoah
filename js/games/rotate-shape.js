@@ -382,7 +382,7 @@
           }
           ctx.setStatus(ok ? (isOdd ? 'מצוין, זו הצורה השונה!' : 'מצוין, זו אותה צורה!') : (isOdd ? 'הנה הצורה השונה' : 'הנה הצורה המסובבת'));
           ctx.feedback(ok, msg).then(function () {
-            return ctx.wait(ok ? 600 : 1400);
+            return ok ? ctx.wait(600) : ctx.next();
           }).then(nextRound);
         }
       }

@@ -320,7 +320,7 @@
           if (o.ok) correct++;
           buttons.forEach(function (b, i) { b.disabled = true; if (R.options[i].ok) b.classList.add('is-correct'); });
           if (!o.ok) btn.classList.add('is-wrong');
-          ctx.feedback(o.ok, o.ok ? undefined : (R.rev ? 'המקום הנכון מסומן בירוק' : 'הדף הנכון מסומן בירוק')).then(function () { return ctx.wait(o.ok ? 500 : 1500); }).then(nextRound);
+          ctx.feedback(o.ok, o.ok ? undefined : (R.rev ? 'המקום הנכון מסומן בירוק' : 'הדף הנכון מסומן בירוק')).then(function () { return o.ok ? ctx.wait(500) : ctx.next(); }).then(nextRound);
         }
       }
 

@@ -76,10 +76,11 @@
   }
 
   var css = [
-    '.gm-table{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;width:100%;max-width:30rem;direction:rtl;}',
-    '.gm-t{display:flex;flex-direction:column;align-items:center;background:var(--surface-2);border-radius:6px;padding:.1rem 0;line-height:1.05;}',
-    '.gm-t b{font-family:var(--font-display);font-size:1.25rem;}',
-    '.gm-t span{font-size:.85rem;font-weight:800;color:var(--ink);letter-spacing:-.02em;}',
+    /* 3 rows of 8 (not 2 of 11): every value, also 100…400, has room and stands apart from its neighbours */
+    '.gm-table{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;width:100%;max-width:30rem;direction:rtl;}',
+    '.gm-t{display:flex;flex-direction:column;align-items:center;background:var(--surface-2);border-radius:6px;padding:.15rem 0;line-height:1.05;}',
+    '.gm-t b{font-family:var(--font-display);font-size:1.35rem;}',
+    '.gm-t span{font-size:1rem;font-weight:800;color:var(--ink);}',
     '.gm-show{font-family:var(--font-display);font-weight:900;font-size:clamp(2.4rem,11vw,3.4rem);line-height:1.1;text-align:center;}',
     '.gm-ask{margin:0;font-size:1.25rem;font-weight:800;text-align:center;}',
     '.gm-opts{width:100%;max-width:26rem;}',
@@ -110,15 +111,16 @@
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var Q = 8, q = 0, good = 0, last = '';
+      var Q = 8, q = 0, good = 0, seen = {};
 
       function nextQ() {
         if (q >= Q) { ctx.finish({ correct: good, total: Q, note: 'עניתם נכון על ' + good + ' מתוך ' + Q + ' שאלות' }); return; }
         q++;
         ctx.setProgress(q, Q);
         var it;
-        for (var t = 0; t < 10; t++) { it = makeQuestion(sp, ctx); if (it.show !== last) break; }
-        last = it.show;
+        // never the same question twice in one game
+        for (var t = 0; t < 60; t++) { it = makeQuestion(sp, ctx); if (!seen[it.show + '|' + it.ask]) break; }
+        seen[it.show + '|' + it.ask] = true;
         root.innerHTML = '';
         if (sp.table) {
           root.appendChild(el('div', { class: 'gm-table', 'aria-label': 'טבלת ערכים' }, TABLE.map(function (l) {
@@ -145,7 +147,7 @@
           [].forEach.call(box.children, function (x) { x.disabled = true; if (x.textContent === it.answer) x.classList.add('is-correct'); });
           if (!ok) b.classList.add('is-wrong');
           explain.textContent = it.explain;
-          ctx.feedback(ok).then(function () { return ctx.wait(1400); }).then(nextQ);
+          ctx.feedback(ok).then(function () { return ok ? ctx.wait(1400) : ctx.next(); }).then(nextQ);
         }
       }
       nextQ();

@@ -207,7 +207,7 @@
           if (ok) good++;
           if (won) {
             ctx.setStatus('בול! מצאתם את ' + secret.join('') + ' ב-' + guesses.length + ' ניחושים');
-            ctx.feedback(ok, ok ? undefined : 'מצאתם, בעזרת רמזים').then(function () { return ctx.wait(800); }).then(nextRound);
+            ctx.feedback(ok, ok ? undefined : 'מצאתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
             return;
           }
           ctx.setStatus('נגמרו הניחושים. המספר היה ' + secret.join(''));

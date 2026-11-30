@@ -6,11 +6,14 @@
   /* Level 1–50: n = board side, keepSigns = share of the signs left, givens = numbers shown at the start. */
   function spec(level) {
     var L = Math.max(1, Math.min(50, level));
-    if (L <= 4) return { n: 4, keepSigns: 0.7, givens: 3 };
-    if (L <= 8) return { n: 4, keepSigns: 0.5, givens: 1 };
-    if (L <= 16) return { n: 5, keepSigns: 0.6, givens: 2 };
-    if (L <= 25) return { n: 5, keepSigns: 0.4, givens: 0 };
-    if (L <= 38) return { n: 6, keepSigns: 0.5, givens: 1 };
+    // a beginner starts small, with most numbers and signs given; the help goes away slowly
+    if (L <= 2) return { n: 3, keepSigns: 0.8, givens: 3 };
+    if (L <= 5) return { n: 4, keepSigns: 0.9, givens: 6 };
+    if (L <= 8) return { n: 4, keepSigns: 0.7, givens: 4 };
+    if (L <= 12) return { n: 4, keepSigns: 0.55, givens: 2 };
+    if (L <= 18) return { n: 5, keepSigns: 0.65, givens: 4 };
+    if (L <= 25) return { n: 5, keepSigns: 0.45, givens: 2 };
+    if (L <= 38) return { n: 6, keepSigns: 0.5, givens: 2 };
     return { n: 6, keepSigns: 0.36, givens: 1 };
   }
 
@@ -84,15 +87,15 @@
   var css = [
     '.gl-grid{--n:5;display:grid;grid-template-columns:repeat(calc(var(--n) * 2 - 1),auto);justify-content:center;align-items:center;direction:ltr;}',
     '.gl-cell{width:var(--cs);height:var(--cs);border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--c-blue);',
-    'font-family:var(--font-display);font-weight:900;font-size:calc(var(--cs) * .55);display:grid;place-items:center;padding:0;cursor:pointer;line-height:1;}',
+    'font-family:var(--font-display);font-weight:900;font-size:calc(var(--cs) * .5);display:grid;place-items:center;padding:0;cursor:pointer;line-height:1;}',
     '.gl-cell.is-fixed{color:var(--ink);background:var(--surface-2);cursor:default;}',
     '.gl-cell.is-sel{border-color:var(--c-yellow);box-shadow:0 0 0 3px var(--c-yellow);}',
     '.gl-cell.is-bad{color:var(--c-red);}',
     '.gl-cell.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
     '.gl-cell.is-wrong{box-shadow:0 0 0 4px var(--c-red);}',
-    '.gl-sign{width:.7rem;height:var(--cs);display:grid;place-items:center;font-weight:900;font-size:1.15rem;color:var(--c-red);}',
+    '.gl-sign{width:.6rem;height:var(--cs);display:grid;place-items:center;font-weight:900;font-size:1.15rem;color:var(--c-red);}',
     '.gl-vsign{width:var(--cs);height:1.05rem;display:grid;place-items:center;font-weight:900;font-size:1.05rem;color:var(--c-red);line-height:1;}',
-    '.gl-gap{width:.7rem;height:1.05rem;}',
+    '.gl-gap{width:.6rem;height:1.05rem;}',
     '@media (min-width:900px){.g-split .gl-grid{--cs:min(calc((100svh - 13rem) / (var(--n) * 1.2)), 6.5rem) !important;flex:none;}.g-split .gl-pad{width:min(24rem,100%);}',
     '.g-split .gl-sign,.g-split .gl-vsign{font-size:1.6rem;}.g-split .gl-sign,.g-split .gl-gap{width:1.1rem;}}',
     '.gl-pad{display:grid;grid-template-columns:repeat(calc(var(--n) + 1),minmax(0,1fr));gap:.4rem;width:100%;max-width:24rem;}',
@@ -153,7 +156,8 @@
         var less = {}; P.signs.forEach(function (s) { less[s.a + '<' + s.b] = true; });
         function signBetween(i, j) { return less[i + '<' + j] ? '<' : less[j + '<' + i] ? '>' : ''; }
         // the board: squares with sign slots between them (left to right, top to bottom)
-        var cs = 'min(calc((100vw - 3rem - ' + (n - 1) * 0.7 + 'rem) / ' + n + '), calc((100svh - 24rem) / ' + n + '), 4.4rem)';
+        // the squares take the width (thin side margins on a phone) or the height left on the screen
+        var cs = 'min(calc((100vw - 1.9rem - ' + (n - 1) * 0.6 + 'rem) / ' + n + '), calc((100svh - 24rem) / ' + n + '), 4.6rem)';
         var grid = el('div', { class: 'gl-grid', style: { '--n': n, '--cs': cs } });
         var cellEls = [];
         for (var r = 0; r < n; r++) {
@@ -229,7 +233,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('מצוין! הלוח פתור');
-          ctx.feedback(ok, ok ? undefined : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(700); }).then(nextRound);
+          ctx.feedback(ok, ok ? undefined : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         /* a hint: a wrong number first; else the square with the fewest possible numbers, and why */
         function hint() {

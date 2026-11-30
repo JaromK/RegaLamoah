@@ -66,7 +66,7 @@
   var css = [
     '.gm-grid{max-width:16rem;}',
     '.gm-grid.gm-tall{max-width:13rem;}',
-    '.gm-grid .g-tile{font-weight:900;color:var(--ink);}',
+    '.gm-grid .g-tile{font-weight:900;color:var(--ink);font-size:clamp(1.6rem,7vw,1.9rem);}',
     '.gm-grid .g-tile.gm-picked{background:var(--memory-soft);border-color:var(--memory);border-width:3px;color:var(--memory);}',
     '.gm-grid .g-tile.is-correct{color:var(--good);border-width:3px;}',
     '.gm-grid .g-tile.is-wrong{color:var(--bad);border-width:3px;}',
@@ -237,9 +237,9 @@
               ]));
             }
             ctx.setStatus(ok ? 'מצוין!' : 'הנה מה שהיה דלוק');
-            return ctx.feedback(ok, ok ? undefined : 'זכרתם ' + hits + ' מתוך ' + count);
-          }).then(function () {
-            return ctx.wait(1200);
+            return ctx.feedback(ok, ok ? undefined : 'זכרתם ' + hits + ' מתוך ' + count).then(function () { return ok; });
+          }).then(function (ok) {
+            return ok ? ctx.wait(1200) : ctx.next();
           }).then(nextRound);
         }
       }
@@ -364,9 +364,9 @@
               ]));
             }
             ctx.setStatus(ok ? 'מצוין!' : 'הנה מה שהיה דלוק, בצבעים');
-            return ctx.feedback(ok, ok ? undefined : 'זכרתם ' + hits + ' מתוך ' + count);
-          }).then(function () {
-            return ctx.wait(1200);
+            return ctx.feedback(ok, ok ? undefined : 'זכרתם ' + hits + ' מתוך ' + count).then(function () { return ok; });
+          }).then(function (ok) {
+            return ok ? ctx.wait(1200) : ctx.next();
           }).then(nextRound);
         }
       }

@@ -350,8 +350,8 @@ p { margin: 0; }
 .is-playing .app { padding-block: .75rem 1.2rem; }
 /* a phone, a dense board (many squares or keys in a row): thin side margins, so each square or key gets the width */
 @media (max-width: 600px) {
-  .is-playing .app:has(.wsr-grid, .kk-grid, .tc-grid, .pb-box, .ap-grid, .cw-grid, .gw-kbd, .sm-kb, .dt-board, .hi-big, .ws-slots) { padding-inline: .45rem; }
-  .is-playing .play-board:has(.wsr-grid, .kk-grid, .tc-grid, .pb-box, .ap-grid, .cw-grid, .gw-kbd, .sm-kb, .dt-board, .hi-big, .ws-slots) { padding-inline: .3rem; }
+  .is-playing .app:has(.wsr-grid, .kk-grid, .tc-grid, .pb-box, .ap-grid, .cw-grid, .gw-kbd, .sm-kb, .dt-board, .hi-big, .ws-slots, .sk-grid, .gl-grid) { padding-inline: .45rem; }
+  .is-playing .play-board:has(.wsr-grid, .kk-grid, .tc-grid, .pb-box, .ap-grid, .cw-grid, .gw-kbd, .sm-kb, .dt-board, .hi-big, .ws-slots, .sk-grid, .gl-grid) { padding-inline: .3rem; }
 }
 .is-playing .play { gap: .5rem; }
 .is-playing .play-status { font-size: 1.15rem; min-height: 1.6rem; }
@@ -390,7 +390,8 @@ p { margin: 0; }
 .g-grid { --cols: 4; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: .6rem; width: 100%; max-width: 30rem; }
 .g-tile {
   aspect-ratio: 1; max-width: 100%; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--surface-2);
-  display: grid; place-items: center; font-size: clamp(1.6rem, 7vw, 2.4rem); cursor: pointer; padding: 0;
+  display: grid; place-items: center; font-size: clamp(1.6rem, 7vw, 2.4rem); line-height: 1; cursor: pointer; padding: 0;
+  overflow: hidden; /* a big symbol never stretches its square (all squares in a grid stay the same size) */
   transition: background-color .25s, border-color .25s, transform .15s;
 }
 .g-tile:hover:not(:disabled) { border-color: var(--accent); }
@@ -425,6 +426,8 @@ p { margin: 0; }
 .result-pick-label { font-weight: 800; font-size: 1.15rem; }
 .result-pick-btn { min-width: 3.4rem; min-height: 3.2rem; padding: 0; font-size: 1.7rem; font-weight: 900; line-height: 1; }
 .result-pick-num { min-width: 2.6rem; text-align: center; font-size: 1.8rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+/* the result has its own home button: no footer under it, so a computer screen shows it without a scrollbar */
+.on-result .footer { display: none; }
 /* a phone: the whole result on one screen (the result has its own home button, so the top bar steps aside as in a game) */
 @media (max-width: 600px) {
   .on-result .topbar, .on-result .footer { display: none; }

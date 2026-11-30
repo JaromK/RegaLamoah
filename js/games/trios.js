@@ -354,7 +354,7 @@
           busy = false;
           if (foundHere >= need || !remaining().length) {
             buttons.forEach(function (bt) { bt.disabled = true; });
-            ctx.wait(400).then(nextBoard);
+            ctx.wait(ctx.SOLVED_MS).then(nextBoard);
             return;
           }
           // found cards stay on the board: a card can be part of more than one trio

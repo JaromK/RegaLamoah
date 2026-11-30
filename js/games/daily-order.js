@@ -489,7 +489,7 @@
           ctx.setStatus(ok ? 'מצוין! זה הסדר הנכון' : rev ? 'כמעט. כך הסדר מהסוף להתחלה' : 'כמעט. כך הסדר הנכון');
           checkBtn.hidden = true;
           ctx.feedback(ok, ok ? undefined : 'הרשימה מסודרת עכשיו נכון').then(function () {
-            if (ok) return ctx.wait(900).then(nextRound);
+            if (ok) return ctx.wait(ctx.SOLVED_MS).then(nextRound);
             // Let the player read the right order at their own pace.
             var nextBtn = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () {
               nextBtn.disabled = true;

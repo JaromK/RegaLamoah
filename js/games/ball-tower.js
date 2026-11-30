@@ -354,7 +354,7 @@
           else msg = 'פתרתם ב-' + moves + ' מהלכים. אפשר גם ב-' + opt;
           ctx.setStatus(ok ? 'הצלחתם!' : 'פתרתם! נסו לתכנן קדימה');
           ctx.feedback(ok, msg).then(function () {
-            return ctx.wait(900);
+            return ctx.wait(ctx.SOLVED_MS);
           }).then(nextRound);
         }
 

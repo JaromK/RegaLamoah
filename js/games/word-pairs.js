@@ -306,7 +306,7 @@
             });
             if (!ok) btn.classList.add('is-wrong');
             ctx.feedback(ok, ok ? undefined : 'הצמד היה: ' + q.pair[0] + ' — ' + q.pair[1])
-              .then(function () { return ctx.wait(400); })
+              .then(function () { return ok ? ctx.wait(400) : ctx.next(); })
               .then(ask);
           }
         }
@@ -329,7 +329,7 @@
             (q.real ? yes : no).classList.add('is-correct');
             if (!ok) btn.classList.add('is-wrong');
             ctx.feedback(ok, ok ? undefined : q.real ? 'כן, הם היו צמד' : 'לא. הצמדים היו: ' + q.pair[0] + ' — ' + q.pair[1] + ', ' + q.other[0] + ' — ' + q.other[1])
-              .then(function () { return ctx.wait(400); })
+              .then(function () { return ok ? ctx.wait(400) : ctx.next(); })
               .then(ask);
           }
         }

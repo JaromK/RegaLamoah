@@ -95,12 +95,12 @@
 
   var css = [
     /* the edge numbers take a narrow strip (0.6 of a square), so the buildings get the room */
-    '.sk-grid{--cl:calc(var(--cs) * .5);display:grid;grid-template-columns:var(--cl) repeat(var(--n),var(--cs)) var(--cl);',
+    '.sk-grid{--cl:calc(var(--cs) * .4);display:grid;grid-template-columns:var(--cl) repeat(var(--n),var(--cs)) var(--cl);',
     'grid-template-rows:var(--cl) repeat(var(--n),var(--cs)) var(--cl);gap:2px;direction:ltr;justify-content:center;}',
-    '@media (min-width:900px){.g-split .sk-grid{--cs:min(calc((100svh - 13rem) / (var(--n) + 1)), 7rem) !important;flex:none;}',
+    '@media (min-width:900px){.g-split .sk-grid{--cs:min(calc((100svh - 13rem) / (var(--n) + .8)), 7rem) !important;flex:none;}',
     '.g-split .sk-pad{width:min(24rem,100%);}}',
     '.sk-cell{border:2px solid var(--line);border-radius:8px;padding:0;cursor:pointer;position:relative;overflow:hidden;background:var(--surface);',
-    'font-family:var(--font-display);font-weight:900;font-size:calc(var(--cs) * .5);color:var(--ink);display:grid;place-items:center;line-height:1;}',
+    'font-family:var(--font-display);font-weight:900;font-size:calc(var(--cs) * .44);color:var(--ink);display:grid;place-items:center;line-height:1;}',
     /* a filled square is drawn as a building: the taller the number, the higher the blue */
     '.sk-cell .bld{position:absolute;left:12%;right:12%;bottom:0;background:var(--c-blue-soft);border:2px solid var(--c-blue);border-bottom:0;border-radius:4px 4px 0 0;}',
     '.sk-cell .num{position:relative;}',
@@ -109,7 +109,7 @@
     '.sk-cell.is-bad .num{color:var(--c-red);}',
     '.sk-cell.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
     '.sk-cell.is-wrong{box-shadow:0 0 0 4px var(--c-red);}',
-    '.sk-clue{display:grid;place-items:center;font-weight:900;font-size:calc(var(--cs) * .46);color:var(--c-red);line-height:1;}',
+    '.sk-clue{display:grid;place-items:center;font-weight:900;font-size:calc(var(--cs) * .37);color:var(--c-red);line-height:1;}',
     '.sk-clue small{display:none;}', // the narrow strip leaves no room for the little arrows; the number is what matters
     '.sk-clue.is-ok{color:var(--c-green);}',
     '.sk-pad{display:grid;grid-template-columns:repeat(calc(var(--n) + 1),minmax(0,1fr));gap:.4rem;width:100%;max-width:22rem;}',
@@ -168,7 +168,8 @@
         root.innerHTML = '';
         root.__sk = P; // read by the automated tests
         var n = P.n, g = P.fixed.slice(), sel = -1, done = false, hints = 0, past = [], tip = null;
-        var cs = 'min(calc((100vw - 3.2rem - ' + (n + 1) * 2 + 'px) / ' + (n + 1) + '), calc((100svh - 23.5rem) / ' + (n + 1) + '), 5.5rem)';
+        // the squares take the width (thin side margins; the clue strips are .4 of a square) or the height left on the screen
+        var cs = 'min(calc((100vw - 1.8rem - ' + (n + 1) * 2 + 'px) / ' + (n + 0.8) + '), calc((100svh - 22rem) / ' + (n + 0.8) + '), 5.5rem)';
         var grid = el('div', { class: 'sk-grid', style: { '--n': n, '--cs': cs } });
         var cellEls = [], clueEls = { top: [], bottom: [], left: [], right: [] };
         function clueEl(side, k, arrow) {
@@ -264,7 +265,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('מצוין! העיר בנויה');
-          ctx.feedback(ok, ok ? undefined : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(700); }).then(nextRound);
+          ctx.feedback(ok, ok ? undefined : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         /* a hint: a wrong building first; else a square with few heights possible, and why */
         function hint() {

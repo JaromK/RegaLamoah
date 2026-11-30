@@ -555,7 +555,7 @@
           qMark.textContent = String(q.answer);
           qMark.classList.add('mm-done');
           ctx.feedback(ok, ok ? null : 'התשובה הנכונה: ' + q.answer)
-            .then(function () { return ctx.wait(ok ? 400 : 1200); })
+            .then(function () { return ok ? ctx.wait(400) : ctx.next(); })
             .then(nextRound);
         }));
       }
@@ -596,7 +596,7 @@
             qMark.textContent = String(s.after);
             qMark.classList.add('mm-done');
             ctx.feedback(ok, ok ? null : '⁦' + s.before + ' ' + opText(s) + ' = ' + s.after + '⁩')
-              .then(function () { return ctx.wait(ok ? 300 : 900); })
+              .then(function () { return ok ? ctx.wait(300) : ctx.next(); })
               .then(function () { i++; step(); });
           }));
         }
