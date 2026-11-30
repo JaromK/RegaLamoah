@@ -208,7 +208,7 @@
 
   var css = [
     '.fp-board{--n:4;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;direction:ltr;',
-    'width:100%;max-width:min(13rem,calc(100svh - 28rem));min-width:10rem;padding:5px;border-radius:var(--radius-sm);',
+    'width:100%;max-width:min(17rem,calc(100svh - 26.5rem));min-width:10rem;padding:5px;border-radius:var(--radius-sm);',
     'background:var(--surface);border:2px solid var(--line);}',
     '.fp-cell{aspect-ratio:1;border-radius:4px;background:var(--perception);}',
     '.fp-cell.fp-hole{background:var(--surface);border:2px dashed var(--ink-soft);}',
@@ -217,7 +217,7 @@
     '.fp-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;width:100%;max-width:20rem;}',
     '.fp-opts.fp-three{grid-template-columns:repeat(3,minmax(0,1fr));max-width:22rem;}',
     '.fp-opt.g-choice{min-height:3.5rem;padding:.6rem;display:flex;align-items:center;justify-content:center;position:relative;}',
-    '.fp-mini{--n:4;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;direction:ltr;width:100%;max-width:4.2rem;}',
+    '.fp-mini{--n:4;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;direction:ltr;width:100%;max-width:4.8rem;}',
     '.fp-mini .fp-cell{background:transparent;}',
     '.fp-mini .fp-cell.fp-on{background:var(--perception);}',
     '.fp-opt.is-correct .fp-cell.fp-on{background:var(--good);}',
@@ -328,7 +328,12 @@
             else why = 'הצורה של החלק שונה מהחור';
           }
           ctx.feedback(ok, ok ? undefined : why).then(function () {
-            return ok ? ctx.wait(900) : ctx.next();
+            if (ok) return ctx.wait(900);
+            var go = ctx.next();
+            // the button adds a row: the board gives up exactly that much, so everything stays on one screen
+            var over = document.documentElement.scrollHeight - window.innerHeight;
+            if (over > 0) board.style.maxWidth = Math.max(140, Math.floor(board.getBoundingClientRect().width - over - 2)) + 'px';
+            return go;
           }).then(nextRound);
         }
       }

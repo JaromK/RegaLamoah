@@ -302,6 +302,23 @@
         wrap.appendChild(panel('a', 'תמונה א', q.a));
         wrap.appendChild(panel('b', 'תמונה ב', q.b));
         root.appendChild(wrap);
+        /* the pictures take the height left on this screen: they grow into free room at the start, and shrink a little
+           after an answer if the button needs the room (keep = room left for what comes later) */
+        function fitTiles(grow, keep) {
+          if (!wrap.isConnected) return;
+          var app = document.querySelector('.app');
+          var below = parseFloat(getComputedStyle(root).paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + keep;
+          var last = 0;
+          [].forEach.call(root.children, function (e) { var r = e.getBoundingClientRect(); if (r.height) last = Math.max(last, r.bottom + window.scrollY); });
+          var free = Math.floor(window.innerHeight - last - below);
+          var stacked = getComputedStyle(wrap).flexDirection !== 'row';
+          var cur = tiles.a[0].getBoundingClientRect().width;
+          var cs = getComputedStyle(root), inner = root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          var wMax = stacked ? Math.floor((inner - 24 - (q.cols - 1) * 5) / q.cols) : Math.floor((inner - 60 - (2 * q.cols) * 5) / (2 * q.cols));
+          var t = Math.min(wMax, 110, cur + Math.floor(free / (stacked ? 2 * q.rows : q.rows)));
+          if (grow ? t > cur : t < cur) wrap.querySelectorAll('.sd-grid').forEach(function (g) { g.style.setProperty('--sd-t', t + 'px'); });
+        }
+        setTimeout(function () { fitTiles(true, 8); }, 0);
 
         function choose(i) {
           if (answered) return;
@@ -323,6 +340,7 @@
             onclick: function () { nextBtn.disabled = true; nextRound(); }
           }, round >= ROUNDS ? 'לסיכום' : 'לתמונה הבאה');
           root.appendChild(nextBtn);
+          if (!ok) fitTiles(false, 4); // the button stays on the screen
           ctx.feedback(ok, ok ? 'נכון! מצאתם את ההבדל' : 'ההבדל מסומן בירוק');
           // a correct answer moves on by itself after the toast; after a mistake the button waits
           if (ok) { nextBtn.hidden = true; ctx.wait(ctx.readMs('')).then(function () { if (!nextBtn.disabled) { nextBtn.disabled = true; nextRound(); } }); }
