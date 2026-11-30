@@ -906,6 +906,9 @@
         ring.style.width = (r.width + 12) + 'px'; ring.style.height = (r.height + 12) + 'px';
         bubble.classList.toggle('at-top', r.top + r.height / 2 > window.innerHeight * 0.55);
       } else ring.hidden = true;
+      // a text made from the game (a function) follows it: e.g. it can tell what was shown once the game has shown it
+      var st0 = steps[i];
+      if (phase === 'say' && st0 && typeof st0.say === 'function') { var m0 = txt(st0.say) || ''; if (text.textContent !== m0) text.textContent = m0; }
       // a move whose place does not show up (the game asked something else): after a while, let the player go on
       var st = steps[i];
       if (phase === 'say' && st && st.tap && !t) {

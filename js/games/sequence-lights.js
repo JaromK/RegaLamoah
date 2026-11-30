@@ -101,7 +101,11 @@
     _model: { LEVELS: LEVELS, expectedFor: expectedFor, ORDERS: ORDERS },
     tutorial: { level: 1, free: true, steps: [
       { say: 'עיגולים נדלקים אחד אחרי השני. מסתכלים, ואחר כך לוחצים עליהם באותו סדר.' },
-      { say: 'הסתכלו על הסדר. עכשיו לחצו על העיגולים לפי הסדר (המסומן הוא הבא).',
+      { say: function (b) { // once the lights have played, the bubble says their order, in case it was missed
+          var o = b.__slOrder ? b.__slOrder() : null;
+          if (o) b.__slSaid = 'הם נדלקו בסדר הזה: ' + o + '. עכשיו לחצו עליהם באותו סדר (המסומן הוא הבא).';
+          return b.__slSaid || 'הסתכלו טוב: העיגולים נדלקים אחד אחרי השני. זכרו את הסדר.';
+        },
         tap: function (b) { var k = b.__slNext ? b.__slNext() : -1; return k >= 0 ? b.querySelectorAll('.sl-pad')[k] : null; },
         wait: function (b) { return !!b.querySelector('.sl-dot.is-done') && (!b.__slNext || b.__slNext() === -1); },
         why: 'נכון! טיפ: אומרים לעצמכם את הסדר בשקט, למשל "אדום, כחול".' }
@@ -128,6 +132,10 @@
       var pos = 0;
       var accepting = false;
       root.__slNext = function () { return accepting && pos < expected.length ? expected[pos] : -1; }; // for "לימוד הכללים"
+      var HUE_NAME = { red: 'אדום', blue: 'כחול', yellow: 'צהוב', green: 'ירוק', purple: 'סגול', black: 'שחור' };
+      root.__slOrder = function () { // the order to tap, in words, once it can be tapped
+        return accepting ? expected.map(function (k) { return HUE_NAME[pads[k].hue] + ' ' + pads[k].shape; }).join(', ואז ') : null;
+      };
       var replayUsed = false;
 
       var padEls = pads.map(function (p, i) {
