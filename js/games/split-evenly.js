@@ -242,6 +242,28 @@
     return 'כל סלסלה מקבלת ' + r.each + ', ונשארים ' + r.rest;
   }
 
+  /* "לימוד הכללים": the calculation that gives the answer (said before the tap), and the check (after it) */
+  function teach(r) {
+    var check = r.plates + ' סלסלות × ' + r.each + ' = ' + (r.plates * r.each);
+    if (r.kind === 'share') {
+      return { say: 'יש ' + r.items + ' פירות ו־' + r.plates + ' סלסלות. מחלקים: ' + r.items + ' חלקי ' + r.plates + ' = ' + r.each +
+          (r.rest ? ', ונשארים ' + r.rest + ' בחוץ' : '') + '. בדיקה: ' + check + '. לכן בכל סלסלה ' + r.each + '.',
+        why: 'נכון! בכל סלסלה ' + r.each + ', ולכולן אותו מספר.' };
+    }
+    if (r.kind === 'can') {
+      return r.rest === 0
+        ? { say: r.items + ' חלקי ' + r.plates + ' = ' + r.each + ' בדיוק, כי ' + check + '. לא נשארים פירות בחוץ, לכן: כן.',
+            why: 'נכון! כל סלסלה מקבלת ' + r.each + ', ולא נשאר אף פרי.' }
+        : { say: 'אם בכל סלסלה ' + r.each + ', זה ' + check + ' פירות. יש ' + r.items + ', אז נשארים ' + r.rest + ' בחוץ. יש שארית, לכן: לא.',
+            why: 'נכון! ' + r.rest + ' פירות לא נכנסים לחלוקה, וזאת השארית.' };
+    }
+    if (r.kind === 'left') {
+      return { say: 'בכל סלסלה ' + r.each + ': ' + check + '. יש ' + r.items + ', אז בחוץ נשארים ' + r.items + ' פחות ' + (r.plates * r.each) + ' = ' + r.rest + '.',
+        why: 'נכון! ' + r.rest + ' פירות נשארים בחוץ.' };
+    }
+    return { say: explain(r) + '. לכן התשובה: ' + r.answer + '.', why: 'נכון!' };
+  }
+
   BrainGames.register({
     id: 'split-evenly',
     name: 'חלוקה שווה',
@@ -260,7 +282,7 @@
     _model: { LEVELS: LEVELS, makeRound: makeRound },
     _levels: LEVELS.length,
     tutorial: BrainGames.answerTutorial('מחלקים את הפירות שווה בשווה בין הסלסלות.',
-      'מה התשובה? המסומנת נכונה: לחצו עליה.',
+      'מה התשובה? המסומנת נכונה: לחצו עליה.', // the round puts its own reasoning on the answer (teach)
       function (a) { return 'נכון! התשובה: ' + a + '. בחלוקה שווה בכל סלסלה יש אותו מספר.'; }),
     start: function (root, ctx) {
       var el = ctx.el;
@@ -339,6 +361,8 @@
         var buttons = r.choices.map(function (c) {
           return el('button', {
             class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && c === r.answer ? 'answer' : null,
+            'data-tut-say': ctx.tutorial && c === r.answer ? teach(r).say : null,
+            'data-tut-why': ctx.tutorial && c === r.answer ? teach(r).why : null,
             onclick: function () { choose(c, this); }
           }, labels[c] || String(c));
         });

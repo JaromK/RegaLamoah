@@ -1171,6 +1171,9 @@
       /* after a puzzle board is solved: how long it stays on the screen after the praise, before the next board
          (about 4 s in all), so the player can look at what they built */
       SOLVED_MS: 2500,
+      /* after a right answer with an explanation on the board: time to read it before the next question
+         (3.5 s for a short line, longer for a long one, at most 7 s) */
+      readMs: function (text) { return Math.min(7000, Math.max(3500, 1800 + String(text || '').length * 60)); },
       /* the arrow keys of a keyboard: fn(dx, dy) with dx = +1 for right on the screen, dy = +1 for down. Register once
          per game; it stops by itself when the game ends. */
       arrows: function (fn) {
