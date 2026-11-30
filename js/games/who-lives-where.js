@@ -441,15 +441,43 @@
         function showTipClue(i) {
           [].forEach.call(clueList.querySelectorAll('.wl-clue'), function (b, j) { b.classList.toggle('is-tip', j === i); });
         }
+        /* "לימוד הכללים": the next one to place, chosen as a player would: someone a clue about them settles; else someone
+           with one house left; else what the clues say together. */
+        function tutPick() {
+          var todo = [];
+          for (var x1 = 0; x1 < E; x1++) if (at[x1] !== P.sol[x1]) todo.push(x1);
+          if (!todo.length) return null;
+          for (var q = 0; q < todo.length; q++) for (var i = 0; i < P.clues.length; i++) {
+            if (clueList.children[i].textContent.indexOf(ent(todo[q]).name) !== -1 && housesFor(todo[q], [i]).length === 1) return { x: todo[q], why: 'clue', clue: i };
+          }
+          for (var q2 = 0; q2 < todo.length; q2++) if (housesFor(todo[q2], []).length === 1) return { x: todo[q2], why: 'left' };
+          return { x: todo[0], why: 'all' };
+        }
+        root.__tutSay = function () { // why: the clue that puts the next one in this house, or the one house left
+          if (done) return null;
+          var pk = sheet && open ? null : tutPick();
+          if (sheet && open) for (var y = 0; y < E; y++) if ((y >= n) === open.pets && P.sol[y] === open.h) pk = tutLast && tutLast.x === y ? tutLast : { x: y, why: 'all' };
+          if (!pk) return 'כולם במקום, וכל הרמזים מתקיימים. לחצו "בדיקה".';
+          tutLast = pk;
+          var x = pk.x, h = P.sol[x] + 1;
+          var because = pk.why === 'clue' ? 'לפי הרמז "' + clueList.children[pk.clue].textContent.trim() + '", '
+            : pk.why === 'left' ? 'כל השאר כבר במקום, ונשאר רק בית ' + h + '. לכן '
+            : 'כשמחברים את הרמזים ' + [].map.call(clueList.children, function (li) { return li.textContent.trim(); }).filter(function (t) { return t.indexOf(ent(x).name) !== -1; })
+              .slice(0, 3).map(function (t) { return '"' + t + '"'; }).join(' ו-') + ', ';
+          var where = label(x) + ' ' + verb(x) + ' בבית ' + h + '.';
+          return because + where + (sheet && open ? ' בחרו ' + (x < n && ent(x).f ? 'אותה' : 'אותו') + ' ברשימה (מסומן).' : ' לחצו על המקום המסומן בבית ' + h + '.');
+        };
+        var tutLast = null;
         root.__tutNext = function () { // "לימוד הכללים": the house, then who lives there, then "בדיקה"
           if (done) return null;
           if (sheet && open) {
             for (var x0 = 0; x0 < E; x0++) if ((x0 >= n) === open.pets && P.sol[x0] === open.h) return sheet.querySelectorAll('.wl-opt')[x0 - (open.pets ? n : 0)] || null;
             return null;
           }
-          for (var x1 = 0; x1 < E; x1++) if (at[x1] !== P.sol[x1]) {
-            var house = street.children[P.sol[x1]];
-            return house ? house.querySelectorAll('.wl-slot')[x1 >= n ? 1 : 0] : null;
+          var pk0 = tutPick();
+          if (pk0) {
+            var house = street.children[P.sol[pk0.x]];
+            return house ? house.querySelectorAll('.wl-slot')[pk0.x >= n ? 1 : 0] : null;
           }
           return checkBtn;
         };

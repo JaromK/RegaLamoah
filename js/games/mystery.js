@@ -279,14 +279,44 @@
         }
         function closeSheet() { if (sheet) sheet.remove(); sheet = null; }
         var tutOpen = null;
+        /* "לימוד הכללים": the next card to fill, chosen as a player would: one that a clue about that person settles; else
+           the only place (or thing) left; else what the clues say together. */
+        function tutFit(clues) { return C.worlds.filter(function (w) {
+          for (var q = 0; q < n; q++) { if (pl[q] === C.sol.pl[q] && w.pl[q] !== pl[q]) return false; if (C.items && it[q] === C.sol.it[q] && w.it[q] !== it[q]) return false; }
+          return clues.every(function (c) { return holds(c, w); }); }); }
+        function tutSettles(ws, s, kind) { return ws.length && ws.every(function (w) { return kind === 'place' ? w.pl[s] === C.sol.pl[s] : w.it[s] === C.sol.it[s]; }); }
+        function tutPick() {
+          var todo = [];
+          for (var s2 = 0; s2 < pl.length; s2++) {
+            if (pl[s2] !== C.sol.pl[s2]) todo.push({ s: s2, kind: 'place' });
+            if (C.items && it[s2] !== C.sol.it[s2]) todo.push({ s: s2, kind: 'item' });
+          }
+          if (!todo.length) return null;
+          for (var q = 0; q < todo.length; q++) for (var k = 0; k < C.clues.length; k++) {
+            if (clueEls[k].textContent.indexOf(S(todo[q].s)) !== -1 && tutSettles(tutFit([C.clues[k]]), todo[q].s, todo[q].kind)) { todo[q].why = 'clue'; todo[q].clue = k; return todo[q]; }
+          }
+          for (var q2 = 0; q2 < todo.length; q2++) if (tutSettles(tutFit([]), todo[q2].s, todo[q2].kind)) { todo[q2].why = 'left'; return todo[q2]; }
+          todo[0].why = 'all'; return todo[0];
+        }
+        var tutLast = null;
+        root.__tutSay = function () { // why: the clue that settles the next card, or the only one left
+          if (done) return null;
+          var pk = sheet && tutOpen && tutLast && tutLast.s === tutOpen.s && tutLast.kind === tutOpen.kind ? tutLast : tutPick();
+          if (!pk) return 'כל הכרטיסים מלאים לפי הרמזים. לחצו "בדיקה".';
+          tutLast = pk;
+          var s = pk.s, want = pk.kind === 'place' ? plc[C.sol.pl[s]].in : its[C.sol.it[s]].name;
+          var because = pk.why === 'clue' ? 'לפי הרמז "' + clueEls[pk.clue].textContent.trim() + '", '
+            : pk.why === 'left' ? 'זה ' + (pk.kind === 'place' ? 'המקום היחיד' : 'הדבר היחיד') + ' שנשאר. לכן '
+            : 'כשמחברים את הרמזים ' + clueEls.map(function (li) { return li.textContent.trim(); }).filter(function (t) { return t.indexOf(S(s)) !== -1; })
+              .slice(0, 3).map(function (t) { return '"' + t + '"'; }).join(' ו-') + ', ';
+          var fact = pk.kind === 'place' ? S(s) + ' ' + was(s) + ' ' + want : S(s) + ' ' + held(s) + ' ' + want;
+          return because + fact + '. ' + (sheet && tutOpen ? 'בחרו ברשימה (מסומן).' : 'לחצו על המקום המסומן בכרטיס של ' + S(s) + '.');
+        };
         root.__tutNext = function () { // "לימוד הכללים": the slot, then the right choice, then "בדיקה"
           if (done) return null;
           if (sheet && tutOpen) { var want = tutOpen.kind === 'place' ? C.sol.pl[tutOpen.s] : C.sol.it[tutOpen.s]; return sheet.querySelectorAll('.my-opt')[want] || null; }
-          for (var s2 = 0; s2 < pl.length; s2++) {
-            var card = cardsEl.children[s2]; if (!card) return null;
-            if (pl[s2] !== C.sol.pl[s2]) return card.querySelectorAll('.my-slot')[0];
-            if (C.items && it[s2] !== C.sol.it[s2]) return card.querySelectorAll('.my-slot')[1];
-          }
+          var pk0 = tutPick();
+          if (pk0) { var card = cardsEl.children[pk0.s]; return card ? card.querySelectorAll('.my-slot')[pk0.kind === 'place' ? 0 : 1] : null; }
           return checkBtn;
         };
         function open(s, kind) {
