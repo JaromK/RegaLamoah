@@ -227,7 +227,7 @@
   function fixedCells(n) { var a = []; for (var i = 0; i < n * n; i++) a.push(i); return a; }
 
   var css = [
-    '.mc-grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));width:min(100%,calc(var(--n) * 4.2rem),max(calc(100svh - 21rem), 82vw));',
+    '.mc-grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));width:min(100%,calc(var(--n) * 4.6rem),max(calc(100svh - 20rem), min(82vw, 22rem)));',
     'aspect-ratio:1;direction:rtl;border:3px solid var(--ink);border-radius:var(--radius-sm);overflow:hidden;background:var(--ink);gap:0;}',
     '.mc-cell{position:relative;min-height:0;min-width:0;padding:0;border:0;background:var(--surface);color:var(--ink);font-family:var(--font-display);',
     'font-weight:900;font-size:clamp(1.5rem,7vw,2.1rem);cursor:pointer;display:grid;place-items:center;',
@@ -243,7 +243,7 @@
     '.mc-tip{margin:0;max-width:30rem;font-size:1.05rem;font-weight:700;line-height:1.35;text-align:center;background:var(--c-purple-soft);',
     'border:2px solid var(--c-purple);border-radius:var(--radius-sm);padding:.4rem .7rem;}',
     '.mc-cell.is-clash{color:var(--bad);}',
-    '.mc-lab{position:absolute;top:2px;right:4px;font-family:var(--font-body);font-size:clamp(.9rem,4vw,1.1rem);font-weight:900;',
+    '.mc-lab{position:absolute;top:2px;right:4px;font-family:var(--font-body);font-size:clamp(1.05rem,5vw,1.35rem);font-weight:900;',
     'color:var(--logic);line-height:1;direction:ltr;}',
     '.mc-done .mc-cell{background:var(--good-soft);}',
     '.mc-pad{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:.45rem;width:100%;max-width:24rem;}',

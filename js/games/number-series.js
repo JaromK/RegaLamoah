@@ -389,6 +389,9 @@
         q.choices.forEach(function (val) {
           var b = ctx.el('button', {
             class: 'g-choice', type: 'button', dir: 'ltr', 'data-tut': ctx.tutorial && val === q.answer ? 'answer' : null,
+            // "לימוד הכללים": the rule of the series, and so the missing number
+            'data-tut-say': ctx.tutorial && val === q.answer ? 'מחפשים את החוק. ' + q.explain + '. לכן המספר החסר הוא ' + (isTwo ? ltr(q.answer) : q.answer) + '.' : null,
+            'data-tut-why': ctx.tutorial && val === q.answer ? 'נכון! ' + (isTwo ? ltr(q.answer) : q.answer) + ' ממשיך את החוק של הסדרה.' : null,
             onclick: function () { choose(val, b); }
           }, String(val));
           buttons.push({ val: val, btn: b });

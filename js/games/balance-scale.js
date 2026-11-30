@@ -509,6 +509,7 @@
         makeChoices(p, ctx).forEach(function (v) {
           var b = el('button', {
             class: 'g-choice bs-choice', type: 'button', 'aria-label': v + ' ' + T.n, 'data-tut': ctx.tutorial && v === p.ans ? 'answer' : null,
+            'data-tut-say': ctx.tutorial && v === p.ans && p.why ? p.why + ' לכן התשובה: ' + v + ' ' + T.e + '.' : null, // "לימוד הכללים": the reasoning
             onclick: function () { answer(v, b); }
           }, v + ' ' + T.e);
           buttons.push({ v: v, btn: b });

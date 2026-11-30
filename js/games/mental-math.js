@@ -543,21 +543,41 @@
         return grid;
       }
 
+      /* "לימוד הכללים": the exercise worked out the easy way (tens first, then units; division checked by multiplying) */
+      function worked(text, ans) {
+        var L = function (s) { return '⁦' + s + '⁩'; };
+        var m = /^(\d+) ([+−×÷]) (\d+)$/.exec(text);
+        if (m) {
+          var a = +m[1], op = m[2], b = +m[3], t = b - b % 10, u = b % 10;
+          if ((op === '+' || op === '−') && t && u) {
+            var mid = op === '+' ? a + t : a - t;
+            return 'מחשבים בשני צעדים: קודם העשרות, ' + L(a + ' ' + op + ' ' + t + ' = ' + mid) + ', ואז היחידות, ' + L(mid + ' ' + op + ' ' + u + ' = ' + ans) + '. לכן התשובה ' + ans + '.';
+          }
+          if (op === '÷') return L(a + ' ÷ ' + b + ' = ' + ans) + ', כי ' + L(b + ' × ' + ans + ' = ' + a) + '. לכן התשובה ' + ans + '.';
+          if (op === '×' && b === 9) return 'כפול 9 זה כפול 10, פחות פעם אחת: ' + L(a + ' × 10 = ' + a * 10) + ', ' + L(a * 10 + ' − ' + a + ' = ' + ans) + '. לכן התשובה ' + ans + '.';
+        }
+        return 'מחשבים: ' + L(text + ' = ' + ans) + '. לכן התשובה ' + ans + '.';
+      }
+
       function singleRound() {
         var q = makeQuestion(level, ctx);
         ctx.setStatus(q.hint || (q.twoStep ? 'זכרו: קודם כפל, ואחר כך חיבור וחיסור' : 'כמה זה?'));
         var len = (q.text + ' = ?').length;
         var qMark = el('span', { class: 'mm-q' }, '?');
-        var expr = el('span', { class: 'mm-expr' + (len > 18 ? ' mm-xl' : len > 13 ? ' mm-l' : len > 8 ? ' mm-m' : ''), dir: 'ltr' },
+        // the exercise is the biggest thing on the board: its size comes from its length, so it fills the width
+        var expr = el('span', { class: 'mm-expr', dir: 'ltr', style: { fontSize: 'min(4.6rem, calc(min(100vw - 3.5rem, 30rem) * ' + (1.8 / len).toFixed(3) + '))' } },
           [q.text + ' = ', qMark]);
         root.appendChild(el('div', { class: 'g-big', 'aria-live': 'polite' }, expr));
-        root.appendChild(choiceGrid(q.choices, q.answer, function (ok) {
+        var cg = choiceGrid(q.choices, q.answer, function (ok) {
           qMark.textContent = String(q.answer);
           qMark.classList.add('mm-done');
           ctx.feedback(ok, ok ? null : 'התשובה הנכונה: ' + q.answer)
             .then(function () { return ok ? ctx.wait(400) : ctx.next(); })
             .then(nextRound);
-        }));
+        });
+        root.appendChild(cg);
+        var tutAns = ctx.tutorial && cg.querySelector('[data-tut="answer"]');
+        if (tutAns) tutAns.setAttribute('data-tut-say', worked(q.text, q.answer)); // "לימוד הכללים": how to work it out
       }
 
       function card(text, cls) { return el('div', { class: 'mm-card ' + cls, dir: 'ltr' }, text); }

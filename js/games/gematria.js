@@ -132,7 +132,11 @@
         var explain = el('p', { class: 'gm-explain', 'aria-live': 'polite' });
         var box = el('div', { class: 'g-choices gm-opts' + (it.words ? ' gm-words' : '') });
         it.options.forEach(function (o) {
-          var b = el('button', { class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && o === it.answer ? 'answer' : null, onclick: function () { answer(o, b); } }, o);
+          var b = el('button', { class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && o === it.answer ? 'answer' : null,
+            // "לימוד הכללים": each letter's value from the table, added up
+            'data-tut-say': ctx.tutorial && o === it.answer ? (/\+/.test(it.explain) ? 'מוצאים בטבלה כל אות, ומחברים' : 'מוצאים את האות בטבלה') + ': ⁦' + it.explain + '⁩. לכן התשובה ' + it.answer + '.' : null,
+            'data-tut-why': ctx.tutorial && o === it.answer ? 'נכון! ככה משתמשים בטבלה: מוצאים את האות, וקוראים את המספר שמתחתיה.' : null,
+            onclick: function () { answer(o, b); } }, o);
           box.appendChild(b);
         });
         root.appendChild(box);

@@ -689,6 +689,7 @@
           if (q.mode === 'both' && o.sub) kids.push(ctx.el('span', { class: 'ct-sub', dir: 'rtl' }, o.sub));
           var b = ctx.el('button', {
             class: 'g-choice' + (isRtl ? ' ct-rtl' : ''), type: 'button', 'data-tut': ctx.tutorial && o.key === q.answer ? 'answer' : null,
+            'data-tut-say': ctx.tutorial && o.key === q.answer && q.explain ? q.explain + ' לכן השעה ' + q.answerText + '.' : null, // "לימוד הכללים": reading the hands
             onclick: function () { choose(o.key, b); }
           }, kids);
           buttons.push({ key: o.key, btn: b });

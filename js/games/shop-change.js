@@ -452,6 +452,10 @@
         q.choices.forEach(function (val) {
           var b = ctx.el('button', {
             class: 'g-choice', type: 'button', dir: 'ltr', 'data-tut': ctx.tutorial && val === q.answer ? 'answer' : null,
+            // "לימוד הכללים": the sum on the receipt, then (for change) what was paid minus the sum
+            'data-tut-say': ctx.tutorial && val === q.answer ? (q.kind === 'change'
+              ? 'הקנייה עולה ' + moneyText(q.total) + '. שילמנו ' + ltr(q.pay.map(money).join(' + ')) + ', אז העודף: ' + ltr(q.pay.map(money).join(' + ') + ' − ' + money(q.total) + ' = ' + money(q.change)) + '.'
+              : 'מחברים את השורות בקבלה: סך הכול ' + moneyText(q.total) + '.') : null,
             onclick: function () { choose(val, b); }
           }, money(val));
           buttons.push({ val: val, btn: b });
