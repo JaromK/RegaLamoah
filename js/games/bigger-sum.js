@@ -253,9 +253,9 @@
     css: css,
     _makeTrial: makeTrial,
     _levels: LEVELS.length,
-    tutorial: BrainGames.answerTutorial('משווים שני תרגילים: איזה מהם יוצא גדול יותר? ואם יוצא אותו דבר, לוחצים "שווים".',
-      'מחשבים כל צד. המסומן הוא הגדול (או "שווים"): לחצו עליו.',
-      'נכון! מחשבים כל צד לבד, ואז משווים.'),
+    tutorial: BrainGames.answerTutorial('משווים את שני הצדדים: מה גדול יותר? ואם הם שווים, לוחצים "שווים". ברמות הבאות יש בצדדים תרגילים, ואז מחשבים כל צד לפני שמשווים.',
+      'מה גדול יותר? המסומן: לחצו עליו.', // the round puts its own reasoning on the answer
+      'נכון!'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -302,7 +302,20 @@
         var eqBtn = el('button', {
           class: 'g-choice bs-eq', type: 'button', onclick: function () { choose('eq'); }
         }, 'שווים');
-        if (ctx.tutorial) (t.answer === 'a' ? A : t.answer === 'b' ? B : eqBtn).setAttribute('data-tut', 'answer');
+        if (ctx.tutorial) {
+          var tutA = t.answer === 'a' ? A : t.answer === 'b' ? B : eqBtn;
+          tutA.setAttribute('data-tut', 'answer');
+          // "לימוד הכללים": plain numbers are just compared; an exercise is worked out first
+          var plain = function (e) { return /^\d+$/.test(e.text); };
+          var L1 = function (x) { return '⁦' + x + '⁩'; };
+          var big = t.a.value >= t.b.value ? t.a : t.b, small = big === t.a ? t.b : t.a;
+          var say = plain(t.a) && plain(t.b)
+            ? 'משווים שני מספרים: ' + t.a.text + ' ו־' + t.b.text + '. ' + big.text + ' גדול מ־' + small.text + ', לכן לוחצים עליו.'
+            : 'מחשבים כל צד: ' + [t.a, t.b].map(function (e) { return plain(e) ? e.text : L1(e.text + ' = ' + e.value); }).join(', ') + '. ' +
+              (t.answer === 'eq' ? 'יוצא אותו דבר, לכן "שווים".' : big.value + ' גדול מ־' + small.value + ', לכן הצד של ' + L1(big.text) + '.');
+          tutA.setAttribute('data-tut-say', say);
+          tutA.setAttribute('data-tut-why', t.answer === 'eq' ? 'נכון! שני הצדדים יוצאים אותו דבר.' : 'נכון! ' + big.value + ' גדול מ־' + small.value + '.');
+        }
         var explain = el('p', { class: 'bs-explain', 'aria-live': 'polite' }, '');
         var actions = el('div', { class: 'g-actions' });
 

@@ -602,7 +602,8 @@
       '.ct-clocks{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%}',
       '.ct-clock{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 1 13rem;min-width:0}',
       '.ct-clocks.ct-two .ct-clock{flex-basis:13rem;max-width:calc(50% - 6px)}',
-      '.ct-svg{display:block;width:min(100%,12.5rem,28svh);height:auto;color:var(--ink)}',
+      '.ct-svg{display:block;width:min(100%,var(--ct-w,min(12.5rem,28svh)));height:auto;color:var(--ink)}',
+      '.ct-clocks .ct-clock{flex-basis:auto}',
       '.ct-face{fill:var(--surface);stroke:var(--ink);stroke-width:4}',
       '.ct-tick{stroke:var(--ink-soft);stroke-width:1.5}',
       '.ct-tick5{stroke:var(--ink);stroke-width:3.5;stroke-linecap:round}',
@@ -696,6 +697,18 @@
           grid.appendChild(b);
         });
         root.appendChild(grid);
+        /* the clock grows into the height left on this screen (phone or computer), so its numbers are easy to read */
+        setTimeout(function () {
+          var cl = root.querySelector('.ct-clocks:not(.ct-small)'), svgs = cl ? cl.querySelectorAll('.ct-svg') : [];
+          if (!svgs.length || !grid.isConnected) return;
+          var app = document.querySelector('.app');
+          var below = parseFloat(getComputedStyle(root).paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + 36;
+          var free = Math.floor(window.innerHeight - (grid.getBoundingClientRect().bottom + window.scrollY + below));
+          if (free <= 4) return;
+          var w = svgs[0].getBoundingClientRect().width;
+          var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+          cl.style.setProperty('--ct-w', Math.round(Math.min(w + free, 20 * rem)) + 'px');
+        }, 0);
 
         function choose(key, btn) {
           if (answered) return;

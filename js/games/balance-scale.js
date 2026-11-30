@@ -397,9 +397,16 @@
     ],
     css: css,
     _model: { LEVELS: LEVELS, generate: generate, verify: verify, makeChoices: makeChoices, puzzleKey: puzzleKey },
-    tutorial: BrainGames.answerTutorial('המאזניים למעלה מאוזנים: מהם לומדים כמה שווה כל פרי. אחר כך מחשבים כמה צריך כדי לאזן את המאזניים למטה.',
+    /* "לימוד הכללים": the top scale (what one fruit weighs), the bottom scale (the calculation), then the answer;
+       the round writes the words for its own fruits (data-tut-known / data-tut-q) */
+    tutorial: BrainGames.answerTutorial(null,
       'כמה צריך? המסומנת נכונה: לחצו עליה.',
-      function (a) { return 'נכון! ' + a + ' מאזנים את המאזניים.'; }),
+      function (a) { return 'נכון! עם ' + a + ' המאזניים למטה ישרים.'; },
+      { before: [
+        { say: 'יש כאן שני מאזניים. מאזניים ישרים אומרים: שני הצדדים שוקלים אותו דבר. מהמאזניים למעלה לומדים כמה שוקל כל פרי.', show: '.bs-known' },
+        { say: function (b) { return b.getAttribute('data-tut-known') || ''; }, show: '.bs-known' },
+        { say: function (b) { return b.getAttribute('data-tut-q') || ''; }, show: '.bs-question' }
+      ] }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -491,6 +498,13 @@
         root.innerHTML = '';
         if (!p) { nextRound(); return; }
         var T = p.t;
+        if (ctx.tutorial) { // the words of the guided round, for its fruits
+          var side = function (g) { return g.map(function (x) { return qty(x[1], x[0]); }).join(' ו־'); };
+          var r0 = p.rels[0];
+          root.setAttribute('data-tut-known', 'למעלה: בצד אחד ' + side(r0.l) + ', ובצד השני ' + side(r0.r) + '. המאזניים ישרים, אז ' +
+            side(r0.l) + ' ' + eq(total(r0.l)) + ' בדיוק כמו ' + side(r0.r) + '.');
+          root.setAttribute('data-tut-q', 'למטה: בצד אחד ' + side(p.q) + '. כמה ' + T.e + ' צריך בצד השני כדי שגם הם יהיו ישרים? ' + p.why);
+        }
 
         var known = el('div', { class: 'bs-known' + (p.rels.length > 2 ? ' bs-many' : '') }, p.rels.map(knownScale));
         var heavy = el('div', { class: 'bs-pan bs-heavy', role: 'img', 'aria-label': panLabel(p.q) }, fruitNodes(p.q));
@@ -509,7 +523,7 @@
         makeChoices(p, ctx).forEach(function (v) {
           var b = el('button', {
             class: 'g-choice bs-choice', type: 'button', 'aria-label': v + ' ' + T.n, 'data-tut': ctx.tutorial && v === p.ans ? 'answer' : null,
-            'data-tut-say': ctx.tutorial && v === p.ans && p.why ? p.why + ' לכן התשובה: ' + v + ' ' + T.e + '.' : null, // "לימוד הכללים": the reasoning
+            'data-tut-say': ctx.tutorial && v === p.ans ? 'לכן צריך ' + v + ' ' + T.e + '. זו התשובה המסומנת: לחצו עליה.' : null, // "לימוד הכללים": the result of the calculation
             onclick: function () { answer(v, b); }
           }, v + ' ' + T.e);
           buttons.push({ v: v, btn: b });
