@@ -880,6 +880,25 @@
     var T = game.tutorial, steps = T.steps, i = -1, raf = 0, phase = 'say', finished = false, gone = false;
     var missingSince = 0;
     var ring = el('div', { class: 'tut-ring', 'aria-hidden': 'true' });
+    var marks = []; // circles around a row / a column, and dots on single squares, that the bubble talks about
+    function drawMarks(mk) {
+      var want = [];
+      if (mk) {
+        (mk.boxes || []).forEach(function (els) { els = (els || []).filter(Boolean); if (els.length) want.push({ cls: 'tut-box', els: els }); });
+        (mk.dots || []).filter(Boolean).forEach(function (e) { want.push({ cls: 'tut-dot', els: [e] }); });
+        (mk.nos || []).filter(Boolean).forEach(function (e) { want.push({ cls: 'tut-no', els: [e] }); }); // "not this one"
+      }
+      while (marks.length < want.length) { var m0 = el('div', { 'aria-hidden': 'true' }); document.body.appendChild(m0); marks.push(m0); }
+      marks.forEach(function (m, k) {
+        var w = want[k];
+        if (!w) { m.hidden = true; return; }
+        var L = 1e9, T = 1e9, R = -1e9, B = -1e9;
+        w.els.forEach(function (e) { var r = e.getBoundingClientRect(); L = Math.min(L, r.left); T = Math.min(T, r.top); R = Math.max(R, r.right); B = Math.max(B, r.bottom); });
+        var pad = w.cls === 'tut-box' ? 5 : 2;
+        m.className = w.cls; m.hidden = false;
+        m.style.left = (L - pad) + 'px'; m.style.top = (T - pad) + 'px'; m.style.width = (R - L + 2 * pad) + 'px'; m.style.height = (B - T + 2 * pad) + 'px';
+      });
+    }
     var text = el('p', { class: 'tut-text' });
     var count = el('span', { class: 'tut-count' });
     var next = el('button', { class: 'btn btn-primary tut-next', type: 'button', onclick: onNext }, 'המשך ←');
@@ -910,6 +929,8 @@
         var coversBelow = r.bottom + 14 > H - bh - 10, coversAbove = r.top - 14 < bh + 10;
         bubble.classList.toggle('at-top', coversBelow && !coversAbove ? true : coversBelow && coversAbove ? r.top + r.height / 2 > H * 0.55 : false);
       } else ring.hidden = true;
+      var stM = steps[i], mkFn = stM && (phase === 'say' ? stM.mark : phase === 'why' ? stM.whyMark : null);
+      try { drawMarks(mkFn ? mkFn(board) : null); } catch (e) { drawMarks(null); }
       // a text made from the game (a function) follows it: e.g. it can tell what was shown once the game has shown it
       var st0 = steps[i];
       if (phase === 'say' && st0 && typeof st0.say === 'function') { var m0 = txt(st0.say) || ''; if (text.textContent !== m0) text.textContent = m0; }
@@ -995,6 +1016,7 @@
       ['click', 'pointerdown', 'mousedown', 'touchstart'].forEach(function (t) { document.removeEventListener(t, guardEvt, true); });
       document.removeEventListener('keydown', guardKey, true);
       ring.remove(); bubble.remove();
+      marks.forEach(function (m) { m.remove(); });
       document.body.classList.remove('in-tutorial');
     }
     place();

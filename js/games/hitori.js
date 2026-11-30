@@ -120,15 +120,22 @@
     css: css,
     tutorial: {
       level: 1,
-      puzzle: { n: 3, g: [1, 1, 2, 2, 3, 1, 3, 2, 1], shade: [0, 1, 0, 0, 0, 0, 0, 0, 1] },
+      //  1 2 1
+      //  1 2 3
+      //  3 1 2      blacken the corner 1 (twice in its row and in its column), then the middle 2 (the top 2 touches the black)
+      puzzle: { n: 3, g: [1, 2, 1, 1, 2, 3, 3, 1, 2], shade: [1, 0, 0, 0, 1, 0, 0, 0, 0] },
       steps: [
         { say: 'בכל שורה ובכל טור אסור שמספר יופיע פעמיים. משחירים מספרים כפולים עד שאין יותר כפולים. לחיצה על משבצת משחירה אותה.', show: '.hi-grid' },
-        { say: 'בשורה העליונה יש 1 פעמיים. השחירו אחד מהם: את המסומן.',
-          tap: function (b) { return b.querySelectorAll('.hi-cell')[1]; }, wait: function (b) { var c = b.querySelectorAll('.hi-cell')[1]; return !!c && c.classList.contains('is-shade'); },
-          why: 'נכון! עכשיו בשורה יש רק 1 אחד.' },
-        { say: 'בטור של המשבצת המסומנת יש 1 פעמיים. השחירו את המסומן. שימו לב: שתי משבצות שחורות לא נוגעות זו בזו מהצד, וכל הלבנות נשארות מחוברות.',
-          tap: function (b) { return b.querySelectorAll('.hi-cell')[8]; }, wait: function (b) { var c = b.querySelectorAll('.hi-cell')[8]; return !!c && c.classList.contains('is-shade'); },
-          why: 'נכון! אין כפולים, השחורות לא נוגעות, והלבנות מחוברות.' }
+        { say: 'ה-1 המסומן מופיע פעמיים בשורה העליונה, וגם פעמיים בטור שלו. אם נשחיר אותו, נתקן את שניהם בבת אחת. לחצו עליו.',
+          mark: function (b) { var c = b.querySelectorAll('.hi-cell'); return { boxes: [[c[0], c[1], c[2]], [c[0], c[3], c[6]]] }; },
+          tap: function (b) { return b.querySelectorAll('.hi-cell')[0]; }, wait: function (b) { var c = b.querySelectorAll('.hi-cell')[0]; return !!c && c.classList.contains('is-shade'); },
+          whyMark: function (b) { var c = b.querySelectorAll('.hi-cell'); return { boxes: [[c[0], c[1], c[2]], [c[0], c[3], c[6]]], dots: [c[2], c[3]] }; },
+          why: 'נכון! עכשיו בשורה העליונה יש רק 1 אחד, וגם בטור (שניהם מסומנים בעיגול).' },
+        { say: 'בטור האמצעי יש 2 פעמיים. את ה-2 העליון אסור להשחיר: הוא נוגע במשבצת השחורה, ושתי שחורות לא נוגעות זו בזו. לכן משחירים את ה-2 שבאמצע (המסומן).',
+          mark: function (b) { var c = b.querySelectorAll('.hi-cell'); return { boxes: [[c[1], c[4], c[7]]], nos: [c[1]] }; },
+          tap: function (b) { return b.querySelectorAll('.hi-cell')[4]; }, wait: function (b) { var c = b.querySelectorAll('.hi-cell')[4]; return !!c && c.classList.contains('is-shade'); },
+          whyMark: function (b) { var c = b.querySelectorAll('.hi-cell'); return { boxes: [[c[1], c[4], c[7]]], dots: [c[1]] }; },
+          why: 'נכון! בטור נשאר 2 אחד, השחורות לא נוגעות זו בזו, וכל הלבנות מחוברות. כך בוחרים איזה כפול להשחיר.' }
       ]
     },
     _model: { spec: spec, makePuzzle: makePuzzle, count: count, joined: joined },

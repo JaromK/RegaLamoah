@@ -686,6 +686,12 @@ details.tips[open] .tips-summary { margin-bottom: .6rem; }
 .cat-count { font-size: .95rem; font-weight: 700; color: var(--ink-soft); }
 
 /* ---------- "לימוד הכללים": the guided first round (app.js Tutor) ---------- */
+.tut-box { position: fixed; z-index: 60; pointer-events: none; border-radius: 14px; border: 4px solid var(--c-blue); background: rgba(40, 110, 220, .10); }
+.tut-dot { position: fixed; z-index: 60; pointer-events: none; border-radius: 50%; border: 5px solid var(--c-yellow); box-shadow: 0 0 0 3px var(--ink); }
+.tut-no { position: fixed; z-index: 60; pointer-events: none; border-radius: 12px; border: 5px solid var(--c-red); }
+.tut-no::after { content: "✗"; position: absolute; top: -.9rem; inset-inline-end: -.7rem; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  background: var(--c-red); color: #fff; font: 900 1.1rem/1.7rem var(--font-body); text-align: center; }
+.tut-box[hidden], .tut-dot[hidden], .tut-no[hidden] { display: none; }
 .tut-ring { position: fixed; z-index: 60; pointer-events: none; border-radius: 14px; border: 4px solid var(--c-purple);
   box-shadow: 0 0 0 200vmax rgba(20, 12, 6, .38); animation: tut-pulse 1.3s ease-in-out infinite; transition: left .15s, top .15s, width .15s, height .15s; }
 @keyframes tut-pulse { 50% { border-color: var(--c-yellow); } }
