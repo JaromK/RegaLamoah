@@ -55,8 +55,8 @@
     '.sl2-bag-title:empty{display:none;}',
     '.sl2-bag-head{display:flex;align-items:center;gap:.45rem;font-weight:800;font-size:1.05rem;line-height:1.2;}',
     '.sl2-bag-icon{font-size:1.5rem;line-height:1;flex:none;}',
-    '.sl2-shelf.sl2-four{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;}',
-    '.sl2-four .sl2-item{min-height:3.5rem;}',
+    '.sl2-shelf.sl2-four{grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem .4rem;}',
+    '.sl2-four .sl2-item{min-height:3.5rem;padding-top:.6rem;}', // room for the amount pill on the top edge
     '.sl2-four .sl2-item .sl2-em{font-size:1.45rem;}',
     '.sl2-four .sl2-item .sl2-word{font-size:.98rem;overflow-wrap:normal;hyphens:none;}',
     '.sl2-bag-items{display:flex;flex-wrap:wrap;gap:.3rem;flex:1;min-width:0;}',
@@ -77,7 +77,10 @@
     '.sl2-count:empty{display:none;}',
     /* on the 4-column shelf the amount sits in the corner, so a picked tile does not grow */
     '.sl2-four .sl2-item{position:relative;}',
-    '.sl2-four .sl2-count{position:absolute;top:3px;inset-inline-start:5px;}',
+    /* a small pill on the top edge of the tile: it never covers the picture or the name */
+    '.sl2-four .sl2-count{position:absolute;top:-.7rem;left:50%;transform:translateX(-50%);font-size:.82rem;padding:0 .35rem;',
+    'border-radius:999px;background:var(--surface);border:2px solid currentColor;line-height:1.15rem;z-index:1;}',
+    '.sl2-item .sl2-word.sl2-long{font-size:.84rem;}',
     '.sl2-item.is-correct .sl2-count{color:var(--good);}',
     '.sl2-legend{display:flex;flex-wrap:wrap;gap:.3rem .9rem;justify-content:center;color:var(--ink-soft);font-size:1.1rem;line-height:1.3;margin:0;}',
     '.sl2-legend span{display:inline-flex;align-items:center;gap:.35rem;}',
@@ -224,7 +227,7 @@
             var b = el('button', {
               class: 'sl2-item', type: 'button', 'aria-pressed': 'false', 'data-tut': ctx.tutorial && data.inList[it.id] ? 'answer' : null,
               onclick: function () { putIn(i); }
-            }, [el('span', { class: 'sl2-em', 'aria-hidden': 'true' }, it.emoji), el('span', { class: 'sl2-word' }, it.word),
+            }, [el('span', { class: 'sl2-em', 'aria-hidden': 'true' }, it.emoji), el('span', { class: 'sl2-word' + (it.word.length >= 7 ? ' sl2-long' : '') }, it.word),
               el('span', { class: 'sl2-count', 'aria-hidden': 'true' })]);
             return b;
           });
