@@ -80,7 +80,7 @@
     '.br-ex-line span.is-sym{background:var(--surface);color:var(--ink);font-size:.7rem;line-height:1;box-shadow:inset 0 0 0 1px var(--line);}',
     '.br-left{font-weight:700;color:var(--ink-soft);font-size:1rem;text-align:center;line-height:1.15;}',
     '.br-board{--n:6;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;padding:4px;background:var(--line);border-radius:var(--radius-sm);',
-    'width:min(100%,calc(100svh - 25rem),30rem);min-width:min(100%,17rem);direction:ltr;touch-action:none;}',
+    'width:min(100%,calc(100svh - 26rem),30rem);min-width:min(100%,17rem);direction:ltr;touch-action:none;}',
     '.br-cell{aspect-ratio:1;min-width:0;border:0;padding:0;border-radius:6px;background:var(--surface);display:grid;place-items:center;cursor:pointer;',
     'font-size:calc(min(100vw - 3rem,30rem) / var(--n) * .5);line-height:1;color:#fff;position:relative;}',
     '.br-cell.is-ghost{opacity:.55;box-shadow:inset 0 0 0 3px var(--ink);}',

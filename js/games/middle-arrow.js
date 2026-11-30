@@ -186,6 +186,9 @@
     '.ma-rule.is-anti{background:var(--c-purple-soft);color:var(--ink);border-color:var(--c-purple);}',
     '.ma-rule.is-anti-outer{background:var(--c-red-soft);color:var(--ink);border-color:var(--c-red);}',
     '.ma-rule.is-changed{box-shadow:0 0 0 4px var(--sun);}',
+    /* a field taller than wide: its height sets the size (no minimum width), so the answers stay on the screen */
+    '.ma-field.ma-vert{width:min(100%,calc(var(--cols) * 4.2rem),calc((100svh - 19rem) * var(--cols) / var(--rows)));}',
+    '.ma-rule + .ma-field.ma-vert{width:min(100%,calc(var(--cols) * 4.2rem),calc((100svh - 21.5rem) * var(--cols) / var(--rows)));}',
     '.ma-rule + .ma-field{width:min(100%,calc(var(--cols) * 4.2rem),max(calc((100svh - 21.5rem) * var(--cols) / var(--rows)), 82vw));}',
     '.ma-pad{display:grid;gap:.6rem;direction:ltr;width:100%;max-width:20rem;}',
     '.ma-pad2{grid-template-columns:1fr 1fr;}',
@@ -256,7 +259,7 @@
           cells.push(cell);
         }
         var field = el('div', {
-          class: 'ma-field', role: 'img', style: { '--cols': String(tr.cols), '--rows': String(tr.rows) },
+          class: 'ma-field' + (tr.rows > tr.cols ? ' ma-vert' : ''), role: 'img', style: { '--cols': String(tr.cols), '--rows': String(tr.rows) },
           'aria-label': 'חיצים. החץ האמצעי מצביע ' + WORD[tr.mid]
         }, cells);
 
