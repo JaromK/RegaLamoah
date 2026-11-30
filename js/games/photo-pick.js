@@ -178,7 +178,11 @@
         var side = Math.max(110, Math.floor(best.size));
         var grid = el('div', { class: 'pp-grid', style: { gridTemplateColumns: 'repeat(' + best.cols + ', ' + side + 'px)', width: 'auto', justifyContent: 'center' } });
         var btns = r.photos.map(function (o) {
-          var b = el('button', { class: 'pp-photo', type: 'button', 'aria-label': 'תמונה', 'data-tut': ctx.tutorial && r.targets[0] === o ? 'answer' : null, onclick: function () { tap(o, b); } },
+          var b = el('button', { class: 'pp-photo', type: 'button', 'aria-label': 'תמונה', 'data-tut': ctx.tutorial && r.targets[0] === o ? 'answer' : null,
+            // "לימוד הכללים": what each photo shows, so the one that matches the word stands out
+            'data-tut-say': ctx.tutorial && r.targets[0] === o ? 'המילה למעלה: "' + o.w + '". מסתכלים מה רואים בכל תמונה: ' +
+              r.photos.map(function (x) { return x.w; }).join(', ') + '. רק המסומנת מראה ' + o.w + '.' : null,
+            onclick: function () { tap(o, b); } },
             el('img', { src: o.src, alt: '', draggable: 'false' }));
           if (spec.zoom) {
             b.style.setProperty('--pp-z', String(spec.zoom));

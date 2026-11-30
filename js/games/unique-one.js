@@ -330,7 +330,11 @@
         if (ctx.tutorial) { // the guided round: the drawing with no twin is marked
           var kinds = {}; items.forEach(function (it) { kinds[key(it)] = (kinds[key(it)] || 0) + 1; });
           var lone = items.findIndex(function (it) { return kinds[key(it)] === 1; });
-          if (lone >= 0) tiles[lone].setAttribute('data-tut', 'answer');
+          if (lone >= 0) {
+            tiles[lone].setAttribute('data-tut', 'answer');
+            tiles[lone].setAttribute('data-tut-say', 'בודקים ציור אחרי ציור: לכל אחד מחפשים ציור זהה במקום אחר על הלוח. לכל ' + (items.length - 1) +
+              ' הציורים האחרים יש ציור זהה. רק לציור המסומן אין, לכן הוא היחיד.');
+          }
         }
         root.appendChild(grid);
 

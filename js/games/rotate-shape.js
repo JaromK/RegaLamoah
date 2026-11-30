@@ -345,6 +345,19 @@
           return b;
         });
         var opts = el('div', { class: 'rs-opts' }, buttons);
+        if (ctx.tutorial && !isOdd) { // "לימוד הכללים": every wrong option labelled with what is wrong in it
+          var nMir = 0, nOther = 0;
+          data.options.forEach(function (opt, j) {
+            if (opt.kind === 'answer') return;
+            if (opt.kind === 'mirror') nMir++; else nOther++;
+            buttons[j]._mark.textContent = opt.kind === 'mirror' ? '✗ הפוכה' : '✗ אחרת';
+          });
+          var tb = buttons[data.options.map(function (o) { return o.kind; }).indexOf('answer')];
+          tb.setAttribute('data-tut-say', 'מסובבים את הצורה בדמיון, כמו שמסובבים דף על השולחן. ' +
+            [nMir ? (nMir > 1 ? nMir + ' אפשרויות הן' : 'אחת היא') + ' תמונת מראה: הפוכה, ואי אפשר לקבל אותה בסיבוב' : '',
+             nOther ? (nOther > 1 ? nOther + ' אפשרויות הן' : 'אחת היא') + ' צורה אחרת: המשבצות לא באותו סדר' : ''].filter(Boolean).join('; ') +
+            ' (מסומנות ✗). נשארה המסומנת: אותה צורה, רק מסובבת.');
+        }
 
         root.appendChild(target);
         root.appendChild(el('p', { class: 'g-hint rs-hint' }, isOdd ? 'שלוש מסובבות, אחת שונה.' : 'מותר לסובב, אסור להפוך.'));

@@ -293,6 +293,19 @@
           return b;
         });
         var opts = el('div', { class: 'mi-opts' }, buttons);
+        if (ctx.tutorial) { // "לימוד הכללים": every wrong option labelled with what is wrong in it; the bubble goes through them
+          var MI_NO = { same: ['בלי מראה', 'אחת היא הציור עצמו, בלי מראה'], updown: ['הפוך', ud ? 'אחת הפוכה מימין לשמאל' : 'אחת הפוכה מלמעלה למטה'],
+            swap: ['צבעים', 'באחת שני צבעים התחלפו'] };
+          var noWhy = [];
+          data.options.forEach(function (opt, j) {
+            if (opt.kind === 'answer') return;
+            var w = MI_NO[opt.kind] || ['זזה', 'באחת משבצת זזה'];
+            buttons[j]._mark.textContent = '✗ ' + w[0]; noWhy.push(w[1]);
+          });
+          var tb = buttons[data.options.map(function (o) { return o.kind; }).indexOf('answer')];
+          tb.setAttribute('data-tut-say', (ud ? 'במראה שמתחת לציור רק למעלה ולמטה מתחלפים. ' : 'במראה רק ימין ושמאל מתחלפים: מה שבצד אחד עובר לצד השני. ') +
+            'בודקים כל אפשרות: ' + noWhy.join('; ') + ' (מסומנות ✗). נשארה המסומנת: היא בדיוק תמונת המראה.');
+        }
 
         root.appendChild(stage);
         root.appendChild(el('p', { class: 'g-hint mi-hint' }, ud ? 'רק למעלה ולמטה מתחלפים.' : 'רק ימין ושמאל מתחלפים.'));

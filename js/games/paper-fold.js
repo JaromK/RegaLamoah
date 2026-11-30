@@ -306,7 +306,10 @@
         steps.appendChild(punch);
         var answered = false;
         var buttons = R.options.map(function (o, i) {
-          var b = el('button', { class: 'pf-opt', type: 'button', 'aria-label': 'אפשרות ' + (i + 1), 'data-tut': ctx.tutorial && o.ok ? 'answer' : null, onclick: function () { choose(o, b); } });
+          var b = el('button', { class: 'pf-opt', type: 'button', 'aria-label': 'אפשרות ' + (i + 1), 'data-tut': ctx.tutorial && o.ok ? 'answer' : null,
+            // "לימוד הכללים": the hole goes through every layer; unfolding mirrors it across each fold line
+            'data-tut-say': ctx.tutorial && o.ok ? 'הדף מקופל ' + (R.folds.length === 1 ? 'פעם אחת, אז יש בו שתי שכבות' : R.folds.length + ' פעמים') +
+              '. החור עובר דרך כל השכבות. כשפותחים, כל חור מופיע גם בצד השני של קו הקיפול, כמו במראה. לכן בדף הפתוח יש ' + o.h.length + ' חורים, כמו במסומן.' : null, onclick: function () { choose(o, b); } });
           b.appendChild(R.rev ? sheet(R.n, { reg: R.regs[R.regs.length - 1], holes: o.h, zoom: true }) : sheet(R.n, { holes: o.h, full: true }));
           return b;
         });

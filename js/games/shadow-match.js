@@ -257,7 +257,11 @@
         box._ans = it.answer; // read by automated tests only
         var answered = false;
         it.options.forEach(function (o, i) {
-          var b = el('button', { class: 'sh-opt' + silClass(o), type: 'button', 'aria-label': 'אפשרות ' + (i + 1), 'data-tut': ctx.tutorial && i === it.answer ? 'answer' : null, onclick: function () { answer(i, b); } }, picEl(o));
+          var shFlip = it.options.filter(function (x, j) { return j !== it.answer && x.parts.length === 1 && x.parts[0].e === it.options[it.answer].parts[0].e; }).length;
+          var b = el('button', { class: 'sh-opt' + silClass(o), type: 'button', 'aria-label': 'אפשרות ' + (i + 1), 'data-tut': ctx.tutorial && i === it.answer ? 'answer' : null,
+            // "לימוד הכללים": compare the outline; a mirrored outline is wrong too
+            'data-tut-say': ctx.tutorial && i === it.answer ? 'משווים את הקו שמסביב לציור לכל צל. ' +
+              (shFlip ? 'צל אחד הוא של אותו ציור, אבל פונה לצד השני, אז הוא לא מתאים. ' : '') + 'השאר הם צללים של דברים אחרים. רק הצל המסומן הוא בדיוק הצורה של הציור.' : null, onclick: function () { answer(i, b); } }, picEl(o));
           box.appendChild(b);
         });
         root.appendChild(box);

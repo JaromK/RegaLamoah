@@ -218,8 +218,12 @@
           stage.appendChild(cardEl(c));
           ctx.setStatus(changed && s.level <= 10 ? 'שימו לב: הכלל התחלף!' : 'לחצו לפי ה' + (s.cue === 'word' ? RULE[rule].word : 'סמל'));
         }
-        btnEls.forEach(function (b) { b.className = 'g-choice bsh-btn'; b.disabled = false; b.removeAttribute('data-tut'); });
-        if (ctx.tutorial) btnEls[answerFor(c, rule, s, buttons)].setAttribute('data-tut', 'answer'); // "לימוד הכללים"
+        btnEls.forEach(function (b) { b.className = 'g-choice bsh-btn'; b.disabled = false; b.removeAttribute('data-tut'); b.removeAttribute('data-tut-say'); });
+        if (ctx.tutorial) { // "לימוד הכללים": the rule now, what the card shows under it, and so which button
+          var tb = btnEls[answerFor(c, rule, s, buttons)];
+          tb.setAttribute('data-tut', 'answer');
+          tb.setAttribute('data-tut-say', 'קודם קוראים את הכלל למעלה. ' + explain(c, rule, s));
+        } // "לימוד הכללים"
         accepting = true;
         showTrial.card = c;
       }

@@ -263,11 +263,14 @@
           'aria-label': 'חיצים. החץ האמצעי מצביע ' + WORD[tr.mid]
         }, cells);
 
+        if (ctx.tutorial && midCell && tr.rule === 'mid') midCell.classList.add('ma-show'); // "לימוד הכללים": the arrow that counts
         var dirs = spec.dirs === 4 ? PAD_ORDER : DIRS.slice(0, 2);
         var buttons = {};
         var btns = dirs.map(function (d) {
           var b = el('button', {
             class: 'g-choice ma-btn', type: 'button', 'aria-label': WORD[d], 'data-tut': ctx.tutorial && d === tr.answer ? 'answer' : null,
+            'data-tut-say': ctx.tutorial && d === tr.answer && tr.rule === 'mid' ? 'מסתכלים רק על החץ שבאמצע (מסומן בצהוב). הוא מצביע ' + WORD[tr.answer] +
+              '. החצים שמסביב לא חשובים, גם אם הם מצביעים לכיוון אחר. לכן לוחצים ' + WORD[tr.answer] + '.' : null,
             html: arrowSvg(d),
             onclick: function () { answer(d); }
           });

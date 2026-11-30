@@ -255,6 +255,10 @@
           var b = el('button', {
             class: 'bp-slot' + (isEntry ? ' bp-entry' + (spec.blind ? ' bp-later' : '') : ''), type: 'button', disabled: true,
             'data-tut': ctx.tutorial && edge === balls[0].path.exit.edge && i === balls[0].path.exit.i ? 'answer' : null,
+            // "לימוד הכללים": follow the ball: straight on, a turn at every slanted wall it hits
+            'data-tut-say': ctx.tutorial && edge === balls[0].path.exit.edge && i === balls[0].path.exit.i ? 'עוקבים אחרי הכדור מהחץ: הוא מתגלגל ישר' +
+              (balls[0].path.hits ? ', וכל קיר אלכסוני שהוא פוגע בו מפנה אותו (כאן ' + (balls[0].path.hits === 1 ? 'קיר אחד' : balls[0].path.hits + ' קירות') + ')' : ', ולא פוגע באף קיר') +
+              '. בסוף הוא יוצא ' + EDGE_NAME[edge] + ', ביציאה המסומנת.' : null,
             'aria-label': isEntry ? 'כאן ' + (balls.length > 1 ? 'כדור ' + no : 'הכדור') + ' נכנס (' + EDGE_NAME[edge] + ', ' + pos + ')' : 'יציאה ' + EDGE_NAME[edge] + ', ' + pos,
             onclick: function () { onPick(edge, i); }
           }, isEntry ? (balls.length > 1 ? IN_ARROW[edge] + no : IN_ARROW[edge]) : el('span', { class: 'bp-dot' }));

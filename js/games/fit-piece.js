@@ -290,6 +290,10 @@
           marks.push(mark);
           return el('button', {
             class: 'g-choice fp-opt', type: 'button', 'data-tut': ctx.tutorial && idx === R.answer ? 'answer' : null,
+            // "לימוד הכללים": count the squares of the hole, then compare the shape
+            'data-tut-say': ctx.tutorial && idx === R.answer ? 'סופרים את המשבצות המקווקוות בחור: ' + R.hole.length + '. בודקים כל חלק: ' +
+              R.options.map(function (p2, j) { return j === R.answer ? null : p2.length !== R.hole.length ? 'באחד ' + p2.length + ' משבצות' : 'לאחד יש ' + p2.length + ' משבצות, אבל צורה אחרת'; })
+                .filter(Boolean).join('; ') + '. רק במסומן ' + R.hole.length + ' משבצות, ובדיוק הצורה של החור.' : null,
             'aria-label': 'חלק ' + (idx + 1) + ' (' + s.length + ' משבצות)',
             onclick: function () { onPick(idx); }
           }, [el('div', { class: 'fp-mini', style: { '--n': box } }, mini), mark]);
