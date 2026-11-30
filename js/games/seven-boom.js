@@ -30,6 +30,11 @@
     return s;
   }
 
+  var FEMALE = ['רותי', 'שרה', 'יעל', 'חנה', 'מירי'];
+  // the bubble of the guided round: what to tap and why (made by the game on the marked answer)
+  function tutSay(b) { var a = b.querySelector('[data-tut="answer"]:not(:disabled)'); return a ? a.getAttribute('data-tut-say') : 'החברים סופרים… הקשיבו.'; }
+  function tutWhy(b) { var a = b.querySelector('[data-tut="answer"]'); return (a && a.getAttribute('data-tut-why')) || 'נכון!'; }
+
   function hits(n, k, contains) { return n % k === 0 || (contains && String(n).indexOf(String(k)) !== -1); }
 
   // what is said for the number n
@@ -99,13 +104,18 @@
     ],
     css: css,
     _model: { spec: spec, say: say },
-    tutorial: BrainGames.answerTutorial('סופרים בתור, כל אחד מספר. במספר שמתחלק ב-7, או שיש בו את הספרה 7, אומרים "בום!" במקום המספר.',
-      'מה אומרים עכשיו? התשובה המסומנת: לחצו עליה.',
-      'נכון! בודקים: האם המספר מתחלק ב-7, או שיש בו 7?'),
+    /* the guided round: two friends count 2, 3; you say 4 (a plain number), then they say 5, 6 and you say "בום!" for 7.
+       The bubble spells out the thinking: who said what, the next number, and why it is (or is not) a בום. */
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'סופרים בתור, כל אחד מספר אחד. במספר שמתחלק ב-7 (כמו 7, 14, 21) או שיש בו את הספרה 7 (כמו 17, 27) אומרים "בום!" במקום המספר.' },
+      { say: tutSay, tap: '[data-tut="answer"]:not(:disabled)', why: tutWhy },
+      { say: tutSay, tap: '[data-tut="answer"]:not(:disabled)', why: tutWhy }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var s = spec(level);
+      if (ctx.tutorial) { s.from = 2; s.friends = 2; } // the guided round: your turns are 4 and 7
       var TURNS = 12;
       var turn = 0, good = 0;
       var n = s.from;               // the next number to be counted
@@ -150,7 +160,8 @@
         ctx.sound('note', 440 + i * 60);
         // a friend's בום: the game waits on its reason until the player taps, so there is time to read it
         var explained = !s.hide && say(v, s) !== String(v);
-        (explained ? ctx.wait(500).then(waitTap) : ctx.wait(1100)).then(function () {
+        // on the levels where the words vanish, each word stays long enough to read it calmly before it goes
+        (explained ? ctx.wait(500).then(waitTap) : ctx.wait(s.hide ? 2600 : 1100)).then(function () {
           if (s.hide) setBubble(seats[i], '');
           friendsSpeak(i + 1);
         });
@@ -168,6 +179,21 @@
         ctx.setStatus(s.hide ? 'הקשיבו לחברים וזכרו איפה הספירה' : 'החברים סופרים…');
         // every few turns make sure a "boom" comes up on the player's turn
         friendsSpeak(0);
+      }
+
+      // "לימוד הכללים": the thinking for this turn, said in full
+      function tutText(v, right) {
+        var prevF = seats[seats.length - 1].f, prev = s.down ? v + s.step : v - s.step;
+        var verb = FEMALE.indexOf(prevF.name) !== -1 ? 'אמרה' : 'אמר';
+        var start = prevF.name + ' ' + verb + ' ' + prev + ', אז המספר הבא הוא ' + v + '. ';
+        if (right === String(v)) return {
+          say: start + 'ב-' + v + ' אין את הספרה 7, והוא לא מתחלק ב-7, לכן אומרים ' + v + '. לחצו על ' + v + '.',
+          why: 'נכון! ' + v + ' הוא מספר רגיל, אז פשוט אומרים אותו.' };
+        var dig = String(v).indexOf('7') !== -1, div = v % 7 === 0, divText = v + ' מתחלק ב-7 (' + v + ' = ' + (v / 7) + ' × 7)';
+        var reason = dig ? 'ב-' + v + ' יש את הספרה 7' + (div ? ', וגם ' + divText : '') : divText;
+        return {
+          say: start + reason + '. לכן במקום ' + v + ' אומרים "בום!". לחצו על "בום!".',
+          why: 'בום! עוד דוגמאות: 14 = 2 × 7, לכן במקום 14 אומרים בום. וב-17 יש את הספרה 7, אז גם הוא בום.' };
       }
 
       function yourTurn() {
@@ -188,7 +214,9 @@
         opts = ctx.shuffle(opts);
         ctx.setStatus('התור שלכם! מה אומרים?');
         opts.forEach(function (o) {
-          var b = el('button', { class: 'g-choice' + (isNaN(Number(o)) ? ' sb-boom' : ''), type: 'button', 'data-tut': ctx.tutorial && o === right ? 'answer' : null, onclick: function () { answer(o, b); } }, o);
+          var b = el('button', { class: 'g-choice' + (isNaN(Number(o)) ? ' sb-boom' : ''), type: 'button', 'data-tut': ctx.tutorial && o === right ? 'answer' : null,
+            'data-tut-say': ctx.tutorial && o === right ? tutText(v, right).say : null, 'data-tut-why': ctx.tutorial && o === right ? tutText(v, right).why : null,
+            onclick: function () { answer(o, b); } }, o);
           choices.appendChild(b);
         });
         function answer(o, b) {

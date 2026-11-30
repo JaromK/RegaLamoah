@@ -904,7 +904,11 @@
         ring.hidden = false;
         ring.style.left = (r.left - 6) + 'px'; ring.style.top = (r.top - 6) + 'px';
         ring.style.width = (r.width + 12) + 'px'; ring.style.height = (r.height + 12) + 'px';
-        bubble.classList.toggle('at-top', r.top + r.height / 2 > window.innerHeight * 0.55);
+        // the bubble stays at the bottom unless it would cover the marked place: going to the top hides what is there
+        // (the faces to remember, the board), so it moves only when it must
+        var bh = bubble.offsetHeight, H = window.innerHeight;
+        var coversBelow = r.bottom + 14 > H - bh - 10, coversAbove = r.top - 14 < bh + 10;
+        bubble.classList.toggle('at-top', coversBelow && !coversAbove ? true : coversBelow && coversAbove ? r.top + r.height / 2 > H * 0.55 : false);
       } else ring.hidden = true;
       // a text made from the game (a function) follows it: e.g. it can tell what was shown once the game has shown it
       var st0 = steps[i];
