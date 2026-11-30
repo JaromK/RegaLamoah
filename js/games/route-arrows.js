@@ -223,7 +223,15 @@
     ].join(''),
     generate: makeQuestion,
     _consts: { DR: DR, DC: DC },
-    tutorial: BrainGames.memoryTutorial('יש מפה עם הולך, ומתחת הוראות הליכה: חץ ומספר צעדים. זוכרים את ההוראות, ואחר כך עונים לאן הגיע ההולך.', 'קראו את ההוראות ודמיינו את ההליכה. כשזכרתם, לחצו "זכרתי, הלאה".', 'לאן הגיע? התשובה המסומנת: לחצו עליה.', 'נכון! הולכים בדמיון צעד אחר צעד, לפי כל חץ.'),
+    /* "לימוד הכללים": the walker and how to read the steps; the walk in words (the round writes it, data-tut-walk);
+       then where he got to */
+    tutorial: BrainGames.answerTutorial(null,
+      'לאן הגיע? התשובה המסומנת: לחצו עליה.',
+      'נכון! הולכים בדמיון צעד אחר צעד, לפי כל חץ. ברמות הבאות ההוראות נעלמות, וצריך לזכור אותן.',
+      { before: [
+        { say: 'על המפה יש הולך 🚶, במשבצת הכחולה. מתחת למפה ההוראות שלו: החץ אומר לאיזה כיוון ללכת, והמספר כמה משבצות. עונים: לאן הוא מגיע?', show: '.ra-map' },
+        { say: function (b) { return b.getAttribute('data-tut-walk') || ''; }, show: '.ra-steps' }
+      ] }),
     start: function (root, ctx) {
       var round = 0;
       var correct = 0;
@@ -244,7 +252,7 @@
         // Map tiles are look-only (not buttons) so the screen stays calm; sized to fit a phone.
         var map = ctx.el('div', {
           class: 'ra-map', dir: 'ltr', role: 'img', 'aria-label': 'מפה',
-          style: { '--n': N, '--ra-t': 'min(' + (N > 5 ? 37 : 44) + 'px, calc((100vw - 96px) / ' + N + '))' }
+          style: { '--n': N, '--ra-t': 'min(' + (N > 5 ? 50 : 62) + 'px, calc((100vw - 4rem - ' + (N - 1) * 4 + 'px) / ' + N + '), calc((100svh - 30rem) / ' + N + '))' }
         });
         var cellEls = [];
         for (var i = 0; i < N * N; i++) {
@@ -280,6 +288,14 @@
         });
         root.appendChild(list);
 
+        if (ctx.tutorial) { // the walk in words, step by step, with what is on each square it stops on
+          var tr = q.start[0], tc = q.start[1];
+          root.setAttribute('data-tut-walk', 'ההולך יוצא מהמשבצת הכחולה. ' + q.moves.map(function (m, idx) {
+            tr += DR[m.dir] * m.n; tc += DC[m.dir] * m.n;
+            var lm = q.cells[tr * N + tc], p = stepParts(m, q.relative);
+            return 'חץ ' + (idx + 1) + ': ' + p.text + p.count + (lm ? ', ומגיע ל' + lm.n + ' ' + lm.e : '') + '.';
+          }).join(' '));
+        }
         var buttons = [];
         var grid = ctx.el('div', { class: 'g-choices ra-choices' });
         if (q.hide) {
@@ -301,6 +317,7 @@
         q.choices.forEach(function (lm) {
           var b = ctx.el('button', {
             class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && lm === q.answer ? 'answer' : null,
+            'data-tut-say': ctx.tutorial && lm === q.answer ? 'לכן ההולך הגיע ל' + lm.n + '. זו התשובה המסומנת: לחצו עליה.' : null,
             onclick: function () { choose(lm); }
           }, [ctx.el('span', { 'aria-hidden': 'true' }, lm.e), ctx.el('span', null, lm.n)]);
           buttons.push({ lm: lm, btn: b });
@@ -309,6 +326,20 @@
         root.appendChild(grid);
         var after = ctx.el('div', { class: 'ra-after', 'aria-live': 'polite' });
         root.appendChild(after);
+        /* the map takes the height left on this screen: it grows into free room, and shrinks a little when an
+           explanation needs the room after an answer (keep = room left for what comes later) */
+        function fitMap(keep) {
+          if (!map.isConnected) return;
+          var app = document.querySelector('.app');
+          var below = parseFloat(getComputedStyle(root).paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + keep;
+          var last = 0;
+          [].forEach.call(root.children, function (e) { var r = e.getBoundingClientRect(); if (r.height) last = Math.max(last, r.bottom + window.scrollY); });
+          var free = Math.floor(window.innerHeight - last - below);
+          var t = map.querySelector('.ra-cell').getBoundingClientRect().width + Math.floor(free / N);
+          t = Math.max(30, Math.min(t, N > 5 ? 56 : 72));
+          map.style.setProperty('--ra-t', 'min(' + t + 'px, calc((100vw - 4rem - ' + (N - 1) * 4 + 'px) / ' + N + '))');
+        }
+        setTimeout(function () { fitMap(q.hide ? 90 : 40); }, 0);
 
         function cellOf(lm) {
           for (var k in q.cells) if (q.cells[k] === lm) return Number(k);
@@ -356,6 +387,7 @@
           // a correct answer moves on by itself after the toast; after a mistake the button waits
           if (ok) { nextBtn.hidden = true; ctx.wait(ctx.readMs(tip)).then(function () { if (!nextBtn.disabled) { nextBtn.disabled = true; nextRound(); } }); }
           ctx.wait(50).then(function () { try { nextBtn.focus({ preventScroll: true }); } catch (e) { /* ignore */ } });
+          fitMap(4); // the explanation and the button stay on the screen
         }
       }
 
