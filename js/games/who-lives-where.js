@@ -234,7 +234,9 @@
     'color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;line-height:1.25;cursor:pointer;min-height:1.75rem;}',
     '.wl-clue .ck{flex:none;width:1.4rem;height:1.4rem;border:2px solid var(--ink-soft);border-radius:4px;display:grid;place-items:center;font-size:.95rem;}',
     '.wl-clue.is-done{opacity:.55;}',
-    '.wl-clues.is-many{gap:.12rem;}.wl-clues.is-many .wl-clue{font-size:1.02rem;min-height:1.55rem;padding-block:.08rem;}',
+    '.wl-clues.is-many{gap:.12rem;}.wl-clues.is-many .wl-clue{font-size:1.02rem;min-height:1.7rem;padding-block:.08rem;}',
+    '.wl-clues:not(.is-many) .wl-clue{min-height:2.4rem;}.wl-clues.is-lots .wl-clue{min-height:1.55rem;}',
+    '.wl-clues.is-tight{gap:.08rem;}.wl-clues.is-tight .wl-clue{min-height:1.4rem;font-size:.97rem;padding-block:0;}', // the clue lines are tapped (✓): as tall as the screen allows
     '.wl-clue.is-done .ck{background:var(--good);border-color:var(--good);color:var(--surface);}',
     '.wl-clue.is-tip{opacity:1;background:var(--c-purple-soft);box-shadow:inset 0 0 0 3px var(--c-purple);}',
     '.wl-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:28rem;}.wl-acts .btn{min-height:3.2rem;padding-inline:.5rem;font-size:.95rem;white-space:nowrap;flex:1 1 auto;min-width:0;}',
@@ -302,7 +304,7 @@
 
         var street = el('div', { class: 'wl-street', style: { '--n': n } });
         street._wl = { sol: P.sol, n: n, clues: P.clues.length }; // read by automated tests only
-        var clueList = el('ul', { class: 'wl-clues' + (P.clues.length >= 7 ? ' is-many' : '') }); // many clues: a little smaller, so all fit
+        var clueList = el('ul', { class: 'wl-clues' + (P.clues.length >= 7 ? ' is-many' : '') + (P.clues.length >= 8 ? ' is-lots' : '') }); // many clues: a little smaller, so all fit
         P.clues.forEach(function (c, i) {
           clueList.appendChild(el('li', null, el('button', { class: 'wl-clue', type: 'button', onclick: function () {
             marks[i] = !marks[i]; ctx.sound('tap'); render();
@@ -321,6 +323,13 @@
         root.classList.add('g-split');
         root.appendChild(street);
         root.appendChild(el('div', { class: 'g-side wl-side' }, [clueList, actions]));
+        // the clue lines are tapped (✓): as tall as the screen allows — start roomy, tighten only while the page is too tall
+        setTimeout(function () { // once the round is on the screen
+          ['wl-clues', 'wl-clues is-many', 'wl-clues is-many is-lots', 'wl-clues is-many is-lots is-tight'].some(function (cls) {
+            clueList.className = cls;
+            return document.documentElement.scrollHeight <= window.innerHeight + 1;
+          });
+        }, 0);
         var baseStatus = 'לחצו על בית ובחרו מי גר שם';
         ctx.setStatus(baseStatus);
         render();

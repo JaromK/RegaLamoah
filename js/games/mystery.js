@@ -154,6 +154,7 @@
     '.my-slot .e{font-size:1.25rem;}',
     '.my-slot:disabled{cursor:default;}',
     '.my-clues{list-style:none;margin:0;padding:0;width:100%;max-width:32rem;display:flex;flex-direction:column;gap:.15rem;}',
+    '.my-clues .my-clue{min-height:2.3rem;}.my-clues.is-mid .my-clue{min-height:1.75rem;}.my-clues.is-many .my-clue{min-height:1.3rem;}', // tapped (✓): as tall as the screen allows
     '.my-clue{display:flex;gap:.4rem;align-items:center;width:100%;text-align:start;padding:.05rem .45rem;border-radius:8px;border:0;background:var(--surface-2);',
     'color:var(--ink);font:inherit;font-size:.92rem;font-weight:700;line-height:1.25;cursor:pointer;}',
     '.my-clue .ck{flex:none;width:1.25rem;height:1.25rem;border:2px solid var(--ink-soft);border-radius:4px;display:grid;place-items:center;font-size:.85rem;}',
@@ -242,7 +243,7 @@
           return el('li', null, el('button', { class: 'my-clue', type: 'button', onclick: function () { marks[i] = !marks[i]; ctx.sound('tap'); draw(); } },
             [el('span', { class: 'ck', 'aria-hidden': 'true' }), el('span', null, clueText(c))]));
         });
-        var clueList = el('ul', { class: 'my-clues' }, clueEls);
+        var clueList = el('ul', { class: 'my-clues' + (C.clues.length >= 6 ? ' is-many' : '') }, clueEls);
         var checkBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: check }, 'בדיקה');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
@@ -251,6 +252,13 @@
         root.classList.add('g-split');
         root.appendChild(el('div', { class: 'my-main' }, [story, cardsEl]));
         root.appendChild(el('div', { class: 'g-side my-side' }, [clueList, acts]));
+        // the clue lines are tapped (✓): as tall as the screen allows — start roomy, tighten only while the page is too tall
+        setTimeout(function () { // once the round is on the screen
+          ['my-clues', 'my-clues is-mid', 'my-clues is-many'].some(function (cls) {
+            clueList.className = cls;
+            return document.documentElement.scrollHeight <= window.innerHeight + 1;
+          });
+        }, 0);
         // what happened is the line above the board; the yellow box keeps the big clue
         ctx.setStatus(cs.e + ' ' + (cs.what || ''));
         draw();
