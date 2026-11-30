@@ -69,6 +69,10 @@
   var NO_SWATCH_FROM = 23;
   var INKED_FROM = 26;
 
+  // "לימוד הכללים": the bubble reads what the game wrote on the marked answer
+  function cwSay(b) { var a = b.querySelector('[data-tut="answer"]:not(:disabled)'); return a ? a.getAttribute('data-tut-say') : 'קראו את השאלה…'; }
+  function cwWhy(b) { var a = b.querySelector('[data-tut="answer"]'); return (a && a.getAttribute('data-tut-why')) || 'נכון!'; }
+
   var RULES = {
     ink: { cls: 'cw-rule-ink', q: 'באיזה צבע כתובה המילה?', pill: 'בחרו את צבע הכתב' },
     word: { cls: 'cw-rule-word', q: 'מה כתוב במילה?', pill: 'בחרו את מה שכתוב' },
@@ -92,9 +96,13 @@
       'אין שעון. קחו את הזמן.'
     ],
     css: CSS,
-    tutorial: BrainGames.answerTutorial('שם של צבע כתוב בצבע אחר. קראו טוב מה שואלים: את צבע הכתב, או את המילה הכתובה.',
-      'קראו את השאלה. התשובה המסומנת נכונה: לחצו עליה.',
-      'נכון! המוח רוצה לקרוא את המילה; כאן מתאמנים לעצור ולבדוק מה שואלים.'),
+    /* the guided round: two questions where the word and its colour differ — first "the colour of the letters",
+       then "what is written" — and the bubble spells out the difference each time */
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'שם של צבע כתוב בצבע אחר. קראו טוב מה שואלים: את הצבע של האותיות, או את המילה שכתובה.' },
+      { say: cwSay, tap: '[data-tut="answer"]:not(:disabled)', why: cwWhy },
+      { say: cwSay, tap: '[data-tut="answer"]:not(:disabled)', why: cwWhy }
+    ] },
     start: function (root, ctx) {
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level) || 1)));
       var nChoices = N_CHOICES[Math.min(30, level) - 1];
@@ -123,6 +131,8 @@
         var rule;
         if (round === 1) {
           rule = 'ink';
+        } else if (ctx.tutorial) {
+          rule = 'word'; // the guided round: the second question asks for the word
         } else if (level <= 15) {
           rule = Math.random() < pWordRule ? 'word' : 'ink';
         } else if (pMatch && !usedMatch && round >= 5 && prevRule !== 'match') {
@@ -144,7 +154,7 @@
 
         var word = ctx.pick(COLORS);
         // The yes/no rule uses an even mix so both answers are equally likely.
-        var congruent = Math.random() < (rule === 'match' ? 0.5 : pCongruent);
+        var congruent = !ctx.tutorial && Math.random() < (rule === 'match' ? 0.5 : pCongruent); // the guided round: always different
         var ink = congruent ? word : ctx.pick(COLORS.filter(function (c) { return c.id !== word.id; }));
         if (!congruent && rule !== 'match') conflictTotal++;
         // the frame: a third colour, different from the ink and the word
@@ -198,6 +208,11 @@
           var b = ctx.el('button', {
             class: 'g-choice cw-choice',
             type: 'button', 'data-tut': ctx.tutorial && c === target ? 'answer' : null,
+            'data-tut-say': ctx.tutorial && c === target ? 'כתוב "' + word.name + '", אבל האותיות צבועות ב' + ink.name + '. ' +
+              (rule === 'ink' ? 'השאלה: באיזה צבע כתובה המילה? כלומר הצבע של האותיות, לא מה שכתוב. לכן לוחצים על "' + ink.name + '".'
+                : 'הפעם השאלה: מה כתוב? כלומר המילה עצמה, לא הצבע שלה. לכן לוחצים על "' + word.name + '".') + ' (מסומן)' : null,
+            'data-tut-why': ctx.tutorial && c === target ? (rule === 'ink' ? 'נכון! המוח רוצה לקרוא "' + word.name + '", אבל שאלו על הצבע, ' + ink.name + '.'
+              : 'נכון! הפעם שאלו על המילה, אז הצבע לא משנה. תמיד קוראים קודם מה שואלים.') : null,
             onclick: function () { answer(c, b); }
           }, [
             rule === 'match' || level >= NO_SWATCH_FROM ? null
