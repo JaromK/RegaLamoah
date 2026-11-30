@@ -361,6 +361,7 @@
               wrong ? el('span', null, [el('i', { class: 'sl2-sw w', 'aria-hidden': 'true' }), nCrossed ? 'לא לקנות' : 'לא ברשימה']) : null
             ]);
             root.insertBefore(legend, actions);
+            bag.hidden = true; // the shelf now shows everything (in the bag ✓, forgotten, not on the list): room for the key and the button
             ctx.feedback(ok, msg).then(function () {
               var nextBtn = el('button', {
                 class: 'btn btn-primary btn-lg', type: 'button',
