@@ -146,11 +146,11 @@
       }
 
       // "הבנתי, ממשיכים" in the answer area (empty while the friends count), so it never pushes the page down
-      function waitTap() {
+      function waitTap(label) {
         return new Promise(function (resolve) {
           var b = el('button', { class: 'btn btn-primary btn-lg', type: 'button', style: { gridColumn: '1 / -1' }, onclick: function () {
             b.remove(); resolve();
-          } }, 'הבנתי, ממשיכים');
+          } }, label || 'הבנתי, ממשיכים');
           choices.appendChild(b);
         });
       }
@@ -250,8 +250,11 @@
         }
       }
 
-      // make the run more interesting: start a little before a "boom" now and then
-      round();
+      // a rule that is not the plain 7: the counting waits until the player has read it
+      if (!ctx.tutorial && (s.a !== 7 || s.b || s.down || s.step > 1 || s.hide)) {
+        ctx.setStatus('קראו את הכלל למעלה. כשמבינים, לחצו "הבנתי"');
+        waitTap('הבנתי, מתחילים').then(round);
+      } else round();
     }
   });
 })();
