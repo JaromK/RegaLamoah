@@ -398,6 +398,13 @@
         });
 
         var checkBtn = el('button', { class: 'btn btn-primary btn-lg', type: 'button', disabled: true, onclick: check }, 'בדיקה');
+        root.__tutSay = function () { // why: what has to happen before what
+          if (!checkBtn.isConnected || locked) return null;
+          for (var q = 0; q < placed.length; q++) if (placed[q] !== q) return 'השלב האחרון שבחרתם לא בא עכשיו. לחצו עליו שוב כדי לבטל.';
+          if (placed.length >= n) return 'כל השלבים לפי הסדר. לחצו "בדיקה".';
+          return placed.length ? 'אחרי "' + steps[placed.length - 1] + '" בא "' + steps[placed.length] + '": אי אפשר לעשות אותו קודם. לחצו עליו (מסומן).'
+            : 'הכול מתחיל ב"' + steps[0] + '". לחצו עליו (מסומן).';
+        };
         root.__tutNext = function () { // "לימוד הכללים": the steps in their order, then "בדיקה"
           if (!checkBtn.isConnected || locked) return null;
           for (var q = 0; q < placed.length; q++) if (placed[q] !== q) return items[placed[placed.length - 1]].btn;

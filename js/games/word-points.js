@@ -432,6 +432,12 @@
         }
 
         var tutWord = null;
+        root.__tutSay = function () { // why: the word being built and its points
+          if (answered) return null;
+          var bw = tutWord ? R.opts.filter(function (o) { return o.w === tutWord; })[0] : bestFitting();
+          if (!bw) return null;
+          return 'מהאותיות אפשר לבנות "' + bw.w + '", ששווה ' + bw.s + ' נקודות. לחצו על האותיות המסומנות לפי הסדר, ובסוף "זו המילה".';
+        };
         root.__tutNext = function () { // "לימוד הכללים": a good word, letter by letter, then "זו המילה"
           if (answered) return null;
           if (!tutWord) tutWord = bestFitting().w;

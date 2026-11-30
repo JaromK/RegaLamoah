@@ -275,6 +275,12 @@
         var grid = el('div', { class: 'g-grid dr-grid', style: { '--cols': cols, '--rows': rows } }, cells);
         var undoBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: undo }, 'צעד אחורה');
         var tutPath = null;
+        root.__tutSay = function () { // why: the route visits the nearest house next, then home
+          if (!tutPath) tutPath = [depot].concat(tourPath(depot, map.tour.order, open, cols, rows));
+          for (var q = 0; q < trail.length; q++) if (trail[q] !== tutPath[q]) return 'יצאתם מהדרך הקצרה. לחצו "צעד אחורה".';
+          if (trail.length >= tutPath.length) return null;
+          return 'הדרך הקצרה עוברת בבתים בסדר הנכון, בלי לחזור על עקבות. האופניים נוסעים משבצת אחת בכל לחיצה: לחצו על המסומנת.';
+        };
         root.__tutNext = function () { // "לימוד הכללים": the next square of the best route
           if (!tutPath) tutPath = [depot].concat(tourPath(depot, map.tour.order, open, cols, rows)); // the trail starts at the depot too
           for (var q = 0; q < trail.length; q++) if (trail[q] !== tutPath[q]) return undoBtn;

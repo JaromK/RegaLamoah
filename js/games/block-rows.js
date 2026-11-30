@@ -284,6 +284,12 @@
           ghost = { at: k, r: Math.max(0, Math.min(n - d.h, r - Math.floor((d.h - 1) / 2))), c: Math.max(0, Math.min(n - d.w, c - Math.floor((d.w - 1) / 2))) };
           draw();
         }
+        root.__tutSay = function () { // why: what each tap does
+          if (done || used >= 1) return null;
+          if (sel < 0) return 'קודם בוחרים חלק מהמגש למטה. לחצו על החלק המסומן.';
+          if (ghost && fits(tray[sel], ghost.r, ghost.c)) return 'הצל מראה איפה החלק ינחת, והוא נכנס שם. לחצו שוב על המסומנת כדי להניח אותו.';
+          return 'עכשיו בוחרים איפה לשים אותו: לחצו על המשבצת המסומנת, ויופיע צל של החלק.';
+        };
         root.__tutNext = function () { // "לימוד הכללים": one block: pick it, aim, put it down
           if (done || used >= 1) return null;
           if (sel < 0) { for (var j0 = 0; j0 < tray.length; j0++) if (tray[j0]) return trayEl.children[j0]; return null; }

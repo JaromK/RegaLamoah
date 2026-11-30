@@ -322,10 +322,35 @@
           }
         }
 
-        root.__tutNext = function () { // "לימוד הכללים": a square of the picture not painted yet
-          if (done) return null;
-          for (var r2 = 0; r2 < R; r2++) for (var c2 = 0; c2 < C; c2++) if (grid[r2][c2] === 1 && state[r2][c2] !== 1) return cellBtns[r2][c2];
+        /* "לימוד הכללים": a square that a row's (or a column's) numbers force, given what is painted already: every way to
+           lay out that line's numbers paints it. Else any square of the picture. */
+        function tutForced() {
+          function forced(clue, known, len) {
+            var ps = placements(clue, len).filter(function (p) { return p.every(function (v, i) { return known[i] === 1 ? v === 1 : known[i] === 2 ? v === 0 : true; }); });
+            var out = [];
+            for (var i = 0; i < len; i++) if (known[i] !== 1 && ps.length && ps.every(function (p) { return p[i] === 1; })) out.push(i);
+            return out;
+          }
+          for (var r2 = 0; r2 < R; r2++) { var f = forced(rowClue(grid[r2]), state[r2], C); if (f.length) return { r: r2, c: f[0], line: 'row' }; }
+          for (var c2 = 0; c2 < C; c2++) {
+            var col = state.map(function (row) { return row[c2]; }), f2 = forced(colClue(grid, c2), col, R);
+            if (f2.length) return { r: f2[0], c: c2, line: 'col' };
+          }
+          for (var r3 = 0; r3 < R; r3++) for (var c3 = 0; c3 < C; c3++) if (grid[r3][c3] === 1 && state[r3][c3] !== 1) return { r: r3, c: c3, line: null };
           return null;
+        }
+        root.__tutNext = function () { // "לימוד הכללים": a square of the picture not painted yet (one that its line forces)
+          if (done) return null;
+          var t = tutForced();
+          return t ? cellBtns[t.r][t.c] : null;
+        };
+        root.__tutSay = function () { // why: the numbers of its row or column leave no other way
+          if (done) return null;
+          var t = tutForced();
+          if (!t || !t.line) return null;
+          var nums = (t.line === 'row' ? rowClue(grid[t.r]) : colClue(grid, t.c)).join(', ');
+          return (t.line === 'row' ? 'בשורה של המשבצת המסומנת' : 'בטור של המשבצת המסומנת') + ' המספרים ' + nums +
+            '. בכל דרך לסדר אותם, המשבצת המסומנת יוצאת צבועה. לכן צובעים אותה: לחצו עליה.';
         };
         function tap(r, c) {
           if (done) return;
