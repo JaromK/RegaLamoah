@@ -2,9 +2,12 @@
 (function () {
   'use strict';
 
-  var ROUNDS = 6;
-  var ON_MS = 1200;  // each light stays on (never faster): slow enough to follow easily
+  /* Like Simon: each stage starts with one light; every time the player repeats it right, the same sequence comes
+     again with one more light at its end, up to the level's length. A mistake ends the stage. */
+  function stagesFor(len) { return len <= 4 ? 4 : len <= 7 ? 3 : 2; } // long sequences take long to grow: fewer stages
+  var ON_MS = 1200;  // the new light stays on long: slow enough to follow easily
   var GAP_MS = 650;  // pause between lights: a light that repeats clearly goes off and on again
+  var ON_SEEN = 900, GAP_SEEN = 450; // the lights already seen in this stage go a little faster
 
   var PADS = [
     // hue = a colour from the shared strong palette (style.css --c-*)
@@ -91,35 +94,36 @@
     tagline: 'צפו ברצף האורות וחזרו עליו',
     benefit: 'זיכרון עבודה וזיכרון רצפים',
     instructions: [
-      'צפו: הכפתורים יידלקו אחד אחרי השני, לאט.',
-      'זכרו את הסדר. לכל כפתור יש מספר וצורה משלו.',
-      'כשכתוב "עכשיו תורכם" — לחצו על הכפתורים באותו סדר.',
+      'צפו: כפתור אחד נדלק. כשכתוב "עכשיו תורכם", לחצו עליו.',
+      'אז אותו רצף חוזר, ונוסף לו עוד אור אחד בסוף. לחצו על כולם באותו סדר. כך הרצף גדל, אור אחד בכל פעם, עד האורך של הרמה.',
+      'לכל כפתור יש מספר וצורה משלו. טעות מסיימת את השלב, ומתחילים שלב חדש מאור אחד.',
       'שכחתם? לחצו "הראו לי שוב" פעם אחת בכל שלב. ברמות הגבוהות חוזרים על הרצף מהסוף להתחלה.',
       'ברמות הגבוהות ביותר רק אחרי הרצף כתוב באיזה סדר ללחוץ: באותו סדר, מהסוף להתחלה, או לפי המספרים (מהקטן לגדול או מהגדול לקטן).'
     ],
     css: css,
     _model: { LEVELS: LEVELS, expectedFor: expectedFor, ORDERS: ORDERS },
     tutorial: { level: 1, free: true, steps: [
-      { say: 'עיגולים נדלקים אחד אחרי השני. מסתכלים, ואחר כך לוחצים עליהם באותו סדר.' },
+      { say: 'כפתורים נדלקים, ואתם לוחצים עליהם באותו סדר. מתחילים מאור אחד, ובכל פעם הרצף חוזר ונוסף לו עוד אור.' },
       { say: function (b) { // once the lights have played, the bubble says their order, in case it was missed
-          var o = b.__slOrder ? b.__slOrder() : null;
-          if (o) b.__slSaid = 'הם נדלקו בסדר הזה: ' + o + '. עכשיו לחצו עליהם באותו סדר (המסומן הוא הבא).';
-          return b.__slSaid || 'הסתכלו טוב: העיגולים נדלקים אחד אחרי השני. זכרו את הסדר.';
+          var o = b.__slOrder ? b.__slOrder() : null, n = b.__slLen ? b.__slLen() : 0;
+          if (o) return (n === 1 ? 'נדלק: ' + o + '. לחצו עליו (מסומן).' : 'הם נדלקו בסדר הזה: ' + o + '. לחצו עליהם באותו סדר (המסומן הוא הבא).');
+          return n > 1 ? 'יפה! עכשיו אותו רצף חוזר, ונוסף לו עוד אור אחד בסוף. הסתכלו…' : 'הסתכלו טוב: אור אחד נדלק.';
         },
         tap: function (b) { var k = b.__slNext ? b.__slNext() : -1; return k >= 0 ? b.querySelectorAll('.sl-pad')[k] : null; },
-        wait: function (b) { return !!b.querySelector('.sl-dot.is-done') && (!b.__slNext || b.__slNext() === -1); },
-        why: 'נכון! טיפ: אומרים לעצמכם את הסדר בשקט, למשל "אדום, כחול".' }
+        wait: function (b) { return b.__slDone && b.__slDone(); },
+        why: 'נכון! ככה זה עובד: בכל פעם הרצף חוזר ונוסף לו אור אחד. טיפ: אומרים לעצמכם את הסדר בשקט, למשל "אדום, כחול".' }
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var length = LEVELS[level - 1].len;
       var padCount = Math.max(2, Math.min(PADS.length, LEVELS[level - 1].pads));
+      var STAGES = ctx.tutorial ? 1 : stagesFor(length);
       var backwards = !!LEVELS[level - 1].rev;
       var mix = LEVELS[level - 1].mix || 0;       // how many orders are mixed (told after the lights)
       var orderPlan = [];
       if (mix) {
-        for (var k = 0; k < ROUNDS; k++) orderPlan.push(ORDERS[k % mix]);
+        for (var k = 0; k < STAGES; k++) orderPlan.push(ORDERS[k % mix]);
         orderPlan = ctx.shuffle(orderPlan);
       }
       var order = backwards ? 'rev' : 'fwd';
@@ -129,10 +133,14 @@
       var round = 0;
       var score = 0;
       var seq = [];
+      var full = [];      // the whole sequence of this stage; seq = the part shown now (it grows by one)
       var pos = 0;
+      var stagesDone = 0;
       var accepting = false;
       root.__slNext = function () { return accepting && pos < expected.length ? expected[pos] : -1; }; // for "לימוד הכללים"
       var HUE_NAME = { red: 'אדום', blue: 'כחול', yellow: 'צהוב', green: 'ירוק', purple: 'סגול', black: 'שחור' };
+      root.__slLen = function () { return seq.length; };
+      root.__slDone = function () { return stagesDone > 0; };
       root.__slOrder = function () { // the order to tap, in words, once it can be tapped
         return accepting ? expected.map(function (k) { return HUE_NAME[pads[k].hue] + ' ' + pads[k].shape; }).join(', ואז ') : null;
       };
@@ -193,16 +201,17 @@
         ctx.setStatus(round === 1 && !replayUsed && padCount > 4
           ? 'שימו לב: הפעם יש ' + padCount + ' כפתורים. צפו ברצף…'
           : 'צפו ברצף…');
-        hint.textContent = 'ברצף יש ' + seq.length + ' אורות' + (mix ? '. הסדר ייכתב אחרי הרצף' : '');
-        var chain = ctx.wait(1000);
-        seq.forEach(function (idx) {
+        hint.textContent = (seq.length === 1 ? 'אור אחד' : seq.length + ' אורות') + ' מתוך ' + length + (mix ? '. הסדר ייכתב אחרי הרצף' : '');
+        var chain = ctx.wait(seq.length === 1 ? 1000 : 700);
+        seq.forEach(function (idx, j) {
+          var isNew = j === seq.length - 1 || replayUsed;
           chain = chain.then(function () {
             padEls[idx].classList.add('is-on');
             ctx.sound('note', pads[idx].freq);
-            return ctx.wait(ON_MS);
+            return ctx.wait(isNew ? ON_MS : ON_SEEN);
           }).then(function () {
             padEls[idx].classList.remove('is-on');
-            return ctx.wait(GAP_MS);
+            return ctx.wait(isNew ? GAP_MS : GAP_SEEN);
           });
         });
         return chain.then(function () {
@@ -242,14 +251,29 @@
         }
         pos++;
         renderDots();
-        if (pos >= seq.length) endRound(true);
+        if (pos < seq.length) return;
+        if (seq.length < length) { // right: the same sequence again, with one more light
+          accepting = false;
+          setPads(false);
+          replayBtn.disabled = true;
+          ctx.sound('good');
+          ctx.setStatus('יפה! עכשיו אותו רצף, ועוד אור אחד בסוף');
+          ctx.wait(1100).then(step);
+          return;
+        }
+        endRound(true);
+      }
+      function step() {
+        seq = full.slice(0, seq.length + 1);
+        expected = expectedFor(seq, order);
+        playSequence();
       }
 
       function endRound(ok) {
         accepting = false;
         setPads(false);
         replayBtn.disabled = true;
-        if (ok) score++;
+        if (ok) { score++; stagesDone++; }
         var msg = ok ? null : (mix ? ORDER_NOTE[order] : backwards ? 'מהסוף להתחלה: ' : 'הרצף היה: ') + expected.map(function (i) { return pads[i].label; }).join(' ← ');
         ctx.wait(400).then(function () {
           return ctx.feedback(ok, msg || undefined);
@@ -259,21 +283,21 @@
       }
 
       function nextRound() {
-        if (round >= ROUNDS) {
+        if (round >= STAGES) {
           ctx.finish({
             correct: score,
-            total: ROUNDS,
-            note: 'חזרתם נכון על ' + score + ' מתוך ' + ROUNDS + ' רצפים של ' + length + ' אורות' + (backwards ? ' (בסדר הפוך)' : mix ? ' (בסדרים מתחלפים)' : '')
+            total: STAGES,
+            note: 'הגעתם עד הסוף ב-' + score + ' מתוך ' + STAGES + ' שלבים, רצף של ' + length + ' אורות' + (backwards ? ' (בסדר הפוך)' : mix ? ' (בסדרים מתחלפים)' : '')
           });
           return;
         }
         round++;
-        ctx.setProgress(round, ROUNDS);
+        ctx.setProgress(round, STAGES);
         replayUsed = false;
-        seq = makeSequence();
+        full = makeSequence();
         if (mix) order = orderPlan[round - 1];
-        expected = expectedFor(seq, order);
-        playSequence();
+        seq = [];
+        step(); // the stage starts from one light
       }
 
       nextRound();
