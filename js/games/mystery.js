@@ -318,6 +318,10 @@
             : 'כשמחברים את הרמזים ' + clueEls.map(function (li) { return li.textContent.trim(); }).filter(function (t) { return t.indexOf(S(s)) !== -1; })
               .slice(0, 3).map(function (t) { return '"' + t + '"'; }).join(' ו-') + ', ';
           var fact = pk.kind === 'place' ? S(s) + ' ' + was(s) + ' ' + want : S(s) + ' ' + held(s) + ' ' + want;
+          // the clue (or clues) the bubble quotes light up in the list, so they are easy to find
+          clueEls.forEach(function (b, j) {
+            b.classList.toggle('is-tip', pk.why === 'clue' ? j === pk.clue : pk.why === 'all' && b.textContent.indexOf(S(s)) !== -1);
+          });
           return because + fact + '. ' + (sheet && tutOpen ? 'בחרו ברשימה (מסומן).' : 'לחצו על המקום המסומן בכרטיס של ' + S(s) + '.');
         };
         root.__tutNext = function () { // "לימוד הכללים": the slot, then the right choice, then "בדיקה"

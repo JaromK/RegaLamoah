@@ -469,11 +469,21 @@
           if (!pk) return 'כולם במקום, וכל הרמזים מתקיימים. לחצו "בדיקה".';
           tutLast = pk;
           var x = pk.x, h = P.sol[x] + 1;
-          var because = pk.why === 'clue' ? 'לפי הרמז "' + clueList.children[pk.clue].textContent.trim() + '", '
+          // a "not" clue settles it only with the houses already taken: say which they are
+          var taken = [];
+          for (var y2 = 0; y2 < E; y2++) if (y2 !== x && (y2 >= n) === (x >= n) && at[y2] === P.sol[y2]) taken.push(at[y2] + 1);
+          taken.sort();
+          var clueTxt = pk.why === 'clue' ? clueList.children[pk.clue].textContent.trim() : '';
+          var because = pk.why === 'clue' ? 'לפי הרמז "' + clueTxt + '"' +
+              (/ לא /.test(' ' + clueTxt + ' ') && taken.length ? ', ו' + (taken.length > 1 ? 'בתים ' + taken.join(' ו־') + ' כבר תפוסים' : 'בית ' + taken[0] + ' כבר תפוס') : '') + ', '
             : pk.why === 'left' ? 'כל השאר כבר במקום, ונשאר רק בית ' + h + '. לכן '
             : 'כשמחברים את הרמזים ' + [].map.call(clueList.children, function (li) { return li.textContent.trim(); }).filter(function (t) { return t.indexOf(ent(x).name) !== -1; })
               .slice(0, 3).map(function (t) { return '"' + t + '"'; }).join(' ו-') + ', ';
           var where = label(x) + ' ' + verb(x) + ' בבית ' + h + '.';
+          // the clue (or clues) the bubble quotes light up in the list, so they are easy to find
+          [].forEach.call(clueList.querySelectorAll('.wl-clue'), function (b, j) {
+            b.classList.toggle('is-tip', pk.why === 'clue' ? j === pk.clue : pk.why === 'all' && b.textContent.indexOf(ent(x).name) !== -1);
+          });
           return because + where + (sheet && open ? ' בחרו ' + (x < n && ent(x).f ? 'אותה' : 'אותו') + ' ברשימה (מסומן).' : ' לחצו על המקום המסומן בבית ' + h + '.');
         };
         var tutLast = null;
