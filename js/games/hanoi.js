@@ -125,7 +125,7 @@
     '.hn-peg.is-hint{box-shadow:inset 0 0 0 4px var(--c-green);}',
     '.hn-peg.is-park{box-shadow:inset 0 0 0 4px var(--c-purple);}',
     '.hn-d.is-hintd{outline:4px dashed var(--c-green);outline-offset:2px;}',
-    '.hn-d{position:relative;height:var(--dh);border-radius:10px;border:2px solid var(--surface);color:#fff;font-weight:900;font-size:1.05rem;',
+    '.hn-d{position:relative;height:var(--dh);border-radius:10px;border:2px solid var(--surface);color:#fff;font-weight:900;font-size:max(1.05rem,calc(var(--dh) * .5));',
     'display:flex;align-items:center;justify-content:center;transition:transform .15s;}',
     '.hn-d.is-up{transform:translateY(calc(-1 * var(--up)));box-shadow:0 0 0 4px var(--sun);}',
     '.hn-c0{background:var(--c-red);}.hn-c1{background:var(--c-blue);}.hn-c2{background:var(--c-yellow);color:var(--c-on-yellow);}',
@@ -209,6 +209,17 @@
         var baseStatus = 'לחצו על עמוד כדי להרים דיסק';
         ctx.setStatus(baseStatus);
         draw();
+        /* the discs as big as the screen allows: the room left under the board goes to the discs */
+        try {
+          var free = window.innerHeight - wrap.getBoundingClientRect().bottom - 2.4 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+          var grow = Math.floor(free / (n + 1));
+          if (grow > 0) {
+            dh = Math.min(n <= 3 ? 64 : 54, dh + grow);
+            pegH = n * (dh + 2) + up + dh + 14;
+            pegs.forEach(function (b) { b.style.height = pegH + 'px'; b.style.setProperty('--lift', (up + dh) + 'px'); });
+            draw();
+          }
+        } catch (e) { /* keep the first size */ }
 
         function topOf(peg) { for (var d = 0; d < n; d++) if (cur[d] === peg) return d; return -1; }
         function clearHint() { hintDisc = -1; hintDepth = 0; pegs.forEach(function (b) { b.classList.remove('is-hint', 'is-park'); }); }
