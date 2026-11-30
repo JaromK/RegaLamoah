@@ -196,7 +196,11 @@
         var why = el('p', { class: 'an-why', 'aria-live': 'polite' });
         var answered = false;
         var buttons = R.options.map(function (o) {
-          return el('button', { class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && o === R.answer ? 'answer' : null, onclick: function () { choose(o, this); } }, o);
+          return el('button', { class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && o === R.answer ? 'answer' : null,
+            // "לימוד הכללים": the relation in the first pair, and the same relation in the second
+            'data-tut-say': ctx.tutorial && o === R.answer ? 'מוצאים את הקשר בזוג הראשון: ' + R.A[1] + ' ' + R.rel.why + ' ' + R.A[0] + '. אותו קשר בזוג השני: ' +
+              R.C[1] + ' ' + R.rel.why + ' ' + R.C[0] + '. לכן התשובה "' + R.answer + '".' : null,
+            onclick: function () { choose(o, this); } }, o);
         });
         root.appendChild(card);
         root.appendChild(el('div', { class: 'g-choices an-choices' }, buttons));

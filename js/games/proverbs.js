@@ -437,7 +437,13 @@
         var answered = false;
 
         choicesList.forEach(function (c) {
-          var b = ctx.el('button', { class: 'g-choice pv-choice', type: 'button', text: c, 'data-tut': ctx.tutorial && c === answerText ? 'answer' : null, onclick: function () { answer(c, b); } });
+          var b = ctx.el('button', { class: 'g-choice pv-choice', type: 'button', text: c, 'data-tut': ctx.tutorial && c === answerText ? 'answer' : null,
+            // "לימוד הכללים": the whole saying and what it means
+            'data-tut-say': ctx.tutorial && c === answerText ? (isIdiom
+              ? '"' + item.i + '" פירושו: ' + item.m.replace(/\.$/, '') + '. לכן התשובה "' + answerText + '".'
+              : 'הפתגם המלא: "' + item.t.split(BLANK).join(item.a) + '". פירושו: ' + item.m.replace(/\.$/, '') + '. ' +
+                (isSwap ? 'במקום "' + sw.wrong + '" צריך "' + item.a + '", לכן "' + answerText + '".' : 'לכן המילה החסרה "' + item.a + '".')) : null,
+            onclick: function () { answer(c, b); } });
           buttons.push({ c: c, btn: b });
           choices.appendChild(b);
         });

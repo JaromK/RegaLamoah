@@ -339,6 +339,10 @@
             class: 'g-choice oo-choice',
             type: 'button',
             text: w, 'data-tut': ctx.tutorial && w === oddWord ? 'answer' : null,
+            // "לימוד הכללים": what the others have in common, and why this one is different
+            'data-tut-say': ctx.tutorial && w === oddWord ? 'מה משותף לרוב המילים? ' + (isLetter
+              ? 'כולן מתחילות באות ' + lr.letter + '. רק "' + oddWord + '" מתחילה באות ' + lr.oddLetter + '.'
+              : (base.f ? 'כולן ' : 'כולם ') + base.label + '. רק "' + oddWord + '" שייכת ל' + odd.label + '.') + ' לכן היא לא שייכת.' : null,
             onclick: function () { answer(w, b); }
           });
           buttons.push({ word: w, btn: b });

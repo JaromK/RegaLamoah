@@ -238,6 +238,16 @@
         });
         root.appendChild(el('div', { class: 'g-choices cc-choices' }, buttons));
         root.appendChild(explain);
+        if (ctx.tutorial) { // "לימוד הכללים": the height of every column on the drawing, added up
+          showNumbers();
+          var hs = [];
+          (R.H || []).forEach(function (row) { row.forEach(function (h) { if (h) hs.push(h); }); });
+          var tb = buttons[R.options.indexOf(R.answer)];
+          tb.setAttribute('data-tut-say', R.ask === 'count' || !R.ask
+            ? 'סופרים לפי עמודים: על כל עמוד כתוב כמה קוביות יש בו, גם אלה שמתחת. מחברים: ⁦' + hs.join(' + ') + ' = ' + R.answer + '⁩. לכן התשובה ' + R.answer + '.'
+            : R.explain + ' לכן התשובה ' + R.answer + '.');
+          tb.setAttribute('data-tut-why', 'נכון! קובייה למעלה תמיד עומדת על קוביות מתחתיה, גם אם לא רואים אותן.');
+        }
 
         function choose(v, btn) {
           if (answered) return;

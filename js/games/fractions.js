@@ -44,7 +44,7 @@
         // typical slips: counting the white parts, colored out of white, one part too many
         traps: [raw(a.d - a.n, a.d), raw(a.n, a.d - a.n), raw(a.n, a.d + 1), raw(a.n + 1, a.d), raw(Math.max(1, a.n - 1), a.d)],
         steps: [{ t: 'המלבן מחולק ל-' + a.d + ' חלקים שווים. זה המכנה (המספר למטה).' },
-          { t: a.n + ' חלקים צבועים. זה המונה (המספר למעלה).', m: [raw(a.n, a.d)] }] }, rnd, true);
+          { t: (a.n === 1 ? 'חלק אחד צבוע' : a.n + ' חלקים צבועים') + '. זה המונה (המספר למעלה).', m: [raw(a.n, a.d)] }] }, rnd, true);
     }
     if (kind === 'same') {
       var d = rnd.randInt(3, sp.maxD);
@@ -251,6 +251,7 @@
       var sp = spec(level);
       var Q = 8, q = 0, good = 0;
 
+      function tokText(t) { return t && typeof t === 'object' ? (t.w ? t.w + ' ' : '') + t.n + '/' + t.d : String(t); }
       function frac(f) {
         if (typeof f === 'number') return el('span', null, String(f));
         if (typeof f === 'string') return el('span', { class: /[א-ת]/.test(f) ? 'fr-word' : '' }, f);
@@ -285,7 +286,12 @@
         ctx.setStatus(it.text || 'כמה זה?');
         var box = el('div', { class: 'g-choices fr-opts' });
         it.options.forEach(function (o) {
-          var b = el('button', { class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && same(o, it.answer) ? 'answer' : null, onclick: function () { answer(o, b); } }, frac(o));
+          var b = el('button', { class: 'g-choice', type: 'button', 'data-tut': ctx.tutorial && same(o, it.answer) ? 'answer' : null,
+            // "לימוד הכללים": the round's own solution steps, read out, then the answer
+            'data-tut-say': ctx.tutorial && same(o, it.answer) ? (it.steps || []).map(function (st) {
+              return st.t + (st.m ? ' ⁦' + st.m.map(tokText).join(' ') + '⁩.' : '');
+            }).join(' ') + ' לכן התשובה ' + tokText(it.answer) + '.' : null,
+            onclick: function () { answer(o, b); } }, frac(o));
           b._val = o;
           box.appendChild(b);
         });

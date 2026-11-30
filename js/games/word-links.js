@@ -259,7 +259,11 @@
         var answered = false;
 
         options.forEach(function (w) {
-          var b = el('button', { class: 'g-choice wl-choice', type: 'button', 'data-tut': ctx.tutorial && w === item.a ? 'answer' : null, onclick: function () { answer(w, b); } }, w);
+          var b = el('button', { class: 'g-choice wl-choice', type: 'button', 'data-tut': ctx.tutorial && w === item.a ? 'answer' : null,
+            // "לימוד הכללים": try each word after the first one; only one makes a phrase people say
+            'data-tut-say': ctx.tutorial && w === item.a ? 'מנסים כל מילה אחרי "' + item.w + '": רק "' + full + '" הוא צירוף שאומרים' + (item.m ? ' (' + item.m + ')' : '') +
+              '. עם המילים האחרות לא יוצא צירוף מוכר. לכן "' + item.a + '".' : null,
+            onclick: function () { answer(w, b); } }, w);
           buttons.push({ w: w, btn: b });
           choices.appendChild(b);
         });

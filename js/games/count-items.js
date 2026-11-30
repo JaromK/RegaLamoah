@@ -208,6 +208,32 @@
         root.appendChild(board);
         root.appendChild(el('div', { class: 'g-choices ci-choices' }, buttons));
 
+        function countText() {
+          if (mode === 'diff') return 'היו ' + counts[targets[0]] + ' ' + targets[0] + ' ו־' + counts[targets[1]] + ' ' + targets[1] + ', כלומר ' + answer + ' יותר';
+          if (mode === 'three') return 'היו ' + counts[targets[0]] + ' ' + targets[0] + ' ועוד ' + counts[targets[1]] + ' ' + targets[1] +
+            ' ועוד ' + counts[targets[2]] + ' ' + targets[2] + ' = ' + answer;
+          if (twoKind) return 'היו ' + counts[targets[0]] + ' ' + targets[0] + ' ועוד ' + counts[targets[1]] + ' ' + targets[1] + ' = ' + answer;
+          if (mode === 'size') return 'היו ' + answer + ' ' + targets[0] + ' גדולים (ועוד ' + twins + ' קטנים)';
+          if (mode === 'face') return 'היו ' + answer + ' ' + targets[0] + ' שפונים לאותו צד (ועוד ' + twins + ' הפוכים)';
+          return 'היו ' + answer + ' ' + targets[0];
+        }
+        // every picture that counts gets a number (each kind in its own colour), top to bottom, right to left
+        function numberHits() {
+          var targetsShown = mode === 'size' || mode === 'face' ? [targets[0]] : targets;
+          targetsShown.forEach(function (kind, ki) {
+            var hits = pieces.filter(function (pc) { return pc.hit && pc.e === kind; });
+            hits.sort(function (p, q) { return Math.round(p.y / 12) - Math.round(q.y / 12) || q.x - p.x; });
+            hits.forEach(function (pc, i) {
+              board.appendChild(el('span', { class: 'ci-num k' + ki + (pc.y < 14 ? ' is-low' : ''), 'aria-hidden': 'true', style: { left: pc.x + '%', top: pc.y + '%' } }, String(i + 1)));
+            });
+          });
+        }
+        if (ctx.tutorial) { // "לימוד הכללים": how to count, shown on the picture itself
+          numberHits();
+          var tutBtn = buttons[opts.indexOf(answer)];
+          tutBtn.setAttribute('data-tut-say', 'סופרים כל אחד בתורו, משורה לשורה, ולא מדלגים (כאן מספרנו אותם בשבילכם). ' + countText().replace(/^היו /, 'יש ').replace(/ היו /g, ' יש ') + '. לכן התשובה ' + answer + '.');
+          tutBtn.setAttribute('data-tut-why', 'נכון! בפעם הבאה תספרו לבד: שורה אחרי שורה, כדי לא לספור פעמיים.');
+        }
         function choose(v) {
           if (answered) return;
           answered = true;
@@ -219,36 +245,13 @@
             else if (o === v) buttons[k].classList.add('is-wrong');
           });
           board.classList.add('ci-done');
-          var msg;
-          if (mode === 'diff') {
-            msg = 'היו ' + counts[targets[0]] + ' ' + targets[0] + ' ו־' + counts[targets[1]] + ' ' + targets[1] + ', כלומר ' + answer + ' יותר';
-          } else if (mode === 'three') {
-            msg = 'היו ' + counts[targets[0]] + ' ' + targets[0] + ' ועוד ' + counts[targets[1]] + ' ' + targets[1] +
-              ' ועוד ' + counts[targets[2]] + ' ' + targets[2] + ' = ' + answer;
-          } else if (twoKind) {
-            msg = 'היו ' + counts[targets[0]] + ' ' + targets[0] + ' ועוד ' + counts[targets[1]] + ' ' + targets[1] + ' = ' + answer;
-          } else if (mode === 'size') {
-            msg = 'היו ' + answer + ' ' + targets[0] + ' גדולים (ועוד ' + twins + ' קטנים)';
-          } else if (mode === 'face') {
-            msg = 'היו ' + answer + ' ' + targets[0] + ' שפונים לאותו צד (ועוד ' + twins + ' הפוכים)';
-          } else {
-            msg = 'היו ' + answer + ' ' + targets[0];
-          }
+          var msg = countText();
           if (ok) {
             ctx.setStatus('נכון! ' + msg);
             ctx.feedback(true).then(nextRound);
             return;
           }
-          // a mistake: number every picture that counts (each kind in its own colour), explain, and wait
-          var targetsShown = mode === 'size' || mode === 'face' ? [targets[0]] : targets;
-          targetsShown.forEach(function (kind, ki) {
-            var hits = pieces.filter(function (pc) { return pc.hit && pc.e === kind; });
-            // number them top to bottom, right to left, the way one counts
-            hits.sort(function (p, q) { return Math.round(p.y / 12) - Math.round(q.y / 12) || q.x - p.x; });
-            hits.forEach(function (pc, i) {
-              board.appendChild(el('span', { class: 'ci-num k' + ki + (pc.y < 14 ? ' is-low' : ''), 'aria-hidden': 'true', style: { left: pc.x + '%', top: pc.y + '%' } }, String(i + 1)));
-            });
-          });
+          numberHits();
           // the explanation goes to the status line (no extra row), so the picture and the button still fit
           ctx.setStatus(msg + '. כל אחד מסומן במספר.');
           ctx.feedback(false, 'בחרתם ' + v + '. התשובה: ' + answer).then(function () {

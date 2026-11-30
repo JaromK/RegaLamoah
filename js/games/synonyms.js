@@ -414,7 +414,12 @@
         var buttons = [];
         var answered = false;
         choiceWords.forEach(function (w) {
-          var b = ctx.el('button', { class: 'g-choice sy-choice', type: 'button', text: w, 'data-tut': ctx.tutorial && w === ans.w ? 'answer' : null, onclick: function () { answer(w, b); } });
+          var b = ctx.el('button', { class: 'g-choice sy-choice', type: 'button', text: w, 'data-tut': ctx.tutorial && w === ans.w ? 'answer' : null,
+            // "לימוד הכללים": how to check a word: put it in the sentence instead of the asked word
+            'data-tut-say': ctx.tutorial && w === ans.w ? (isAnt
+              ? 'מחפשים את ההפך של "' + prompt + '". "' + ans.w + '" אומרת בדיוק את ההפך. המילים האחרות לא הפוכות לה. לכן "' + ans.w + '".'
+              : 'בודקים כל מילה: אפשר לשים אותה במשפט במקום "' + prompt + '", בלי לשנות את מה שאומרים? "' + ans.w + '" מתאימה, והאחרות אומרות משהו אחר. לכן "' + ans.w + '".') : null,
+            onclick: function () { answer(w, b); } });
           buttons.push({ w: w, btn: b });
           choices.appendChild(b);
         });
