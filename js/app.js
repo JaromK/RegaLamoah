@@ -1202,7 +1202,17 @@
           var b = el('button', { class: 'btn btn-primary btn-lg g-next', type: 'button', onclick: function () {
             b.remove(); if (session.active) resolve();
           } }, label || 'הבנתי, ממשיכים');
-          if (place && place.isConnected) { place.innerHTML = ''; place.hidden = false; place.appendChild(b); } else board.appendChild(b);
+          var box = !place && board.querySelector('.is-wrong'); box = box && box.parentNode;
+          if (place && place.isConnected) { place.innerHTML = ''; place.hidden = false; place.appendChild(b); }
+          else if (box && box !== board && /choices|opts|pad/.test(box.className) && box.children.length >= 3) {
+            /* a row of answers: only the chosen and the right one stay (they move together), and the button takes the
+               room the others leave, so the page does not grow */
+            [].forEach.call(box.children, function (c) {
+              if (c !== b && !c.classList.contains('is-correct') && !c.classList.contains('is-wrong')) c.style.display = 'none';
+            });
+            b.style.gridColumn = '1 / -1'; b.style.justifySelf = 'center';
+            box.appendChild(b);
+          } else board.appendChild(b);
           setTimeout(function () { try { b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 50);
         });
       },
