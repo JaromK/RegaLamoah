@@ -39,28 +39,28 @@
     { cols: 4, rows: 6, count: 14 }, // 28
     { cols: 4, rows: 6, count: 14 }, // 29
     { cols: 4, rows: 6, count: 14 }, // 30
-    // 31–50: the lit cells come in colours (2, then 3 from 41). Only after they go dark do you learn
-    // which colour to find (ask = how many colours, one after the other, from 46)
-    { cols: 4, rows: 6, count: 14, colors: 2, ask: 1 }, // 31
-    { cols: 4, rows: 6, count: 14, colors: 2, ask: 1 }, // 32
-    { cols: 4, rows: 6, count: 14, colors: 2, ask: 1 }, // 33
-    { cols: 4, rows: 6, count: 15, colors: 2, ask: 1 }, // 34
-    { cols: 4, rows: 6, count: 15, colors: 2, ask: 1 }, // 35
-    { cols: 4, rows: 6, count: 15, colors: 2, ask: 1 }, // 36
-    { cols: 4, rows: 6, count: 15, colors: 2, ask: 1 }, // 37
-    { cols: 4, rows: 6, count: 16, colors: 2, ask: 1 }, // 38
-    { cols: 4, rows: 6, count: 16, colors: 2, ask: 1 }, // 39
-    { cols: 4, rows: 6, count: 16, colors: 2, ask: 1 }, // 40
-    { cols: 4, rows: 6, count: 14, colors: 3, ask: 1 }, // 41
-    { cols: 4, rows: 6, count: 14, colors: 3, ask: 1 }, // 42
-    { cols: 4, rows: 6, count: 15, colors: 3, ask: 1 }, // 43
-    { cols: 4, rows: 6, count: 15, colors: 3, ask: 1 }, // 44
-    { cols: 4, rows: 6, count: 16, colors: 3, ask: 1 }, // 45
-    { cols: 4, rows: 6, count: 14, colors: 3, ask: 2 }, // 46
-    { cols: 4, rows: 6, count: 15, colors: 3, ask: 2 }, // 47
-    { cols: 4, rows: 6, count: 15, colors: 3, ask: 2 }, // 48
-    { cols: 4, rows: 6, count: 16, colors: 3, ask: 2 }, // 49
-    { cols: 4, rows: 6, count: 16, colors: 3, ask: 2 } // 50
+    // 31–50: the lit cells come in colours (2, then 3 from 41). Tapping a square goes through the colours, and the
+    // whole coloured picture is rebuilt, in any order (so fewer cells than on the one-colour levels)
+    { cols: 4, rows: 6, count: 8, colors: 2 }, // 31
+    { cols: 4, rows: 6, count: 8, colors: 2 }, // 32
+    { cols: 4, rows: 6, count: 9, colors: 2 }, // 33
+    { cols: 4, rows: 6, count: 9, colors: 2 }, // 34
+    { cols: 4, rows: 6, count: 9, colors: 2 }, // 35
+    { cols: 4, rows: 6, count: 10, colors: 2 }, // 36
+    { cols: 4, rows: 6, count: 10, colors: 2 }, // 37
+    { cols: 4, rows: 6, count: 10, colors: 2 }, // 38
+    { cols: 4, rows: 6, count: 11, colors: 2 }, // 39
+    { cols: 4, rows: 6, count: 11, colors: 2 }, // 40
+    { cols: 4, rows: 6, count: 8, colors: 3 }, // 41
+    { cols: 4, rows: 6, count: 9, colors: 3 }, // 42
+    { cols: 4, rows: 6, count: 9, colors: 3 }, // 43
+    { cols: 4, rows: 6, count: 10, colors: 3 }, // 44
+    { cols: 4, rows: 6, count: 10, colors: 3 }, // 45
+    { cols: 4, rows: 6, count: 10, colors: 3 }, // 46
+    { cols: 4, rows: 6, count: 11, colors: 3 }, // 47
+    { cols: 4, rows: 6, count: 11, colors: 3 }, // 48
+    { cols: 4, rows: 6, count: 12, colors: 3 }, // 49
+    { cols: 4, rows: 6, count: 12, colors: 3 } // 50
   ];
 
   var css = [
@@ -77,11 +77,13 @@
     '.gm-grid .g-tile.gm-col-r{background:var(--c-red);border-color:var(--c-red);color:#fff;}',
     '.gm-grid .g-tile.gm-done{background:var(--surface);border:3px solid var(--ink-soft);color:var(--ink-soft);}',
     '.gm-grid .g-tile.gm-soft{opacity:.45;}',
-    '.gm-ask{font-size:1.25rem;font-weight:800;margin:0;padding:.25rem .9rem;border-radius:999px;border:3px solid var(--line);}',
-    '.gm-ask.gm-col-y{background:var(--c-yellow-soft);border-color:var(--c-yellow);color:var(--ink);}',
-    '.gm-ask.gm-col-b{background:var(--c-blue-soft);border-color:var(--c-blue);color:var(--ink);}',
-    '.gm-ask.gm-col-r{background:var(--c-red-soft);border-color:var(--c-red);color:var(--ink);}',
-    '.gm-legend{display:flex;flex-wrap:wrap;gap:.2rem 1rem;justify-content:center;color:var(--ink-soft);font-size:1.1rem;}'
+    '.gm-legend{display:flex;flex-wrap:wrap;gap:.2rem 1rem;justify-content:center;color:var(--ink-soft);font-size:1.1rem;}',
+    '.gm-key{margin:0;font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:.3rem;justify-content:center;}',
+    '.gm-keyc{display:inline-grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:6px;font-weight:900;}',
+    /* the colour levels: a 4 × 6 board, the key and two buttons on one phone screen */
+    '.gm-grid.gm-colour{max-width:14.5rem;}.play-board:has(.gm-colour){gap:.6rem;}',
+    '.gm-acts{flex-wrap:nowrap;gap:.5rem;width:100%;max-width:22rem;}.gm-acts .btn{min-width:0;flex:1 1 auto;padding-inline:.6rem;white-space:nowrap;}',
+    '.gm-keyc.gm-col-y{background:var(--c-yellow);color:var(--c-on-yellow);}.gm-keyc.gm-col-b{background:var(--c-blue);color:#fff;}.gm-keyc.gm-col-r{background:var(--c-red);color:#fff;}'
   ].join('');
 
   BrainGames.register({
@@ -95,14 +97,22 @@
       'קחו את הזמן, וכשתהיו מוכנים לחצו "זכרתי, הלאה".',
       'לחצו על המשבצות שזכרתם. לחיצה נוספת מבטלת בחירה.',
       'כשתבחרו את כל המשבצות נבדוק יחד.',
-      'ברמות הגבוהות המשבצות בכמה צבעים. רק אחרי שהן נכבות תדעו איזה צבע לחפש, אז זכרו גם את הצבע.'
+      'ברמות הגבוהות המשבצות בכמה צבעים. אז כל לחיצה על משבצת מחליפה את הצבע שלה: צהוב ◆, כחול ■, אדום ▲, ריקה. מסמנים בכל סדר, ובסוף לוחצים "בדיקה".'
     ],
     css: css,
-    tutorial: BrainGames.memoryTutorial('כמה משבצות נדלקות. זוכרים איפה, ואחר כך לוחצים עליהן.', 'הסתכלו אילו משבצות דלוקות. כשזכרתם, לחצו "זכרתי, הלאה".', 'לחצו על המשבצות שהיו דלוקות (המסומנות).', 'נכון! טיפ: זוכרים את הצורה שהן יוצרות.', { multi: true }),
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'משבצות נדלקות, לפעמים בכמה צבעים. זוכרים איפה כל אחת ובאיזה צבע, ואחר כך מסמנים אותן.' },
+      { say: 'הסתכלו איפה המשבצות הצבעוניות. כשזכרתם, לחצו "זכרתי, הלאה".',
+        tap: function (b) { return [].filter.call(b.querySelectorAll('button'), function (x) { return /זכרתי/.test(x.textContent); })[0]; },
+        wait: function (b) { return !!(b.__tutNext && b.__tutNext()); } },
+      { say: 'לחיצה אחת על משבצת = צהוב ◆, שתי לחיצות = כחול ■, עוד לחיצה = ריקה. לחצו על המסומנת עד שהצבע שלה נכון, ובסוף על "בדיקה".',
+        tap: function (b) { return b.__tutNext && b.__tutNext(); }, wait: function (b) { return !(b.__tutNext && b.__tutNext()); },
+        why: 'נכון! כל משבצת בצבע שלה, ואפשר לסמן בכל סדר שרוצים.' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
-      var spec = LEVELS[level - 1];
+      var spec = ctx.tutorial ? { cols: 3, rows: 3, count: 3, colors: 2 } : LEVELS[level - 1]; // the guided round: 3 squares in 2 colours
       var cols = spec.cols, rows = spec.rows;
       var count = Math.min(spec.count, cols * rows - 1);
       var showMs = 3500 + 500 * count + (spec.colors ? 3000 : 0);
@@ -234,19 +244,17 @@
         }
       }
 
-      // 31–50: cells light up in 2–3 colours; after they go dark the player is told which colour to
-      // find (from 46: two colours, one after the other). A board counts only when every pick is right.
+      // 31–50: cells light up in 2–3 colours. After they go dark, the player rebuilds the picture: each tap on a square
+      // moves it to the next colour (empty → ◆ yellow → ■ blue → ▲ red → empty), in any order; then "בדיקה".
       function playColourRound() {
-        var n = cols * rows;
+        var n = cols * rows, K = spec.colors;
         var all = [];
         for (var i = 0; i < n; i++) all.push(i);
         var colourOf = {};
         var lit = ctx.shuffle(all).slice(0, count);
-        var order = ctx.shuffle(COLS.slice(0, spec.colors).map(function (_, k) { return k; }));
-        lit.forEach(function (cell, k) { colourOf[cell] = order[k % spec.colors]; });
-        var asks = ctx.shuffle(order.slice()).slice(0, spec.ask || 1);
-        var phase = 0;
-        var picks = [];          // one {cell: true} per asked colour
+        var order = ctx.shuffle(COLS.slice(0, K).map(function (_, k) { return k; }));
+        lit.forEach(function (cell, k) { colourOf[cell] = order[k % K]; });
+        var mark = all.map(function () { return -1; }); // the colour the player gave each square (-1 = none)
         var accepting = false;
 
         var tiles = all.map(function (i) {
@@ -257,108 +265,106 @@
             onclick: function () { onTap(i); }
           });
         });
-        var grid = el('div', { class: 'g-grid gm-grid' }, tiles);
+        var grid = el('div', { class: 'g-grid gm-grid gm-colour' + (cols === 3 && rows > 3 ? ' gm-tall' : '') }, tiles);
         grid.style.setProperty('--cols', String(cols));
-        var askLine = el('p', { class: 'gm-ask', 'aria-live': 'polite' }, '');
         var countLine = el('p', { class: 'gm-count', 'aria-live': 'polite' }, '');
+        // the order of the colours on a tap, as a small key
+        var key = el('p', { class: 'gm-key' }, ['לחיצה: '].concat(COLS.slice(0, K).map(function (c, k) {
+          return el('span', { class: 'gm-keyc ' + c[0] }, c[2]);
+        }).reduce(function (x, y) { return x.concat([y, ' ← ']); }, [])).concat(['ריקה']));
+        key.hidden = true;
         var doneResolve = null;
         var readyBtn = el('button', {
           class: 'btn btn-primary btn-lg', type: 'button',
           onclick: function () { if (doneResolve) doneResolve(); }
         }, 'זכרתי, הלאה');
-        var actions = el('div', { class: 'g-actions' }, readyBtn);
-        // the colour to find is shown under the board once the button is gone (keeps the screen height)
-        askLine.hidden = true;
+        var checkBtn = el('button', { class: 'btn btn-primary', type: 'button', disabled: true, onclick: function () { if (accepting) check(); } }, 'בדיקה');
+        var clearBtn = el('button', { class: 'btn btn-secondary', type: 'button', disabled: true, onclick: clearAll }, 'נקו הכול');
+        var actions = el('div', { class: 'g-actions gm-acts' }, readyBtn);
         root.appendChild(grid);
         root.appendChild(countLine);
+        root.appendChild(key);
         root.appendChild(actions);
-        root.appendChild(askLine);
 
-        function paint(t, k) { t.classList.add(COLS[k][0]); t.textContent = COLS[k][2]; }
+        function paint(t, k) { unpaint(t); if (k >= 0) { t.classList.add(COLS[k][0]); t.textContent = COLS[k][2]; } }
         function unpaint(t) { COLS.forEach(function (c) { t.classList.remove(c[0]); }); t.textContent = ''; }
-        function need(k) { return lit.filter(function (cell) { return colourOf[cell] === k; }).length; }
 
         ctx.setStatus('זכרו איפה כל משבצת, ובאיזה צבע');
-        countLine.textContent = count + ' משבצות ב־' + spec.colors + ' צבעים';
+        countLine.textContent = count + ' משבצות ב־' + K + ' צבעים';
         lit.forEach(function (cell) { paint(tiles[cell], colourOf[cell]); });
 
         var early = new Promise(function (resolve) { doneResolve = resolve; });
         ctx.studyTimer(readyBtn, showMs);
         early.then(function () {
           doneResolve = null;
-          actions.hidden = true;
           tiles.forEach(unpaint);
+          actions.innerHTML = '';
+          actions.appendChild(clearBtn); actions.appendChild(checkBtn);
           return ctx.wait(400);
-        }).then(function () { startPhase(); });
-
-        function startPhase() {
-          var k = asks[phase];
-          picks[phase] = {};
-          askLine.hidden = false;
-          askLine.className = 'gm-ask ' + COLS[k][0];
-          askLine.textContent = COLS[k][2] + ' המשבצות ה' + COLS[k][1];
-          ctx.setStatus(phase === 0 ? 'לחצו על המשבצות שהיו ' + COLS[k][1] : 'ועכשיו: המשבצות שהיו ' + COLS[k][1]);
-          updateCount();
-          tiles.forEach(function (t, i) { t.disabled = isTaken(i); });
+        }).then(function () {
+          ctx.setStatus('לחצו על משבצת עד שהצבע נכון');
+          key.hidden = false;
+          tiles.forEach(function (t) { t.disabled = false; });
           accepting = true;
-        }
-        function isTaken(i) { for (var p = 0; p < phase; p++) if (picks[p][i]) return true; return false; }
-        function pickedNow() { return Object.keys(picks[phase]).length; }
-        function updateCount() { countLine.textContent = 'בחרתם ' + pickedNow() + ' מתוך ' + need(asks[phase]); }
-
-        function onTap(i) {
-          if (!accepting || isTaken(i)) return;
-          ctx.sound('tap');
-          if (picks[phase][i]) { delete picks[phase][i]; tiles[i].classList.remove('gm-picked'); }
-          else { picks[phase][i] = true; tiles[i].classList.add('gm-picked'); }
           updateCount();
-          if (pickedNow() >= need(asks[phase])) {
-            accepting = false;
-            if (phase + 1 < asks.length) {
-              // this colour is set aside (grey frame) and the next colour is asked
-              Object.keys(picks[phase]).forEach(function (c) {
-                tiles[c].classList.remove('gm-picked'); tiles[c].classList.add('gm-done'); tiles[c].disabled = true;
-              });
-              phase++;
-              ctx.wait(500).then(startPhase);
-            } else check();
-          }
+        });
+
+        function marked() { return mark.filter(function (k) { return k >= 0; }).length; }
+        function updateCount() { // while marking, the count is on the check button (the board needs the room)
+          countLine.hidden = accepting;
+          checkBtn.textContent = 'בדיקה · ' + marked() + ' מתוך ' + count;
+          checkBtn.disabled = !accepting || marked() !== count;
+          clearBtn.disabled = !accepting || !marked();
         }
+        function onTap(i) {
+          if (!accepting) return;
+          ctx.sound('tap');
+          mark[i] = mark[i] + 1 >= K ? -1 : mark[i] + 1;
+          paint(tiles[i], mark[i]);
+          updateCount();
+        }
+        function clearAll() {
+          if (!accepting) return;
+          mark = mark.map(function () { return -1; });
+          tiles.forEach(unpaint);
+          updateCount();
+        }
+        // "לימוד הכללים": the square to tap next (until its colour is right), then "בדיקה"
+        root.__tutNext = function () {
+          if (!accepting) return null;
+          for (var q = 0; q < n; q++) if (mark[q] !== (colourOf[q] === undefined ? -1 : colourOf[q])) return tiles[q];
+          return checkBtn;
+        };
 
         function check() {
+          accepting = false;
+          key.hidden = true;
+          updateCount();
           tiles.forEach(function (t) { t.disabled = true; });
           ctx.wait(400).then(function () {
-            var hits = 0, wrong = 0, total = 0;
-            askLine.hidden = true;
-            tiles.forEach(function (t) { t.classList.remove('gm-picked', 'gm-done'); });
-            asks.forEach(function (k, p) {
-              total += need(k);
-              tiles.forEach(function (t, i) {
-                if (!picks[p][i]) return;
-                if (colourOf[i] === k) { t.classList.add('is-correct'); t.textContent = '✓'; hits++; }
-                else { t.classList.add('is-wrong'); t.textContent = '✗'; wrong++; }
-              });
+            var hits = 0, wrong = 0;
+            tiles.forEach(function (t, i) {
+              var want = colourOf[i] === undefined ? -1 : colourOf[i];
+              if (mark[i] < 0 && want < 0) return;
+              paint(t, want >= 0 ? want : mark[i]);
+              if (mark[i] >= 0 && mark[i] === want) { t.classList.add('is-correct'); t.textContent = '✓'; hits++; }
+              else if (mark[i] >= 0) { t.classList.add('is-wrong'); t.textContent = '✗'; wrong++; } // the right colour shows under the ✗
+              else t.textContent = '●';
             });
-            // every lit cell not picked shows its colour again; an asked one that was missed gets ●
-            lit.forEach(function (cell) {
-              var t = tiles[cell];
-              if (t.classList.contains('is-correct') || t.classList.contains('is-wrong')) return;
-              paint(t, colourOf[cell]);
-              if (asks.indexOf(colourOf[cell]) !== -1) t.textContent = '●';
-              else t.classList.add('gm-soft');
-            });
-            var ok = wrong === 0 && hits === total;
+            var ok = wrong === 0 && hits === count;
             if (ok) score++;
-            countLine.textContent = 'זכרתם ' + hits + ' מתוך ' + total;
+            countLine.hidden = false;
+            countLine.textContent = 'זכרתם ' + hits + ' מתוך ' + count;
+            actions.innerHTML = '';
             if (!ok) {
               root.appendChild(el('div', { class: 'gm-legend' }, [
                 el('span', null, '✓ נכון'),
-                el('span', null, '✗ טעות'),
-                el('span', null, '● לא נבחרה')
+                el('span', null, '✗ צבע או מקום לא נכון'),
+                el('span', null, '● לא סומנה')
               ]));
             }
             ctx.setStatus(ok ? 'מצוין!' : 'הנה מה שהיה דלוק, בצבעים');
-            return ctx.feedback(ok, ok ? undefined : 'זכרתם ' + hits + ' מתוך ' + total);
+            return ctx.feedback(ok, ok ? undefined : 'זכרתם ' + hits + ' מתוך ' + count);
           }).then(function () {
             return ctx.wait(1200);
           }).then(nextRound);
