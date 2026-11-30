@@ -93,6 +93,9 @@
     '.hi-grid{--n:5;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;width:min(100%,calc(100svh - 18rem),26rem);direction:ltr;}',
     '.hi-cell{aspect-ratio:1;min-width:0;border-radius:10px;border:2px solid var(--line);background:var(--surface);padding:0;cursor:pointer;',
     'display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:calc(min(100vw - 3rem,26rem) / var(--n) * .5);line-height:1;color:var(--ink);}',
+    /* a phone: the big boards (6 × 6, 7 × 7) take the whole width, with thin margins and gaps, so the squares stay big */
+    '@media (max-width:600px){.is-playing .app:has(.hi-big){padding-inline:.45rem;}.play-board:has(.hi-big){padding-inline:.3rem;}',
+    '.hi-grid.hi-big{gap:3px;}.hi-big .hi-cell{border-radius:8px;font-size:calc((100vw - 1.6rem) / var(--n) * .55);}}',
     '.hi-cell.is-shade{background:var(--c-black);border-color:var(--c-black);color:var(--ink-soft);}',
     '.hi-cell.is-keep{box-shadow:inset 0 0 0 4px var(--c-green);border-radius:50%;}',
     '.hi-cell.is-dup{color:var(--c-red);}',
@@ -164,7 +167,7 @@
         for (var i = 0; i < N; i++) (function (i) {
           cells.push(el('button', { class: 'hi-cell', type: 'button', onclick: function () { tap(i); } }, String(g[i])));
         })(i);
-        var grid = el('div', { class: 'hi-grid', style: { '--n': n } }, cells);
+        var grid = el('div', { class: 'hi-grid' + (n >= 6 ? ' hi-big' : ''), style: { '--n': n } }, cells);
         var rule = el('p', { class: 'hi-rule' }, 'בלי מספר כפול בשורה או בטור. שחורות לא נוגעות מהצד, והלבנות מחוברות.');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
