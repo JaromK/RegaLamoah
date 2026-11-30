@@ -977,7 +977,9 @@
       ring.hidden = true;
       count.textContent = '';
       skip.hidden = true;
-      say('🎉 כל הכבוד! עכשיו אתם יודעים את הכללים. מכאן ממשיכים לבד, ויש "רמז" אם נתקעים', 'מתחילים לשחק ▶');
+      // "רמז" is mentioned only in a game that has one
+      var hasHint = [].some.call(board.querySelectorAll('button'), function (x) { return /רמז/.test(x.textContent); });
+      say('🎉 כל הכבוד! עכשיו אתם יודעים את הכללים. מכאן ממשיכים לבד' + (hasHint ? ', ויש "רמז" אם נתקעים' : '.'), 'מתחילים לשחק ▶');
     }
     function stop() {
       if (gone) return;

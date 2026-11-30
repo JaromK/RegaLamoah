@@ -120,16 +120,18 @@
     '.mp-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .45s ease;}',
     '.mp-card.is-up .mp-inner{transform:rotateY(180deg);}',
     '.mp-side{position:absolute;inset:0;display:grid;place-items:center;border-radius:var(--radius-sm);border:2px solid var(--line);backface-visibility:hidden;-webkit-backface-visibility:hidden;}',
-    '.mp-back{background:var(--memory-soft);border-color:var(--memory);color:var(--memory);font-size:clamp(1.3rem,6vw,1.9rem);font-weight:900;}',
+    '.mp-back{background:var(--memory-soft);border-color:var(--memory);color:var(--memory);font-size:calc(var(--s,70px) * .34);font-weight:900;}',
     '.mp-card:hover:not(:disabled) .mp-back{border-color:var(--accent);}',
-    '.mp-face{background:var(--surface);transform:rotateY(180deg);font-size:clamp(2rem,10vw,3rem);line-height:1;}',
-    '.mp-small .mp-face{font-size:clamp(1.7rem,8vw,2.6rem);}',
-    '.mp-face.mp-word{font-size:clamp(.85rem,3.6vw,1.15rem);font-weight:800;color:var(--ink);line-height:1.15;padding:.2rem;text-align:center;overflow-wrap:anywhere;}',
+    /* --s = the card size in px, set when the board is laid out: the pictures grow with the cards */
+    '.mp-face{background:var(--surface);transform:rotateY(180deg);font-size:calc(var(--s,70px) * .56);line-height:1;}',
+    '.mp-face.mp-word{font-size:max(.9rem,min(calc(var(--s,70px) * .19),1.6rem));font-weight:800;color:var(--ink);line-height:1.15;padding:.2rem;text-align:center;overflow-wrap:anywhere;}',
     '.mp-card.is-match .mp-face{background:var(--good-soft);border-color:var(--good);border-width:3px;}',
     '.mp-card.is-miss .mp-face{background:var(--bad-soft);border-color:var(--bad);border-width:3px;}',
     '.mp-card.mp-swapped .mp-back{background:var(--c-purple-soft);border:4px solid var(--c-purple);color:var(--c-purple);}',
     '@media (prefers-reduced-motion: reduce){.mp-inner{transition:none;}}'
   ].join('');
+
+  function face(board, tag) { var c = board.querySelector('[data-tut="' + tag + '"] .mp-face'); return c ? c.textContent : ''; }
 
   function clampLevel(lv) {
     lv = Math.round(Number(lv)) || 1;
@@ -227,10 +229,22 @@
       'ברמות הגבוהות, אחרי כמה טעויות שני קלפים הפוכים מחליפים מקום. הם יסומנו בסגול ⇄, אז עדכנו את הזיכרון.'
     ],
     css: css,
+    /* the guided round: three turns. A miss (two different pictures flip back), then a new card whose twin was seen
+       in the miss, so it is found by remembering where it was; then the same for the other picture. */
     tutorial: { level: 1, free: true, steps: [
-      { say: 'כל הקלפים הפוכים. הופכים שני קלפים: אם הם זהים, מצאתם זוג. אם לא, הם חוזרים, וזוכרים מה היה איפה.' },
-      { say: 'הפכו את הקלף המסומן.', tap: '[data-tut="answer"]', multi: true, wait: function (b) { return b.querySelectorAll('[data-tut="answer"]').length <= 1; } },
-      { say: 'עכשיו הפכו את הקלף שזהה לו (מסומן).', tap: '[data-tut="answer"]', multi: true, why: 'נכון! זוג. מנסים לזכור איפה ראיתם כל תמונה.' }
+      { say: 'כל הקלפים הפוכים. בכל תור הופכים שני קלפים: אם התמונות זהות, מצאתם זוג. אם לא, הקלפים חוזרים, וצריך לזכור מה היה איפה.' },
+      { say: 'תור ראשון: הפכו את הקלף המסומן.', tap: '[data-tut="a1"]', wait: function (b) { return b.querySelector('[data-tut="a1"]').classList.contains('is-up'); } },
+      { say: 'עכשיו הפכו עוד קלף (המסומן).', tap: '[data-tut="b1"]',
+        wait: function (b) { return !b.querySelector('[data-tut="b1"]').classList.contains('is-up'); },
+        why: function (b) { return 'שתי תמונות שונות (' + face(b, 'a1') + ' ו-' + face(b, 'b1') + '), אז זה לא זוג והקלפים התהפכו בחזרה. זכרו איפה כל אחת מהן!'; } },
+      { say: 'תור שני: הפכו קלף חדש (המסומן).', tap: '[data-tut="a2"]', wait: function (b) { return b.querySelector('[data-tut="a2"]').classList.contains('is-up'); } },
+      { say: function (b) { return 'יצא ' + face(b, 'a2') + '! כבר ראיתם תמונה כזאת, בתור הראשון. איפה היא הייתה? הפכו אותה (מסומן).'; }, tap: '[data-tut="a1"]',
+        wait: function (b) { return b.querySelector('[data-tut="a1"]').classList.contains('is-match'); },
+        why: 'זוג! מצאתם אותו כי זכרתם איפה הקלף היה.' },
+      { say: 'תור שלישי: הפכו עוד קלף חדש (המסומן).', tap: '[data-tut="b2"]', wait: function (b) { return b.querySelector('[data-tut="b2"]').classList.contains('is-up'); } },
+      { say: function (b) { return 'יצא ' + face(b, 'b2') + ', כמו הקלף השני שהפכתם בתור הראשון. איפה הוא? הפכו אותו (מסומן).'; }, tap: '[data-tut="b1"]',
+        wait: function (b) { return b.querySelector('[data-tut="b1"]').classList.contains('is-match'); },
+        why: 'עוד זוג! ככה משחקים: כל קלף שנפתח, זוכרים איפה הוא, ומחכים לתמונה התאומה.' }
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
@@ -244,8 +258,22 @@
           .concat(chosen.map(function (p) { return { pic: p, word: wordMode }; }))
       );
 
+      if (wordMode) ctx.setStatus('שימו לב: הפעם כל זוג הוא תמונה והשם שלה. מצאו את שניהם'); // before the board is measured (two lines)
       var gapPx = 0.55 * remPx();
       var cols = pickCols(deck.length, contentWidth(root), gapPx);
+      /* the cards as big as the screen allows: the columns that give the biggest square card in the room
+         left under the board's top (a few cards on a phone get 2 or 3 big columns instead of 4 small ones) */
+      var W = contentWidth(root), H = 0, size = 0;
+      try { H = window.innerHeight - root.getBoundingClientRect().top - 4.6 * remPx(); } catch (e) { H = 0; }
+      if (H > 150) {
+        var bestScore = -1;
+        for (var c0 = 2; c0 <= 6; c0++) {
+          var r0 = Math.ceil(deck.length / c0);
+          var s0 = Math.min((W - (c0 - 1) * gapPx) / c0, (H - (r0 - 1) * gapPx) / r0, 150);
+          var score = s0 - (deck.length % c0 ? 10 : 0); // full rows look tidier
+          if (s0 >= MIN_TAP && score > bestScore) { bestScore = score; cols = c0; size = Math.floor(s0); }
+        }
+      }
 
       var found = 0;
       var mistakes = 0;
@@ -259,6 +287,7 @@
         style: { '--cols': cols }
       });
       grid.style.setProperty('--cols', String(cols)); // custom props need setProperty
+      if (size) { grid.style.setProperty('--s', size + 'px'); grid.style.maxWidth = (cols * size + (cols - 1) * gapPx) + 'px'; }
 
       var cards = deck.map(function (item, i) {
         var btn = el('button', {
@@ -275,8 +304,11 @@
 
       root.appendChild(grid);
       root.appendChild(hint);
-      if (ctx.tutorial) { // the guided round: one pair is marked
-        cards.filter(function (c) { return c.pic === cards[0].pic; }).forEach(function (c) { c.btn.setAttribute('data-tut', 'answer'); });
+      if (ctx.tutorial) { // the guided round: two pictures, each card of them tagged (a1/a2 the first picture, b1/b2 the second)
+        var ta = cards[0], tb = cards.filter(function (c) { return c.pic !== ta.pic; })[0];
+        [ta, tb].forEach(function (c, k) {
+          cards.filter(function (x) { return x.pic === c.pic; }).forEach(function (x) { x.btn.setAttribute('data-tut', (k ? 'b' : 'a') + (x === c ? 1 : 2)); });
+        });
       }
 
       ctx.setStatus(wordMode
