@@ -10,7 +10,7 @@
   // the classic trio colours: red, green, purple (tokens defined in the css below, with dark-mode shades)
   var COLORS = ['--tr-red', '--tr-green', '--tr-purple'];
   var COLOR_WORDS = [['אדום', 'אדומים'], ['ירוק', 'ירוקים'], ['סגול', 'סגולים']];
-  var FILL_WORDS = [['מלא', 'מלאים'], ['ריק', 'ריקים'], ['בהיר', 'בהירים']];
+  var FILL_WORDS = [['מלא', 'מלאים'], ['ריק', 'ריקים'], ['עם פסים', 'עם פסים']];
 
   /* Per level (1–50): f = features in play (2: shape + colour, 3: + count, 4: + fill), n = cards,
      give = one card of a trio is already chosen, uniq = the board has exactly one trio,
@@ -132,12 +132,17 @@
   }
 
   /* ---------- drawing ---------- */
+  var stripeN = 0; // each striped drawing has its own pattern id
   function shapeSvg(card, f) {
     var shape = SHAPES[card[0]], color = 'var(' + COLORS[f >= 2 ? card[1] : 0] + ')';
     var count = f >= 3 ? card[2] + 1 : 1, fill = f >= 4 ? card[3] : 0;
+    // three fillings that cannot be confused: full, empty (outline only), and stripes
+    var pid = 'tr-stripe-' + (++stripeN);
+    var defs = fill === 2 ? '<defs><pattern id="' + pid + '" patternUnits="userSpaceOnUse" width="6" height="6">' +
+      '<rect width="6" height="3" fill="' + color + '"/></pattern></defs>' : '';
     var paint = fill === 0 ? 'fill="' + color + '" stroke="' + color + '" stroke-width="3"'
       : fill === 1 ? 'fill="none" stroke="' + color + '" stroke-width="5"'
-        : 'fill="' + color + '" fill-opacity=".3" stroke="' + color + '" stroke-width="4"';
+        : 'fill="url(#' + pid + ')" stroke="' + color + '" stroke-width="4"';
     var xs = count === 1 ? [50] : count === 2 ? [32, 68] : [17, 50, 83];
     var r = 13;
     var parts = xs.map(function (x) {
@@ -145,7 +150,7 @@
       if (shape === 'square') return '<rect x="' + (x - r + 1) + '" y="' + (31 - r) + '" width="' + (2 * r - 2) + '" height="' + (2 * r - 2) + '" rx="2" ' + paint + '/>';
       return '<polygon points="' + x + ',' + (30 - r - 1) + ' ' + (x + r + 1) + ',' + (30 + r) + ' ' + (x - r - 1) + ',' + (30 + r) + '" stroke-linejoin="round" ' + paint + '/>';
     });
-    return '<svg viewBox="0 0 100 60" aria-hidden="true" focusable="false">' + parts.join('') + '</svg>';
+    return '<svg viewBox="0 0 100 60" aria-hidden="true" focusable="false">' + defs + parts.join('') + '</svg>';
   }
 
   function describe(card, f) {
