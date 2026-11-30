@@ -126,8 +126,10 @@
     'border-radius:6px;background:var(--surface);font:inherit;color:var(--ink);}',
     '.wi-spot-n{font-size:1rem;font-weight:700;line-height:1.1;text-align:center;}',
     '.wi-spot .wi-em{font-size:1.25rem;line-height:1.1;}',
-    '.wi-spot .wi-in{display:flex;align-items:center;gap:.15rem;min-height:1.9rem;}',
-    '.wi-spot .wi-in .wi-em{font-size:1.1rem;opacity:.85;}',
+    '.wi-spot .wi-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 .2rem;min-height:1.9rem;width:100%;}',
+    '.wi-shelf{display:flex;align-items:center;justify-content:center;gap:.15rem;width:100%;background:var(--surface-2);border-radius:4px;white-space:nowrap;overflow:hidden;}',
+    '.wi-shelf .wi-em{font-size:.95rem;opacity:.9;}',
+    '@media (max-width:480px){.wi-shelf .wi-em{display:none;}}', // a phone: the name alone fits whole
     '.wi-it{font-size:1.7rem;line-height:1.1;}',
     'button.wi-spot{cursor:pointer;border-style:solid;min-height:3.6rem;justify-content:center;}',
     '.wi-btn:hover:not(:disabled),button.wi-spot:hover:not(:disabled){box-shadow:0 0 0 3px var(--accent);}',
@@ -197,9 +199,10 @@
           if (R.spots) {
             body = el('div', { class: 'wi-spots' }, r.spots.map(function (s, si) {
               var here = R.items.filter(function (it) { return it.room === ri && it.spot === si; });
-              return el('div', { class: 'wi-spot' }, [el('div', { class: 'wi-in' }, [em(s.em)].concat(here.map(function (it) {
-                return el('span', { class: 'wi-it', title: it.obj.name, 'aria-label': it.obj.name }, it.obj.em); }))),
-                el('div', { class: 'wi-spot-n' }, s.name)]);
+              // the objects on their own row, the furniture as a small label under them: nothing overlaps
+              return el('div', { class: 'wi-spot' }, [el('div', { class: 'wi-in' }, here.map(function (it) {
+                return el('span', { class: 'wi-it', title: it.obj.name, 'aria-label': it.obj.name }, it.obj.em); })),
+                el('div', { class: 'wi-spot-n wi-shelf' }, [em(s.em), el('span', null, s.name)])]);
             }));
           } else {
             body = el('div', { class: 'wi-objs' }, R.items.filter(function (it) { return it.room === ri; }).map(chip));
