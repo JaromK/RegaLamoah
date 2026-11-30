@@ -322,6 +322,12 @@
           walk(list);
         }
         var tutMemo = { k: null, v: null };
+        root.__tutSay = function () { // why: the next thing to reach on the shortest way
+          if (done) return null;
+          var left = need();
+          return (left.length ? 'קודם אוספים את ' + ICON[left[0].kind] + ' הקרוב, ואחר כך ליציאה.' : 'אספתם הכול, עכשיו ליציאה.') +
+            ' החץ המסומן מוביל לשם בדרך הקצרה. לחצו עליו.';
+        };
         root.__tutNext = function () { // "לימוד הכללים": the arrow that leads on along the shortest way
           if (done) return null;
           var k = pos.join(',') + '|' + got.join('');

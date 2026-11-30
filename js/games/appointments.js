@@ -387,6 +387,19 @@
           });
         }
         function who(d, t) { for (var i = 0; i < pos.length; i++) if (pos[i] && pos[i].d === d && pos[i].t === t) return i; return -1; }
+        root.__tutSay = function () { // why: the rules of the marked appointment, and the square they leave
+          if (done) return null;
+          for (var i0 = 0; i0 < P.appts.length; i0++) {
+            var s0 = P.solution[i0], p0 = pos[i0];
+            if (p0 && p0.d === s0.d && p0.t === s0.t) continue;
+            var rs = P.rules.filter(function (q) { return q.a === i0; }).map(function (q) { return ruleText(q, P); });
+            var name = P.appts[i0].name;
+            if (cur !== i0) return 'עכשיו ' + name + '. בחרו אותה (מסומנת).';
+            return 'הכלל של ' + name + ': ' + (rs.length ? rs.join(', ') : 'אין כלל מיוחד') + '. יום ' + DAYS[s0.d] + ' ב' + TIMES[s0.t] +
+              ' מתאים לכלל, פנוי, ומשאיר מקום לשאר הפגישות. לחצו על המשבצת המסומנת.';
+          }
+          return 'כל הפגישות במקום, וכל הכללים מתקיימים. לחצו "בדיקה".';
+        };
         root.__tutNext = function () { // "לימוד הכללים": an appointment, its square, then "בדיקה"
           if (done) return null;
           for (var i0 = 0; i0 < P.appts.length; i0++) {

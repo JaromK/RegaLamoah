@@ -436,6 +436,11 @@
 
         var pos = 0, misses = 0, stepMiss = 0, n = pl.dots.length;
         root.__tutNext = function () { return pos < n ? btns[pos] : null; }; // "לימוד הכללים": the next dot
+        root.__tutSay = function () { // why: the dot after the last one joined
+          if (pos >= n || !btns[pos]) return null;
+          var here = btns[pos].textContent, prev = pos ? btns[pos - 1].textContent : null;
+          return (prev ? 'אחרי ' + prev + ' בא ' + here : 'מתחילים מ-' + here) + '. לחצו על הנקודה המסומנת, והקו ממשיך אליה.';
+        };
         var INTRO = intro(sp, order);
         ctx.setStatus(INTRO);
         update();
