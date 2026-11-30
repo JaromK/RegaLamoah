@@ -223,7 +223,7 @@
     'background:var(--surface);border:3px solid var(--memory)}',
     '.wt-photo img{width:100%;height:100%;display:block;object-fit:contain;transform-origin:var(--wt-ox,50%) var(--wt-oy,50%)}',
     '.wt-photo.is-zoom img{object-fit:cover;transform:scale(var(--wt-z,1))}',
-    '.wt-photo .wt-cat{position:absolute;bottom:.35rem;left:50%;transform:translateX(-50%);white-space:nowrap;box-shadow:var(--shadow)}',
+
     '.wt-slots.wt-one{grid-template-columns:repeat(var(--n),minmax(0,3.4rem));gap:min(.5rem,calc(8vw / var(--n)))}',
     '.wt-one .wt-slot{height:min(3.2rem,calc(110vw / var(--n)));font-size:min(1.8rem,calc(55vw / var(--n)))}',
     '.wt-actions{display:flex;gap:.6rem;justify-content:center}',
@@ -245,8 +245,12 @@
     maxLevel: cfg.maxLevel,
     css: cfg.photo ? '' : CSS, // one copy of the rules is enough: both games are always loaded
     tutorial: { level: 1, free: true, steps: [
-      { say: '' + (cfg.photo ? 'מה רואים בתמונה?' : 'מה זה?') + ' כותבים את השם, אות אחרי אות, מהאותיות שלמטה.' },
-      { say: 'לחצו על האותיות לפי הסדר של המילה. האות המסומנת היא הבאה.', tap: function (b) { return b.__tutNext && b.__tutNext(); },
+      // the bubble names what is in the picture, so the rule is clear from the first moment
+      { say: function (b) { var w = b.__tutWord;
+          return w ? 'בתמונה רואים ' + w + '. כותבים את השם "' + w + '", אות אחרי אות, מהאותיות שלמטה.'
+            : (cfg.photo ? 'מה רואים בתמונה?' : 'מה זה?') + ' כותבים את השם, אות אחרי אות, מהאותיות שלמטה.'; } },
+      { say: function (b) { return 'לחצו על האותיות של "' + (b.__tutWord || 'המילה') + '" לפי הסדר. האות המסומנת היא הבאה.'; },
+        tap: function (b) { return b.__tutNext && b.__tutNext(); },
         wait: function (b) { return !(b.__tutNext && b.__tutNext()); }, why: 'נכון! טיפ: אם נתקעים, "רמז" מגלה את האות הבאה.' }
     ] },
     _items: ITEMS,
@@ -289,6 +293,7 @@
 
         var item = pickItem();
         var target = item.n;
+        root.__tutWord = item.w || item.n; // for "לימוד הכללים"
         var n = target.length;
         var nDecoy = Math.max(0, Math.min(spec.dec, maxTiles - n));
         var tiles = makeTiles(target, nDecoy, Math.min(spec.look || 0, nDecoy), ctx.shuffle, ctx.pick, spec.dup);
@@ -343,11 +348,10 @@
         var catPill = ctx.el('span', { class: 'wt-cat', text: (spec.cat ? item.label + ' · ' : '') + n + ' אותיות' });
         if (cfg.photo) {
           // the photo takes the height that is left after header, status, slots, tile rows and buttons
-          var rest = 360 + Math.ceil(tiles.length / 4) * 67;
+          var rest = 406 + Math.ceil(tiles.length / 4) * 67; // + the category line under the photo
           var photo = ctx.el('div', { class: 'wt-photo' + (spec.zoom ? ' is-zoom' : ''), role: 'img', 'aria-label': 'תמונה לזיהוי',
             style: { height: 'min(17rem, calc(100svh - ' + rest + 'px))' } }, [
-            ctx.el('img', { src: item.src, alt: '', draggable: 'false' }),
-            catPill
+            ctx.el('img', { src: item.src, alt: '', draggable: 'false' })
           ]);
           if (spec.zoom) {
             // a zoomed-in part near the middle, where the subject usually is
@@ -356,7 +360,7 @@
             photo.style.setProperty('--wt-oy', (35 + Math.random() * 30).toFixed(0) + '%');
           }
           root.appendChild(ctx.el('div', { class: 'wt-wrap' }, [
-            photo, slotsEl, tilesEl, ctx.el('div', { class: 'wt-actions' }, [hintBtn, clearBtn])
+            photo, catPill, slotsEl, tilesEl, ctx.el('div', { class: 'wt-actions' }, [hintBtn, clearBtn])
           ]));
         } else {
           root.appendChild(ctx.el('div', { class: 'wt-wrap' }, [
