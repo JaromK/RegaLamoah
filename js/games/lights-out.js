@@ -115,6 +115,7 @@
     '.lo-lamp{aspect-ratio:1;min-width:0;border-radius:50%;border:3px solid var(--line);background:var(--surface-2);cursor:pointer;padding:0;transition:background .15s,box-shadow .15s;}',
     '.lo-lamp.is-on{background:var(--c-yellow);border-color:var(--c-yellow);box-shadow:0 0 14px var(--c-yellow);}',
     '.lo-lamp.is-hint{outline:5px solid var(--c-green);outline-offset:2px;}',
+    '.lo-lamp.is-focus{outline:6px dashed var(--c-purple);outline-offset:3px;}',
     '.lo-count{font-weight:700;color:var(--ink-soft);font-size:1.05rem;}',
     '.lo-row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;width:100%;}',
     '.lo-row .btn{min-height:3.2rem;padding-inline:.7rem;font-size:1.1rem;flex:0 1 auto;white-space:nowrap;}',
@@ -180,7 +181,8 @@
         ctx.setStatus(baseStatus);
         draw();
 
-        function clearHint() { lamps.forEach(function (b) { b.classList.remove('is-hint'); }); }
+        var hintTurn = 0;
+        function clearHint() { lamps.forEach(function (b) { b.classList.remove('is-hint', 'is-focus'); }); }
         function draw() {
           lamps.forEach(function (b, i) {
             b.classList.toggle('is-on', !!cur[i]);
@@ -215,8 +217,19 @@
           if (!sol || !sol.length) return;
           hints++;
           clearHint();
-          lamps[ctx.pick(sol)].classList.add('is-hint');
-          ctx.setStatus('רמז: לחצו על המנורה בעיגול הירוק');
+          /* the hint teaches the way to think, not the lamp to press: a lit lamp changes only when it or one of its
+             neighbours is pressed, so one of those presses is needed. A lit lamp with few such presses (a corner, an edge)
+             narrows it down most; each press of "רמז" looks at another lit lamp. */
+          var lit = [];
+          for (var i0 = 0; i0 < N; i0++) if (cur[i0] !== P.goal) {
+            var c0 = effect(R, C, P.shape, i0);
+            lit.push({ i: i0, c: c0, k: c0.filter(function (x) { return sol.indexOf(x) >= 0; }).length });
+          }
+          lit.sort(function (a, b) { return (a.k === 1 ? 0 : 1) - (b.k === 1 ? 0 : 1) || a.c.length - b.c.length || a.i - b.i; });
+          var f = lit[hintTurn++ % lit.length];
+          f.c.forEach(function (x) { lamps[x].classList.add('is-hint'); });
+          lamps[f.i].classList.add('is-focus');
+          ctx.setStatus('רמז: את המנורה בקו הסגול משנה רק לחיצה עליה או על שכנה שלה (בירוק). אחת מהן נחוצה: איזו מכבה הכי הרבה?');
         }
         function check() {
           for (var i = 0; i < N; i++) if (cur[i] !== P.goal) return;

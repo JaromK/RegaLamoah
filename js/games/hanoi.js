@@ -123,6 +123,8 @@
     '.hn-peg::after{content:"";position:absolute;bottom:0;left:4%;right:4%;height:.5rem;background:var(--ink);border-radius:4px;}',
     '.hn-peg.is-target{background:var(--c-yellow-soft);}',
     '.hn-peg.is-hint{box-shadow:inset 0 0 0 4px var(--c-green);}',
+    '.hn-peg.is-park{box-shadow:inset 0 0 0 4px var(--c-purple);}',
+    '.hn-d.is-hintd{outline:4px dashed var(--c-green);outline-offset:2px;}',
     '.hn-d{position:relative;height:var(--dh);border-radius:10px;border:2px solid var(--surface);color:#fff;font-weight:900;font-size:1.05rem;',
     'display:flex;align-items:center;justify-content:center;transition:transform .15s;}',
     '.hn-d.is-up{transform:translateY(calc(-1 * var(--up)));box-shadow:0 0 0 4px var(--sun);}',
@@ -172,6 +174,7 @@
       function play(P) {
         root.innerHTML = '';
         var n = P.n, cur = P.start.slice(), hist = [], held = -1, hints = 0, done = false;
+        var hintDisc = -1, hintDepth = 0; // the hint explains the plan one step deeper on each press
         var budget = P.opt + slack(sp, P.opt);
         var dh = n <= 3 ? 40 : n === 4 ? 36 : n === 5 ? 32 : 30; // disc height in px
         var up = 16;
@@ -208,12 +211,12 @@
         draw();
 
         function topOf(peg) { for (var d = 0; d < n; d++) if (cur[d] === peg) return d; return -1; }
-        function clearHint() { pegs.forEach(function (b) { b.classList.remove('is-hint'); }); }
+        function clearHint() { hintDisc = -1; hintDepth = 0; pegs.forEach(function (b) { b.classList.remove('is-hint', 'is-park'); }); }
         function draw() {
           pegs.forEach(function (b, p) {
             b.innerHTML = '';
             for (var d = n - 1; d >= 0; d--) if (cur[d] === p) {
-              b.appendChild(el('div', { class: 'hn-d hn-c' + d + (d === held ? ' is-up' : ''),
+              b.appendChild(el('div', { class: 'hn-d hn-c' + d + (d === held ? ' is-up' : '') + (d === hintDisc ? ' is-hintd' : ''),
                 style: { width: width(d), '--dh': dh + 'px', '--up': up + 'px' } }, String(d + 1)));
             }
             b.disabled = done;
@@ -261,15 +264,33 @@
         };
         function hint() {
           if (done) return;
-          var res = solve(cur, P.goal);
-          if (!res || !res.path.length) return;
+          var steps = plan();
+          if (!steps.length) return;
           hints++;
-          var m = res.path[0];
+          var depth = Math.min(hintDepth, steps.length - 1), st = steps[depth];
           clearHint();
-          held = m.d;
+          hintDepth = depth + 1; hintDisc = st.d; held = -1;
           draw();
-          pegs[m.to].classList.add('is-hint');
-          ctx.setStatus('רמז: הדיסק המורם עובר לעמוד המסומן בירוק');
+          pegs[st.to].classList.add('is-hint');
+          var who = depth === 0 ? 'דיסק ' + (st.d + 1) + ' הוא הגדול שעוד לא במקום. מקומו בעמוד הירוק'
+            : 'כדי לפנות דרך, דיסק ' + (st.d + 1) + ' צריך לעבור לעמוד הירוק';
+          if (depth === steps.length - 1) ctx.setStatus('רמז: ' + who + ', והדרך שלו פנויה עכשיו');
+          else {
+            pegs[st.park].classList.add('is-park');
+            ctx.setStatus('רמז: ' + who + '. לפני כן כל הקטנים ממנו עוברים לעמוד הסגול. (רמז נוסף: השלב הבא)');
+          }
+        }
+        /* the plan, as a person thinks it: the biggest disc out of place goes to its peg, so first all the smaller ones
+           gather on the third peg; then the same for the biggest of those that is not yet on that peg, and so on */
+        function plan() {
+          var want = P.goal.slice(), out = [];
+          for (var d = n - 1; d >= 0; d--) {
+            if (cur[d] === want[d]) continue;
+            var park = 3 - cur[d] - want[d];
+            out.push({ d: d, to: want[d], park: park });
+            for (var e = 0; e < d; e++) want[e] = park;
+          }
+          return out;
         }
         function check() {
           if (key(cur) !== key(P.goal)) return;

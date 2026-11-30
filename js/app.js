@@ -44,7 +44,7 @@
   function clear() {
     U.stopSpeaking();
     screenGame = null;
-    document.body.classList.remove('is-playing', 'on-home', 'on-intro', 'on-games');
+    document.body.classList.remove('is-playing', 'on-home', 'on-intro', 'on-games', 'on-result');
     app.innerHTML = '';
     window.scrollTo(0, 0);
   }
@@ -1308,6 +1308,7 @@
 
   function renderResult(game, daily, playedLevel, result, elapsedMs) {
     clear();
+    document.body.classList.add('on-result');
     screenGame = game;
     setDepth(Math.max(origin.depth + 1, depth - dialogEntry)); // back → where the game was chosen (nothing is added without a tap)
     screenBack = origin.back;
@@ -1389,7 +1390,9 @@
     actions.push(homeButton('btn-quiet', renderHome));
 
     app.appendChild(el('section', { class: 'result' }, [
-      gameIcon(game),
+      // which game this was, and at which level
+      el('div', { class: 'result-game' }, [gameIcon(game), el('div', null, [
+        el('div', { class: 'result-game-name' }, game.name), el('div', { class: 'result-game-lv' }, 'רמה ' + playedLevel)])]),
       el('h1', { class: 'result-title' }, headline),
       el('p', { class: 'result-score' }, [
         'עניתם נכון על ',

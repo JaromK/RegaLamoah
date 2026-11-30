@@ -236,6 +236,7 @@
         ctx.setStatus(baseStatus);
         draw();
 
+        var hintTurn = 0;
         function clearHint() { wrap.querySelectorAll('.is-hint').forEach(function (b) { b.classList.remove('is-hint'); }); }
         function draw() {
           for (var i = 0; i < n; i++) {
@@ -351,20 +352,51 @@
           var res = solve(caps, cur, P.tap, P.target);
           if (!res || !res.path.length) return;
           hints++;
-          var m = res.path[0];
           clearHint();
-          sel = m.i;
+          sel = -1;
           draw();
-          if (m.t === 'pour') {
-            jugBtns[m.j].classList.add('is-hint');
-            ctx.setStatus('רמז: מזגו מכד ' + caps[m.i] + ' לכד ' + caps[m.j]);
-          } else if (m.t === 'fill') {
-            fillBtn.classList.add('is-hint');
-            ctx.setStatus('רמז: מלאו את כד ' + caps[m.i] + ' מהברז');
-          } else {
-            emptyBtn.classList.add('is-hint');
-            ctx.setStatus('רמז: רוקנו את כד ' + caps[m.i] + ' לכיור');
+          /* the hint teaches the way to think, never the next pour: first the sum behind the target,
+             then (on the next press) an amount to reach on the way */
+          var first = hintTurn++ % 2 === 0, sub = first ? null : waypoint(res.path);
+          if (first || !sub) { ctx.setStatus('רמז: ' + idea()); return; }
+          jugBtns[sub.i].classList.add('is-hint');
+          ctx.setStatus('רמז: יעד בדרך: הגיעו קודם ל-' + sub.v + ' ליטר בכד ' + caps[sub.i] + ' (בירוק).');
+        }
+        var LRI = '\u2066', PDI = '\u2069'; // a sum reads left to right inside the Hebrew sentence
+        function idea() {
+          if (!P.tap) {
+            var S = cur.reduce(function (x, y) { return x + y; }, 0);
+            return 'יש תמיד ' + S + ' ליטר בסך הכול. כדי שבכד אחד יהיו ' + T + ', בשאר צריכים להיות ' + (S - T) + '. כד שמתמלא עד הסוף = כמות ידועה.';
           }
+          /* the shortest sum of whole jugs that makes the target, only in a way that can really be poured:
+             T = a × X − b × Y left in jug X (fill X, pour it into Y, empty Y when full, fill X when empty), or
+             T = a × X + b × Y gathered in a third, big enough jug Z */
+          var best = null;
+          for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) if (i !== j) for (var a = 1; a <= 7; a++) for (var b = 0; b <= 7; b++) {
+            var cost = a + b;
+            if (best && cost >= best.cost) continue;
+            if (b > 0 && a * caps[i] - b * caps[j] === T && T <= caps[i]) { best = { cost: cost, i: i, j: j, a: a, b: b, minus: true }; continue; }
+            if (a * caps[i] + b * caps[j] !== T || (b === 0 && a === 1)) continue;
+            for (var z = 0; z < n; z++) if (z !== i && (b === 0 || z !== j) && caps[z] >= T) { best = { cost: cost, i: i, j: j, a: a, b: b, z: z }; break; }
+          }
+          if (!best) return 'מכד מלא שמוזגים ממנו לכד קטן יותר נשאר ההפרש. איזה הפרש או סכום של הכדים נותן ' + T + '?';
+          function rep(v, k, sign) { var out = []; for (var q = 0; q < k; q++) out.push(v); return out.join(' ' + sign + ' '); }
+          var expr = rep(caps[best.i], best.a, '+') + (best.b ? (best.minus ? ' − ' : ' + ') + rep(caps[best.j], best.b, best.minus ? '−' : '+') : '');
+          var how = best.minus
+            ? 'ממלאים את כד ' + caps[best.i] + ' ומוזגים ממנו לכד ' + caps[best.j] + '. כשכד ' + caps[best.j] + ' מלא מרוקנים אותו.'
+            : 'אוספים בכד ' + caps[best.z] + ': מוזגים לתוכו כדים מלאים.';
+          return 'חשבון: ' + LRI + expr + ' = ' + T + PDI + '. ' + how;
+        }
+        // an amount on the way: a jug with a new amount (not empty, not full), about halfway along the shortest way
+        function waypoint(path) {
+          if (path.length < 3) return null;
+          var st = [cur];
+          path.forEach(function (m) { st.push(apply(caps, st[st.length - 1], m)); });
+          for (var k = Math.ceil(path.length / 2); k >= 1; k--) for (var i = 0; i < n; i++) {
+            var v = st[k][i];
+            if (v > 0 && v < caps[i] && v !== cur[i] && v !== T) return { i: i, v: v };
+          }
+          return null;
         }
         function check() {
           if (!isGoal(cur, P.target)) return;

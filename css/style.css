@@ -404,6 +404,11 @@ p { margin: 0; }
 .result > .skill-icon { width: 4.5rem; height: 4.5rem; border-radius: 50%; font-size: 2.5rem; }
 .result > .skill-icon svg { width: 2.6rem; height: 2.6rem; }
 .result-title { font-size: clamp(2.2rem, 7vw, 3rem); font-weight: 900; }
+.result-game { display: flex; align-items: center; gap: .7rem; background: var(--surface-2); border-radius: 999px; padding: .35rem 1.2rem .35rem .35rem; }
+.result-game .skill-icon { width: 3.4rem; height: 3.4rem; border-radius: 50%; font-size: 1.9rem; flex: none; }
+.result-game > div { text-align: start; line-height: 1.2; }
+.result-game-name { font-family: var(--font-display); font-size: 1.45rem; font-weight: 900; }
+.result-game-lv { font-size: 1rem; font-weight: 700; color: var(--ink-soft); }
 .result-score { font-size: 1.35rem; }
 .result-score strong { font-family: var(--font-display); font-size: 1.8rem; font-variant-numeric: tabular-nums; }
 .meter { width: 100%; max-width: 22rem; height: 1rem; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
@@ -415,6 +420,16 @@ p { margin: 0; }
 .result-pick-label { font-weight: 800; font-size: 1.15rem; }
 .result-pick-btn { min-width: 3.4rem; min-height: 3.2rem; padding: 0; font-size: 1.7rem; font-weight: 900; line-height: 1; }
 .result-pick-num { min-width: 2.6rem; text-align: center; font-size: 1.8rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+/* a phone: the whole result on one screen (the result has its own home button, so the top bar steps aside as in a game) */
+@media (max-width: 600px) {
+  .on-result .topbar, .on-result .footer { display: none; }
+  .on-result .app { padding-block: .75rem 1rem; }
+  .result { gap: .65rem; padding-top: 0; }
+  .result-title { font-size: 2.1rem; }
+  .result-score { font-size: 1.2rem; }
+  .result-level { padding: .5rem 1rem; font-size: 1.05rem; }
+  .result-actions { gap: .55rem; padding-top: .2rem; }
+}
 
 /* ---------- welcome ---------- */
 .welcome { display: flex; flex-direction: column; gap: 1.1rem; padding-top: 1rem; }

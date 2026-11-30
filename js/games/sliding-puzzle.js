@@ -160,6 +160,7 @@
     'background-repeat:no-repeat;}',
     '.sp-t.is-home{box-shadow:inset 0 0 0 4px var(--c-green);}',
     '.sp-t.is-hint{outline:5px solid var(--sun);outline-offset:-5px;z-index:1;}',
+    '.sp-t.is-place,.sp-blank.is-place{outline:5px dashed var(--c-purple);outline-offset:-5px;z-index:1;}',
     '.sp-t.is-photo{font-size:1.05rem;}',
     '.sp-t.is-photo span{position:absolute;top:3px;right:3px;min-width:1.6rem;padding:0 .25rem;border-radius:999px;background:var(--surface);color:var(--ink);font-family:var(--font-body);font-weight:800;line-height:1.6rem;}',
     '.sp-blank{aspect-ratio:1;min-width:0;border-radius:8px;background:var(--ink-soft);}',
@@ -240,15 +241,16 @@
         root.appendChild(wrap);
         var baseStatus = photo && !sp.numbers ? 'לחצו על חלק ליד המקום הריק' : 'לחצו על משבצת ליד המקום הריק';
         ctx.setStatus(baseStatus);
-        var hintAt = -1;
+        var hintAt = -1, hintPlace = -1, hintTurn = 0;
         draw();
 
         function draw() {
           board.innerHTML = '';
           for (var p = 0; p < N; p++) (function (p) {
             var t = a[p];
-            if (!t) { board.appendChild(el('div', { class: 'sp-blank' })); return; }
-            var cls = 'sp-t' + (photo ? ' is-photo' : '') + (sp.mark && t === p + 1 && !done ? ' is-home' : '') + (p === hintAt ? ' is-hint' : '');
+            if (!t) { board.appendChild(el('div', { class: 'sp-blank' + (p === hintPlace ? ' is-place' : '') })); return; }
+            var cls = 'sp-t' + (photo ? ' is-photo' : '') + (sp.mark && t === p + 1 && !done ? ' is-home' : '') + (p === hintAt ? ' is-hint' : '') +
+              (p === hintPlace ? ' is-place' : '');
             var style = {};
             if (photo) {
               var g = t - 1, pr = Math.floor(g / C), pc = g % C;
@@ -277,7 +279,7 @@
           // move the tiles one by one, starting with the one next to the empty place
           var dr = Math.sign(pr - br), dc = Math.sign(pc - bc);
           while (a.indexOf(0) !== p) { var e = a.indexOf(0); step(e + dr * C + dc); }
-          hintAt = -1;
+          hintAt = -1; hintPlace = -1;
           ctx.setStatus(baseStatus);
           draw(); check();
         }
@@ -291,10 +293,24 @@
         function hint() {
           if (done) return;
           hints++;
-          var res = solve(a, R, C, HINT_NODES);
-          var q = res && res.path.length ? res.path[0] : trail[trail.length - 2];
-          hintAt = q;
-          ctx.setStatus('רמז: לחצו על המשבצת המסומנת בצהוב');
+          /* the hint teaches the way people solve it, not the next slide: in order, row by row from the top, and the
+             last two rows column by column; it marks the first piece not yet in its place and that place */
+          var order = [];
+          for (var r0 = 0; r0 < R - 2; r0++) for (var c0 = 0; c0 < C; c0++) order.push(r0 * C + c0);
+          for (var c1 = 0; c1 < C; c1++) { order.push((R - 2) * C + c1); order.push((R - 1) * C + c1); }
+          var home = -1;
+          for (var k0 = 0; k0 < order.length; k0++) if (order[k0] !== N - 1 && a[order[k0]] !== order[k0] + 1) { home = order[k0]; break; }
+          if (home < 0) return;
+          var tile = home + 1, hr = Math.floor(home / C), hc = home % C;
+          hintAt = a.indexOf(tile); hintPlace = home;
+          var what = photo && !sp.numbers ? 'החלק שבצהוב הוא הבא' : 'משבצת ' + tile + ' (בצהוב) היא הבאה';
+          var msg = 'רמז: מסדרים לפי הסדר. ' + what + ', ומקומו בקו הסגול. קרבו אליו את המקום הריק, ודחפו אותו צעד צעד בלי לפרק את המסודר.';
+          // the second press: the trick for the two last pieces of a row, or of a column in the last two rows
+          if (hintTurn++ % 2 === 1 && hr < R - 2 && hc >= C - 2)
+            msg = 'רמז: את שתי האחרונות בשורה מכניסים יחד: שימו את האחרונה במקום של הקודמת, את הקודמת ממש מתחתיה, ואז סובבו את שתיהן למקום.';
+          else if (hintTurn % 2 === 0 && hr >= R - 2)
+            msg = 'רמז: שתי השורות האחרונות מסדרים טור אחר טור. שימו את התחתונה במקום של העליונה, את העליונה לידה, ואז סובבו את שתיהן למקום.';
+          ctx.setStatus(msg);
           draw();
         }
         function check() {
