@@ -67,6 +67,7 @@
     'font-size:calc(min(100vw - 3rem,28rem) / var(--n) * .52);line-height:1;color:var(--ink);}',
     '.cr-cell.bt{border-top:3px solid var(--ink);}.cr-cell.bb{border-bottom:3px solid var(--ink);}.cr-cell.bl{border-left:3px solid var(--ink);}.cr-cell.br{border-right:3px solid var(--ink);}',
     '.cr-cell.is-x{color:var(--ink-soft);font-size:calc(min(100vw - 1.8rem,28rem) / var(--n) * .4);}',
+    '.cr-cell.is-auto{opacity:.85;}',
     '.cr-cell.is-bad{box-shadow:inset 0 0 0 4px var(--c-yellow);}',
     '.cr-cell.is-tip{box-shadow:inset 0 0 0 4px var(--c-purple);}',
     '.cr-cell.is-wrong{box-shadow:inset 0 0 0 4px var(--c-red);}',
@@ -97,29 +98,17 @@
         { say: 'המשבצת המסומנת היא אזור שלם לבד. אז הכתר של האזור הזה חייב להיות בה. לחצו עליה פעמיים (פעם אחת = ✗ "אין כתר", פעמיים = כתר).',
           tap: function (b) { return b.querySelectorAll('.cr-cell')[8]; }, wait: function (b) { var c = b.querySelectorAll('.cr-cell')[8]; return !!c && c.textContent.trim() === '👑'; },
           why: 'נכון! לאזור של משבצת אחת אין מקום אחר.' },
-        /* the area of 4 squares at the top left: rule out with ✗ the squares that cannot hold its crown; one is left */
-        { say: 'עכשיו האזור המוקף, 4 משבצות. איפה יכול להיות בו הכתר? פוסלים את המשבצות שאסור לשים בהן כתר, ומסמנים בהן ✗.',
-          mark: function (b) { var c = b.querySelectorAll('.cr-cell'); return { boxes: [[c[0], c[1], c[4], c[5]]] }; }, show: '.cr-grid' },
-        { say: 'המשבצת המסומנת באותו טור כמו הכתר, ובכל טור יש רק כתר אחד. לחצו עליה פעם אחת: ✗ אומר "אין כאן כתר".',
-          mark: function (b) { var c = b.querySelectorAll('.cr-cell'); return { boxes: [[c[0], c[1], c[4], c[5]]], nos: [c[0]] }; },
-          tap: function (b) { return b.querySelectorAll('.cr-cell')[0]; }, wait: function (b) { var c = b.querySelectorAll('.cr-cell')[0]; return !!c && c.classList.contains('is-x'); },
-          why: 'נכון! ✗ מזכיר לנו: כאן לא.' },
-        { say: 'גם המסומנת באותו טור כמו הכתר (והיא גם נוגעת בו). סמנו בה ✗.',
-          mark: function (b) { var c = b.querySelectorAll('.cr-cell'); return { boxes: [[c[0], c[1], c[4], c[5]]], nos: [c[4]] }; },
-          tap: function (b) { return b.querySelectorAll('.cr-cell')[4]; }, wait: function (b) { var c = b.querySelectorAll('.cr-cell')[4]; return !!c && c.classList.contains('is-x'); },
-          why: 'נכון!' },
-        { say: 'המסומנת נוגעת בכתר באלכסון, וכתרים לא נוגעים זה בזה, גם לא באלכסון. סמנו בה ✗.',
-          mark: function (b) { var c = b.querySelectorAll('.cr-cell'); return { boxes: [[c[0], c[1], c[4], c[5]]], nos: [c[5]] }; },
-          tap: function (b) { return b.querySelectorAll('.cr-cell')[5]; }, wait: function (b) { var c = b.querySelectorAll('.cr-cell')[5]; return !!c && c.classList.contains('is-x'); },
-          why: 'נכון! עכשיו הסתכלו על האזור המוקף.' },
-        { say: 'באזור המוקף נשארה רק משבצת אחת בלי ✗. הכתר של האזור חייב להיות בה: לחצו עליה פעמיים (פעם = ✗, פעמיים = כתר).',
+        /* the area of 4 squares at the top left: the crown's ✗ (shown by themselves) leave one square */
+        { say: 'כשמניחים כתר, מופיע ✗ לבד בכל משבצת שהוא פוסל: באותה שורה, באותו טור, באותו אזור, וכל משבצת שנוגעת בו. ✗ אומר "כאן אין כתר".',
+          mark: function (b) { var c = b.querySelectorAll('.cr-cell'); return { dots: [c[8]] }; }, show: '.cr-grid' },
+        { say: 'עכשיו האזור המוקף, 4 משבצות. בשלוש מהן כבר יש ✗: שתיים באותו טור כמו הכתר, ואחת נוגעת בו באלכסון. נשארה רק משבצת אחת: הכתר של האזור חייב להיות בה. לחצו עליה פעמיים (פעם = ✗, פעמיים = כתר).',
           mark: function (b) { var c = b.querySelectorAll('.cr-cell'); return { boxes: [[c[0], c[1], c[4], c[5]]] }; },
           tap: function (b) { return b.querySelectorAll('.cr-cell')[1]; }, wait: function (b) { var c = b.querySelectorAll('.cr-cell')[1]; return !!c && c.textContent.trim() === '👑'; },
-          why: 'נכון! ככה פותרים: פוסלים עם ✗ את מה שאסור, ורואים איפה נשאר מקום.' },
-        { say: 'באזור של המשבצת המסומנת: השורה העליונה כבר תפוסה, ומשבצת אחת נוגעת בכתר. גם השורה של הכתר הראשון תפוסה. נשארה המסומנת.',
+          why: 'נכון! ככה פותרים: ה-✗ פוסלים את מה שאסור, ורואים איפה נשאר מקום.' },
+        { say: 'באזור של המשבצת המסומנת כל השאר כבר מסומנות ✗ (בשורה של כתר, או נוגעות בכתר). נשארה המסומנת: שימו בה כתר.',
           tap: function (b) { return b.querySelectorAll('.cr-cell')[7]; }, wait: function (b) { var c = b.querySelectorAll('.cr-cell')[7]; return !!c && c.textContent.trim() === '👑'; },
           why: 'נכון! כל שורה מקבלת כתר אחד בלבד.' },
-        { say: 'הכתר האחרון בשורה התחתונה: שני טורים כבר תפוסים, ומשבצת אחת נוגעת בכתר. שימו כתר במסומנת.',
+        { say: 'הכתר האחרון, בשורה התחתונה: בכל השאר יש ✗. שימו כתר במסומנת.',
           tap: function (b) { return b.querySelectorAll('.cr-cell')[14]; }, wait: function (b) { var c = b.querySelectorAll('.cr-cell')[14]; return !!c && c.textContent.trim() === '👑'; },
           why: 'נכון! ארבעה כתרים: אחד בכל שורה, טור ואזור.' }
       ]
@@ -172,15 +161,22 @@
           var ri = Math.floor(i / n), ci = i % n, rj = Math.floor(j / n), cj = j % n;
           return ri === rj || ci === cj || A[ri][ci] === A[rj][cj] || (Math.abs(ri - rj) <= 1 && Math.abs(ci - cj) <= 1);
         }
+        /* the squares the crowns rule out (same row, column or area, or touching): they show ✗ by themselves */
+        function autoX() {
+          var cs = crowns(), out = {};
+          m.forEach(function (v, i) { if (v === 0 && cs.some(function (j) { return clash(i, j); })) out[i] = true; });
+          return out;
+        }
         function draw() {
-          var cs = crowns(), bad = {};
+          var cs = crowns(), bad = {}, ax = autoX();
           cs.forEach(function (i) { cs.forEach(function (j) { if (i !== j && clash(i, j)) bad[i] = bad[j] = true; }); });
           cells.forEach(function (b, i) {
-            b.classList.toggle('is-x', m[i] === 1);
+            b.classList.toggle('is-x', m[i] === 1 || !!ax[i]);
+            b.classList.toggle('is-auto', !!ax[i]);
             b.classList.toggle('is-bad', !!bad[i]);
             b.classList.toggle('is-tip', !!tip && !tip.wrong && (tip.i === i || (!!tip.cells && tip.cells.indexOf(i) !== -1)));
             b.classList.toggle('is-wrong', !!tip && tip.i === i && !!tip.wrong);
-            b.textContent = m[i] === 2 ? '👑' : m[i] === 1 ? '✗' : '';
+            b.textContent = m[i] === 2 ? '👑' : m[i] === 1 || ax[i] ? '✗' : '';
             b.setAttribute('aria-label', 'שורה ' + (Math.floor(i / n) + 1) + ', טור ' + (i % n + 1) + (m[i] === 2 ? ': כתר' : m[i] === 1 ? ': אין כתר' : ''));
             b.disabled = done;
           });
@@ -190,6 +186,13 @@
         }
         function tap(i) {
           if (done) return;
+          if (m[i] === 0 && autoX()[i]) { // a crown already rules this square out: say why, change nothing
+            var by = crowns().filter(function (j) { return clash(i, j); })[0];
+            var ri = Math.floor(i / n), ci = i % n, rj = Math.floor(by / n), cj = by % n;
+            ctx.setStatus('כאן לא יכול להיות כתר: ' + (ri === rj ? 'יש כבר כתר בשורה הזו' : ci === cj ? 'יש כבר כתר בטור הזה' :
+              A[ri][ci] === A[rj][cj] ? 'יש כבר כתר באזור הזה' : 'המשבצת נוגעת בכתר'));
+            return;
+          }
           ctx.sound('tap'); past.push(m.slice()); tip = null;
           m[i] = (m[i] + 1) % 3;
           draw(); check();

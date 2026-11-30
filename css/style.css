@@ -350,8 +350,8 @@ p { margin: 0; }
 .is-playing .app { padding-block: .75rem 1.2rem; }
 /* a phone, a dense board (many squares or keys in a row): thin side margins, so each square or key gets the width */
 @media (max-width: 600px) {
-  .is-playing .app:has(.wsr-grid, .kk-grid, .tc-grid, .pb-box, .ap-grid, .cw-grid, .gw-kbd, .sm-kb, .dt-board, .hi-big, .ws-slots, .sk-grid, .gl-grid, .mc-grid, .cr-grid) { padding-inline: .45rem; }
-  .is-playing .play-board:has(.wsr-grid, .kk-grid, .tc-grid, .pb-box, .ap-grid, .cw-grid, .gw-kbd, .sm-kb, .dt-board, .hi-big, .ws-slots, .sk-grid, .gl-grid, .mc-grid, .cr-grid) { padding-inline: .3rem; }
+  .is-playing .app:has(.wsr-grid, .kk-grid, .tc-grid, .pb-box, .ap-grid, .cw-grid, .gw-kbd, .sm-kb, .dt-board, .hi-big, .ws-slots, .sk-grid, .gl-grid, .mc-grid, .cr-grid, .ng-wrap) { padding-inline: .45rem; }
+  .is-playing .play-board:has(.wsr-grid, .kk-grid, .tc-grid, .pb-box, .ap-grid, .cw-grid, .gw-kbd, .sm-kb, .dt-board, .hi-big, .ws-slots, .sk-grid, .gl-grid, .mc-grid, .cr-grid, .ng-wrap) { padding-inline: .3rem; }
 }
 .is-playing .play { gap: .5rem; }
 .is-playing .play-status { font-size: 1.15rem; min-height: 1.6rem; }

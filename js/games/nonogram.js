@@ -285,6 +285,20 @@
         root.appendChild(actions);
         ctx.setStatus('צבעו את המשבצות לפי המספרים');
         render();
+        /* the squares take the room there really is: the width beside the row numbers, and the free height */
+        setTimeout(function () {
+          if (!wrap.isConnected) return;
+          var cell = wrap.querySelector('.ng-cell').getBoundingClientRect().width;
+          var rc = wrap.querySelector('.ng-rowclues').getBoundingClientRect().width;
+          var cs = getComputedStyle(root), inner = root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          var wMax = Math.floor((inner - rc - 10 - (C - 1) * 3) / C);
+          var app = document.querySelector('.app');
+          var below = parseFloat(cs.paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + 30; // room for a hint that takes a second status line
+          var free = Math.floor(window.innerHeight - (actions.getBoundingClientRect().bottom + window.scrollY) - below);
+          var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+          var t = Math.min(wMax, cell + Math.floor(free / R), 4.2 * rem);
+          if (t > cell) wrap.style.setProperty('--ng', t + 'px');
+        }, 0);
 
         // the grid buttons are in DOM order r, c (c = 0 rightmost in rtl): grid[r][c] uses the same c
         function lineOk(arr, clue) { return runs(arr).join() === clue.join(); }
