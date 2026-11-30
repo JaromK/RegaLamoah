@@ -16,12 +16,14 @@
     ['🌸', '🌺', '🌻', '🌷', '🌼'],
     ['🚗', '🚕', '🚙', '🚌']
   ];
+  // pictures with a clear front, for "facing the same side": a side view that looks different in a mirror
+  var FACING = ['🚗', '🚙', '🚌', '🐟', '🐠', '🐬'];
 
   var css = [
     '.ci-board{position:relative;width:100%;max-width:26rem;aspect-ratio:1;background:var(--surface-2);',
     'border:2px solid var(--line);border-radius:var(--radius);overflow:hidden;container-type:inline-size;}',
     '.ci-item{position:absolute;line-height:1;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(var(--sc,1)) scaleX(var(--sx,1));',
-    'font-size:1.6rem;font-size:calc(100cqw / var(--cols) * .62);user-select:none;-webkit-user-select:none;',
+    'font-size:1.6rem;font-size:calc(100cqw / var(--cols) * .7);user-select:none;-webkit-user-select:none;',
     'border-radius:50%;}',
     '.ci-board.ci-done .ci-item{opacity:.35;}',
     '.ci-board.ci-done .ci-item.ci-hit{opacity:1;background:var(--good-soft);box-shadow:0 0 0 3px var(--good);}',
@@ -61,12 +63,12 @@
     start: function (root, ctx) {
       var el = ctx.el;
       var level = clampLevel(ctx.level);
-      var cols = Math.min(7, 4 + Math.floor((level - 1) / 4));         // 4 → 7
+      var cols = Math.min(6, 4 + Math.floor((level - 1) / 5));         // 4 → 6: the pictures stay big
       var cells = cols * cols;
-      // The picture never grows past 7 × 7; levels 21–30 get a little denser and ask harder questions.
-      var totalItems = Math.round(cells * Math.min(level > 30 ? 0.76 : 0.7, 0.35 + 0.015 * (level - 1))); // 6 → 31 → 34 → 37
-      var tLo = Math.min(9, 2 + Math.floor((level - 1) / 3));             // 2 → 8 → 9
-      var tHi = Math.min(14, tLo + 2 + Math.floor(level / 8));            // 4 → 12 → 14
+      // never more than about two thirds of the squares filled: each picture keeps room around it
+      var totalItems = Math.round(cells * Math.min(0.66, 0.4 + 0.012 * (level - 1)));      // 6 → 24
+      var tLo = Math.min(8, 2 + Math.floor((level - 1) / 3));             // 2 → 8
+      var tHi = Math.min(11, tLo + 2 + Math.floor(level / 10));           // 4 → 11
       var sameFamilyRatio = Math.max(0, Math.min(0.85, (level - 3) / 12));
       var distractorKinds = Math.min(5, 2 + Math.floor((level - 1) / 5)); // 2 → 5
 
@@ -112,8 +114,10 @@
         var single = mode === 'one' || mode === 'size' || mode === 'face';
         var twoKind = !single;
         // facing needs pictures that look clearly different in a mirror: fish and cars (side views)
-        var famIdx = mode === 'face' ? ctx.pick([5, 8]) : ctx.randInt(0, FAMILIES.length - 1);
+        var faceEm = mode === 'face' ? ctx.pick(FACING) : null;
+        var famIdx = faceEm ? FAMILIES.findIndex(function (f) { return f.indexOf(faceEm) !== -1; }) : ctx.randInt(0, FAMILIES.length - 1);
         var fam = ctx.shuffle(FAMILIES[famIdx]);
+        if (faceEm) fam = [faceEm].concat(fam.filter(function (e) { return e !== faceEm; }));
         var targets = fam.slice(0, mode === 'three' ? 3 : twoKind ? 2 : 1);
         var sameRest = fam.slice(targets.length);
         var otherKinds = ctx.shuffle(FAMILIES.filter(function (_, i) { return i !== famIdx; })
@@ -143,7 +147,7 @@
         }
 
         // Distractor kinds: some from the same family (look-alikes), the rest from other families.
-        var nSameKinds = Math.min(sameRest.length, Math.round(distractorKinds * sameFamilyRatio));
+        var nSameKinds = mode === 'size' || mode === 'face' ? 0 : Math.min(sameRest.length, Math.round(distractorKinds * sameFamilyRatio));
         var kinds = sameRest.slice(0, nSameKinds).concat(otherKinds.slice(0, distractorKinds - nSameKinds));
         var targetCount = Object.keys(counts).reduce(function (s, k) { return s + counts[k]; }, 0);
         // size/face: the same picture also appears small or mirrored, and those do not count
@@ -170,7 +174,8 @@
             class: 'ci-item' + (pc.hit ? ' ci-hit' : ''), 'aria-hidden': 'true',
             style: { left: x + '%', top: y + '%' }
           }, pc.e);
-          node.style.setProperty('--rot', ctx.randInt(level >= 46 ? -35 : -18, level >= 46 ? 35 : 18) + 'deg');
+          // a slight tilt only; none when the size or the side is what counts (a tilt hides which way a car faces)
+          node.style.setProperty('--rot', (mode === 'size' || mode === 'face' ? 0 : ctx.randInt(-12, 12)) + 'deg');
           if (pc.small) node.style.setProperty('--sc', '.58');
           if (pc.flip) node.style.setProperty('--sx', '-1');
           board.appendChild(node);
