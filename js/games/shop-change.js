@@ -362,8 +362,9 @@
     ],
     css: [
       '.sc-scene{display:flex;flex-direction:column;align-items:center;gap:.45rem;width:100%}',
-      '.sc-receipt{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.35rem .9rem;width:100%;max-width:20rem}',
-      '.sc-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-size:1.15rem;line-height:1.25;padding:.08rem 0}',
+      '.sc-receipt{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.35rem .9rem;width:100%;max-width:24rem}',
+      '.sc-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-size:1.22rem;line-height:1.15;padding:.05rem 0}',
+      '.sc-qty{font-size:1rem;font-weight:900;color:var(--c-blue);background:var(--c-blue-soft);border:2px solid var(--c-blue);border-radius:999px;padding:0 .35rem;white-space:nowrap}',
       '.sc-price{font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}',
       '.sc-was{text-decoration:line-through;color:var(--ink-soft);font-weight:600;margin-inline-end:.35rem}',
       '.sc-sum{border-top:2px dashed var(--line);margin-top:.2rem;padding-top:.3rem;font-weight:800}',
@@ -381,7 +382,7 @@
       '.sc-note-value{font-family:var(--font-display);font-weight:900;font-size:1.75rem;line-height:1;direction:ltr;unicode-bidi:isolate}',
       '.sc-note-seal{width:1.15rem;height:1.15rem;border-radius:50%;border:2px solid var(--sc-c);flex:none}',
       '.sc-name{display:flex;flex-wrap:wrap;align-items:center;gap:.1rem .4rem;min-width:0}',
-      '.sc-tag{font-size:1.1rem;font-weight:800;color:var(--ink);border:1px solid var(--accent);background:var(--accent-soft);',
+      '.sc-tag{font-size:1rem;font-weight:800;color:var(--ink);border:1px solid var(--accent);background:var(--accent-soft);',
       'border-radius:var(--radius-sm);padding:0 .4rem;white-space:nowrap}',
       '.sc-pay-items{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.6rem;max-width:100%}',
       '.sc-coin{display:grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:50%;background:var(--sun-soft);color:var(--ink);',
@@ -420,10 +421,21 @@
         root.innerHTML = '';
         var sumPrice = ctx.el('span', { class: 'sc-price', dir: 'ltr' }, '?');
         var specRows = [];
+        /* "לימוד הכללים": add up the prices on the receipt, then what was paid minus the sum */
+        function tutSay() {
+          var plain = q.lines.every(function (x) { return !x.coupon && !x.tag; });
+          var sum = plain && q.lines.length > 1 ? 'מחברים את המחירים: ' + ltr(q.lines.map(function (x) { return money(x.price); }).join(' + ') + ' = ' + money(q.total)) + '. '
+            : 'הקנייה עולה ' + moneyText(q.total) + '. ';
+          if (q.kind !== 'change') return sum + 'זה סך הכול.';
+          var paid = q.pay.reduce(function (a, v) { return a + v; }, 0);
+          return sum + 'שילמנו ' + (q.pay.length > 1 ? ltr(q.pay.map(money).join(' + ') + ' = ' + money(paid)) : moneyText(paid)) +
+            ', אז העודף: ' + ltr(money(paid) + ' − ' + money(q.total) + ' = ' + money(q.change)) + '.';
+        }
         var receipt = ctx.el('div', { class: 'sc-receipt', role: 'group', 'aria-label': 'קבלה' }, q.lines.map(function (x) {
-          var nameEl = x.tag
-            ? ctx.el('span', { class: 'sc-name' }, [x.name, ctx.el('span', { class: 'sc-tag' }, x.tag)])
-            : ctx.el('span', null, x.name);
+          // how many (", 2 יח׳" / ", 1.5 ק״ג") stands out in its own pill, so it is not missed
+          var cut = x.name.indexOf(', '), base = cut > 0 ? x.name.slice(0, cut) : x.name;
+          var qtyEl = cut > 0 ? ctx.el('span', { class: 'sc-qty' }, x.name.slice(cut + 2)) : null;
+          var nameEl = ctx.el('span', { class: 'sc-name' }, [base, qtyEl, x.tag ? ctx.el('span', { class: 'sc-tag' }, x.tag) : null].filter(Boolean));
           var priceEl = ctx.el('span', { class: 'sc-price', dir: 'ltr' }, x.coupon || (x.tag && !x.priceText) ? '' : (x.priceText || money(x.price)));
           if (x.tag) specRows.push({ el: priceEl, line: x });
           return ctx.el('div', { class: 'sc-row' }, [nameEl, priceEl]);
@@ -453,9 +465,8 @@
           var b = ctx.el('button', {
             class: 'g-choice', type: 'button', dir: 'ltr', 'data-tut': ctx.tutorial && val === q.answer ? 'answer' : null,
             // "לימוד הכללים": the sum on the receipt, then (for change) what was paid minus the sum
-            'data-tut-say': ctx.tutorial && val === q.answer ? (q.kind === 'change'
-              ? 'הקנייה עולה ' + moneyText(q.total) + '. שילמנו ' + ltr(q.pay.map(money).join(' + ')) + ', אז העודף: ' + ltr(q.pay.map(money).join(' + ') + ' − ' + money(q.total) + ' = ' + money(q.change)) + '.'
-              : 'מחברים את השורות בקבלה: סך הכול ' + moneyText(q.total) + '.') : null,
+            'data-tut-say': ctx.tutorial && val === q.answer ? tutSay() : null,
+            'data-tut-why': ctx.tutorial && val === q.answer ? (q.kind === 'change' ? 'נכון! עודף ' + moneyText(q.change) + ': מה ששילמנו, פחות מה שעולה הקנייה.' : 'נכון! סך הכול ' + moneyText(q.total) + '.') : null,
             onclick: function () { choose(val, b); }
           }, money(val));
           buttons.push({ val: val, btn: b });
