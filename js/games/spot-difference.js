@@ -33,14 +33,16 @@
     if (L <= 22) return ['subtle', 'mirror', 'rot90', 'swap'];
     if (L <= 25) return ['subtle', 'swap', 'mirror', 'tilt'];
     if (L <= 30) return ['subtle', 'swap', 'tilt'];
-    // 31–50: one picture slightly smaller ('size'); two near-identical pictures trade places ('swapsub');
-    // from 46 the grid holds only two near-identical pictures ('subtle2'). Tilt and size get subtler.
+    // 31–50: one picture clearly smaller ('size'); two near-identical pictures trade places ('swapsub');
+    // from 46 the grid holds only two near-identical pictures ('subtle2'). Tilt and size stay clear.
     if (L <= 35) return ['subtle', 'swap', 'tilt', 'size'];
     if (L <= 45) return ['subtle', 'swapsub', 'tilt', 'size'];
     return ['subtle2', 'swapsub', 'tilt', 'size'];
   }
-  function tiltDeg(L) { return L >= 46 ? 12 : L >= 41 ? 14 : L >= 31 ? 16 : L >= 28 ? 20 : 30; }
-  function sizeScale(L) { return L >= 46 ? 0.85 : L >= 41 ? 0.83 : 0.8; }
+  /* elderly eyes: a tilt or a size change is always clear (35°, about 60%); the levels get harder through the board
+     and the look-alike pictures, never through a tiny angle */
+  function tiltDeg(L) { return 35; }
+  function sizeScale(L) { return 0.6; }
 
   // a neighbour of `target` with a different picture, or -1
   function swapNeighbour(cells, target, cols, n, R) {
@@ -69,12 +71,12 @@
     ['⚽', '🏐'], ['🐻', '🐨'], ['🍋', '🍌'], ['🚓', '🚑'], ['🎂', '🍰'], ['🐮', '🐷']
   ];
 
-  /* Ordered groups of near-identical emoji; a swap uses a neighbour in the list. */
+  /* Ordered groups of look-alike emoji; a swap uses a neighbour in the list. Similar, but each one clearly different
+     for older eyes: other faces (not 😀 / 😃), clocks a quarter apart (not an hour), moons a quarter apart. */
   var SUBTLE = [
-    ['😀', '😃', '😄', '😁', '😆'],
-    ['🙂', '😊', '😌', '😐', '😑'],
-    ['🕐', '🕑', '🕒', '🕓', '🕔', '🕕', '🕖', '🕗', '🕘', '🕙', '🕚', '🕛'],
-    ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'],
+    ['😀', '😐', '😢', '😡', '😴'],
+    ['🕛', '🕒', '🕕', '🕘'],
+    ['🌑', '🌓', '🌕', '🌗'],
     ['💙', '💜', '💚', '💛', '🧡'],
     ['📕', '📙', '📒', '📗', '📘'],
     ['🔴', '🟠', '🟡', '🟢', '🔵', '🟣']
@@ -198,7 +200,7 @@
       else if (kind === 'size') { transform = 'scale(' + sizeScale(L) + ')'; explain = from + ' קטן יותר משאר התמונות'; }
       else if (kind === 'tilt') {
         var deg = tiltDeg(L);
-        transform = 'rotate(' + (R.randInt(0, 1) ? deg : -deg) + 'deg)'; explain = from + ' מוטה קצת הצידה';
+        transform = 'rotate(' + (R.randInt(0, 1) ? deg : -deg) + 'deg)'; explain = from + ' מוטה הצידה';
       }
       else { transform = R.randInt(0, 1) ? 'rotate(90deg)' : 'rotate(-90deg)'; explain = from + ' שוכב על הצד'; }
     }
