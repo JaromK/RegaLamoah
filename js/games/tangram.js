@@ -634,7 +634,7 @@
         if (!svg || !keep) return;
         lastW = window.innerWidth; lastH = screenH();
         svg.style.width = '';
-        var over = keep.getBoundingClientRect().bottom + window.scrollY + 12 - lastH;
+        var over = keep.getBoundingClientRect().bottom + window.scrollY + 42 - lastH; // + the padding under the buttons
         if (over > 0) svg.style.width = Math.max(0, svg.getBoundingClientRect().width - over) + 'px';
       }
       function onResize() { if (window.innerWidth !== lastW || screenH() !== lastH) fitBoard(); }

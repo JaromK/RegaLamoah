@@ -342,7 +342,10 @@
       '.ns-explain{font-size:1.2rem;font-weight:700;text-align:center;background:var(--sun-soft);color:var(--ink);',
       'padding:.8rem 1.1rem;border-radius:var(--radius);max-width:100%;text-wrap:balance}',
       '.ns-after{display:flex;flex-direction:column;align-items:center;gap:.75rem;width:100%}',
-      '.ns-after:empty{display:none}'
+      '.ns-after:empty{display:none}',
+      /* a phone: the series, the answers and the explanation after a mistake on one screen */
+      '@media (max-width:600px){.ns-box{height:3rem;min-width:3rem;font-size:1.45rem}.ns-row{gap:.4rem}',
+      '.ns-explain{font-size:1.05rem;padding:.5rem .8rem}.ns-after{gap:.5rem}.ns-choices .g-choice{min-height:3.2rem}}'
     ].join(''),
     generate: makeQuestion,
     tutorial: BrainGames.answerTutorial('בסדרה יש חוק: כל מספר נבנה מזה שלפניו (למשל עוד 2). מוצאים את החוק, ובוחרים את המספר החסר.',
