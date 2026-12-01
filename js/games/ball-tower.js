@@ -129,7 +129,7 @@
     '.bt-target-label{font-weight:700;color:var(--ink-soft);font-size:1rem;}',
     '.bt-pegs{display:flex;align-items:flex-end;justify-content:center;gap:.6rem;width:100%;max-width:24rem;',
     'border-bottom:7px solid var(--executive);border-radius:0 0 4px 4px;padding:0 .3rem;}',
-    '.bt-peg{--ball:min(3.6rem,18vw);--gap:.3rem;flex:1 1 0;min-width:0;position:relative;display:flex;',
+    '.bt-peg{--ball:var(--bt-ball,min(3.6rem,18vw));--gap:.3rem;flex:1 1 0;min-width:0;position:relative;display:flex;',
     'flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:var(--gap);',
     'padding:.3rem .2rem;height:calc(var(--cap) * (var(--ball) + var(--gap)) + 1.8rem);',
     'background:transparent;border:2px solid transparent;border-bottom:0;border-radius:var(--radius) var(--radius) 0 0;',
@@ -276,6 +276,14 @@
 
         ctx.setStatus('סדרו את הכדורים כמו בתמונה הקטנה');
         render();
+        // a short phone screen (browser bars): the balls get smaller until the whole round fits (3 balls stand on a peg)
+        setTimeout(function () {
+          if (!play.isConnected) return;
+          var over = document.documentElement.scrollHeight - window.innerHeight;
+          var b0 = play.querySelector('.bt-ball');
+          if (over <= 0 || !b0) return;
+          play.style.setProperty('--bt-ball', Math.max(32, Math.floor(b0.getBoundingClientRect().width - over / 3 - 1)) + 'px');
+        }, 0);
 
         function render() {
           drawPegs(null, state, pegs, held);
