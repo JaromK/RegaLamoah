@@ -118,6 +118,8 @@
     '.ws-slot.is-correct{border-style:solid;border-color:var(--good);background:var(--good-soft);color:var(--good)}',
     '.ws-slot.is-wrong{border-style:solid;border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}',
     '.ws-slot:disabled{cursor:default}',
+    '.ws-c1 .ws-tile{width:3.2rem;height:3.2rem;}.ws-c1 .ws-wrap{gap:.5rem;}',
+    '.ws-c2 .ws-explain{min-height:0;}.ws-c2 .g-actions .btn{min-height:2.5rem;padding-block:.2rem;}',
     '.ws-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;width:100%;max-width:17rem;direction:rtl}',
     '.ws-tile{width:3.6rem;height:3.6rem;padding:0;border-radius:var(--radius-sm);border:2px solid var(--line);background:var(--surface);',
     'box-shadow:var(--shadow);color:var(--ink);font-family:var(--font-display);font-weight:900;font-size:2.1rem;line-height:1;cursor:pointer;',
@@ -240,6 +242,7 @@
           explain
         ]));
         render();
+        setTimeout(function () { ctx.fitSteps(root, ['ws-c1', 'ws-c2']); }, 0); // a short phone screen
 
         function letterAt(j) { return slots[j] ? tiles[slots[j].ti] : ''; }
 

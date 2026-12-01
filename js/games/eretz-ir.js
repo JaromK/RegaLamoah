@@ -187,6 +187,14 @@
       var total = plan.reduce(function (s, p) { return s + p.cats.length; }, 0);
       var asked = 0, good = 0;
 
+      var reveal = null;
+      if (window.visualViewport) {
+        var onView = function () {
+          if (!root.isConnected) { window.visualViewport.removeEventListener('resize', onView); return; }
+          if (reveal) setTimeout(reveal, 60);
+        };
+        window.visualViewport.addEventListener('resize', onView);
+      }
       function playLetter(pi) {
         if (pi >= plan.length) { ctx.finish({ correct: good, total: total, note: 'מילאתם נכון ' + good + ' מתוך ' + total + ' משבצות' }); return; }
         var P = plan[pi];
@@ -253,6 +261,13 @@
           };
           input.onclick = input.onkeyup = input.onfocus = keepCaret;
           try { input.focus({ preventScroll: true }); input.setSelectionRange(1, 1); } catch (e) { /* old browsers */ }
+          /* the phone's keyboard covers the lower half of the screen: the row being written moves to the middle of what
+             is still visible (when the keyboard opens, and for every new row) */
+          reveal = function () {
+            if (settled || !input.isConnected || document.activeElement !== input) return;
+            try { rows[ci].row.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* old browsers */ }
+          };
+          setTimeout(function () { if (reveal) reveal(); }, 450);
 
           function settle(text, cls, ok, note) {
             if (settled) return;

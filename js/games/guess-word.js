@@ -134,7 +134,13 @@
     'font-size:1.5rem;font-weight:800;cursor:pointer;touch-action:manipulation;}',
     '.gw-key.is-good{background:var(--c-green);border-color:var(--c-green);color:#fff;}',
     '.gw-key.is-bad{background:var(--c-red-soft);border-color:var(--c-red);color:var(--c-red);text-decoration:line-through;}',
-    '.gw-key:disabled{cursor:default;}'
+    '.gw-key:disabled{cursor:default;}',
+    /* short screens: the picture, the slots and the keys get smaller step by step, so all stays on one screen */
+    '.gw-c1{gap:.45rem;}.gw-c1 .gw-cat{font-size:1.15rem;}',
+    '.gw-c2 .gw-key{min-height:2.6rem;font-size:1.35rem;}.gw-c2 .gw-kbd{gap:4px;}.gw-c2 .gw-slot{--s:min(2.7rem, calc((100vw - 3.5rem) / var(--n) - 5px));}',
+    '.gw-c3 .gw-count{font-size:1rem;}.gw-c3 .g-actions .btn{min-height:2.6rem;padding-block:.2rem;}',
+    '.gw-c4 .gw-pic{font-size:3rem;}',
+    '.gw-c5 .gw-key{min-height:2.3rem;}.gw-c5 .gw-slot{--s:min(2.3rem, calc((100vw - 3.5rem) / var(--n) - 5px));}.gw-c5 .gw-pic{font-size:2.5rem;}'
   ].join('');
 
   BrainGames.register({
@@ -206,6 +212,7 @@
         root.appendChild(acts);
         ctx.setStatus('לחצו על אותיות כדי לגלות את המילה');
         updateCount();
+        setTimeout(function () { ctx.fitSteps(root, ['gw-c1', 'gw-c2', 'gw-c3', 'gw-c4', 'gw-c5']); }, 0);
 
         function updateCount() {
           count.innerHTML = '';

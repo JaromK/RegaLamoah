@@ -1199,6 +1199,16 @@
           setTimeout(function () { if (session.active) resolve(); }, ms);
         });
       },
+      /* Short screens (a phone with its browser bars): add the classes one after another to `host` while the page is
+         taller than the screen; each class makes the round a little more compact. Starts from none. */
+      fitSteps: function (host, classes) {
+        if (!host) return;
+        classes.forEach(function (c) { host.classList.remove(c); });
+        classes.some(function (c) {
+          if (document.documentElement.scrollHeight <= window.innerHeight + 1) return true;
+          host.classList.add(c); return false;
+        });
+      },
       /* After a mistake: keep the explanation on screen and wait for the player to tap "הבנתי, ממשיכים"
          instead of moving on by itself. Resolves when tapped. place: an element the game emptied (its own button
          row), so the button takes that room instead of adding a row under the board. */

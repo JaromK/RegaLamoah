@@ -299,6 +299,9 @@
     '.cw-cell.is-given{color:var(--c-blue);}',
     '.cw-cell.is-wrong{color:var(--c-red);box-shadow:inset 0 0 0 3px var(--c-red);}',
     '.cw-cell.is-ok{color:var(--c-green);}',
+    '.cw-c1{gap:.4rem;}.cw-c1 .cw-kbd{gap:3px;}.cw-c1 .cw-key{min-height:2.3rem;}.cw-c1 .cw-nav{min-height:2.5rem;}.cw-c1 .cw-clue-text{font-size:1.05rem;}',
+    '.cw-c2 .cw-key{min-height:2.1rem;}.cw-c2 .cw-acts .btn{min-height:2.5rem;padding-block:.2rem;}',
+    '.cw-c3{gap:.3rem;}.cw-c3 .cw-nav{min-height:2.2rem;}.cw-c3 .cw-clue{padding-block:.1rem;}.cw-c3 .cw-key{min-height:2rem;}.cw-c3 .cw-acts .btn{min-height:2.3rem;}',
     '.cw-kbd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:100%;max-width:30rem;direction:rtl;}',
     '.cw-key{min-height:2.6rem;line-height:1;padding:0;border:2px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);',
     'font-size:1.4rem;font-weight:800;cursor:pointer;touch-action:manipulation;}',
@@ -409,10 +412,12 @@
         function fit() {
           if (!gridEl.isConnected) return;
           gridEl.style.removeProperty('--cs');
+          // a short phone screen: the keys and the clue line get a little lower before the squares shrink
+          if (window.innerWidth < 900) ctx.fitSteps(root, ['cw-c1', 'cw-c2', 'cw-c3']);
           var over = document.documentElement.scrollHeight - window.innerHeight;
           if (over <= 0) return;
           var cs = gridEl.firstChild.getBoundingClientRect().height;
-          gridEl.style.setProperty('--cs', Math.max(28, Math.floor(cs - over / rows - 1)) + 'px');
+          gridEl.style.setProperty('--cs', Math.max(25, Math.floor(cs - over / rows - 1)) + 'px');
         }
 
         if (keyHandler) document.removeEventListener('keydown', keyHandler);

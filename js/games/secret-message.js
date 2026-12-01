@@ -112,7 +112,8 @@
     '.sm-done .sm-box{background:var(--good-soft);border-color:var(--good);}',
     '.sm-kb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.2rem;width:100%;max-width:23rem;direction:rtl;}',
     '.sm-main{display:contents;}@media (min-width:900px){.g-split .sm-main{display:flex;flex-direction:column;align-items:center;gap:1rem;}}',
-    '.sm-kb .g-choice{min-height:2.1rem;font-size:1.2rem;min-width:0;padding:0;font-family:var(--font-display);}'
+    '.sm-kb .g-choice{min-height:2.1rem;font-size:1.2rem;min-width:0;padding:0;font-family:var(--font-display);}',
+    '.sm-c1{gap:.35rem;}.sm-c1 .sm-kb .g-choice{min-height:1.9rem;}.sm-c1 .g-actions .btn{min-height:2.5rem;padding-block:.2rem;}'
   ].join('');
 
   BrainGames.register({
@@ -211,10 +212,15 @@
           var big = window.matchMedia && window.matchMedia('(min-width: 900px)').matches;
           var sizes = big ? [3.4, 3.2, 3, 2.8, 2.6, 2.4, 2.2] : [2.6, 2.45, 2.3, 2.15, 2, 1.9, 1.8];
           var de = document.documentElement;
-          for (var i = 0; i < sizes.length; i++) {
-            msg.style.setProperty('--bs', sizes[i] + 'rem');
-            if (de.scrollHeight <= window.innerHeight + 1 && de.scrollWidth <= window.innerWidth + 1 && msg.scrollWidth <= msg.clientWidth + 1) break;
+          function tryAll() {
+            for (var i = 0; i < sizes.length; i++) {
+              msg.style.setProperty('--bs', sizes[i] + 'rem');
+              if (de.scrollHeight <= window.innerHeight + 1 && de.scrollWidth <= window.innerWidth + 1 && msg.scrollWidth <= msg.clientWidth + 1) return true;
+            }
+            return false;
           }
+          root.classList.remove('sm-c1');
+          if (!tryAll() && !big) { root.classList.add('sm-c1'); tryAll(); } // a short phone: the gaps and the key buttons give a little more
         }
         // on a computer the key stands beside the message, big (shared .g-split layout); on a phone above it (order:-1)
         if (keyEl) {
