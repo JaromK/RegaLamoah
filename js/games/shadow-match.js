@@ -31,12 +31,14 @@
   /* The first ten levels were too easy (user request): level 1 is what used to be level 11, and so on up to 40;
      41–50 are new and harder (a partly hidden shadow or an outline, with the object's own mirror image among the
      answers). Players' saved levels moved down by 10 once (core.js), so nobody jumps ten levels. */
+  /* User 2026-12-01: still too easy. Level 1 is now the old level 21 (mirror images, shadows partly covered or on top
+     of each other from the start); 31–50 ask only the hardest kinds (no saved levels move: it simply gets harder). */
   function spec(level) {
     var L = Math.max(1, Math.min(50, level));
-    if (L > 40) return L <= 45
+    if (L > 30) return L <= 40
       ? { kinds: ['comboFlip', 'overlap', 'partialFlip', 'outlineFlip', 'reverseFlip'], same: 3 }
-      : { kinds: ['partialFlip', 'outlineFlip', 'overlap', 'comboFlip', 'partial'], same: 3 };
-    return oldSpec(L + 10);
+      : { kinds: ['partialFlip', 'outlineFlip', 'overlap', 'comboFlip', 'reverseFlip'], same: 3 };
+    return oldSpec(L + 20);
   }
   function oldSpec(L) {
     // an outline only (11), a shadow partly covered (15), two shadows on top of each other (21)
