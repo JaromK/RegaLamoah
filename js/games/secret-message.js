@@ -84,11 +84,13 @@
     '.sm-rule{margin:0;max-width:28rem;text-align:center;font-size:1.05rem;font-weight:700;line-height:1.3;}',
     /* the key: on a phone 7 to a row, sign and letter side by side; on a computer a column of its own beside the message */
     '.sm-key{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;max-width:28rem;direction:rtl;order:-1;}',
-    '.sm-k{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;background:var(--surface-2);border-radius:8px;',
-    'padding:.1rem 0;line-height:1.1;border:1px solid var(--line);}',
-    '.sm-k .c{font-size:1.4rem;color:var(--c-blue);font-weight:900;}',
-    '.sm-key.is-num .sm-k .c{font-size:1.15rem;}',
-    '.sm-k .l{font-family:var(--font-display);font-size:1.45rem;font-weight:900;}',
+    /* each pair is its own small card, the code above its letter (side by side they were wider than the card on a phone
+       and ran into each other) */
+    '.sm-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:var(--surface);border-radius:8px;',
+    'padding:.05rem 0;line-height:1.1;border:2px solid var(--line);min-width:0;overflow:hidden;}',
+    '.sm-k .c{font-size:1.25rem;color:var(--c-blue);font-weight:900;}',
+    '.sm-key.is-num .sm-k .c{font-size:1.1rem;}',
+    '.sm-k .l{font-family:var(--font-display);font-size:1.3rem;font-weight:900;border-top:1px dashed var(--line);width:100%;text-align:center;}',
     '@media (min-width:900px){',
     '.play-board.g-split > .g-side.sm-side{width:auto;}',
     '.g-split .sm-key{grid-template-columns:repeat(4,4.4rem);width:auto;max-width:none;gap:6px;order:0;}',
@@ -240,6 +242,8 @@
         sel = used.filter(function (l) { return !given[l]; })[0];
         render();
         fitBoxes();
+        // a hint or a message in the status line can take two lines: the boxes fit again
+        function say(t) { ctx.setStatus(t); fitBoxes(); }
 
         function render() {
           var full = used.every(function (l) { return guess[l]; });
@@ -324,35 +328,35 @@
           if (wrong) {
             if (wrong !== badL) hints++; // the same mark again is not another hint
             badL = wrong; sel = wrong; tip = null;
-            ctx.setStatus('רמז: הקוד ' + codeFor(sp, map, wrong) + ' הוא לא ' + guess[wrong] + ' (מסומן באדום). ' + codeHow(wrong));
+            say('רמז: הקוד ' + codeFor(sp, map, wrong) + ' הוא לא ' + guess[wrong] + ' (מסומן באדום). ' + codeHow(wrong));
             render(); return;
           }
           var todo = used.filter(function (x) { return guess[x] !== x; });
           if (!todo.length) return;
-          if (tip && tip.step === 2 && guess[tip.l] !== tip.l) { sel = tip.l; ctx.setStatus('רמז: ' + wordTip(tip.l)); render(); return; } // said already
+          if (tip && tip.step === 2 && guess[tip.l] !== tip.l) { sel = tip.l; say('רמז: ' + wordTip(tip.l)); render(); return; } // said already
           hints++;
           // 2. pressing again on the same letter: a word it is in
           if (tip && tip.step === 1 && guess[tip.l] !== tip.l) {
             tip.step = 2; sel = tip.l;
-            ctx.setStatus('רמז: ' + wordTip(tip.l));
+            say('רמז: ' + wordTip(tip.l));
             render(); return;
           }
           // 3. a new letter: the one picked, or else the one that appears most often in the message
           var count = function (x) { return letters.filter(function (y) { return y === x; }).length; };
           var l = sel && todo.indexOf(sel) !== -1 ? sel : todo.slice().sort(function (a, b) { return count(b) - count(a); })[0];
           tip = { l: l, step: 1 }; sel = l;
-          ctx.setStatus('רמז: ' + codeHow(l) + '. (לחיצה נוספת על "רמז" תראה מילה שבה הוא מופיע)');
+          say('רמז: ' + codeHow(l) + '. (לחיצה נוספת על "רמז" תראה מילה שבה הוא מופיע)');
           render();
         }
         function check() {
           if (!used.every(function (l) { return guess[l]; })) return;
-          if (!used.every(function (l) { return guess[l] === l; })) { ctx.setStatus('יש אותיות שלא מתאימות. האדומות צריכות תיקון'); return; }
+          if (!used.every(function (l) { return guess[l] === l; })) { say('יש אותיות שלא מתאימות. האדומות צריכות תיקון'); return; }
           done = true;
           var ok = hints <= Math.max(2, Math.floor(used.length / 6) + 1);
           if (ok) good++;
           msg.classList.add('sm-done');
           render();
-          ctx.setStatus('ההודעה: ' + text);
+          say('ההודעה: ' + text);
           ctx.feedback(ok, ok ? undefined : 'פענחתם, בעזרת רמזים').then(function () {
             { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },

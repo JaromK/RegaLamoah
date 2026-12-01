@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var ROUNDS = 7;
+  var ROUNDS = 3; // user: fewer sheets per level
 
   /* Per level (1–50): sheet size (cells), folds in order (R = V or H at random, X = one V and one H in
      random order; from 31: Y = V or L, Z = H or U, W = one Y and one Z in random order, T = D or E),

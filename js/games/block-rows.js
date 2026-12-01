@@ -55,16 +55,17 @@
     return kind.color && kind.symbol && (!goal || (kind.c === goal.c && kind.s === goal.s));
   }
   // the full sentence (status line, messages) and the short label on the goal chip
-  function goalText(g) {
+  function goalText(g, free) {
     var many = g.n > 1 ? g.n + ' ' : '';
     if (g.t === 'any') return g.n > 1 ? g.n + ' שורות מלאות' : 'שורה מלאה';
     // several lines: each one is one colour (or one symbol), and they may differ from one another
-    if (g.t === 'color') return g.n > 1 ? g.n + ' שורות, כל אחת בצבע אחד' : 'שורה בצבע אחד';
-    if (g.t === 'symbol') return g.n > 1 ? g.n + ' שורות, כל אחת עם סימן אחד' : 'שורה עם סימן אחד';
+    // user: "one symbol" was not clear: say that the whole line shares it, and that the other feature does not matter
+    if (g.t === 'color') return (g.n > 1 ? g.n + ' שורות, ובכל אחת' : 'שורה שבה') + ' כל המשבצות באותו צבע' + (free ? ' (הסימן לא משנה)' : '');
+    if (g.t === 'symbol') return (g.n > 1 ? g.n + ' שורות, ובכל אחת' : 'שורה שבה') + ' כל המשבצות עם אותו סימן' + (free ? ' (הצבע לא משנה)' : '');
     return many + (g.n > 1 ? 'שורות' : 'שורה') + ' של ' + g.s + ' ' + CNAME[g.c] + ' בלבד';
   }
   function goalShort(g) {
-    return g.t === 'any' ? 'שורה מלאה' : g.t === 'color' ? 'צבע אחד' : g.t === 'symbol' ? 'סימן אחד' : 'בלבד'; // after a swatch that shows the colour and the symbol
+    return g.t === 'any' ? 'שורה מלאה' : g.t === 'color' ? 'אותו צבע' : g.t === 'symbol' ? 'אותו סימן' : 'בלבד'; // after a swatch that shows the colour and the symbol
   }
 
   var css = [
@@ -75,9 +76,9 @@
     '.br-goal.is-met{border-color:var(--good);background:var(--good-soft);}',
     '.br-goal .sw{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:5px;font-size:.95rem;color:#fff;}',
     '.br-goals.is-many .br-goal{font-size:.93rem;padding:.12rem .4rem;gap:.22rem;}.br-goals.is-many{gap:.25rem;}',
-    '.br-ex{display:inline-flex;gap:.3rem;}.br-ex-line{display:inline-flex;gap:1px;}',
-    '.br-ex-line span{width:.8rem;height:.8rem;border-radius:2px;display:grid;place-items:center;}',
-    '.br-ex-line span.is-sym{background:var(--surface);color:var(--ink);font-size:.7rem;line-height:1;box-shadow:inset 0 0 0 1px var(--line);}',
+    '.br-ex{display:inline-flex;gap:.35rem;}.br-ex-line{display:inline-flex;gap:1px;}',
+    '.br-ex-line span{width:1.05rem;height:1.05rem;border-radius:3px;display:grid;place-items:center;color:#fff;font-size:.72rem;line-height:1;}',
+    '.br-ex-line span.br-yellow{color:var(--c-on-yellow);}',
     '.br-left{font-weight:700;color:var(--ink-soft);font-size:1rem;text-align:center;line-height:1.15;}',
     '.br-board{--n:6;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;padding:4px;background:var(--line);border-radius:var(--radius-sm);',
     'width:min(100%,calc(100svh - 26rem),30rem);min-width:min(100%,17rem);direction:ltr;touch-action:none;}',
@@ -202,14 +203,24 @@
         var acts = el('div', { class: 'g-actions br-acts' }, [turnBtn, stuckBtn, leftEl, undoBtn]);
         root.appendChild(goalRow); root.appendChild(board); root.appendChild(trayEl); root.appendChild(acts);
         fill();
-        ctx.setStatus(goals.length > 1 ? 'מלאו שורות לפי המטרות שלמעלה' : 'המטרה: ' + goalText(goals[0]));
+        ctx.setStatus(goals.length > 1 ? 'מלאו שורות לפי המטרות שלמעלה' : 'המטרה: ' + goalText(goals[0], sp.free));
         draw();
+        function fitBoard() { // a two-line goal (or two rows of goals): the board gives up that room, so the tray stays on screen
+          if (!board.isConnected || window.innerWidth >= 900) return; // a computer: the board stands beside the goals
+          var over = document.documentElement.scrollHeight - window.innerHeight;
+          if (over > 0) { board.style.minWidth = '0'; board.style.width = Math.max(220, Math.floor(board.getBoundingClientRect().width - over - 2)) + 'px'; }
+        }
+        setTimeout(fitBoard, 0); setTimeout(fitBoard, 300);
 
         function swatch(c, s) { return el('span', { class: 'sw br-' + c }, s); }
         function example(t) {
+          // a line of blocks: one symbol in different colours (or one colour with different symbols), so it shows
+          // what has to match and what may differ
           var line = function (j) {
-            return el('span', { class: 'br-ex-line' }, (goals.length > 1 ? [0, 1] : [0, 1, 2]).map(function () { // shorter when chips share a row
-              return t === 'color' ? el('span', { class: 'br-' + colors[j] }) : el('span', { class: 'is-sym' }, syms[j]);
+            return el('span', { class: 'br-ex-line' }, (goals.length > 1 ? [0, 1] : [0, 1, 2]).map(function (k) { // shorter when chips share a row
+              if (!sp.free) return el('span', { class: 'br-' + colors[j] }, syms[j]); // each colour has its own symbol
+              return t === 'color' ? el('span', { class: 'br-' + colors[j] }, syms[(j + k) % syms.length])
+                : el('span', { class: 'br-' + colors[(j + k) % colors.length] }, syms[j]);
             }));
           };
           return el('span', { class: 'br-ex', 'aria-hidden': 'true' }, [line(0), line(1)]);
@@ -221,9 +232,9 @@
             if (g.t === 'both') kids.push(swatch(g.c, g.s));
             // several lines of one colour / symbol: a small example of two lines that differ, so it is clear
             // that every line may have its own colour (or symbol)
-            if (g.n > 1 && (g.t === 'color' || g.t === 'symbol')) kids.push(example(g.t));
+            if (g.t === 'color' || g.t === 'symbol') kids.push(example(g.t));
             // with two or three goals the chips need the short words to share one line
-            kids.push(el('span', null, goals.length > 1 ? goalShort(g) : g.n > 1 ? (g.t === 'color' ? 'כל שורה בצבע אחד' : 'כל שורה עם סימן אחד')
+            kids.push(el('span', null, goals.length > 1 ? goalShort(g) : g.t === 'color' ? 'שורה באותו צבע' : g.t === 'symbol' ? 'שורה עם אותו סימן'
               : goalText({ t: g.t, n: 1, c: g.c, s: g.s })));
             // a goal of several lines shows how many are done; a goal of one line just gets a ✓
             if (g.n > 1 || g.got >= g.n) kids.push(el('b', null, g.got >= g.n ? '✓' : g.got + '/' + g.n));
