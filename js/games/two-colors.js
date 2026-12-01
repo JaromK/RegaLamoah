@@ -100,18 +100,19 @@
   }
 
   var css = [
-    '.tc-grid{--n:6;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;width:min(100%,calc(100svh - 19rem),26rem);direction:ltr;}',
+    '.tc-grid{--n:6;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;width:min(100%,calc(100svh - 17rem),28rem);direction:ltr;}',
     '.tc-cell{aspect-ratio:1;min-width:0;border-radius:10px;border:2px solid var(--line);background:var(--surface);padding:0;cursor:pointer;',
-    'display:grid;place-items:center;font-size:calc(min(100vw - 3rem,26rem) / var(--n) * .42);color:#fff;line-height:1;}',
+    'display:grid;place-items:center;font-size:calc(var(--tc-w,min(100vw - 3rem,26rem)) / var(--n) * .42);color:#fff;line-height:1;}',
     '.tc-cell.v1{background:var(--c-red);border-color:var(--c-red);}',
     '.tc-cell.v2{background:var(--c-blue);border-color:var(--c-blue);}',
     '.tc-cell.is-given{box-shadow:inset 0 0 0 3px rgba(0,0,0,.35);cursor:default;}',
     '.tc-cell.is-bad{outline:4px solid var(--c-yellow);outline-offset:-4px;}',
     '.tc-cell.is-tip{outline:5px solid var(--c-purple);outline-offset:1px;}',
     '.tc-cell.is-wrong{outline:5px dashed var(--c-black);outline-offset:-5px;}',
-    '.tc-rule{margin:0;font-weight:700;font-size:1rem;text-align:center;max-width:26rem;line-height:1.35;}',
+    '.tc-rule{margin:0;font-weight:700;font-size:1rem;text-align:center;max-width:26rem;line-height:1.35;}.tc-rule b{white-space:nowrap;}',
     '.tc-rule span{display:inline-block;width:1.1rem;height:1.1rem;border-radius:4px;vertical-align:-.15rem;color:#fff;font-size:.75rem;line-height:1.1rem;}',
     '.tc-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:26rem;}.tc-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
+    '@media (max-width:899px){.tc-acts .btn{min-height:2.9rem;padding-block:.3rem;}.play-board:has(.tc-grid){gap:.5rem;}.play-board:has(.tc-grid) .g-side{gap:.45rem;}}',
     '@media (min-width:900px){.g-split .tc-grid{width:min(calc(100svh - 12.5rem),36rem);flex:none;}.g-split .tc-cell{font-size:calc(min(100svh - 12.5rem,36rem) / var(--n) * .42);}}'
   ].join('');
 
@@ -181,8 +182,9 @@
           cells.push(el('button', { class: 'tc-cell', type: 'button', onclick: function () { tap(i); } }));
         })(i);
         var grid = el('div', { class: 'tc-grid', style: { '--n': n } }, cells);
-        var rule = el('p', { class: 'tc-rule' }, ['לא שלוש באותו צבע ברצף, ובכל שורה וטור חצי ',
-          el('span', { style: { background: 'var(--c-red)' } }, '●'), ' וחצי ', el('span', { style: { background: 'var(--c-blue)' } }, '■')]);
+        // short, so it takes one line on a phone and leaves the room to the board
+        var rule = el('p', { class: 'tc-rule' }, [el('b', null, 'לא 3 ברצף.'), ' ', el('b', null, ['בכל שורה וטור חצי ',
+          el('span', { style: { background: 'var(--c-red)' } }, '●'), ' חצי ', el('span', { style: { background: 'var(--c-blue)' } }, '■')])]);
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
@@ -192,6 +194,19 @@
         root.appendChild(el('div', { class: 'g-side' }, [rule, acts]));
         ctx.setStatus('לחצו על משבצת כדי לצבוע אותה');
         draw();
+        /* on a phone the board takes the height that is really free (browser bars differ from phone to phone): it
+           grows when the round starts, and gives back room once if a long hint needs it */
+        function fitGrid(grow) {
+          if (!grid.isConnected || window.innerWidth >= 900) return;
+          var w = grid.getBoundingClientRect().width;
+          var cs = getComputedStyle(root), inner = root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          var app = document.querySelector('.app');
+          var below = parseFloat(cs.paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + (grow ? 8 : 2);
+          var free = Math.floor(window.innerHeight - (acts.getBoundingClientRect().bottom + window.scrollY) - below);
+          var t = Math.min(inner, w + free);
+          if (grow ? t > w + 1 : t < w - 1) { t = Math.max(180, t); grid.style.width = t + 'px'; grid.style.setProperty('--tc-w', t + 'px'); }
+        }
+        setTimeout(function () { fitGrid(true); fitGrid(false); }, 0);
 
         function given(i) { return !!P.given[Math.floor(i / n)][i % n]; }
         // squares that break a rule now: three in a row, or more than half of one colour in a line
@@ -258,7 +273,7 @@
           // a wrong colour first
           for (var i = 0; i < n * n; i++) {
             var r = Math.floor(i / n), c = i % n;
-            if (g[r][c] && g[r][c] !== P.sol[r][c]) { tip = { i: i, wrong: true }; ctx.setStatus('רמז: הצבע במשבצת המסומנת לא נכון. נסו את הצבע השני'); draw(); return; }
+            if (g[r][c] && g[r][c] !== P.sol[r][c]) { tip = { i: i, wrong: true }; ctx.setStatus('רמז: הצבע במשבצת המסומנת לא נכון. נסו את הצבע השני'); draw(); fitGrid(false); return; }
           }
           var NM = { 1: 'אדומות', 2: 'כחולות' };
           var best = null;
@@ -279,8 +294,8 @@
               if (why) best = { i: i, why: why };
             }
           }
-          if (best) { tip = { i: best.i }; ctx.setStatus('רמז: במשבצת המסומנת: ' + best.why + '. איזה צבע חייב להיות בה?'); draw(); return; }
-          ctx.setStatus('רמז: חפשו שורה או טור שחסרים בהם מעט צבעים, ובדקו איזה סידור לא יוצר שלוש ברצף');
+          if (best) { tip = { i: best.i }; ctx.setStatus('רמז: במשבצת המסומנת: ' + best.why + '. איזה צבע חייב להיות בה?'); draw(); fitGrid(false); return; }
+          ctx.setStatus('רמז: חפשו שורה או טור שחסרים בהם מעט צבעים, ובדקו איזה סידור לא יוצר שלוש ברצף'); fitGrid(false);
         }
       }
 

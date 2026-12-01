@@ -236,6 +236,7 @@
     '.wl-clue.is-done{opacity:.55;}',
     '.wl-clues.is-many{gap:.12rem;}.wl-clues.is-many .wl-clue{font-size:1.02rem;min-height:1.7rem;padding-block:.08rem;}',
     '.wl-clues:not(.is-many) .wl-clue{min-height:2.4rem;}.wl-clues.is-lots .wl-clue{min-height:1.55rem;}',
+    '.wl-snug .wl-clues.is-tight{gap:0;}.wl-snug .wl-legend{padding-top:0;line-height:1.15;}.wl-snug .wl-body{gap:.1rem;padding-block:.1rem;}.wl-snug .wl-roof{height:1.5rem;}',
     '.wl-clues.is-tight{gap:.08rem;}.wl-clues.is-tight .wl-clue{min-height:1.4rem;font-size:.97rem;padding-block:0;}', // the clue lines are tapped (✓): as tall as the screen allows
     '.wl-clue.is-done .ck{background:var(--good);border-color:var(--good);color:var(--surface);}',
     '.wl-clue.is-tip{opacity:1;background:var(--c-purple-soft);box-shadow:inset 0 0 0 3px var(--c-purple);}',
@@ -326,10 +327,12 @@
         // the clue lines are tapped (✓): as tall as the screen allows — start roomy, tighten only while the page is too tall
         // (again after a hint: a long hint in the status line takes room, and the clue lines give it back)
         function fitClues() {
-          ['wl-clues', 'wl-clues is-many', 'wl-clues is-many is-lots', 'wl-clues is-many is-lots is-tight'].some(function (cls) {
+          root.classList.remove('wl-snug');
+          var fits = ['wl-clues', 'wl-clues is-many', 'wl-clues is-many is-lots', 'wl-clues is-many is-lots is-tight'].some(function (cls) {
             clueList.className = cls;
             return document.documentElement.scrollHeight <= window.innerHeight + 1;
           });
+          if (!fits) root.classList.add('wl-snug'); // last: the gaps go (the houses and the clue lines keep their size)
         }
         setTimeout(fitClues, 0); // once the round is on the screen
         var baseStatus = 'לחצו על בית ובחרו מי גר שם';

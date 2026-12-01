@@ -2,64 +2,61 @@
 (function () {
   'use strict';
 
-  var ROUNDS = 6;
+  var ROUNDS = 3; // user: at most 3 ponds per level
 
-  // Per level (1–50): fish in the pond, how many to follow, swim time (ms),
-  // speed (share of the pond width per second) and gentle wandering from level 11.
-  // At most 8 big fish; past that, swim time and wandering grow instead. Speed barely moves.
-  // 31–50 keep the speed too: from 36 a fish now and then turns right round (uturn = chance per
-  // second), and from 41 the water clouds over for a second (murk times, fish dimmed to `dim`).
+  // Per level (1–50): fish in the pond, how many to follow (k), swim time (ms), speed (share of the pond width per
+  // second) and gentle wandering. User: one fish to follow in levels 1–10, two in 11–20 (then 3, 4, and 5 from 46);
+  // within each ten the pond fills up and the swims get longer and twistier. From 36 a fish now and then turns right
+  // round (uturn = chance per second), from 41 the water clouds over for a second (murk times, fish dimmed to `dim`).
   var LEVELS = [
     { n: 4, k: 1, ms: 4000, speed: 0.14, wander: 0 }, // 1
-    { n: 5, k: 1, ms: 4000, speed: 0.14, wander: 0 }, // 2
-    { n: 5, k: 2, ms: 4500, speed: 0.15, wander: 0 }, // 3
-    { n: 6, k: 2, ms: 4500, speed: 0.15, wander: 0 }, // 4
-    { n: 6, k: 2, ms: 5000, speed: 0.16, wander: 0 }, // 5
-    { n: 6, k: 2, ms: 5500, speed: 0.16, wander: 0 }, // 6
-    { n: 6, k: 3, ms: 5500, speed: 0.17, wander: 0 }, // 7
-    { n: 7, k: 3, ms: 6000, speed: 0.17, wander: 0 }, // 8
-    { n: 7, k: 3, ms: 6500, speed: 0.18, wander: 0 }, // 9
-    { n: 7, k: 3, ms: 7000, speed: 0.18, wander: 0 }, // 10
-    { n: 7, k: 3, ms: 7000, speed: 0.18, wander: 0.3 }, // 11
-    { n: 8, k: 3, ms: 7500, speed: 0.19, wander: 0.4 }, // 12
-    { n: 8, k: 3, ms: 8000, speed: 0.19, wander: 0.5 }, // 13
-    { n: 8, k: 4, ms: 7500, speed: 0.19, wander: 0.4 }, // 14
-    { n: 8, k: 4, ms: 8000, speed: 0.2, wander: 0.5 }, // 15
-    { n: 8, k: 4, ms: 8500, speed: 0.2, wander: 0.6 }, // 16
-    { n: 8, k: 4, ms: 8500, speed: 0.21, wander: 0.7 }, // 17
-    { n: 8, k: 4, ms: 9000, speed: 0.21, wander: 0.8 }, // 18
-    { n: 8, k: 4, ms: 9000, speed: 0.22, wander: 0.9 }, // 19
-    { n: 8, k: 4, ms: 9000, speed: 0.22, wander: 1 }, // 20
-    // 21–30: still 8 fish and the same speed; longer swims, more wandering, and 5 fish to follow from 23
-    { n: 8, k: 4, ms: 9500, speed: 0.22, wander: 1.1 },  // 21
-    { n: 8, k: 4, ms: 10000, speed: 0.22, wander: 1.2 }, // 22
-    { n: 8, k: 5, ms: 8000, speed: 0.22, wander: 0.9 },  // 23
-    { n: 8, k: 5, ms: 8500, speed: 0.22, wander: 1 },    // 24
-    { n: 8, k: 5, ms: 9000, speed: 0.22, wander: 1.1 },  // 25
-    { n: 8, k: 5, ms: 9500, speed: 0.22, wander: 1.2 },  // 26
-    { n: 8, k: 5, ms: 10000, speed: 0.22, wander: 1.2 }, // 27
-    { n: 8, k: 5, ms: 10500, speed: 0.22, wander: 1.3 }, // 28
-    { n: 8, k: 5, ms: 11000, speed: 0.22, wander: 1.4 }, // 29
-    { n: 8, k: 5, ms: 12000, speed: 0.22, wander: 1.4 }, // 30
-    // 31–50: same 8 fish, 5 to follow, same speed; longer and twistier swims, sudden turns, murky water
-    { n: 8, k: 5, ms: 12000, speed: 0.22, wander: 1.5 }, // 31
-    { n: 8, k: 5, ms: 12500, speed: 0.22, wander: 1.5 }, // 32
-    { n: 8, k: 5, ms: 12500, speed: 0.22, wander: 1.6 }, // 33
-    { n: 8, k: 5, ms: 13000, speed: 0.22, wander: 1.6 }, // 34
-    { n: 8, k: 5, ms: 13000, speed: 0.22, wander: 1.7 }, // 35
-    { n: 8, k: 5, ms: 12000, speed: 0.22, wander: 1.6, uturn: 0.05 }, // 36
-    { n: 8, k: 5, ms: 12500, speed: 0.22, wander: 1.6, uturn: 0.06 }, // 37
-    { n: 8, k: 5, ms: 13000, speed: 0.22, wander: 1.7, uturn: 0.07 }, // 38
-    { n: 8, k: 5, ms: 13000, speed: 0.22, wander: 1.7, uturn: 0.08 }, // 39
-    { n: 8, k: 5, ms: 13500, speed: 0.22, wander: 1.8, uturn: 0.08 }, // 40
-    { n: 8, k: 5, ms: 12000, speed: 0.22, wander: 1.6, uturn: 0.06, murk: 1, dim: 0.35 }, // 41
-    { n: 8, k: 5, ms: 12500, speed: 0.22, wander: 1.7, uturn: 0.07, murk: 1, dim: 0.35 }, // 42
-    { n: 8, k: 5, ms: 13000, speed: 0.22, wander: 1.7, uturn: 0.08, murk: 1, dim: 0.3 }, // 43
-    { n: 8, k: 5, ms: 13000, speed: 0.22, wander: 1.8, uturn: 0.08, murk: 1, dim: 0.3 }, // 44
-    { n: 8, k: 5, ms: 13500, speed: 0.22, wander: 1.8, uturn: 0.08, murk: 1, dim: 0.25 }, // 45
-    { n: 8, k: 5, ms: 13000, speed: 0.22, wander: 1.8, uturn: 0.08, murk: 2, dim: 0.3 }, // 46
-    { n: 8, k: 5, ms: 13500, speed: 0.22, wander: 1.8, uturn: 0.09, murk: 2, dim: 0.3 }, // 47
-    { n: 8, k: 5, ms: 14000, speed: 0.22, wander: 1.9, uturn: 0.09, murk: 2, dim: 0.25 }, // 48
+    { n: 4, k: 1, ms: 4500, speed: 0.15, wander: 0 }, // 2
+    { n: 5, k: 1, ms: 4500, speed: 0.15, wander: 0 }, // 3
+    { n: 5, k: 1, ms: 5000, speed: 0.16, wander: 0 }, // 4
+    { n: 6, k: 1, ms: 5000, speed: 0.16, wander: 0 }, // 5
+    { n: 6, k: 1, ms: 5500, speed: 0.17, wander: 0 }, // 6
+    { n: 6, k: 1, ms: 6000, speed: 0.17, wander: 0.3 }, // 7
+    { n: 7, k: 1, ms: 6000, speed: 0.18, wander: 0.4 }, // 8
+    { n: 7, k: 1, ms: 6500, speed: 0.18, wander: 0.5 }, // 9
+    { n: 8, k: 1, ms: 7000, speed: 0.19, wander: 0.6 }, // 10
+    { n: 5, k: 2, ms: 5000, speed: 0.16, wander: 0 }, // 11
+    { n: 6, k: 2, ms: 5500, speed: 0.17, wander: 0.2 }, // 12
+    { n: 6, k: 2, ms: 6000, speed: 0.17, wander: 0.3 }, // 13
+    { n: 6, k: 2, ms: 6500, speed: 0.18, wander: 0.4 }, // 14
+    { n: 7, k: 2, ms: 6500, speed: 0.18, wander: 0.5 }, // 15
+    { n: 7, k: 2, ms: 7000, speed: 0.19, wander: 0.6 }, // 16
+    { n: 7, k: 2, ms: 7500, speed: 0.19, wander: 0.7 }, // 17
+    { n: 8, k: 2, ms: 7500, speed: 0.2, wander: 0.8 }, // 18
+    { n: 8, k: 2, ms: 8000, speed: 0.2, wander: 0.9 }, // 19
+    { n: 8, k: 2, ms: 8500, speed: 0.21, wander: 1 }, // 20
+    { n: 7, k: 3, ms: 7000, speed: 0.2, wander: 0.6 }, // 21
+    { n: 7, k: 3, ms: 7500, speed: 0.2, wander: 0.7 }, // 22
+    { n: 8, k: 3, ms: 7500, speed: 0.21, wander: 0.8 }, // 23
+    { n: 8, k: 3, ms: 8000, speed: 0.21, wander: 0.9 }, // 24
+    { n: 8, k: 3, ms: 8500, speed: 0.21, wander: 1 }, // 25
+    { n: 8, k: 3, ms: 9000, speed: 0.22, wander: 1.1 }, // 26
+    { n: 8, k: 3, ms: 9500, speed: 0.22, wander: 1.1 }, // 27
+    { n: 8, k: 3, ms: 10000, speed: 0.22, wander: 1.2 }, // 28
+    { n: 8, k: 3, ms: 10500, speed: 0.22, wander: 1.3 }, // 29
+    { n: 8, k: 3, ms: 11000, speed: 0.22, wander: 1.3 }, // 30
+    { n: 8, k: 4, ms: 9000, speed: 0.22, wander: 1 }, // 31
+    { n: 8, k: 4, ms: 9500, speed: 0.22, wander: 1.1 }, // 32
+    { n: 8, k: 4, ms: 10000, speed: 0.22, wander: 1.2 }, // 33
+    { n: 8, k: 4, ms: 10500, speed: 0.22, wander: 1.3 }, // 34
+    { n: 8, k: 4, ms: 11000, speed: 0.22, wander: 1.4 }, // 35
+    { n: 8, k: 4, ms: 10000, speed: 0.22, wander: 1.3, uturn: 0.05 }, // 36
+    { n: 8, k: 4, ms: 10500, speed: 0.22, wander: 1.4, uturn: 0.06 }, // 37
+    { n: 8, k: 4, ms: 11000, speed: 0.22, wander: 1.5, uturn: 0.07 }, // 38
+    { n: 8, k: 4, ms: 11500, speed: 0.22, wander: 1.6, uturn: 0.08 }, // 39
+    { n: 8, k: 4, ms: 12000, speed: 0.22, wander: 1.7, uturn: 0.08 }, // 40
+    { n: 8, k: 4, ms: 11000, speed: 0.22, wander: 1.5, uturn: 0.06, murk: 1, dim: 0.35 }, // 41
+    { n: 8, k: 4, ms: 11500, speed: 0.22, wander: 1.6, uturn: 0.07, murk: 1, dim: 0.35 }, // 42
+    { n: 8, k: 4, ms: 12000, speed: 0.22, wander: 1.6, uturn: 0.08, murk: 1, dim: 0.3 }, // 43
+    { n: 8, k: 4, ms: 12500, speed: 0.22, wander: 1.7, uturn: 0.08, murk: 1, dim: 0.3 }, // 44
+    { n: 8, k: 4, ms: 13000, speed: 0.22, wander: 1.8, uturn: 0.08, murk: 1, dim: 0.25 }, // 45
+    { n: 8, k: 5, ms: 12000, speed: 0.22, wander: 1.6, uturn: 0.08, murk: 1, dim: 0.3 }, // 46
+    { n: 8, k: 5, ms: 12500, speed: 0.22, wander: 1.7, uturn: 0.09, murk: 2, dim: 0.3 }, // 47
+    { n: 8, k: 5, ms: 13000, speed: 0.22, wander: 1.8, uturn: 0.09, murk: 2, dim: 0.25 }, // 48
     { n: 8, k: 5, ms: 14000, speed: 0.22, wander: 1.9, uturn: 0.1, murk: 2, dim: 0.2 }, // 49
     { n: 8, k: 5, ms: 15000, speed: 0.22, wander: 2.0, uturn: 0.1, murk: 2, dim: 0.2 } // 50
   ];
@@ -106,14 +103,16 @@
     tagline: 'עקבו בעיניים אחרי הדגים המסומנים',
     benefit: 'קשב מתמשך ומעקב אחרי כמה דברים יחד',
     instructions: [
-      'כמה דגים יסומנו בצהוב. זכרו אותם ולחצו "מוכנים".',
+      'דג אחד (וברמות הבאות כמה דגים) יסומן בצהוב. זכרו אותו ולחצו "מוכנים".',
       'כל הדגים ייראו אותו דבר וישחו לאט בבריכה. עקבו בעיניים אחרי הדגים שלכם.',
       'כשהדגים יעצרו, לחצו על הדגים שעקבתם אחריהם.',
       'אין מגבלת זמן לבחירה. קחו את הזמן.',
       'ברמות הגבוהות דג מסתובב לפעמים פתאום, והמים נעשים עכורים לרגע. המשיכו לעקוב בעיניים.'
     ],
     css: css,
-    tutorial: BrainGames.memoryTutorial('כמה דגים מסומנים, ואז כולם שוחים. עוקבים בעיניים אחרי המסומנים, ובסוף לוחצים עליהם.', 'הסתכלו אילו דגים מסומנים, ולחצו "מוכנים". אחר כך עקבו אחריהם בעיניים.', 'לחצו על הדגים שעקבתם אחריהם (המסומנים).', 'נכון! עוקבים בעיניים בלי למצמץ.', { multi: true }),
+    tutorial: BrainGames.memoryTutorial('דג אחד מסומן בצהוב, ואז כל הדגים נראים אותו דבר ושוחים. עוקבים בעיניים אחרי הדג שלכם, ובסוף לוחצים עליו.',
+      'הסתכלו איזה דג מסומן, ולחצו "מוכנים". אחר כך עקבו אחריו בעיניים.', 'לחצו על הדג שעקבתם אחריו (הוא מסומן).',
+      'נכון! עוקבים בעיניים בלי למצמץ. ברמות הבאות יהיו שני דגים לעקוב אחריהם.', { multi: true }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -192,7 +191,7 @@
           started = true;
           actions.hidden = true;
           fish.forEach(function (f) { f.btn.classList.remove('ff-target'); });
-          ctx.setStatus('עקבו בעיניים אחרי הדגים שלכם');
+          ctx.setStatus(K === 1 ? 'עקבו בעיניים אחרי הדג שלכם' : 'עקבו בעיניים אחרי הדגים שלכם');
           countLine.textContent = 'הדגים שוחים…';
           ctx.wait(700).then(swim);
         });
@@ -335,7 +334,7 @@
             var ok = hits === K;
             if (ok) score++;
             countLine.textContent = 'מצאתם ' + hits + ' מתוך ' + K;
-            ctx.setStatus(ok ? 'מצוין!' : 'המסגרת המקווקוות: הדגים שלכם');
+            ctx.setStatus(ok ? 'מצוין!' : (K === 1 ? 'המסגרת המקווקוות: הדג שלכם' : 'המסגרת המקווקוות: הדגים שלכם'));
             return ctx.feedback(ok, ok ? undefined : 'מצאתם ' + hits + ' מתוך ' + K).then(function () { return ok; });
           }).then(function (ok) {
             return ok ? ctx.wait(1300) : ctx.next(null, actions); // the button takes the row of "זכרתי", so the page keeps its height

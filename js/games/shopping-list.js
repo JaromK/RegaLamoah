@@ -61,6 +61,10 @@
     '.sl2-four .sl2-item .sl2-word{font-size:.98rem;overflow-wrap:normal;hyphens:none;}',
     '.sl2-bag-items{display:flex;flex-wrap:wrap;gap:.3rem;flex:1;min-width:0;}',
     '.sl2-bag-items:empty{display:none;}',
+    '.sl2-bag.is-many{padding:.25rem .35rem;}.sl2-bag.is-many .sl2-bag-icon{display:none;}.sl2-bag.is-many .sl2-bag-items{gap:.2rem;justify-content:center;}',
+    '.sl2-bag.is-many .sl2-chip{min-height:2.2rem;min-width:2.2rem;padding:0 .2rem;font-size:.95rem;}.sl2-bag.is-many .sl2-chip .sl2-em{font-size:1.15rem;}',
+    '.sl2-bag.is-full .sl2-chip{min-height:1.75rem;min-width:1.75rem;padding:0;}.sl2-bag.is-full .sl2-chip .sl2-em{font-size:1.05rem;}.sl2-bag.is-full .sl2-bag-items{gap:.15rem;}',
+    '.sl2-snug .sl2-item .sl2-em{font-size:1.3rem;}.sl2-snug .sl2-shelf{gap:.75rem .35rem;}.sl2-snug .sl2-shelf.sl2-four{gap:.65rem .35rem;}.sl2-snug .sl2-item{min-height:3.3rem;}.sl2-snug .sl2-four .sl2-item{min-height:3.1rem;padding-top:.5rem;}',
     '.sl2-chip{display:inline-flex;align-items:center;justify-content:center;gap:.15rem;min-height:2.6rem;min-width:2.6rem;padding:.1rem .3rem;border-radius:999px;',
     'border:2px solid var(--memory);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer;}',
     '.sl2-chip .sl2-em{font-size:1.35rem;line-height:1;}',
@@ -75,10 +79,10 @@
     '.sl2-qty{font-weight:900;color:var(--memory);margin-inline-start:auto;font-variant-numeric:tabular-nums;}',
     '.sl2-count{font-size:.95rem;font-weight:900;color:var(--memory);line-height:1.1;white-space:nowrap;}',
     '.sl2-count:empty{display:none;}',
-    /* on the 4-column shelf the amount sits in the corner, so a picked tile does not grow */
-    '.sl2-four .sl2-item{position:relative;}',
+    /* the amount ("×2", "בסל ✓") sits on the top edge, so a picked tile does not grow */
+    '.sl2-item{position:relative;padding-top:.5rem;}.sl2-shelf{row-gap:.8rem;}',
     /* a small pill on the top edge of the tile: it never covers the picture or the name */
-    '.sl2-four .sl2-count{position:absolute;top:-.7rem;left:50%;transform:translateX(-50%);font-size:.82rem;padding:0 .35rem;',
+    '.sl2-item .sl2-count{position:absolute;top:-.7rem;left:50%;transform:translateX(-50%);font-size:.82rem;padding:0 .35rem;',
     'border-radius:999px;background:var(--surface);border:2px solid currentColor;line-height:1.15rem;z-index:1;}',
     '.sl2-item .sl2-word.sl2-long{font-size:.84rem;}',
     '.sl2-item.is-correct .sl2-count{color:var(--good);}',
@@ -91,7 +95,8 @@
     /* 31–50: crossed-out lines on the list ("יש בבית") must not be bought */
     '.sl2-list li.sl2-crossed{color:var(--ink-soft);}',
     '.sl2-list li.sl2-crossed .sl2-w{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--c-red);}',
-    '.sl2-list.sl2-dense li{padding:.12rem 0;}'
+    '.sl2-list.sl2-dense li{padding:.12rem 0;}',
+    '.sl2-list.sl2-small li{font-size:1.08rem;}.sl2-list.sl2-small .sl2-em{font-size:1.3rem;}'
   ].join('');
 
   function clampLevel(l) {
@@ -205,6 +210,12 @@
         if (!ctx.timed) root.appendChild(el('p', { class: 'g-hint', style: { margin: '0' } }, 'אין מגבלת זמן.'));
         root.appendChild(el('div', { class: 'g-actions' }, readyBtn));
         ctx.studyTimer(readyBtn, 3000 + 1500 * data.note.length);
+        // a list with long names (two lines) tightens until it fits the screen
+        var noteList = note.querySelector('.sl2-list');
+        [function () { noteList.classList.add('sl2-dense'); }, function () { noteList.classList.add('sl2-small'); }].some(function (step) {
+          if (document.documentElement.scrollHeight <= window.innerHeight + 1) return true;
+          step(); return false;
+        });
 
         var started = false;
         function startPick() {
@@ -264,6 +275,19 @@
             });
             checkBtn.textContent = pickedCount ? 'בדיקה (' + pickedCount + ' בסל)' : 'בדיקה';
             checkBtn.disabled = pickedCount === 0;
+            fitBag();
+          }
+
+          /* a full bag must not push "בדיקה" past the screen: first the chips get smaller (the shelf already shows
+             what is in the bag), then the shelf tiles lose some height */
+          function fitBag() {
+            var de = document.documentElement;
+            bag.classList.remove('is-many', 'is-full'); root.classList.remove('sl2-snug');
+            [function () { bag.classList.add('is-many'); }, function () { root.classList.add('sl2-snug'); },
+              function () { bag.classList.add('is-full'); }].some(function (step) {
+              if (de.scrollHeight <= window.innerHeight + 1) return true;
+              step(); return false;
+            });
           }
 
           function drawTile(i) {

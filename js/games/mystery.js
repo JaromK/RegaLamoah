@@ -148,6 +148,7 @@
     '.my-card.is-culprit{background:var(--c-yellow-soft);border-color:var(--c-yellow);}',
     '.my-who{display:flex;align-items:center;gap:.3rem;font-weight:900;font-size:1rem;min-width:0;}',
     '.my-who .e{font-size:1.5rem;line-height:1;}',
+    '.my-snug .my-clues.is-tight{gap:0;}.my-snug .my-cards{gap:.1rem;}.my-snug .my-card{padding-block:0;}.my-snug .my-story{padding-block:.15rem;}.my-snug .my-main{gap:.3rem;}',
     '.my-slot{display:flex;align-items:center;justify-content:center;gap:.25rem;min-height:2.55rem;border-radius:10px;border:2px dashed var(--ink-soft);background:var(--surface);',
     'color:var(--ink);font:inherit;font-weight:800;font-size:.95rem;padding:.05rem .3rem;cursor:pointer;white-space:nowrap;overflow:hidden;min-width:0;min-height:2.05rem;}',
     '.my-slot.is-set{border-style:solid;border-color:var(--c-blue);background:var(--c-blue-soft);}',
@@ -255,10 +256,12 @@
         // the clue lines are tapped (✓): as tall as the screen allows — start roomy, tighten only while the page is too tall
         // (again after a hint: a long hint in the status line takes room, and the clue lines give it back)
         function fitClues() {
-          ['my-clues', 'my-clues is-mid', 'my-clues is-many', 'my-clues is-many is-tight'].some(function (cls) {
+          root.classList.remove('my-snug');
+          var fits = ['my-clues', 'my-clues is-mid', 'my-clues is-many', 'my-clues is-many is-tight'].some(function (cls) {
             clueList.className = cls;
             return document.documentElement.scrollHeight <= window.innerHeight + 1;
           });
+          if (!fits) root.classList.add('my-snug'); // last: the cards and the story lose their padding (not their size)
         }
         setTimeout(fitClues, 0); // once the round is on the screen
         // what happened is the line above the board; the yellow box keeps the big clue

@@ -312,7 +312,14 @@
               : 'החץ האמצעי הצביע ' + WORD[tr.mid];
           }
           ctx.feedback(false, msg).then(function () {
-            return ctx.next();
+            var wait = ctx.next();
+            // the button must not push the page past the screen: the arrows give up exactly the room it takes
+            var over = document.documentElement.scrollHeight - window.innerHeight;
+            if (over > 0) {
+              var fw = field.getBoundingClientRect().width;
+              field.style.width = Math.max(160, Math.floor(fw - (over + 4) * tr.cols / tr.rows)) + 'px';
+            }
+            return wait;
           }).then(next);
         }
       }
