@@ -167,6 +167,9 @@
     '.my-sheet{position:fixed;inset-inline:0;bottom:0;z-index:15;background:var(--surface);border-top:3px solid var(--c-blue);box-shadow:var(--shadow);',
     'padding:.8rem .8rem 1rem;display:flex;flex-direction:column;gap:.6rem;align-items:center;}',
     '.my-sheet h3{font-family:var(--font-body);font-size:1.2rem;font-weight:800;margin:0;}',
+    '.my-about{list-style:none;margin:0;padding:0;width:100%;max-width:26rem;display:flex;flex-direction:column;gap:.2rem;}',
+    '.my-about li{background:var(--surface-2);border-radius:8px;padding:.15rem .5rem;font-weight:700;font-size:1rem;line-height:1.3;}',
+    '.my-about li.is-tip{background:var(--c-purple-soft);box-shadow:inset 0 0 0 3px var(--c-purple);}',
     '.my-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;width:100%;max-width:26rem;}',
     '.my-opt{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:3.4rem;border-radius:var(--radius-sm);border:2px solid var(--line);',
     'background:var(--surface-2);color:var(--ink);font:inherit;font-weight:800;font-size:1.1rem;cursor:pointer;}',
@@ -318,17 +321,28 @@
           if (!pk) return 'כל הכרטיסים מלאים לפי הרמזים. לחצו "בדיקה".';
           tutLast = pk;
           var s = pk.s, want = pk.kind === 'place' ? plc[C.sol.pl[s]].in : its[C.sol.it[s]].name;
-          var because = pk.why === 'clue' ? 'לפי הרמז "' + clueEls[pk.clue].textContent.trim() + '", '
+          // a "לא" clue settles a card only with what is already taken: say what that is
+          var taken = [];
+          if (pk.why === 'clue' && / לא /.test(' ' + clueEls[pk.clue].textContent + ' ')) for (var q = 0; q < ppl.length; q++) {
+            if (q === s) continue;
+            var said = clueEls[pk.clue].textContent; // a place the clue itself rules out needs no word
+            if (pk.kind === 'place' && pl[q] >= 0 && pl[q] === C.sol.pl[q] && said.indexOf(plc[pl[q]].in) === -1) taken.push(S(q) + ' כבר ' + was(q) + ' ' + plc[pl[q]].in);
+            if (pk.kind === 'item' && it[q] >= 0 && it[q] === C.sol.it[q] && said.indexOf(its[it[q]].name) === -1) taken.push(S(q) + ' כבר ' + held(q) + ' ' + its[it[q]].name);
+          }
+          var because = pk.why === 'clue' ? 'לפי הרמז "' + clueEls[pk.clue].textContent.trim() + '"' +
+              (taken.length ? ', ו' + taken.join(' ו') + '. לכן ' : ', ')
             : pk.why === 'left' ? 'זה ' + (pk.kind === 'place' ? 'המקום היחיד' : 'הדבר היחיד') + ' שנשאר. לכן '
             : 'כשמחברים את הרמזים ' + clueEls.map(function (li) { return li.textContent.trim(); }).filter(function (t) { return t.indexOf(S(s)) !== -1; })
               .slice(0, 3).map(function (t) { return '"' + t + '"'; }).join(' ו-') + ', ';
           var fact = pk.kind === 'place' ? S(s) + ' ' + was(s) + ' ' + want : S(s) + ' ' + held(s) + ' ' + want;
           // the clue (or clues) the bubble quotes light up in the list, so they are easy to find
-          clueEls.forEach(function (b, j) {
-            b.classList.toggle('is-tip', pk.why === 'clue' ? j === pk.clue : pk.why === 'all' && b.textContent.indexOf(S(s)) !== -1);
+          clueEls.forEach(function (li, j) {
+            li.firstChild.classList.toggle('is-tip', pk.why === 'clue' ? j === pk.clue : pk.why === 'all' && li.textContent.indexOf(S(s)) !== -1);
           });
           return because + fact + '. ' + (sheet && tutOpen ? 'בחרו ברשימה (מסומן).' : 'לחצו על המקום המסומן בכרטיס של ' + S(s) + '.');
         };
+        // the clue the bubble quotes stays in sight (the bubble moves to the top rather than cover it)
+        root.__tutKeep = function () { return sheet ? null : clueList.querySelector('.my-clue.is-tip'); };
         root.__tutNext = function () { // "לימוד הכללים": the slot, then the right choice, then "בדיקה"
           if (done) return null;
           if (sheet && tutOpen) { var want = tutOpen.kind === 'place' ? C.sol.pl[tutOpen.s] : C.sol.it[tutOpen.s]; return sheet.querySelectorAll('.my-opt')[want] || null; }
@@ -341,8 +355,13 @@
           tutOpen = { s: s, kind: kind };
           ctx.sound('tap'); closeSheet();
           var list = kind === 'place' ? plc : its, cur = kind === 'place' ? pl : it;
+          // the chooser covers the clue list: the clues about this suspect come along (the one the tutorial quotes marked)
+          var about = clueEls.map(function (li) { return li.firstChild; }).filter(function (b) { return b.textContent.indexOf(S(s)) !== -1; });
           sheet = el('div', { class: 'my-sheet', role: 'dialog' }, [
             el('h3', null, kind === 'place' ? 'איפה ' + was(s) + ' ' + S(s) + '?' : 'מה ' + held(s) + ' ' + S(s) + '?'),
+            about.length ? el('ul', { class: 'my-about' }, about.map(function (b) {
+              return el('li', { class: b.classList.contains('is-tip') ? 'is-tip' : null }, '🔎 ' + b.lastChild.textContent);
+            })) : null,
             el('div', { class: 'my-opts' }, list.map(function (x, j) {
               var who = cur.indexOf(j);
               return el('button', { class: 'my-opt' + (cur[s] === j ? ' is-here' : ''), type: 'button', onclick: function () { set(s, kind, j); } },

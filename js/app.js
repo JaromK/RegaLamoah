@@ -923,6 +923,12 @@
         ring.hidden = false;
         ring.style.left = (r.left - 6) + 'px'; ring.style.top = (r.top - 6) + 'px';
         ring.style.width = (r.width + 12) + 'px'; ring.style.height = (r.height + 12) + 'px';
+        // what the bubble talks about (a quoted clue: root.__tutKeep()) must stay in sight too
+        var keep = null; try { keep = board.__tutKeep ? board.__tutKeep() : null; } catch (e) { keep = null; }
+        if (keep && keep.isConnected) {
+          var kr = keep.getBoundingClientRect();
+          r = { top: Math.min(r.top, kr.top), bottom: Math.max(r.bottom, kr.bottom), height: Math.max(r.bottom, kr.bottom) - Math.min(r.top, kr.top) };
+        }
         // the bubble stays at the bottom unless it would cover the marked place: going to the top hides what is there
         // (the faces to remember, the board), so it moves only when it must
         var bh = bubble.offsetHeight, H = window.innerHeight;
