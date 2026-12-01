@@ -126,7 +126,11 @@
     '.sh2-cell.is-wrong{box-shadow:0 0 0 3px var(--c-red);}',
     '.sh2-num{display:grid;place-items:center;font-weight:900;font-size:calc(var(--cs) * .46);color:#1d4f80;}',
     '.sh2-num.is-ok{color:var(--c-green);}.sh2-num.is-over{color:var(--c-red);}',
-    '.sh2-key{margin:0;font-size:.95rem;font-weight:700;text-align:center;color:var(--ink-soft);}',
+    '.sh2-key{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.15rem .9rem;font-size:1rem;font-weight:700;color:var(--ink);line-height:1.3;}',
+    '.sh2-key span{display:inline-flex;align-items:center;gap:.3rem;}',
+    '.sh2-sw{position:relative;display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:5px;font-style:normal;font-weight:900;}',
+    '.sh2-sw.is-water{background:#a9d1f5;color:#3d84c9;font-size:1.1rem;line-height:1;}',
+    '.sh2-sw.is-ship{background:#2c3e57;border-radius:45%;}.sh2-sw.is-ship::after{content:"";width:30%;height:30%;border-radius:50%;background:#ffd23a;}',
     /* the fleet to find, drawn as the same submarines */
     '.sh2-fleet{display:flex;flex-wrap:wrap;gap:.4rem .7rem;justify-content:center;max-width:26rem;direction:ltr;}',
     '.sh2-boat{display:flex;}.sh2-boat span{width:1.25rem;height:1.25rem;background:#2c3e57;position:relative;display:grid;place-items:center;}',
@@ -206,10 +210,29 @@
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
         var acts = el('div', { class: 'g-actions sh2-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.appendChild(el('div', { class: 'sh2-sea' }, grid));
-        root.appendChild(el('p', { class: 'sh2-key' }, 'המספר = כמה משבצות צוללת · ≈ = ים'));
+        // the key shows the marks as they look on the board (user: "≈ = ים" was not clear)
+        root.appendChild(el('div', { class: 'sh2-key' }, [
+          el('span', null, [el('i', { class: 'sh2-sw is-ship sub-one', 'aria-hidden': 'true' }), 'צוללת']),
+          el('span', null, [el('i', { class: 'sh2-sw is-water', 'aria-hidden': 'true' }, '≈'), 'ים, אין שם צוללת']),
+          el('span', null, 'המספר בצד = כמה משבצות צוללת יש בשורה')]));
         root.appendChild(fleet); root.appendChild(acts);
         ctx.setStatus('מצאו את ' + P.fleet.length + ' הצוללות שמתחת ללוח');
         draw();
+        /* the sea takes the room that is really there (the width of the board on a phone, the free height on a computer):
+           the size in the style is only the first guess */
+        function fitSea() {
+          if (!grid.isConnected) return;
+          var cs0 = cells[0].getBoundingClientRect().width;
+          var st = getComputedStyle(root), inner = root.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+          var app = document.querySelector('.app');
+          var below = parseFloat(st.paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + 6;
+          var free = Math.floor(window.innerHeight - (acts.getBoundingClientRect().bottom + window.scrollY) - below);
+          var byW = (inner - 16 - (n + 1) * 2) / (n + 0.62), byH = cs0 + free / (n + 0.62);
+          var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+          var t = Math.floor(Math.min(byW, byH, 4.6 * rem));
+          if (t > 20 && Math.abs(t - cs0) >= 1) grid.style.setProperty('--cs', t + 'px');
+        }
+        setTimeout(fitSea, 0);
 
         function lineCount(isRow, k, v) {
           var t = 0;

@@ -33,7 +33,7 @@
     'what-is-this': 4, 'photo-name': 4, 'word-scramble': 4, 'guess-word': 4, 'opposites': 4, 'symbol-search': 4, 'spot-difference': 4, 'seven-boom': 3,
     'lights-out': 4, 'hanoi': 3, 'sliding-puzzle': 3, 'water-pour': 4,
     'dot-trail': 4, 'nonogram': 4, 'who-lives-where': 4, 'mystery': 4,
-    'code-breaker': 4, 'bulls-cows': 4,
+    'code-breaker': 4,
     'secret-message': 3, 'word-search': 4,
     'crossword': 3, 'jigsaw': 3, 'maze': 4,
     'bumper-path': 4, 'route-arrows': 4, 'brain-shift': 4,
