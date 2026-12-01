@@ -111,24 +111,36 @@
     ['down', 1, 0], ['down', 2, 6], ['mix'], ['num', 4, 6], ['down', 1, 0],                 // 21–25
     ['mixdown'], ['num', 3, 7], ['mix'], ['down', 3, 7], ['num', 5, 7]                      // 26–30
   ];
-  var LATE = [['mix'], ['down', 2, 8], ['num', 3, 8], ['mixdown'], ['num', 4, 8], ['down', 1, 0], ['num', 5, 8], ['mix'], ['down', 3, 8], ['num', 2, 8]];
+  /* 31–50 (user: level 50 was too easy): more and smaller dots, sequences that do not start at the step (1, 4, 7…;
+     the odd numbers), and the extra numbers among the picture's dots instead of in the empty corners.
+     [kind, step, decoys, start] */
+  var LATE = [
+    ['mix'], ['down', 2, 9], ['num', 3, 9, 1], ['mixdown'], ['num', 2, 10, 1],                 // 31–35
+    ['down', 3, 10, 2], ['num', 4, 10, 3], ['mix'], ['num', 3, 11, 2], ['down', 2, 11, 1],     // 36–40
+    ['num', 2, 12, 1], ['mixdown'], ['num', 3, 12, 1], ['down', 3, 12, 1], ['num', 4, 12, 1],  // 41–45
+    ['mix'], ['down', 2, 14, 1], ['num', 3, 14, 2], ['mixdown'], ['num', 2, 14, 1]             // 46–50
+  ];
 
   function spec(level) {
     var L = Math.max(1, Math.min(50, Math.round(Number(level)) || 1));
-    var r = L <= 30 ? RULES[L - 1] : LATE[(L - 31) % LATE.length];
+    var r = L <= 30 ? RULES[L - 1] : LATE[L - 31];
     var decoys = r[2] || 0;
-    if (L > 40 && decoys) decoys += 2;
-    var n = 8 + Math.round((L - 1) * 32 / 49), step = r[1] || 1;
-    // numbers stay at most two digits, so every label fits its dot
-    if (r[0] === 'num' || r[0] === 'down') n = Math.min(n, Math.floor(99 / step));
-    return { level: L, n: n, kind: r[0], step: step, decoys: decoys };
+    var n = L <= 30 ? 8 + Math.round((L - 1) * 32 / 49) : 27 + Math.round((L - 30) * 23 / 20), step = r[1] || 1;
+    var start = r[3] || step;
+    // numbers stay at most two digits, so every label fits its dot; mix: one letter per number
+    if (r[0] === 'num' || r[0] === 'down') n = Math.min(n, Math.floor((99 - start) / step) + 1);
+    else n = Math.min(n, LETTERS.length * 2);
+    // high levels: smaller dots (so more of them fit), and the extra numbers sit among the picture's dots
+    var minD = L <= 30 ? 32 : Math.round(32 - (L - 30) * 0.3);
+    return { level: L, n: n, kind: r[0], step: step, start: start, decoys: decoys, minD: minD, close: L > 30 };
   }
 
   /* The labels to tap, in order (n of them). */
   function labels(sp, n) {
     var out = [], i;
-    if (sp.kind === 'num') { for (i = 1; i <= n; i++) out.push(String(i * sp.step)); return out; }
-    if (sp.kind === 'down') { for (i = n; i >= 1; i--) out.push(String(i * sp.step)); return out; }
+    var st = sp.start || sp.step;
+    if (sp.kind === 'num') { for (i = 0; i < n; i++) out.push(String(st + i * sp.step)); return out; }
+    if (sp.kind === 'down') { for (i = n - 1; i >= 0; i--) out.push(String(st + i * sp.step)); return out; }
     var half = Math.ceil(n / 2);
     for (var k = 0; k < half; k++) {
       var num = sp.kind === 'mixdown' ? half - k : k + 1;
@@ -230,12 +242,13 @@
   /* Dots for a drawing on a W×H board: about `want` of them, no two closer than the dot size + 3 px (the biggest
      dot size that still gives enough dots). Returns { dots: [{x, y, stroke, first, last, closed}], D, strokes (px,
      full detail), fit }. */
-  function plan(d, want, W, H) {
+  function plan(d, want, W, H, minD) {
+    minD = minD || MIN_D;
     var F = fit(d, W, H, MAX_D / 2 + 4);
     var strokes = F.strokes;
     var lens = strokes.map(strokeLen), total = lens.reduce(function (a, b) { return a + b; }, 0);
     var best = null;
-    for (var D = MAX_D; D >= MIN_D; D -= 2) {
+    for (var D = MAX_D; D >= minD; D -= 2) {
       var gap = D + 3;
       var ks = strokes.map(function (st, i) {
         var most = st.c ? Math.floor(lens[i] / gap) : Math.floor(lens[i] / gap) + 1;
@@ -273,7 +286,7 @@
       if (!best || cnt > best.c) best = { pts: pts, c: cnt, D: D, att: att };
       if (cnt >= want * 0.92) break;
     }
-    if (!best) best = { pts: strokes.map(function (st) { return resample(st, st.c ? 3 : 2, MIN_D); }), D: MIN_D, att: strokes.map(function () { return { s: null, e: null }; }) };
+    if (!best) best = { pts: strokes.map(function (st) { return resample(st, st.c ? 3 : 2, minD); }), D: minD, att: strokes.map(function () { return { s: null, e: null }; }) };
     var dots = [];
     best.pts.forEach(function (q, si) {
       q.forEach(function (r, k) {
@@ -286,16 +299,17 @@
 
   /* How many dots a drawing can hold on this board (cached per board size). */
   var capCache = {};
-  function capacity(d, W, H) {
-    var key = d.name + '|' + Math.round(W) + 'x' + Math.round(H);
-    if (capCache[key] == null) capCache[key] = Math.floor(fit(d, W, H, MAX_D / 2 + 4).strokes.map(strokeLen).reduce(function (a, b) { return a + b; }, 0) / (MIN_D + 3) * 0.85);
+  function capacity(d, W, H, minD) {
+    minD = minD || MIN_D;
+    var key = d.name + '|' + Math.round(W) + 'x' + Math.round(H) + '|' + minD;
+    if (capCache[key] == null) capCache[key] = Math.floor(fit(d, W, H, MAX_D / 2 + 4).strokes.map(strokeLen).reduce(function (a, b) { return a + b; }, 0) / (minD + 3) * 0.85);
     return capCache[key];
   }
   function vertexCount(d) { return d.s.reduce(function (a, st) { return a + st.p.length; }, 0); }
 
   /* Choose a drawing: one that holds the wanted dots, and whose own corner count is close to it. */
-  function chooseDrawing(want, W, H, used, R) {
-    var list = DRAWINGS.map(function (d, i) { return { i: i, cap: capacity(d, W, H), v: vertexCount(d) }; })
+  function chooseDrawing(want, W, H, used, R, minD) {
+    var list = DRAWINGS.map(function (d, i) { return { i: i, cap: capacity(d, W, H, minD), v: vertexCount(d) }; })
       .filter(function (x) { return used.indexOf(x.i) === -1; });
     var fits = list.filter(function (x) { return x.cap >= want * 0.9; });
     if (fits.length < 3) fits = list.slice().sort(function (a, b) { return b.cap - a.cap; }).slice(0, 4);
@@ -314,27 +328,34 @@
   }
 
   /* Decoy positions: away from every dot and from the picture's lines. */
-  function placeDecoys(count, pl, W, H, rnd) {
+  function placeDecoys(count, pl, W, H, rnd, close) {
     var out = [], D = pl.D, m = D / 2 + 4;
     var segs = [];
     pl.strokes.forEach(function (st) {
       for (var i = 1; i < st.p.length; i++) segs.push([st.p[i - 1], st.p[i]]);
       if (st.c) segs.push([st.p[st.p.length - 1], st.p[0]]);
     });
-    for (var t = 0; t < 600 && out.length < count; t++) {
+    for (var t = 0; t < 1500 && out.length < count; t++) {
       var p = [m + rnd() * (W - 2 * m), m + rnd() * (H - 2 * m)];
-      if (pl.dots.some(function (d) { return dist(p, [d.x, d.y]) < D + 8; })) continue;
-      if (out.some(function (q) { return dist(p, q) < D + 8; })) continue;
-      if (segs.some(function (s) { return segDist(p, s[0], s[1]) < D * 0.8; })) continue;
+      if (pl.dots.some(function (d) { return dist(p, [d.x, d.y]) < D + (close ? 5 : 8); })) continue;
+      if (out.some(function (q) { return dist(p, q) < D + (close ? 5 : 8); })) continue;
+      if (close) {
+        // high levels: right next to the picture's dots (the first tries), so every number has to be read
+        if (t < 1000 && !pl.dots.some(function (d) { return dist(p, [d.x, d.y]) < D * 2; })) continue;
+        if (segs.some(function (s) { return segDist(p, s[0], s[1]) < D * 0.55; })) continue;
+      } else if (segs.some(function (s) { return segDist(p, s[0], s[1]) < D * 0.8; })) continue;
       out.push(p);
     }
     return out;
   }
 
   var css = [
-    '.dt-board{position:relative;width:100%;max-width:24rem;height:min(34rem,calc(100svh - 15.5rem));min-height:18rem;',
+    '.dt-board{position:relative;width:100%;max-width:44rem;height:min(46rem,calc(100svh - 16.2rem));min-height:18rem;',
     'background:var(--surface-2);border:2px solid var(--line);border-radius:var(--radius);touch-action:manipulation;}',
     '.dt-board.is-named{height:min(22rem,calc(100svh - 27rem));min-height:12rem;}',
+    /* the rule to follow ("קופצים ב-2…"): the target of the round, in a yellow box above the board */
+    '.dt-rule{margin:0;padding:.25rem .9rem;border-radius:999px;background:var(--c-yellow-soft);border:3px solid var(--c-yellow);',
+    'color:var(--ink);font-weight:900;font-size:1.15rem;line-height:1.3;text-align:center;}',
     '.dt-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}',
     '.dt-svg .dt-ln{stroke:var(--c-blue);stroke-width:3;stroke-linecap:round;fill:none;}',
     '.dt-svg .dt-final{stroke:var(--c-blue);stroke-width:6;stroke-linejoin:round;stroke-linecap:round;fill:var(--c-blue-soft);}',
@@ -406,18 +427,22 @@
 
       function play() {
         root.innerHTML = '';
+        var ruleEl = el('p', { class: 'dt-rule' });
         var board = el('div', { class: 'dt-board' });
-        var next = el('p', { class: 'dt-next', 'aria-live': 'polite' });
+        root.appendChild(ruleEl);
         root.appendChild(board);
-        root.appendChild(next);
+        ruleEl.textContent = '🎯 ' + intro(sp, labels(sp, sp.n));
+        // the board gives up what a long rule (two lines) or a short screen takes, before the dots are placed
+        var over = document.documentElement.scrollHeight - window.innerHeight;
+        if (over > 0) board.style.height = Math.max(200, board.clientHeight - over - 2) + 'px';
         var W = board.clientWidth || 300, H = board.clientHeight || 420;
-        var di = chooseDrawing(sp.n, W, H, used, ctx);
+        var di = chooseDrawing(sp.n, W, H, used, ctx, sp.minD);
         used.push(di);
         var drawing = DRAWINGS[di];
-        var pl = plan(drawing, sp.n, W, H);
+        var pl = plan(drawing, sp.n, W, H, sp.minD);
         var order = labels(sp, pl.dots.length);
         var dl = decoyLabels(sp, order, sp.decoys, ctx);
-        var dpos = placeDecoys(dl.length, pl, W, H, Math.random);
+        var dpos = placeDecoys(dl.length, pl, W, H, Math.random, sp.close);
         dl = dl.slice(0, dpos.length);
 
         var svg = svgEl('svg', { class: 'dt-svg', viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true' });
@@ -441,12 +466,11 @@
           var here = btns[pos].textContent, prev = pos ? btns[pos - 1].textContent : null;
           return (prev ? 'אחרי ' + prev + ' בא ' + here : 'מתחילים מ-' + here) + '. לחצו על הנקודה המסומנת, והקו ממשיך אליה.';
         };
-        var INTRO = intro(sp, order);
-        ctx.setStatus(INTRO);
+        ruleEl.textContent = '🎯 ' + intro(sp, order);
         update();
 
         function update() {
-          next.textContent = pos === 0 ? 'מתחילים ב-' + order[0] : pos < n ? 'אחרי ' + order[pos - 1] + ' בא…' : '';
+          ctx.setStatus(pos === 0 ? 'מתחילים ב-' + order[0] : pos < n ? 'אחרי ' + order[pos - 1] + ' בא…' : '');
         }
         function line(a, b) {
           svg.appendChild(svgEl('line', { class: 'dt-ln', x1: a.x, y1: a.y, x2: b.x, y2: b.y }));
@@ -481,7 +505,7 @@
           b.classList.add('is-done', 'is-last');
           pos++;
           update();
-          if (pos < n) { ctx.setStatus(INTRO); return; }
+          if (pos < n) return;
           finishDrawing();
         }
 
@@ -503,8 +527,7 @@
             }
             if (o.dot) { var p = f(o.dot); svg.appendChild(svgEl('circle', { class: 'dt-dot', cx: p[0], cy: p[1], r: Math.max(4, 2.6 * sc) })); }
           });
-          board.classList.add('is-named');
-          next.remove();
+          board.classList.add('is-named'); board.style.height = ''; ruleEl.remove(); // the picture is done: its name takes the room
           ctx.setStatus(ok ? 'יפה! מה ציירתם?' : 'סיימתם! מה ציירתם?');
           var answered = false;
           var opts = nameOptions(di, sp.level, ctx);
