@@ -163,10 +163,12 @@
 
   var css = [
     '.cc-fig{width:100%;max-width:min(20rem,max(calc(100svh - 22rem), 82vw));display:flex;justify-content:center;}',
+    '.cc-fig.is-fit{max-width:36rem;}.cc-two.is-fit{max-width:36rem;}',
+    '.cc-two.is-stack{grid-template-columns:1fr;gap:.2rem;}.cc-two.is-stack figure{flex-direction:row;justify-content:center;gap:.6rem;}',
     '.cc-two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;width:100%;max-width:26rem;}',
     '.cc-two figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:.2rem;}',
     '.cc-two figcaption{font-weight:800;font-size:1.15rem;}',
-    '.cc-svg{width:100%;height:auto;max-height:calc(100svh - 24rem);display:block;}',
+    '.cc-svg{width:100%;height:auto;max-height:var(--cc-h,calc(100svh - 24rem));display:block;}',
     '.cc-top{fill:var(--perception-soft);stroke:var(--ink);stroke-width:.03;stroke-linejoin:round;}',
     '.cc-front{fill:var(--perception);fill-opacity:.55;stroke:var(--ink);stroke-width:.03;stroke-linejoin:round;}',
     '.cc-side{fill:var(--perception);stroke:var(--ink);stroke-width:.03;stroke-linejoin:round;}',
@@ -222,7 +224,8 @@
             fa.replaceChild(drawStack(R.A, 0, true), fa.firstChild);
             fb.replaceChild(drawStack(R.B, 0, true), fb.firstChild);
           };
-          root.appendChild(el('div', { class: 'cc-two' }, [fa, fb]));
+          var two = el('div', { class: 'cc-two' }, [fa, fb]);
+          root.appendChild(two);
         } else {
           ctx.setStatus(R.ask === 'box' ? 'כמה קוביות חסרות כדי למלא את התיבה המקווקוות?'
             : R.ask === 'hidden' ? 'כמה קוביות מוסתרות לגמרי (לא רואים מהן כלום)?' : 'כמה קוביות יש בבניין?');
@@ -238,6 +241,43 @@
         });
         root.appendChild(el('div', { class: 'g-choices cc-choices' }, buttons));
         root.appendChild(explain);
+        /* the drawing takes the free height (user: the picture was way too small). Room is kept for a two-line
+           explanation and the continue button after a mistake. Two buildings stand one above the other when that
+           makes them bigger. */
+        function fitFigures() {
+          var box = R.ask === 'diff' ? two : fig;
+          if (!box || !box.isConnected) return;
+          var svg0 = box.querySelector('svg');
+          if (!svg0) return;
+          var r0 = svg0.getBoundingClientRect(), h0 = r0.height, ratio = h0 / Math.max(1, r0.width);
+          var st = getComputedStyle(root), app = document.querySelector('.app');
+          var inner = root.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+          var below = parseFloat(st.paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + 30;
+          var free = Math.floor(window.innerHeight - (explain.getBoundingClientRect().bottom + window.scrollY) - below);
+          if (free <= 0) return;
+          var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, maxW = Math.min(inner, 36 * rem);
+          if (R.ask !== 'diff') {
+            box.classList.add('is-fit');
+            box.style.setProperty('--cc-h', Math.floor(Math.min(h0 + free, maxW * ratio)) + 'px');
+            return;
+          }
+          var cap = fa.lastChild.getBoundingClientRect().height;
+          var sideW = Math.min(maxW / 2 - 8, (h0 + free) / ratio);
+          var stackH = (h0 + cap + free - 4) / 2, stackW = Math.min(maxW - 2 * rem, stackH / ratio); // stacked: the letter stands beside its building
+          box.classList.add('is-fit');
+          if (stackW > sideW * 1.08) { box.classList.add('is-stack'); box.style.setProperty('--cc-h', Math.floor(stackW * ratio) + 'px'); }
+          else box.style.setProperty('--cc-h', Math.floor(sideW * ratio) + 'px');
+        }
+        setTimeout(fitFigures, 0);
+        function giveBack() {
+          var box = R.ask === 'diff' ? two : fig, over = document.documentElement.scrollHeight - window.innerHeight;
+          if (!box || over <= 0) return;
+          var svg1 = box.querySelector('svg'), h1 = svg1 ? svg1.getBoundingClientRect().height : 0;
+          var per = box.classList.contains('is-stack') ? over / 2 : over;
+          if (h1) box.style.setProperty('--cc-h', Math.max(90, Math.floor(h1 - per - 2)) + 'px');
+        }
+        // after the answer the explanation may take two lines: it gets its room the same way
+        var giveBackSoon = function () { setTimeout(giveBack, 0); };
         if (ctx.tutorial) { // "לימוד הכללים": the height of every column on the drawing, added up
           showNumbers();
           var hs = [];
@@ -257,10 +297,16 @@
           buttons.forEach(function (b) { b.disabled = true; if (+b.textContent === R.answer) b.classList.add('is-correct'); });
           if (!ok) btn.classList.add('is-wrong');
           explain.textContent = ok ? R.explain : R.explain + ' המספר על כל עמודה: כמה קוביות יש בה.';
+          giveBackSoon();
           if (!ok) showNumbers();
           if (!ok) ctx.setStatus('לא בדיוק. בחרתם ' + v + ', והתשובה ' + R.answer);
           // after a mistake the explanation stays until the player taps to go on
-          ctx.feedback(ok, ok ? undefined : 'התשובה: ' + R.answer).then(function () { return ok ? null : ctx.next(); }).then(nextRound);
+          ctx.feedback(ok, ok ? undefined : 'התשובה: ' + R.answer).then(function () {
+            if (ok) return null;
+            var wait = ctx.next();
+            giveBack(); // the continue button takes room from the drawing, so the page stays on the screen
+            return wait;
+          }).then(nextRound);
         }
       }
 
