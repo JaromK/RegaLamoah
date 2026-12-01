@@ -108,6 +108,30 @@
     return { cells: cells, exit: exit, hits: hits };
   }
 
+  /* "לימוד הכללים": the ball's way in words, piece by piece (user: it was not clear which slanted wall is meant) */
+  var GO = { '1,0': 'יורד', '-1,0': 'עולה', '0,1': 'מתגלגל ימינה', '0,-1': 'מתגלגל שמאלה' };
+  var TURN = { '1,0': 'למטה', '-1,0': 'למעלה', '0,1': 'ימינה', '0,-1': 'שמאלה' };
+  var OUT_DIR = { T: 'למעלה', B: 'למטה', L: 'שמאלה', R: 'ימינה' };
+  var IN_DIR = { T: '1,0', B: '-1,0', L: '0,1', R: '0,-1' };
+  function walkText(path, board, entryEdge) {
+    var cells = path.cells, parts = [], run = 0, dir = IN_DIR[entryEdge], k = 0;
+    function dirOf(a, b) { return (b[0] - a[0]) + ',' + (b[1] - a[1]); }
+    for (var q = 0; q < cells.length; q++) {
+      var rc = cells[q], wall = board[rc[0]][rc[1]];
+      run++;
+      if (wall) {
+        k++;
+        var nd = q + 1 < cells.length ? dirOf(rc, cells[q + 1]) : null;
+        parts.push((parts.length ? 'אחר כך ' : 'הכדור ') + (dir ? GO[dir] + ' ' : '') + (run === 1 ? 'משבצת אחת' : run + ' משבצות') +
+          (parts.length ? '' : ' (בצהוב)') + ', פוגע בקיר המסומן' + (path.hits > 1 ? ' ' + k : '') + ' ופונה ' + (nd ? TURN[nd] : OUT_DIR[path.exit.edge]));
+        dir = nd; run = 0;
+      }
+    }
+    if (!parts.length) return 'הכדור עובר ישר דרך כל הלוח, בלי לפגוע באף קיר';
+    var last = cells[cells.length - 1];
+    return parts.join('. ') + (board[last[0]][last[1]] ? '' : ', ממשיך ישר');
+  }
+
   function makeRound(n, bumpers, minHits, rnd) {
     var best = null;
     for (var attempt = 0; attempt < 4000; attempt++) {
@@ -173,6 +197,8 @@
     '.bp-bar.bp-back{transform:translate(-50%,-50%) rotate(45deg);}',
     '.bp-hidden .bp-bar{visibility:hidden;}',
     '.bp-cell.bp-trail{background:var(--sun-soft);}',
+    '.bp-cell.bp-hit{box-shadow:inset 0 0 0 4px var(--c-purple);}',
+    '.bp-tut{margin-inline:auto;}.bp-tut .bp-board{--slot:2.3rem;gap:3px;}.bp-tut .bp-slot{min-width:0;min-height:2.3rem;}',
     '.bp-ball{position:relative;z-index:1;width:55%;height:55%;max-width:1.6rem;max-height:1.6rem;border-radius:50%;',
     'background:var(--sun);border:2px solid var(--ink);}',
     '.bp-slot .bp-ball{position:absolute;}',
@@ -256,9 +282,8 @@
             class: 'bp-slot' + (isEntry ? ' bp-entry' + (spec.blind ? ' bp-later' : '') : ''), type: 'button', disabled: true,
             'data-tut': ctx.tutorial && edge === balls[0].path.exit.edge && i === balls[0].path.exit.i ? 'answer' : null,
             // "לימוד הכללים": follow the ball: straight on, a turn at every slanted wall it hits
-            'data-tut-say': ctx.tutorial && edge === balls[0].path.exit.edge && i === balls[0].path.exit.i ? 'עוקבים אחרי הכדור מהחץ: הוא מתגלגל ישר' +
-              (balls[0].path.hits ? ', וכל קיר אלכסוני שהוא פוגע בו מפנה אותו (כאן ' + (balls[0].path.hits === 1 ? 'קיר אחד' : balls[0].path.hits + ' קירות') + ')' : ', ולא פוגע באף קיר') +
-              '. בסוף הוא יוצא ' + EDGE_NAME[edge] + ', ביציאה המסומנת.' : null,
+            'data-tut-say': ctx.tutorial && edge === balls[0].path.exit.edge && i === balls[0].path.exit.i ?
+              walkText(balls[0].path, R.board, balls[0].entry.edge) + ', ויוצא ' + EDGE_NAME[edge] + ' (מסומן).' : null,
             'aria-label': isEntry ? 'כאן ' + (balls.length > 1 ? 'כדור ' + no : 'הכדור') + ' נכנס (' + EDGE_NAME[edge] + ', ' + pos + ')' : 'יציאה ' + EDGE_NAME[edge] + ', ' + pos,
             onclick: function () { onPick(edge, i); }
           }, isEntry ? (balls.length > 1 ? IN_ARROW[edge] + no : IN_ARROW[edge]) : el('span', { class: 'bp-dot' }));
@@ -287,6 +312,19 @@
 
         var wrap = el('div', { class: 'bp-wrap' }, grid);
         root.appendChild(wrap);
+        if (ctx.tutorial) {
+          // the way of the ball on the board: its squares in yellow, every wall it hits ringed in purple
+          balls[0].path.cells.forEach(function (rc) {
+            var ce = cellEls[rc[0]][rc[1]];
+            ce.classList.add('bp-trail');
+            if (R.board[rc[0]][rc[1]]) ce.classList.add('bp-hit');
+          });
+          // the bubble stands under the board: the board leaves it room, so no exit is hidden
+          // (smaller openings, so the squares keep their room)
+          wrap.classList.add('bp-tut');
+          try { wrap.style.maxWidth = Math.max(210, Math.min(wrap.getBoundingClientRect().width, window.innerHeight - 425)) + 'px'; wrap.style.minWidth = '0'; } catch (e) { /* ignore */ }
+          root.__tutKeep = function () { return grid; }; // the bubble keeps clear of the whole board when it can
+        }
 
         function askText() {
           if (balls.length > 1) return 'לאן ייצא כדור ' + (picks.length + 1) + '? דמיינו את הקווים';
