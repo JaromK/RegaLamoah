@@ -218,6 +218,7 @@
           if (!right) b.classList.add('is-wrong');
           var say = right ? 'נכון! ' + Q.why : (typeof key === 'number' ? 'השורה שבחרתם נכונה. ' : key === 'total' ? 'הסכום נכון. ' : 'יש טעות. ') + 'הטעות: ' + Q.why;
           ctx.setStatus(say); // the explanation stands where the question was
+          ctx.fitSteps(root, ['rk-tight', 'rk-tight2', 'rk-tight3']);
           if (right) good++;
           ctx.feedback(right).then(function () {
             if (right) return ctx.wait(ctx.readMs(say)).then(nextRound);
