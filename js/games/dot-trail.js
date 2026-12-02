@@ -1,11 +1,9 @@
-/* חיבור נקודות — classic connect-the-dots: tap the dots in order and a picture appears (a house, a fish, a boat…).
-   When all dots are joined the outline is drawn nicely and the player chooses its name from four. The order rule
-   changes with the level: 1-2-3…, counting by 2/3/4/5 among extra (decoy) numbers, counting down, and number/letter
-   in turn (1-א-2-ב…). Both the connecting and the naming count (executive, perception). Untimed. */
+/* חיבור נקודות — connect-the-dots, and only that (user: no jumps in the numbers, no naming a picture; the joining
+   itself is the challenge). Always 1, 2, 3… Low levels: the dots lie on a picture's outline and the picture shows
+   when all are joined. High levels: many numbers scattered over the whole board, so each next one has to be
+   searched for (visual search, like the trail-making test). Untimed. */
 (function () {
   'use strict';
-
-  var LETTERS = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
 
   /* ---------- drawings: point lists in a 0–100 box (y down). s = strokes (c: closed), deco = details drawn
      only in the finished picture, g = group of look-alikes (used for harder name choices). ---------- */
@@ -100,62 +98,23 @@
     { name: 'ענן', g: 'round', s: [S([[10, 70], [6, 58], [12, 46], [24, 42], [28, 30], [40, 22], [54, 24], [62, 32], [72, 28], [84, 34], [88, 46], [96, 56], [92, 68], [82, 72], [46, 72]])] }
   ];
 
-  /* ---------- the order of the dots ---------- */
-  /* Level 1–50 → [kind, step, decoys]. kinds: num (step, step·2, …), down (counting down), mix (1, א, 2, ב…),
-     mixdown (counting down, number and letter: 5, ה, 4, ד…). The dot count grows from 8 to 40. */
-  var RULES = [
-    ['num', 1, 0], ['num', 1, 0], ['num', 1, 0], ['num', 1, 0], ['num', 1, 0],              // 1–5
-    ['mix'], ['num', 1, 0], ['num', 2, 3], ['mix'], ['num', 1, 0],                          // 6–10
-    ['num', 3, 4], ['mix'], ['num', 2, 5], ['down', 1, 0], ['mix'],                         // 11–15
-    ['num', 5, 5], ['num', 1, 0], ['mixdown'], ['mix'], ['num', 2, 6],                      // 16–20
-    ['down', 1, 0], ['down', 2, 6], ['mix'], ['num', 4, 6], ['down', 1, 0],                 // 21–25
-    ['mixdown'], ['num', 3, 7], ['mix'], ['down', 3, 7], ['num', 5, 7]                      // 26–30
-  ];
-  /* 31–50 (user: level 50 was too easy): more and smaller dots, sequences that do not start at the step (1, 4, 7…;
-     the odd numbers), and the extra numbers among the picture's dots instead of in the empty corners.
-     [kind, step, decoys, start] */
-  var LATE = [
-    ['mix'], ['down', 2, 9], ['num', 3, 9, 1], ['mixdown'], ['num', 2, 10, 1],                 // 31–35
-    ['down', 3, 10, 2], ['num', 4, 10, 3], ['mix'], ['num', 3, 11, 2], ['down', 2, 11, 1],     // 36–40
-    ['num', 2, 12, 1], ['mixdown'], ['num', 3, 12, 1], ['down', 3, 12, 1], ['num', 4, 12, 1],  // 41–45
-    ['mix'], ['down', 2, 14, 1], ['num', 3, 14, 2], ['mixdown'], ['num', 2, 14, 1]             // 46–50
-  ];
-
+  /* ---------- levels ---------- */
+  /* Levels 1–24: a picture, 8 → 40 dots. Levels 25–50: scattered numbers, 20 → 80, smaller dots. The order of the
+     scattered numbers: first the next number is one of the nearest (25–31), then anywhere (32–39), then never close
+     to the last one (40–50). */
+  var PIC_LAST = 24;
   function spec(level) {
     var L = Math.max(1, Math.min(50, Math.round(Number(level)) || 1));
-    var r = L <= 30 ? RULES[L - 1] : LATE[L - 31];
-    var decoys = r[2] || 0;
-    var n = L <= 30 ? 8 + Math.round((L - 1) * 32 / 49) : 27 + Math.round((L - 30) * 23 / 20), step = r[1] || 1;
-    var start = r[3] || step;
-    // numbers stay at most two digits, so every label fits its dot; mix: one letter per number
-    if (r[0] === 'num' || r[0] === 'down') n = Math.min(n, Math.floor((99 - start) / step) + 1);
-    else n = Math.min(n, LETTERS.length * 2);
-    // high levels: smaller dots (so more of them fit), and the extra numbers sit among the picture's dots
-    var minD = L <= 30 ? 32 : Math.round(32 - (L - 30) * 0.3);
-    return { level: L, n: n, kind: r[0], step: step, start: start, decoys: decoys, minD: minD, close: L > 30 };
+    if (L <= PIC_LAST) return { level: L, mode: 'pic', n: 8 + Math.round((L - 1) * 32 / (PIC_LAST - 1)), minD: L < 16 ? 32 : 30 };
+    return { level: L, mode: 'scatter', n: 20 + Math.round((L - PIC_LAST - 1) * 60 / (50 - PIC_LAST - 1)),
+      minD: Math.round(32 - (L - PIC_LAST - 1) * 5 / 25), order: L < 32 ? 'near' : L < 40 ? 'any' : 'far' };
   }
 
-  /* The labels to tap, in order (n of them). */
-  function labels(sp, n) {
-    var out = [], i;
-    var st = sp.start || sp.step;
-    if (sp.kind === 'num') { for (i = 0; i < n; i++) out.push(String(st + i * sp.step)); return out; }
-    if (sp.kind === 'down') { for (i = n - 1; i >= 0; i--) out.push(String(st + i * sp.step)); return out; }
-    var half = Math.ceil(n / 2);
-    for (var k = 0; k < half; k++) {
-      var num = sp.kind === 'mixdown' ? half - k : k + 1;
-      out.push(String(num));
-      if (out.length < n) out.push(LETTERS[num - 1]);
-    }
+  /* The labels to tap, in order: 1, 2, 3… */
+  function labels(n) {
+    var out = [];
+    for (var i = 1; i <= n; i++) out.push(String(i));
     return out;
-  }
-
-  /* Decoys: numbers inside the sequence's range that it skips (e.g. odd numbers among 2, 4, 6…). */
-  function decoyLabels(sp, order, count, R) {
-    if (!count || (sp.kind !== 'num' && sp.kind !== 'down')) return [];
-    var nums = order.map(Number), lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums), pool = [];
-    for (var v = lo; v <= hi; v++) if (nums.indexOf(v) === -1) pool.push(String(v));
-    return R.shuffle(pool).slice(0, count);
   }
 
   /* ---------- geometry ---------- */
@@ -194,6 +153,37 @@
   }
 
   var MIN_D = 32, MAX_D = 54;
+
+  /* High levels: n numbers spread over the whole W×H board, no two closer than the dot size + 6 px (the biggest dot
+     size that still fits them all). The order decides how far the next number is from the last one. */
+  function scatter(n, W, H, minD, order, rnd) {
+    var best = null;
+    for (var D = 46; D >= minD; D -= 2) {
+      var gap = D + 6, m = D / 2 + 3, pts = [];
+      for (var t = 0; t < 8000 && pts.length < n; t++) {
+        var p = [m + rnd() * (W - 2 * m), m + rnd() * (H - 2 * m)];
+        if (pts.every(function (q) { return dist(p, q) >= gap; })) pts.push(p);
+      }
+      if (!best || pts.length > best.pts.length) best = { pts: pts, D: D };
+      if (pts.length >= n) break;
+    }
+    var left = best.pts.slice(), seq = [], far = 0.38 * Math.min(W, H);
+    var cur = left.splice(Math.floor(rnd() * left.length), 1)[0];
+    seq.push(cur);
+    while (left.length) {
+      var idx = left.map(function (q, i) { return i; });
+      if (order === 'near') {
+        idx.sort(function (a, b) { return dist(cur, left[a]) - dist(cur, left[b]); });
+        idx = idx.slice(0, 4);
+      } else if (order === 'far') {
+        var away = idx.filter(function (i) { return dist(cur, left[i]) >= far; });
+        if (away.length) idx = away;
+      }
+      cur = left.splice(idx[Math.floor(rnd() * idx.length)], 1)[0];
+      seq.push(cur);
+    }
+    return { dots: seq.map(function (q) { return { x: q[0], y: q[1] }; }), D: best.D };
+  }
 
   /* k dots along one stroke, evenly spaced by length, each corner of the outline pulling the nearest dot onto it
      (the sharpest corners first), so the dots keep the picture's shape. */
@@ -317,47 +307,12 @@
     return R.pick(fits.slice(0, 7)).i;
   }
 
-  /* Four names: the right one and three others (look-alikes from the same group at higher levels). */
-  function nameOptions(di, level, R) {
-    var d = DRAWINGS[di], others = DRAWINGS.filter(function (x, i) { return i !== di; });
-    var same = R.shuffle(others.filter(function (x) { return x.g === d.g; }));
-    var rest = R.shuffle(others.filter(function (x) { return x.g !== d.g; }));
-    var nSame = level >= 30 ? 2 : level >= 15 ? 1 : 0;
-    var pick = same.slice(0, nSame).concat(rest).slice(0, 3);
-    return R.shuffle([d.name].concat(pick.map(function (x) { return x.name; })));
-  }
-
-  /* Decoy positions: away from every dot and from the picture's lines. */
-  function placeDecoys(count, pl, W, H, rnd, close) {
-    var out = [], D = pl.D, m = D / 2 + 4;
-    var segs = [];
-    pl.strokes.forEach(function (st) {
-      for (var i = 1; i < st.p.length; i++) segs.push([st.p[i - 1], st.p[i]]);
-      if (st.c) segs.push([st.p[st.p.length - 1], st.p[0]]);
-    });
-    for (var t = 0; t < 1500 && out.length < count; t++) {
-      var p = [m + rnd() * (W - 2 * m), m + rnd() * (H - 2 * m)];
-      if (pl.dots.some(function (d) { return dist(p, [d.x, d.y]) < D + (close ? 5 : 8); })) continue;
-      if (out.some(function (q) { return dist(p, q) < D + (close ? 5 : 8); })) continue;
-      if (close) {
-        // high levels: right next to the picture's dots (the first tries), so every number has to be read
-        if (t < 1000 && !pl.dots.some(function (d) { return dist(p, [d.x, d.y]) < D * 2; })) continue;
-        if (segs.some(function (s) { return segDist(p, s[0], s[1]) < D * 0.55; })) continue;
-      } else if (segs.some(function (s) { return segDist(p, s[0], s[1]) < D * 0.8; })) continue;
-      out.push(p);
-    }
-    return out;
-  }
-
   var css = [
-    '.dt-board{position:relative;width:100%;max-width:44rem;height:min(46rem,calc(100svh - 16.2rem));min-height:18rem;',
+    '.dt-board{position:relative;width:100%;max-width:44rem;height:min(46rem,calc(100svh - 13.5rem));min-height:16rem;',
     'background:var(--surface-2);border:2px solid var(--line);border-radius:var(--radius);touch-action:manipulation;}',
-    '.dt-board.is-named{height:min(22rem,calc(100svh - 27rem));min-height:12rem;}',
-    /* the rule to follow ("קופצים ב-2…"): the target of the round, in a yellow box above the board */
-    '.dt-rule{margin:0;padding:.25rem .9rem;border-radius:999px;background:var(--c-yellow-soft);border:3px solid var(--c-yellow);',
-    'color:var(--ink);font-weight:900;font-size:1.15rem;line-height:1.3;text-align:center;}',
     '.dt-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}',
     '.dt-svg .dt-ln{stroke:var(--c-blue);stroke-width:3;stroke-linecap:round;fill:none;}',
+    '.dt-scatter .dt-svg .dt-ln{stroke-width:2.5;opacity:.75;}',
     '.dt-svg .dt-final{stroke:var(--c-blue);stroke-width:6;stroke-linejoin:round;stroke-linecap:round;fill:var(--c-blue-soft);}',
     '.dt-svg .dt-final.dt-open{fill:none;}',
     '.dt-svg .dt-deco{stroke:var(--c-blue);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none;}',
@@ -369,44 +324,33 @@
     '.dt-dot.is-last{box-shadow:0 0 0 4px var(--c-blue-soft);}',
     '.dt-dot.is-next-hint{border-color:var(--c-yellow);box-shadow:0 0 0 5px var(--c-yellow);}',
     '.dt-dot.is-miss{animation:dt-shake .35s;}',
-    '.is-named .dt-dot{display:none;}',
+    '.is-done-pic .dt-dot{display:none;}',
     '@keyframes dt-shake{25%{transform:translate(-56%,-50%)}75%{transform:translate(-44%,-50%)}}',
-    '@media (prefers-reduced-motion: reduce){.dt-dot.is-miss{animation:none;}}',
-    '.dt-next{margin:0;font-size:1.15rem;font-weight:800;text-align:center;min-height:1.6rem;}',
-    '.dt-names{width:100%;max-width:24rem;grid-template-columns:1fr 1fr;}',
-    '.dt-names .g-choice{font-size:1.45rem;min-height:3.6rem;}'
+    '@media (prefers-reduced-motion: reduce){.dt-dot.is-miss{animation:none;}}'
   ].join('');
-
-  function intro(sp, order) {
-    var seq = order.slice(0, 4).join(', ') + '…';
-    if (sp.kind === 'mix') return 'לסירוגין מספר ואות: ' + seq;
-    if (sp.kind === 'mixdown') return 'לאחור, מספר ואות: ' + seq;
-    if (sp.kind === 'down') return (sp.step === 1 ? 'סופרים לאחור: ' : 'לאחור בקפיצות של ' + sp.step + ': ') + seq;
-    if (sp.step === 1) return 'חברו לפי הסדר: ' + seq;
-    return 'קופצים ב-' + sp.step + ': ' + seq;
-  }
 
   BrainGames.register({
     id: 'dot-trail',
     name: 'חיבור נקודות',
     skill: 'executive',
-    tagline: 'חברו את הנקודות לפי הסדר וגלו איזה ציור יצא',
-    benefit: 'קשב, סריקה, מעבר בין רצפים וזיהוי צורות',
+    tagline: 'חברו את הנקודות לפי הסדר: 1, 2, 3…',
+    benefit: 'קשב, סריקה וחיפוש בעיניים',
     instructions: [
-      'על הלוח יש נקודות עם מספרים. לחצו עליהן לפי הסדר, וקו יחבר ביניהן.',
-      'כשכל הנקודות מחוברות מופיע ציור. בחרו מה ציירתם: בית, דג, סירה…',
-      'בשלבים מתקדמים הסדר משתנה: קופצים ב-2 או ב-5 (ויש גם נקודות מיותרות), סופרים לאחור, או מספר ואות לסירוגין (1, א, 2, ב…).',
-      'אין שעון. לחיצה לא נכונה לא מוחקת כלום, פשוט ממשיכים.'
+      'על הלוח יש נקודות עם מספרים. לחצו עליהן לפי הסדר: 1, 2, 3…, וקו יחבר ביניהן.',
+      'בשלבים הראשונים הנקודות יוצרות ציור, והוא מתגלה כשמסיימים.',
+      'בשלבים מתקדמים יש הרבה נקודות, מפוזרות בכל הלוח, וצריך לחפש כל מספר.',
+      'אין שעון. לחיצה לא נכונה לא מוחקת כלום. אחרי 3 לחיצות לא נכונות, או אחרי חיפוש ארוך, הנקודה הבאה מסומנת בצהוב.'
     ],
     css: css,
-    _model: { DRAWINGS: DRAWINGS, spec: spec, labels: labels, decoyLabels: decoyLabels, plan: plan, capacity: capacity, chooseDrawing: chooseDrawing, nameOptions: nameOptions, placeDecoys: placeDecoys, dist: dist },
-    tutorial: BrainGames.followTutorial('מחברים את הנקודות לפי הסדר: 1, 2, 3… בסוף מתגלה ציור, ונותנים לו שם.', 'לחצו על הנקודה המסומנת, ואחר כך על הבאה אחריה, עד הסוף.', 'יפה! ברמות הבאות הסדר מתחלף, למשל בקפיצות של 2, או באותיות א, ב, ג.'),
+    _model: { DRAWINGS: DRAWINGS, spec: spec, labels: labels, plan: plan, capacity: capacity, chooseDrawing: chooseDrawing, scatter: scatter, dist: dist },
+    tutorial: BrainGames.followTutorial('מחברים את הנקודות לפי הסדר: 1, 2, 3… בסוף מתגלה ציור.', 'לחצו על הנקודה המסומנת, ואחר כך על הבאה אחריה, עד הסוף.', 'יפה! ברמות הבאות יש יותר נקודות, ובהמשך הן מפוזרות בכל הלוח וצריך לחפש כל מספר.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var sp = spec(ctx.level);
       var ROUNDS = sp.n <= 20 ? 3 : 2;
-      var round = 0, good = 0, total = 0, named = 0, totalMiss = 0, used = [];
+      var round = 0, good = 0, total = 0, totalMiss = 0, used = [], idle = null;
       var SVGNS = 'http://www.w3.org/2000/svg';
+      var SEARCH_MS = 25000; // a long search without a right tap: the next dot is marked
 
       function svgEl(tag, attrs) {
         var e = document.createElementNS(SVGNS, tag);
@@ -418,7 +362,7 @@
         round++;
         if (round > ROUNDS) {
           ctx.finish({ correct: good, total: total,
-            note: 'זיהיתם ' + named + ' ציורים מתוך ' + ROUNDS + (totalMiss ? ' · לחיצות לא נכונות: ' + totalMiss : ' · חיברתם בלי אף טעות!') });
+            note: 'חיברתם ' + total + ' נקודות' + (totalMiss ? ' · לחיצות לא נכונות: ' + totalMiss : ' · בלי אף טעות!') });
           return;
         }
         ctx.setProgress(round, ROUNDS);
@@ -427,29 +371,34 @@
 
       function play() {
         root.innerHTML = '';
-        var ruleEl = el('p', { class: 'dt-rule' });
-        var board = el('div', { class: 'dt-board' });
-        root.appendChild(ruleEl);
+        var board = el('div', { class: 'dt-board' + (sp.mode === 'scatter' ? ' dt-scatter' : '') });
         root.appendChild(board);
-        ruleEl.textContent = '🎯 ' + intro(sp, labels(sp, sp.n));
-        // the board gives up what a long rule (two lines) or a short screen takes, before the dots are placed
-        var over = document.documentElement.scrollHeight - window.innerHeight;
-        if (over > 0) board.style.height = Math.max(200, board.clientHeight - over - 2) + 'px';
+        // the board takes the free height of the screen (a short phone: less, a computer: more), before the dots
+        try {
+          var st = getComputedStyle(root), app = document.querySelector('.app');
+          var below = parseFloat(st.paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + 4;
+          var free = Math.floor(window.innerHeight - (board.getBoundingClientRect().bottom + window.scrollY) - below);
+          var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+          board.style.height = Math.max(200, Math.min(46 * rem, board.clientHeight + free)) + 'px';
+        } catch (e) { /* keep the size from the style */ }
         var W = board.clientWidth || 300, H = board.clientHeight || 420;
-        var di = chooseDrawing(sp.n, W, H, used, ctx, sp.minD);
-        used.push(di);
-        var drawing = DRAWINGS[di];
-        var pl = plan(drawing, sp.n, W, H, sp.minD);
-        var order = labels(sp, pl.dots.length);
-        var dl = decoyLabels(sp, order, sp.decoys, ctx);
-        var dpos = placeDecoys(dl.length, pl, W, H, Math.random, sp.close);
-        dl = dl.slice(0, dpos.length);
+        var drawing = null, pl;
+        if (sp.mode === 'pic') {
+          var di = chooseDrawing(sp.n, W, H, used, ctx, sp.minD);
+          used.push(di);
+          drawing = DRAWINGS[di];
+          pl = plan(drawing, sp.n, W, H, sp.minD);
+        } else {
+          pl = scatter(sp.n, W, H, sp.minD, sp.order, Math.random);
+          pl.dots.forEach(function (d) { d.first = false; d.last = false; });
+          pl.dots[0].first = true;
+        }
+        var order = labels(pl.dots.length);
 
         var svg = svgEl('svg', { class: 'dt-svg', viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true' });
         board.appendChild(svg);
-        // dots: the picture's dots (index = place in the order), then the decoys; random DOM order
-        var all = pl.dots.map(function (d, i) { return { x: d.x, y: d.y, lab: order[i], i: i }; })
-          .concat(dpos.map(function (p, k) { return { x: p[0], y: p[1], lab: dl[k], i: -1 - k }; }));
+        // dots: index = place in the order; random DOM order
+        var all = pl.dots.map(function (d, i) { return { x: d.x, y: d.y, lab: order[i], i: i }; });
         var btns = {};
         board._order = order; // (for tests) not in the DOM, so reading order gives nothing away
         ctx.shuffle(all).forEach(function (o) {
@@ -466,11 +415,22 @@
           var here = btns[pos].textContent, prev = pos ? btns[pos - 1].textContent : null;
           return (prev ? 'אחרי ' + prev + ' בא ' + here : 'מתחילים מ-' + here) + '. לחצו על הנקודה המסומנת, והקו ממשיך אליה.';
         };
-        ruleEl.textContent = '🎯 ' + intro(sp, order);
         update();
+        armSearch();
 
         function update() {
           ctx.setStatus(pos === 0 ? 'מתחילים ב-' + order[0] : pos < n ? 'אחרי ' + order[pos - 1] + ' בא…' : '');
+        }
+        // a long search without a right tap: the next dot is marked (and counts as not found alone)
+        function armSearch() {
+          clearTimeout(idle);
+          if (pos >= n || ctx.tutorial) return;
+          idle = setTimeout(function () {
+            if (!board.isConnected || pos >= n) return;
+            stepMiss = Math.max(stepMiss, 1);
+            btns[pos].classList.add('is-next-hint');
+            ctx.setStatus('הנקודה הבאה מסומנת בצהוב: ' + order[pos]);
+          }, SEARCH_MS);
         }
         function line(a, b) {
           svg.appendChild(svgEl('line', { class: 'dt-ln', x1: a.x, y1: a.y, x2: b.x, y2: b.y }));
@@ -492,6 +452,7 @@
             return;
           }
           ctx.sound('tap');
+          total++; if (!stepMiss) good++;
           stepMiss = 0;
           b.classList.remove('is-next-hint');
           var d = pl.dots[i];
@@ -505,58 +466,42 @@
           b.classList.add('is-done', 'is-last');
           pos++;
           update();
+          armSearch();
           if (pos < n) return;
           finishDrawing();
         }
 
         function finishDrawing() {
+          clearTimeout(idle);
           var ok = misses <= 1 + Math.floor(n / 15);
-          total++; if (ok) good++;
-          ctx.sound('good');
-          // the finished picture: the full outline, thick and softly filled, with its details
-          [].slice.call(svg.querySelectorAll('.dt-ln')).forEach(function (x) { x.remove(); });
-          pl.strokes.forEach(function (st) {
-            var dstr = st.p.map(function (q, k) { return (k ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ') + (st.c ? ' Z' : '');
-            svg.appendChild(svgEl('path', { class: 'dt-final' + (st.c ? '' : ' dt-open'), d: dstr }));
-          });
-          var f = pl.fit.f, sc = pl.fit.s;
-          (drawing.deco || []).forEach(function (o) {
-            if (o.l) svg.appendChild(svgEl('polyline', { class: 'dt-deco', points: o.l.map(function (q) { var p = f(q); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') }));
-            if (o.r) {
-              var c = f(o.r); svg.appendChild(svgEl('ellipse', { class: 'dt-deco', cx: c[0], cy: c[1], rx: o.r[2] * sc, ry: (o.r[3] || o.r[2]) * sc }));
-            }
-            if (o.dot) { var p = f(o.dot); svg.appendChild(svgEl('circle', { class: 'dt-dot', cx: p[0], cy: p[1], r: Math.max(4, 2.6 * sc) })); }
-          });
-          board.classList.add('is-named'); board.style.height = ''; ruleEl.remove(); // the picture is done: its name takes the room
-          ctx.setStatus(ok ? 'יפה! מה ציירתם?' : 'סיימתם! מה ציירתם?');
-          var answered = false;
-          var opts = nameOptions(di, sp.level, ctx);
-          var grid = el('div', { class: 'g-choices dt-names' });
-          var actions = el('div', { class: 'g-actions' });
-          opts.forEach(function (name) {
-            var nb = el('button', { class: 'g-choice', type: 'button', 'data-pick': '1', onclick: function () {
-              if (answered) return;
-              answered = true;
-              var right = name === drawing.name;
-              total++; if (right) { good++; named++; }
-              [].forEach.call(grid.children, function (x) { x.disabled = true; if (x.textContent === drawing.name) x.classList.add('is-correct'); });
-              if (!right) nb.classList.add('is-wrong');
-              ctx.setStatus(right ? 'נכון! זה ' + drawing.name : 'זה ' + drawing.name);
-              ctx.feedback(right, right ? undefined : 'זה ציור של ' + drawing.name).then(function () {
-                if (right) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
-                var go = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { go.disabled = true; nextRound(); } },
-                  round >= ROUNDS ? 'לסיכום' : 'לציור הבא');
-                actions.appendChild(go);
-              });
-            } }, name);
-            grid.appendChild(nb);
-          });
-          root.appendChild(grid);
-          root.appendChild(actions);
+          if (drawing) {
+            // the finished picture: the full outline, thick and softly filled, with its details
+            [].slice.call(svg.querySelectorAll('.dt-ln')).forEach(function (x) { x.remove(); });
+            pl.strokes.forEach(function (st) {
+              var dstr = st.p.map(function (q, k) { return (k ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ') + (st.c ? ' Z' : '');
+              svg.appendChild(svgEl('path', { class: 'dt-final' + (st.c ? '' : ' dt-open'), d: dstr }));
+            });
+            var f = pl.fit.f, sc = pl.fit.s;
+            (drawing.deco || []).forEach(function (o) {
+              if (o.l) svg.appendChild(svgEl('polyline', { class: 'dt-deco', points: o.l.map(function (q) { var p = f(q); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') }));
+              if (o.r) {
+                var c = f(o.r); svg.appendChild(svgEl('ellipse', { class: 'dt-deco', cx: c[0], cy: c[1], rx: o.r[2] * sc, ry: (o.r[3] || o.r[2]) * sc }));
+              }
+              if (o.dot) { var p = f(o.dot); svg.appendChild(svgEl('circle', { class: 'dt-dot', cx: p[0], cy: p[1], r: Math.max(4, 2.6 * sc) })); }
+            });
+            board.classList.add('is-done-pic');
+            ctx.setStatus('יצא ציור של ' + drawing.name + '!');
+          } else {
+            ctx.setStatus('חיברתם את כל ' + n + ' הנקודות!');
+          }
+          // nothing to choose: the board moves on by itself (a picture stays a little longer, to be seen)
+          ctx.feedback(ok, ok ? undefined : 'סיימתם! היו ' + misses + ' לחיצות לא נכונות')
+            .then(function () { return ctx.wait(drawing ? ctx.SOLVED_MS + 800 : ctx.SOLVED_MS); }).then(nextRound);
         }
       }
 
       nextRound();
+      return function cleanup() { clearTimeout(idle); };
     }
   });
 })();
