@@ -1,0 +1,325 @@
+/* חלוקה למלבנים — divide the board into rectangles. Each rectangle holds exactly one number, and the number says how
+   many squares the rectangle has. Every puzzle has exactly one solution. Draw a rectangle by tapping two opposite
+   corners (or by dragging from corner to corner). Logic. Untimed. */
+(function () {
+  'use strict';
+
+  /* Level 1–50: n = board side, maxA = biggest rectangle */
+  function spec(level) {
+    var L = Math.max(1, Math.min(50, Math.round(Number(level)) || 1));
+    if (L <= 5) return { n: 4, maxA: 4, rounds: 3 };
+    if (L <= 12) return { n: 5, maxA: 6, rounds: 3 };
+    if (L <= 22) return { n: 6, maxA: 8, rounds: 2 };
+    if (L <= 34) return { n: 7, maxA: 9, rounds: 2 };
+    if (L <= 44) return { n: 8, maxA: 10, rounds: 2 };
+    return { n: 8, maxA: 12, rounds: 2 };
+  }
+
+  // every rectangle of area a that holds cell i and no other number: { r, c, h, w }
+  function candidates(n, clues, i, a) {
+    var out = [], r0 = Math.floor(i / n), c0 = i % n;
+    for (var h = 1; h <= a; h++) {
+      if (a % h) continue;
+      var w = a / h;
+      if (h > n || w > n) continue;
+      for (var r = r0 - h + 1; r <= r0; r++) for (var c = c0 - w + 1; c <= c0; c++) {
+        if (r < 0 || c < 0 || r + h > n || c + w > n) continue;
+        var ok = true;
+        for (var rr = r; rr < r + h && ok; rr++) for (var cc = c; cc < c + w && ok; cc++) {
+          var j = rr * n + cc;
+          if (j !== i && clues[j]) ok = false;
+        }
+        if (ok) out.push({ r: r, c: c, h: h, w: w });
+      }
+    }
+    return out;
+  }
+  function cellsOf(n, q) { var out = []; for (var r = q.r; r < q.r + q.h; r++) for (var c = q.c; c < q.c + q.w; c++) out.push(r * n + c); return out; }
+
+  // the number of ways to divide the board (stops at limit)
+  function solve(n, clues, limit) {
+    var keys = Object.keys(clues).map(Number), cand = {}, used = [], found = 0, first = null, pick = {};
+    keys.forEach(function (i) { cand[i] = candidates(n, clues, i, clues[i]).map(function (q) { return { q: q, cells: cellsOf(n, q) }; }); });
+    for (var k = 0; k < n * n; k++) used.push(false);
+    (function go(left) {
+      if (found >= limit) return;
+      if (!left.length) { found++; if (!first) first = JSON.parse(JSON.stringify(pick)); return; }
+      // the number with the fewest rectangles that still fit
+      var best = -1, bestList = null;
+      for (var t = 0; t < left.length; t++) {
+        var list = cand[left[t]].filter(function (x) { return x.cells.every(function (j) { return !used[j]; }); });
+        if (!bestList || list.length < bestList.length) { best = t; bestList = list; if (!list.length) break; }
+      }
+      if (!bestList.length) return;
+      var key = left[best], rest = left.slice(0, best).concat(left.slice(best + 1));
+      for (var m = 0; m < bestList.length && found < limit; m++) {
+        var x = bestList[m];
+        x.cells.forEach(function (j) { used[j] = true; });
+        pick[key] = x.q;
+        go(rest);
+        x.cells.forEach(function (j) { used[j] = false; });
+        delete pick[key];
+      }
+    })(keys);
+    return { count: found, sol: first };
+  }
+
+  function makePuzzle(sp, rnd) {
+    var n = sp.n;
+    for (var tries = 0; tries < 300; tries++) {
+      var own = [], rects = [];
+      for (var i = 0; i < n * n; i++) own.push(-1);
+      var ok = true;
+      for (i = 0; i < n * n && ok; i++) {
+        if (own[i] >= 0) continue;
+        var r0 = Math.floor(i / n), c0 = i % n, opts = [];
+        for (var h = 1; h <= n - r0; h++) for (var w = 1; w <= n - c0; w++) {
+          var a = h * w;
+          if (a < 2 || a > sp.maxA) continue;
+          var free = true;
+          for (var rr = r0; rr < r0 + h && free; rr++) for (var cc = c0; cc < c0 + w && free; cc++) if (own[rr * n + cc] >= 0) free = false;
+          if (free) opts.push({ r: r0, c: c0, h: h, w: w });
+        }
+        if (!opts.length) { ok = false; break; }
+        // bigger rectangles a little more often, so the board is not all twos
+        var q = rnd.pick(opts.filter(function (o) { return o.h * o.w >= 3; }).concat(opts));
+        var id = rects.length;
+        rects.push(q);
+        cellsOf(n, q).forEach(function (j) { own[j] = id; });
+      }
+      if (!ok) continue;
+      var clues = {};
+      rects.forEach(function (q) { var cs = cellsOf(n, q); clues[rnd.pick(cs)] = q.h * q.w; });
+      var S = solve(n, clues, 2);
+      if (S.count === 1) return { n: n, clues: clues, sol: S.sol };
+    }
+    return null;
+  }
+
+  var COLS = ['var(--c-blue-soft)', 'var(--c-green-soft)', 'var(--c-yellow-soft)', 'var(--c-purple-soft)'];
+  var EDGE = ['var(--c-blue)', 'var(--c-green)', '#b98a00', 'var(--c-purple)'];
+
+  var css = [
+    '.rc-wrap{position:relative;flex:none;direction:ltr;}',
+    '.rc-grid{--n:5;--cell:min(calc((100vw - 2.2rem - 14px) / var(--n)), calc((100svh - 19rem) / var(--n)), 4.4rem);display:grid;',
+    'grid-template-columns:repeat(var(--n),var(--cell));gap:0;padding:4px;background:var(--surface);border:3px solid var(--ink-soft);border-radius:12px;touch-action:none;}',
+    '.rc-cell{position:relative;z-index:2;width:var(--cell);height:var(--cell);padding:0;margin:0;border:1px dashed #cbbfae;background:transparent;cursor:pointer;',
+    'display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:calc(var(--cell) * .5);line-height:1;color:var(--ink);}',
+    '.rc-cell.is-pend{box-shadow:inset 0 0 0 4px var(--c-blue);background:var(--c-blue-soft);}',
+    '.rc-cell.is-tip{box-shadow:inset 0 0 0 4px var(--c-purple);border-radius:50%;}',
+    '.rc-cell:focus-visible{outline:4px solid var(--focus);outline-offset:-4px;}',
+    '.rc-box{position:absolute;z-index:1;border-radius:7px;border:3px solid;pointer-events:none;box-sizing:border-box;}',
+    '.rc-box.is-bad{border-style:dashed;border-color:var(--c-red) !important;background:repeating-linear-gradient(45deg,var(--c-red-soft) 0 8px,transparent 8px 14px) !important;}',
+    '.rc-box.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
+    '.rc-box.is-prev{border-style:dashed;border-color:var(--c-blue);background:rgba(37,99,235,.12);}',
+    '.rc-box .rc-a{position:absolute;bottom:1px;right:4px;font-size:.8rem;font-weight:800;color:var(--ink-soft);}',
+    '.rc-done .rc-cell{cursor:default;}',
+    '.rc-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:27rem;}.rc-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}'
+  ].join('');
+
+  BrainGames.register({
+    id: 'rectangles',
+    name: 'חלוקה למלבנים',
+    skill: 'logic',
+    isNew: true,
+    tagline: 'חלקו את הלוח למלבנים: בכל מלבן מספר אחד, וזה הגודל שלו',
+    benefit: 'הסקת מסקנות, תכנון ותפיסה מרחבית',
+    instructions: [
+      'חלקו את כל הלוח למלבנים (גם ריבוע הוא מלבן). בכל מלבן יש בדיוק מספר אחד.',
+      'המספר אומר מכמה משבצות המלבן בנוי: 4 יכול להיות שורה של 4, טור של 4, או ריבוע 2 על 2.',
+      'לציור מלבן: לחצו על פינה אחת ואחר כך על הפינה שמולה (או גררו באצבע מפינה לפינה). לחיצה על מלבן מוחקת אותו.',
+      'מלבן שלא מתאים מסומן בפסים אדומים. יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
+    ],
+    css: css,
+    tutorial: {
+      level: 1,
+      // 3×3: a 3 in the top row, a 2 at the bottom left, a 4 in the right middle
+      puzzle: { n: 3, clues: { 1: 3, 6: 2, 5: 4 }, sol: { 1: { r: 0, c: 0, h: 1, w: 3 }, 6: { r: 1, c: 0, h: 2, w: 1 }, 5: { r: 1, c: 1, h: 2, w: 2 } } },
+      steps: [
+        { say: 'מחלקים את הלוח למלבנים. בכל מלבן יש מספר אחד, והוא אומר מכמה משבצות המלבן בנוי.', show: '.rc-grid' },
+        { say: 'ה-3 למעלה: מלבן של 3 משבצות. מציירים אותו בשתי לחיצות: לחצו קודם על הפינה המסומנת.', tap: function (b) { return b.querySelectorAll('.rc-cell')[0]; },
+          wait: function (b) { return b.querySelectorAll('.rc-cell')[0].classList.contains('is-pend'); } },
+        { say: 'ועכשיו על הפינה השנייה, בקצה השני של השורה.', tap: function (b) { return b.querySelectorAll('.rc-cell')[2]; },
+          why: 'יפה! מלבן של 3 משבצות, ובו ה-3.' },
+        { say: 'ה-4: ריבוע של 2 על 2. לחצו על הפינה המסומנת…', tap: function (b) { return b.querySelectorAll('.rc-cell')[4]; },
+          wait: function (b) { return b.querySelectorAll('.rc-cell')[4].classList.contains('is-pend'); } },
+        { say: '…ועל הפינה שמולה, למטה.', tap: function (b) { return b.querySelectorAll('.rc-cell')[8]; },
+          why: 'נכון! נשארו שתי משבצות ל-2.' },
+        { say: 'ואחרון: ה-2. לחצו על המשבצת המסומנת…', tap: function (b) { return b.querySelectorAll('.rc-cell')[3]; },
+          wait: function (b) { return b.querySelectorAll('.rc-cell')[3].classList.contains('is-pend'); } },
+        { say: '…ועל המשבצת עם ה-2.', tap: function (b) { return b.querySelectorAll('.rc-cell')[6]; },
+          why: 'כל הכבוד! כל הלוח מחולק, ובכל מלבן מספר אחד בגודל הנכון.' }
+      ]
+    },
+    _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, candidates: candidates },
+    start: function (root, ctx) {
+      var el = ctx.el;
+      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var sp = spec(level);
+      var ROUNDS = ctx.tutorial ? 1 : sp.rounds, round = 0, good = 0;
+
+      function nextRound() {
+        round++;
+        if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'חילקתם ' + good + ' מתוך ' + ROUNDS + ' לוחות בלי עזרה רבה' }); return; }
+        ctx.setProgress(round, ROUNDS);
+        var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null;
+        for (var t = 0; t < 30 && !P; t++) P = makePuzzle(sp, ctx);
+        play(P);
+      }
+
+      function play(P) {
+        root.innerHTML = '';
+        root.__rc = P; // read by the automated tests
+        var n = P.n, N = n * n;
+        var rects = [], past = [], pend = -1, tip = null, done = false, hints = 0, nextId = 0;
+        var cells = [];
+        for (var i = 0; i < N; i++) (function (i) {
+          cells.push(el('button', { class: 'rc-cell', type: 'button', 'data-i': i, 'aria-label': P.clues[i] ? 'המספר ' + P.clues[i] : 'משבצת' }, P.clues[i] ? String(P.clues[i]) : ''));
+        })(i);
+        var grid = el('div', { class: 'rc-grid', style: { '--n': n } }, cells);
+        var layer = el('div', { 'aria-hidden': 'true' });
+        var wrap = el('div', { class: 'rc-wrap' }, [grid, layer]);
+        var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
+        var acts = el('div', { class: 'g-actions rc-acts' }, [hintBtn, undoBtn, clearBtn]);
+        root.classList.add('g-split');
+        root.appendChild(wrap);
+        root.appendChild(el('div', { class: 'g-side' }, [acts]));
+        ctx.setStatus('לחצו על פינה של מלבן, ואחר כך על הפינה שמולה');
+        draw();
+
+        function rectOf(a, b) {
+          var r1 = Math.floor(a / n), c1 = a % n, r2 = Math.floor(b / n), c2 = b % n;
+          return { r: Math.min(r1, r2), c: Math.min(c1, c2), h: Math.abs(r1 - r2) + 1, w: Math.abs(c1 - c2) + 1 };
+        }
+        function owner(i) { for (var k = 0; k < rects.length; k++) if (cellsOf(n, rects[k]).indexOf(i) !== -1) return k; return -1; }
+        function valid(q) {
+          var cs = cellsOf(n, q).filter(function (j) { return P.clues[j]; });
+          return cs.length === 1 && P.clues[cs[0]] === q.h * q.w;
+        }
+        function box(q, cls, col) {
+          var c0 = cells[q.r * n + q.c], c1 = cells[(q.r + q.h - 1) * n + q.c + q.w - 1];
+          var L = c0.offsetLeft, T = c0.offsetTop, W = c1.offsetLeft + c1.offsetWidth - L, H = c1.offsetTop + c1.offsetHeight - T;
+          var b = el('div', { class: 'rc-box ' + cls, style: { left: (L + 2) + 'px', top: (T + 2) + 'px', width: (W - 4) + 'px', height: (H - 4) + 'px' } });
+          if (col != null) { b.style.background = COLS[col % COLS.length]; b.style.borderColor = EDGE[col % EDGE.length]; }
+          return b;
+        }
+        var preview = null;
+        function draw() {
+          layer.innerHTML = '';
+          rects.forEach(function (q) {
+            var b = box(q, valid(q) ? '' : 'is-bad', q.id);
+            if (tip && tip.rect === q) b.classList.add('is-tip');
+            layer.appendChild(b);
+          });
+          if (preview) layer.appendChild(box(preview, 'is-prev'));
+          cells.forEach(function (b, i) {
+            b.classList.toggle('is-pend', i === pend);
+            b.classList.toggle('is-tip', !!tip && tip.cell === i);
+            b.disabled = done;
+          });
+          undoBtn.disabled = done || !past.length;
+          clearBtn.disabled = done || !rects.length;
+          hintBtn.disabled = done;
+        }
+        function snapshot() { past.push(rects.map(function (q) { return { r: q.r, c: q.c, h: q.h, w: q.w, id: q.id }; })); }
+        function addRect(q) {
+          snapshot();
+          var mine = cellsOf(n, q);
+          rects = rects.filter(function (o) { return !cellsOf(n, o).some(function (j) { return mine.indexOf(j) !== -1; }); });
+          q.id = nextId++;
+          rects.push(q);
+          tip = null; pend = -1;
+          ctx.sound('tap');
+          draw();
+          var cs = mine.filter(function (j) { return P.clues[j]; });
+          if (!cs.length) ctx.setStatus('במלבן הזה אין מספר. בכל מלבן צריך להיות מספר אחד');
+          else if (cs.length > 1) ctx.setStatus('במלבן הזה יש ' + cs.length + ' מספרים. בכל מלבן מספר אחד בלבד');
+          else if (P.clues[cs[0]] !== q.h * q.w) ctx.setStatus('המלבן בנוי מ-' + q.h * q.w + ' משבצות, אבל המספר בו הוא ' + P.clues[cs[0]]);
+          else ctx.setStatus('לחצו על פינה של מלבן, ואחר כך על הפינה שמולה');
+          check();
+        }
+        function check() {
+          var covered = 0;
+          for (var k = 0; k < rects.length; k++) { if (!valid(rects[k])) return; covered += rects[k].h * rects[k].w; }
+          if (covered !== N) return;
+          done = true; draw();
+          grid.classList.add('rc-done');
+          var ok = hints <= 2;
+          if (ok) good++;
+          ctx.setStatus('כל הלוח מחולק נכון!');
+          ctx.feedback(ok, ok ? undefined : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+        }
+        // a tap: first corner, then the other one; a tap on a rectangle (with no corner chosen) takes it away
+        function tap(i) {
+          if (done) return;
+          if (pend >= 0) { var a = pend; pend = -1; if (a === i) { draw(); ctx.setStatus('לחצו על פינה של מלבן, ואחר כך על הפינה שמולה'); return; } addRect(rectOf(a, i)); return; }
+          var k = owner(i);
+          if (k >= 0) {
+            snapshot(); rects.splice(k, 1); tip = null; ctx.sound('tap'); draw();
+            ctx.setStatus('המלבן נמחק (אפשר "בטלו")');
+            return;
+          }
+          pend = i; tip = null; ctx.sound('tap'); draw();
+          ctx.setStatus('ועכשיו לחצו על הפינה שמולה');
+        }
+        // dragging from corner to corner
+        var drag = null, dragEnd = 0;
+        function cellAt(x, y) { var e = document.elementFromPoint(x, y); e = e && e.closest ? e.closest('.rc-cell') : null; return e && grid.contains(e) ? Number(e.getAttribute('data-i')) : -1; }
+        grid.addEventListener('pointerdown', function (e) {
+          if (done) return;
+          var i = cellAt(e.clientX, e.clientY);
+          if (i < 0) return;
+          drag = { a: i, b: i }; // (no pointer capture: the tap's click has to reach its square)
+        });
+        grid.addEventListener('pointermove', function (e) {
+          if (!drag) return;
+          var i = cellAt(e.clientX, e.clientY);
+          if (i < 0 || i === drag.b) return;
+          drag.b = i; pend = -1;
+          preview = rectOf(drag.a, drag.b); draw();
+        });
+        function endDrag() {
+          if (!drag) return;
+          var D = drag; drag = null; preview = null;
+          if (D.a !== D.b) { dragEnd = Date.now(); addRect(rectOf(D.a, D.b)); } else draw();
+        }
+        grid.addEventListener('pointerup', endDrag);
+        grid.addEventListener('pointercancel', function () { drag = null; preview = null; draw(); });
+        cells.forEach(function (b, i) { b.addEventListener('click', function () { if (Date.now() - dragEnd < 400) return; tap(i); }); });
+
+        function undo() { if (done || !past.length) return; rects = past.pop(); pend = -1; tip = null; ctx.sound('tap'); draw(); }
+        function clearAll() { if (done || !rects.length) return; snapshot(); rects = []; pend = -1; tip = null; ctx.sound('tap'); draw(); ctx.setStatus('הלוח נוקה (אפשר "בטלו")'); }
+        function same(a, b) { return a.r === b.r && a.c === b.c && a.h === b.h && a.w === b.w; }
+        /* a hint: a wrong rectangle first; else a number with only one way left, or the one with the fewest; never draws */
+        function hint() {
+          if (done) return;
+          hints++; pend = -1;
+          var solList = Object.keys(P.sol).map(function (k) { return P.sol[k]; });
+          for (var k = 0; k < rects.length; k++) {
+            if (!solList.some(function (s) { return same(s, rects[k]); })) {
+              tip = { rect: rects[k] }; draw();
+              ctx.setStatus(valid(rects[k]) ? 'רמז: המלבן המסומן בגודל הנכון, אבל הוא לא במקום הנכון. אז אין מקום לכל השאר' : 'רמז: המלבן המסומן לא מתאים: בדקו כמה מספרים יש בו, ומה גודלו');
+              return;
+            }
+          }
+          var used = {};
+          rects.forEach(function (q) { cellsOf(n, q).forEach(function (j) { used[j] = true; }); });
+          var open = Object.keys(P.clues).map(Number).filter(function (i) { return owner(i) < 0; });
+          if (!open.length) return;
+          var best = null;
+          open.forEach(function (i) {
+            var c = candidates(n, P.clues, i, P.clues[i]).filter(function (q) { return cellsOf(n, q).every(function (j) { return !used[j]; }); }).length;
+            if (!best || c < best.c) best = { i: i, c: c };
+          });
+          tip = { cell: best.i }; draw();
+          ctx.setStatus(best.c === 1 ? 'רמז: למספר ' + P.clues[best.i] + ' המסומן יש רק דרך אחת לצייר את המלבן שלו. איפה?' : 'רמז: התחילו מהמספר ' + P.clues[best.i] + ' המסומן: יש לו רק ' + best.c + ' דרכים. איזו מהן משאירה מקום לשכנים?');
+        }
+      }
+
+      nextRound();
+      return function cleanup() { root.classList.remove('g-split'); };
+    }
+  });
+})();
