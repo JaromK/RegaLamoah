@@ -6,7 +6,9 @@
 
   /* Level 1–50: n dots, deg = most lines at one dot, extra = how many lines beyond a simple chain (share of n) */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, Math.round(Number(level)) || 1));
+    var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
+    // 5 → 16 dots up to level 50; 51–100: 17 → 24 dots, more lines, one board
+    if (L > 50) return { level: L, n: 16 + Math.round((L - 50) * 8 / 50), deg: 4, extra: 0.7, rounds: 1 };
     var n = 5 + Math.round((L - 1) * 11 / 49); // 5 → 16
     return { level: L, n: n, deg: L <= 12 ? 3 : 4, extra: L <= 12 ? 0.25 : L <= 30 ? 0.45 : 0.6, rounds: n <= 8 ? 3 : 2 };
   }
@@ -109,6 +111,7 @@
     name: 'התירו את הקשר',
     skill: 'perception',
     isNew: true,
+    maxLevel: 100,
     tagline: 'הזיזו נקודות עד שלא נשאר קו אדום',
     benefit: 'תפיסה מרחבית ותכנון',
     instructions: [
@@ -135,6 +138,7 @@
     start: function (root, ctx) {
       var el = ctx.el;
       var sp = spec(ctx.level);
+      if (window.innerWidth < 600 && !ctx.tutorial) sp.n = Math.min(sp.n, 20); // a phone: at most 20 dots, so fingers can tell them apart
       var ROUNDS = ctx.tutorial ? 1 : sp.rounds, round = 0, good = 0;
 
       function nextRound() {
@@ -174,7 +178,7 @@
         try {
           var st = getComputedStyle(root), app = document.querySelector('.app');
           // (+ room for a hint that takes two lines)
-          var below = parseFloat(st.paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + 32;
+          var below = parseFloat(st.paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + 38;
           var free = Math.floor(window.innerHeight - (acts.getBoundingClientRect().bottom + window.scrollY) - below);
           var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
           board.style.height = Math.max(240, Math.min(40 * rem, board.clientHeight + free)) + 'px';

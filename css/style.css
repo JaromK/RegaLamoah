@@ -340,7 +340,9 @@ p { margin: 0; }
 .play-title-text .level-pill { font-size: .85rem; padding-block: .05rem; }
 @media (max-width: 600px) {
   .play-title-text .play-bar { display: none; }
-  .play-title-text .play-progress-row { font-size: .85rem; gap: .35rem; white-space: nowrap; }
+  .play-title-text .play-progress-row { font-size: .82rem; gap: .3rem; white-space: nowrap; }
+  .play-title-text .level-pill { font-size: .78rem; padding-inline: .45rem; flex: none; }
+  .play-title-text .play-progress { flex: none; }
   .play-title-text .play-progress { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .play-title-text .pp-of { display: none; }
   .is-playing .play > .play-board { padding-block: .55rem; }

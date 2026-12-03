@@ -6,7 +6,9 @@
 
   /* Level 1–50: n = board side, maxA = biggest rectangle */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, Math.round(Number(level)) || 1));
+    var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
+    // 51–100: bigger rectangles (fewer numbers, more ways to place each), then a 9×9 board
+    if (L > 50) return L <= 65 ? { n: 8, maxA: 15, big: 5, rounds: 2 } : L <= 80 ? { n: 8, maxA: 18, big: 6, rounds: 2 } : { n: 9, maxA: L <= 90 ? 18 : 20, big: 6, rounds: 2 };
     if (L <= 5) return { n: 4, maxA: 4, rounds: 3 };
     if (L <= 12) return { n: 5, maxA: 6, rounds: 3 };
     if (L <= 22) return { n: 6, maxA: 8, rounds: 2 };
@@ -82,7 +84,9 @@
         }
         if (!opts.length) { ok = false; break; }
         // bigger rectangles a little more often, so the board is not all twos
-        var q = rnd.pick(opts.filter(function (o) { return o.h * o.w >= 3; }).concat(opts));
+        var pool = opts.filter(function (o) { return o.h * o.w >= 3; }).concat(opts);
+        if (sp.big) { var bigs = opts.filter(function (o) { return o.h * o.w >= sp.big; }); pool = pool.concat(bigs, bigs, bigs); } // 51–100: mostly big ones
+        var q = rnd.pick(pool);
         var id = rects.length;
         rects.push(q);
         cellsOf(n, q).forEach(function (j) { own[j] = id; });
@@ -123,6 +127,7 @@
     name: 'חלוקה למלבנים',
     skill: 'logic',
     isNew: true,
+    maxLevel: 100,
     tagline: 'חלקו את הלוח למלבנים: בכל מלבן מספר אחד, וזה הגודל שלו',
     benefit: 'הסקת מסקנות, תכנון ותפיסה מרחבית',
     instructions: [
