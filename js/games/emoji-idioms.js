@@ -166,11 +166,13 @@
     '.ei-n{font-family:var(--font-body);font-size:.95rem;font-weight:800;color:var(--ink-soft);line-height:1;margin-top:.15rem;',
     'min-width:1.4rem;padding:.1rem .3rem;border-radius:999px;background:var(--surface);}',
     '.ei-way{margin:.2rem 0 0;font-size:1rem;font-weight:700;color:var(--ink-soft);letter-spacing:0;line-height:1.2;}',
+    '.ei-choices.is-rev .ei-row{font-size:min(1.6rem, calc((50vw - 3rem) / 5)) !important;}',
     '.ei-choice .ei-n{font-size:.72rem;margin-top:.05rem;padding-block:0;}',
     '.ei-card.is-text{font-size:1.5rem;font-weight:800;letter-spacing:0;direction:rtl;line-height:1.3;}',
     '.ei-choices{display:grid;grid-template-columns:1fr;gap:.5rem;width:100%;max-width:28rem;}',
     '.ei-choice{min-height:3.2rem;font-size:1.2rem;font-weight:700;line-height:1.25;padding:.45rem .8rem;}',
     '.ei-choice.is-emoji{min-height:0;padding-block:.3rem;font-size:1.8rem;letter-spacing:.1em;direction:rtl;font-weight:400;}',
+    '.ei-choices.is-rev{grid-template-columns:repeat(2,minmax(0,1fr));}.ei-choices.is-rev .ei-choice:last-child:nth-child(odd){grid-column:1 / -1;}',
     '.ei-choice.is-out{opacity:.35;text-decoration:line-through;}',
     '.ei-explain{margin:0;max-width:28rem;padding:.6rem .9rem;border-radius:12px;font-size:1.1rem;line-height:1.4;text-align:center;}',
     '.ei-explain.is-good{background:var(--good-soft);}.ei-explain.is-bad{background:var(--bad-soft);}',
@@ -206,9 +208,9 @@
     start: function (root, ctx) {
       var el = ctx.el;
       var sp = spec(ctx.level);
-      var ROUNDS = ctx.tutorial ? 1 : 6; // fewer per level, so only expressions that emoji show well (user)
-      var pool = ITEMS.filter(function (o) { return sp.tiers.indexOf(o.tier) !== -1; });
-      var list = ctx.tutorial ? [byX('פיל בחנות חרסינה')] : ctx.fresh('x', pool, ROUNDS, function (o) { return o.x; });
+      var ROUNDS = ctx.tutorial ? 1 : 5; // few per level (user), and none comes back before all were shown (freshAll)
+      var tierRank = function (o) { return sp.tiers.indexOf(o.tier) !== -1 ? 0 : Math.min.apply(null, sp.tiers.map(function (t) { return Math.abs(t - o.tier); })); };
+      var list = ctx.tutorial ? [byX('פיל בחנות חרסינה')] : ctx.freshAll('x', ITEMS, ROUNDS, function (o) { return o.x; }, tierRank);
       var kinds = [];
       for (var k = 0; k < ROUNDS; k++) kinds.push(k > 0 && k <= sp.rev ? 'rev' : 'pick');
       kinds = [kinds[0]].concat(ctx.shuffle(kinds.slice(1)));
@@ -228,7 +230,9 @@
         var all = ctx.shuffle([item].concat(wrong));
         var card = el('div', { class: 'ei-card' + (rev ? ' is-text' : ''), 'aria-label': rev ? item.x : 'אימוג׳י: ' + item.e },
           rev ? '"' + item.x + '"' : [rowEl(el, item.e, true), el('p', { class: 'ei-way' }, '⬅ קוראים מימין לשמאל')]);
-        var box = el('div', { class: 'ei-choices' });
+        // emoji rows of up to four pictures fit two in a line; a longer one keeps them one under the other
+        var two = rev && all.every(function (o) { return pics(o.e).length <= 4; });
+        var box = el('div', { class: 'ei-choices' + (two ? ' is-rev' : '') });
         var answered = false, hints = 0, btns = [];
         all.forEach(function (o) {
           var b = el('button', { class: 'g-choice ei-choice' + (rev ? ' is-emoji' : ''), type: 'button',

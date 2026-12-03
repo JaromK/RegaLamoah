@@ -1189,6 +1189,25 @@
         BG.save();
         return out;
       },
+      /* n items of `all` that this game has NOT shown yet (user: no expression may come back): an item comes again only
+         after every one was shown. rank(x) = how well x suits this level (0 best); among the unshown, the best ranks
+         come first, so a level may borrow an easier or harder item rather than repeat one. The guided round is not
+         remembered. */
+      freshAll: function (kind, all, n, keyOf, rank) {
+        rank = rank || function () { return 0; };
+        var rec = BG.state.recent || (BG.state.recent = {});
+        var id = game.id + ':all:' + kind, seen = rec[id] || [];
+        var unseen = all.filter(function (x) { return seen.indexOf(keyOf(x)) === -1; });
+        var best = function (list) { return U.shuffle(list).sort(function (a, b) { return rank(a) - rank(b); }); };
+        var out = best(unseen).slice(0, n), more = [];
+        if (out.length < n) {
+          // the last unshown ones first; then the list starts again (without them) for the rest
+          more = best(all.filter(function (x) { return out.indexOf(x) === -1; })).slice(0, n - out.length);
+          seen = [];
+        }
+        if (!tutorial) { rec[id] = seen.concat((more.length ? more : out).map(keyOf)); BG.save(); }
+        return U.shuffle(out.concat(more));
+      },
       isActive: function () { return session.active; },
       /* after a puzzle board is solved: how long it stays on the screen after the praise, before the next board
          (about 4 s in all), so the player can look at what they built */

@@ -131,7 +131,7 @@
       opts: L <= 15 ? 3 : L <= 70 ? 4 : 5,
       tiers: L <= 20 ? [1] : L <= 45 ? [1, 2] : L <= 75 ? [1, 2, 3] : [2, 3],
       alike: L <= 25 ? 0 : L <= 60 ? 1 : 3, // wrong choices that share a word with the right one
-      rounds: 8
+      rounds: 5 // few per level (user), and none comes back before all were shown (freshAll)
     };
   }
   function wrongFor(sc, sp, rnd) {
@@ -211,8 +211,8 @@
       var el = ctx.el;
       var sp = spec(ctx.level);
       var ROUNDS = ctx.tutorial ? 1 : sp.rounds;
-      var pool = SCENES.filter(function (o) { return sp.tiers.indexOf(o.t) !== -1; });
-      var list = ctx.tutorial ? [SCENES[0]] : ctx.fresh('x', pool, ROUNDS, function (o) { return o.x; });
+      var tierRank = function (o) { return sp.tiers.indexOf(o.t) !== -1 ? 0 : Math.min.apply(null, sp.tiers.map(function (t) { return Math.abs(t - o.t); })); };
+      var list = ctx.tutorial ? [SCENES[0]] : ctx.freshAll('x', SCENES, ROUNDS, function (o) { return o.x; }, tierRank);
       var round = 0, good = 0;
       var wide = window.matchMedia('(min-width: 900px)');
 
