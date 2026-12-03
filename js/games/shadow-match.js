@@ -171,7 +171,7 @@
   }
 
   var css = [
-    '.sh-show{display:grid;place-items:center;width:10rem;height:8rem;border-radius:var(--radius);background:var(--surface-2);border:2px solid var(--line);}',
+    '.sh-show{display:grid;place-items:center;width:10rem;height:7rem;border-radius:var(--radius);background:var(--surface-2);border:2px solid var(--line);}',
     '.sh-show.is-sil{background:var(--c-yellow-soft);}',
     '.sh-pic{position:relative;display:grid;place-items:center;line-height:1;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;}',
     '.sh-pic.one{width:1.25em;height:1.25em;}',
@@ -220,7 +220,7 @@
     tagline: 'הסתכלו על הציור, זכרו אותו, ובחרו את הצל שלו',
     benefit: 'תפיסה חזותית, זיהוי צורות וזיכרון',
     instructions: [
-      'מופיע ציור. הסתכלו עליו היטב וזכרו את הצורה שלו. אחרי כמה שניות הוא נעלם; זכרתם מוקדם יותר? לחצו "זכרתי".',
+      'מופיע ציור. הסתכלו עליו היטב וזכרו את הצורה שלו, ואז לחצו "זכרתי" והוא ייעלם. (כשהשעון פועל בהגדרות, הציור נעלם לבד אחרי כמה שניות.)',
       'הציור נעלם ומופיעים ארבעה צללים שחורים. בחרו מהזיכרון את הצל שיש לו בדיוק אותה צורה: אוזניים, ידיות, זנבות.',
       'ברמות גבוהות יש צללים הפוכים או מסובבים. הצל הנכון פונה לאותו צד כמו הציור.',
       'אחר כך זה מתהפך: רואים צל ובוחרים את הציור. בהמשך: רק קו מתאר, צל שחלק ממנו מוסתר, ושני צללים זה על זה. אחרי שהציור נעלם, עונים בלי למהר.'
@@ -254,9 +254,9 @@
         var it = makeQuestion(sp, ctx);
         root.innerHTML = '';
         var rev = !it.options[0].sil;
-        /* first only the picture, to look at and remember (user 2026-12-03: matching side by side was too easy). It
-           disappears by itself after a few seconds (7 s at level 1, 3 s at 50; a bar shows the time left), and
-           "זכרתי" brings the answers sooner (user: let the player press before it disappears). */
+        /* first only the picture, to look at and remember (user 2026-12-03: matching side by side was too easy).
+           Clock off (the default): it stays until the player presses "זכרתי". Clock on (settings): it also disappears
+           by itself after a few seconds (7 s at level 1, 3 s at 50; a bar shows the time left). */
         var show = el('div', { class: 'sh-show' + silClass(it.show) }, picEl(it.show));
         root.appendChild(show);
         var ASK = {
@@ -265,7 +265,7 @@
           outlineFlip: 'איזה קו מתאר מתאים? שימו לב לאיזה צד הוא פונה', partialFlip: 'איזה צל מתאים? חלק מוסתר, ושימו לב לצד'
         };
         var askText = ASK[it.kind] || (rev ? 'של מי הצל הזה?' : it.show.parts.length > 1 ? 'איזה צל מתאים לשניהם יחד?' : 'איזה צל מתאים לציור?');
-        ctx.setStatus((rev || /outline|partial|overlap/.test(it.kind) && it.show.sil ? 'זכרו את הצורה' : 'זכרו את הציור') + '. הוא ייעלם עוד רגע, או לחצו "זכרתי"');
+        ctx.setStatus((rev || /outline|partial|overlap/.test(it.kind) && it.show.sil ? 'זכרו את הצורה' : 'זכרו את הציור') + (ctx.timed ? '. הוא ייעלם עוד רגע, או לחצו "זכרתי"' : ', ואז לחצו "זכרתי"'));
         var box = el('div', { class: 'sh-opts' });
         box._ans = it.answer; // read by automated tests only
         var answered = false;
@@ -278,7 +278,7 @@
           box.appendChild(b);
         });
         var actions = el('div', { class: 'g-actions' });
-        var lookMs = ctx.tutorial ? 0 : Math.round(7000 - (level - 1) * 4000 / 49);
+        var lookMs = ctx.tutorial || !ctx.timed ? 0 : Math.round(7000 - (level - 1) * 4000 / 49);
         var bar = el('div', { class: 'sh-time', 'aria-hidden': 'true' }, el('span', { style: { animationDuration: lookMs + 'ms' } }));
         var hideTimer = lookMs ? setTimeout(function () { if (readyBtn.isConnected) readyBtn.click(); }, lookMs) : 0;
         var readyBtn = el('button', { class: 'btn btn-primary btn-lg', type: 'button', 'data-tut': 'go', onclick: function () {
@@ -311,8 +311,8 @@
             : it.kind === 'mirror' || it.kind === 'turn' || it.kind === 'reverseFlip' || it.kind === 'comboFlip' ? 'הנכון מסומן בירוק. שימו לב לאיזה צד הוא פונה' : 'הנכון מסומן בירוק';
           ctx.feedback(ok, msg).then(function () {
             if (ok) { nextQ(); return; }
-            var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextQ(); } }, q >= Q ? 'לסיכום' : 'לשאלה הבאה');
-            actions.appendChild(next);
+            // the button takes the room of the other two answers (only the chosen and the right one stay)
+            ctx.next(q >= Q ? 'לסיכום' : 'לשאלה הבאה').then(nextQ);
           });
         }
       }
