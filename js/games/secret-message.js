@@ -144,7 +144,7 @@
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = 3, round = 0, good = 0;
-      var msgs = ctx.fresh('messages', messagesFor(sp), ROUNDS); // not the ones of the last games
+      var msgs = ctx.freshAll('messages', messagesFor(sp), ROUNDS, function (m) { return typeof m === 'object' ? JSON.stringify(m) : String(m); }); // none comes back before all were shown
 
       function nextRound() {
         round++;

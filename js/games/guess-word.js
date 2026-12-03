@@ -278,7 +278,7 @@
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : 6;
-      var list = pickWords(sp, ROUNDS, ctx.fresh, ctx.shuffle);
+      var list = pickWords(sp, ROUNDS, ctx.freshAll, ctx.shuffle); // no word comes back before all of the level's were shown
       var round = 0, good = 0;
       var wide = window.matchMedia('(min-width: 900px)');
 

@@ -81,7 +81,10 @@
     });
     for (var attempt = 0; attempt < 30; attempt++) {
       var theme = rnd.pick(names);
-      var pool = rnd.shuffle(all[theme].filter(function (w) { return w.length <= sp.n && w.length >= 2; }));
+      var cand = all[theme].filter(function (w) { return w.length <= sp.n && w.length >= 2; });
+      // words not in an earlier board (any session) while the theme has enough of them (when the game passes its ctx)
+      if (rnd.unseen) cand = rnd.unseen('w', cand, function (w) { return w; }, sp.words + 2);
+      var pool = rnd.shuffle(cand);
       // shorter words on small boards keep them solvable; prefer 3+ letters
       pool.sort(function (a, b) { return (b.length >= 3) - (a.length >= 3); });
       var chosen = pool.slice(0, sp.words);
@@ -106,6 +109,7 @@
       for (var rr = 0; rr < sp.n; rr++) for (var cc = 0; cc < sp.n; cc++) {
         if (!grid[rr][cc]) grid[rr][cc] = rnd.randInt(1, 100) <= 60 ? rnd.pick(bag) : rnd.pick(LETTERS.split(''));
       }
+      if (rnd.markSeen) rnd.markSeen('w', chosen, function (w) { return w; });
       return { theme: theme, grid: grid, words: placed, n: sp.n };
     }
     return null;

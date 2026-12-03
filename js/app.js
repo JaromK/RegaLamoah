@@ -1208,6 +1208,28 @@
         if (!tutorial) { rec[id] = seen.concat((more.length ? more : out).map(keyOf)); BG.save(); }
         return U.shuffle(out.concat(more));
       },
+      /* For games that build a whole board from a list (and so cannot use freshAll): unseenFirst orders the list with
+         the items not shown yet first (each part shuffled; when all were shown the memory starts again), and
+         markSeen records the items the board used. */
+      unseenFirst: function (kind, list, keyOf) {
+        var rec = BG.state.recent || (BG.state.recent = {}), id = game.id + ':all:' + kind, seen = rec[id] || [];
+        var un = list.filter(function (x) { return seen.indexOf(keyOf(x)) === -1; });
+        if (!un.length) { rec[id] = []; un = list.slice(); }
+        return U.shuffle(un).concat(U.shuffle(list.filter(function (x) { return un.indexOf(x) === -1; })));
+      },
+      // the items of list not shown yet; when fewer than min are left, the memory starts again and all come back
+      unseen: function (kind, list, keyOf, min) {
+        var rec = BG.state.recent || (BG.state.recent = {}), id = game.id + ':all:' + kind, seen = rec[id] || [];
+        var un = list.filter(function (x) { return seen.indexOf(keyOf(x)) === -1; });
+        if (un.length < (min || 1)) { rec[id] = []; return list.slice(); }
+        return un;
+      },
+      markSeen: function (kind, items, keyOf) {
+        if (tutorial) return;
+        var rec = BG.state.recent || (BG.state.recent = {}), id = game.id + ':all:' + kind, seen = rec[id] || [];
+        items.forEach(function (x) { var k = keyOf(x); if (seen.indexOf(k) === -1) seen.push(k); });
+        rec[id] = seen; BG.save();
+      },
       isActive: function () { return session.active; },
       /* after a puzzle board is solved: how long it stays on the screen after the praise, before the next board
          (about 4 s in all), so the player can look at what they built */

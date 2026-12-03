@@ -60,12 +60,15 @@
   /* One board: { pairs:[...], decoys:[{w, of}], tiles:[{w, pair|-1, decoy}] } with every word once. */
   function makeBoard(sp, rnd) {
     for (var attempt = 0; attempt < 50; attempt++) {
-      var pool = rnd.shuffle(PAIRS.filter(function (p) { return sp.tiers.indexOf(p.tier) >= 0; }));
+      // pairs not shown before come first (in any session, until all were shown), when the game passes its ctx
+      var key = function (p) { return p.a + '|' + p.b; };
+      var lvl = PAIRS.filter(function (p) { return sp.tiers.indexOf(p.tier) >= 0; });
+      var pool = rnd.unseenFirst ? rnd.unseenFirst('pair', lvl, key) : rnd.shuffle(lvl);
       // first the pairs that start with the same letter, then pairs with a look-alike word, then the rest
       var front = [], fg = {};
       pool.forEach(function (p) { if (p.same && front.length < sp.same && !fg[p.group]) { fg[p.group] = 1; front.push(p); } });
       front = front.concat(pool.filter(function (p) { return p.syn && front.indexOf(p) < 0; }).slice(0, sp.decoys));
-      pool = front.concat(rnd.shuffle(pool.filter(function (p) { return front.indexOf(p) < 0; })));
+      pool = front.concat(pool.filter(function (p) { return front.indexOf(p) < 0; })); // (already shuffled, unshown first)
       var chosen = [], words = {}, groups = {};
       for (var i = 0; i < pool.length && chosen.length < sp.pairs; i++) {
         var p = pool[i];
@@ -79,6 +82,7 @@
         if (decoys.length < sp.decoys && p.syn && !words[p.syn]) { decoys.push({ w: p.syn, of: p }); words[p.syn] = 1; }
       });
       if (decoys.length < sp.decoys) continue;
+      if (rnd.markSeen) rnd.markSeen('pair', chosen, key);
       var tiles = [];
       chosen.forEach(function (p, k) { tiles.push({ w: p.a, pair: k }); tiles.push({ w: p.b, pair: k }); });
       decoys.forEach(function (d) { tiles.push({ w: d.w, pair: -1, decoy: d }); });

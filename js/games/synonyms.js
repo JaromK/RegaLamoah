@@ -322,7 +322,8 @@
           });
           if (!cands.length && both) { both = false; need++; continue; }
           if (cands.length) {
-            var c = ctx.pick(cands);
+            // a word not asked before (in any session, until all were asked: ctx.freshAll)
+            var c = ctx.freshAll(kind, cands, 1, function (x) { return x.pr.p.w; })[0];
             usedGroups[c.g.id] = true;
             return c;
           }

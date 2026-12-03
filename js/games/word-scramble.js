@@ -165,7 +165,7 @@
       function pickWord() {
         var pool = WORDS.filter(function (o) { return o.len >= range[0] && o.len <= range[1] && !usedWords[o.w]; });
         var fresh = pool.filter(function (o) { return usedLabels.indexOf(o.label) === -1; });
-        var w = ctx.pick(fresh.length ? fresh : pool);
+        var w = ctx.freshAll('w', fresh.length ? fresh : pool, 1, function (o) { return o.w; })[0]; // not shown before (any session)
         usedWords[w.w] = true;
         usedLabels.push(w.label);
         return w;

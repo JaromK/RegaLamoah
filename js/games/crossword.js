@@ -225,6 +225,8 @@
   function makePuzzle(level, rnd) {
     var sp = spec(level);
     var pool = WORDS.filter(function (e) { return e.b.length <= sp.n && (sp.rare || !e.rare); });
+    // words not in an earlier crossword (any session) while enough are left (when the game passes its ctx)
+    if (rnd.unseen) pool = rnd.unseen('w', pool, function (e) { return e.w; }, 40);
     var best = null;
     for (var t = 0; t < 60; t++) {
       var b = build(sp, rnd, pool);
@@ -233,6 +235,7 @@
       if (best.placed.length >= sp.target) break;
     }
     if (!best) return null;
+    if (rnd.markSeen) rnd.markSeen('w', best.placed.map(function (p) { return p.e; }), function (e) { return e.w; });
     var n = sp.n, minR = n, maxR = 0, minC = n, maxC = 0;
     best.placed.forEach(function (p) {
       var L = p.e.b.length, er = p.d === 'down' ? p.r + L - 1 : p.r, ec = p.d === 'down' ? p.c : p.c + L - 1;

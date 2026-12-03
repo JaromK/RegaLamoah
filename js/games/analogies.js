@@ -77,7 +77,8 @@
     var fresh = rels.filter(function (r) { return !usedRel[r.id]; });
     var rel = rnd.pick(fresh.length ? fresh : rels);
     usedRel[rel.id] = true;
-    var two = rnd.shuffle(rel.list.slice()).slice(0, 2);
+    // two pairs not shown before (in any session, until all were shown), when the game passes its ctx
+    var two = rnd.freshAll ? rnd.freshAll('pair', rel.list, 2, function (p) { return p[0] + ':' + p[1]; }) : rnd.shuffle(rel.list.slice()).slice(0, 2);
     var A = two[0], C = two[1];
     // relations that mean the same thing (tool → use, body part → use) count as one family;
     // tier 4 words only show up as wrong answers on the levels that use tier 4

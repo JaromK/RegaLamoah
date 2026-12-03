@@ -222,14 +222,12 @@
 
       function pickItem() {
         var tier = pickTier(spec.p);
-        for (var t = tier; t >= 1; t--) {
-          var cands = POOL.filter(function (it) {
-            return it.t === t && !used[it.w + '|' + it.a] && !usedFirst[it.w];
-          });
-          if (cands.length) return ctx.pick(cands);
-        }
-        used = {}; usedFirst = {};
-        return ctx.pick(POOL.filter(function (it) { return it.t <= Math.max(1, tier); }));
+        // a pair not shown before (in any session, until all were shown: ctx.freshAll): the asked tier first, then easier ones
+        var cands = POOL.filter(function (it) { return it.t <= Math.max(1, tier) && !usedFirst[it.w]; });
+        if (!cands.length) { usedFirst = {}; cands = POOL.filter(function (it) { return it.t <= Math.max(1, tier); }); }
+        var it = ctx.freshAll('pair', cands, 1, function (x) { return x.w + '|' + x.a; }, function (x) { return tier - x.t; })[0];
+        used[it.w + '|' + it.a] = true;
+        return it;
       }
 
       function nextRound() {

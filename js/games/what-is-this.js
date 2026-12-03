@@ -272,7 +272,7 @@
         if (pool.length < 2) pool = ITEMS.filter(function (o) { return fits(o, true); });
         if (!pool.length) pool = ITEMS.filter(function (o) { return !usedWords[o.w]; });
         var fresh = pool.filter(function (o) { return usedLabels.indexOf(o.label) === -1; });
-        var it = ctx.pick(fresh.length ? fresh : pool);
+        var it = ctx.freshAll('w', fresh.length ? fresh : pool, 1, function (o) { return o.w; })[0]; // not shown before (any session)
         usedWords[it.w] = true;
         usedLabels.push(it.label);
         return it;

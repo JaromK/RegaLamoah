@@ -70,11 +70,13 @@
   ITEMS.forEach(function (it) { byId[it.id] = it; });
 
   /* The photos of one round: the targets plus look-alikes / same kind / others, by the level's rule. */
-  function makeRound(spec, used, shuffle) {
+  function makeRound(spec, used, shuffle, ctx) {
     var find = spec.find || 1;
     var fresh = ITEMS.filter(function (o) { return !used[o.id]; });
     if (fresh.length < 10) { Object.keys(used).forEach(function (k) { delete used[k]; }); fresh = ITEMS.slice(); }
-    var first = shuffle(fresh.filter(function (o) { return spec.t.indexOf(o.tier) !== -1; }))[0] || shuffle(fresh)[0];
+    // the photo to find: one not asked before (in any session, until all were asked)
+    var order = ctx && ctx.unseenFirst ? function (l) { return ctx.unseenFirst('photo', l, function (o) { return o.id; }); } : shuffle;
+    var first = order(fresh.filter(function (o) { return spec.t.indexOf(o.tier) !== -1; }))[0] || order(fresh)[0];
     var chosen = [first];
     function add(list) {
       shuffle(list).forEach(function (o) {
@@ -91,6 +93,7 @@
     // the other targets come from the board (so with 'sim' they are look-alikes of the first)
     var targets = [first].concat(shuffle(chosen.slice(1)).slice(0, find - 1));
     targets.forEach(function (o) { used[o.id] = true; });
+    if (ctx && ctx.markSeen) ctx.markSeen('photo', targets, function (o) { return o.id; });
     return { targets: targets, photos: shuffle(chosen) };
   }
 
@@ -156,7 +159,7 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        play(makeRound(spec, used, ctx.shuffle));
+        play(makeRound(spec, used, ctx.shuffle, ctx));
       }
 
       function play(r) {

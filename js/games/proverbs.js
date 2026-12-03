@@ -340,27 +340,19 @@
         return 0;
       }
 
+      /* a saying not shown before (in any session, until all were shown: ctx.freshAll), from the tier the level
+         asks for, or the nearest tier that still has unshown ones */
+      var ALL_SAYINGS = [].concat(T1, T2, T3, T4);
+      function tierOf(o) { for (var q = 0; q < 4; q++) if (tiers[q].indexOf(o) !== -1) return q; return 0; }
       function pickItem() {
         var t = pickTier();
-        // Fall back to the nearest tier if this one is used up.
-        var order = [t, t - 1, t + 1, t - 2, t + 2, t - 3].filter(function (x) { return x >= 0 && x < 4; });
-        for (var i = 0; i < order.length; i++) {
-          var list = tiers[order[i]];
-          var free = list.filter(function (_, idx) { return !used[order[i]][idx]; });
-          if (free.length) {
-            var item = ctx.pick(free);
-            used[order[i]][list.indexOf(item)] = true;
-            return item;
-          }
-        }
-        return ctx.pick(tiers[t]);
+        return ctx.freshAll('saying', ALL_SAYINGS, 1, function (o) { return o.t; }, function (o) { return Math.abs(tierOf(o) - t); })[0];
       }
 
       function pickIdiom() {
-        var bank = Math.random() < pHardIdiom ? HARD_IDIOMS : IDIOMS;
-        var free = bank.filter(function (o) { return !usedIdioms[o.i]; });
-        var item = ctx.pick(free.length ? free : bank);
-        usedIdioms[item.i] = true;
+        var hard = Math.random() < pHardIdiom;
+        var item = ctx.freshAll('idiom', IDIOMS.concat(level > 30 ? HARD_IDIOMS : []), 1, function (o) { return o.i; },
+          function (o) { return (HARD_IDIOMS.indexOf(o) !== -1) === hard ? 0 : 1; })[0];
         var all = IDIOMS.concat(level > 30 ? HARD_IDIOMS : []);
         var others = ctx.shuffle(all.filter(function (o) { return o !== item; })).slice(0, item.n ? 2 : 3);
         var wrong = others.map(function (o) { return o.m; });

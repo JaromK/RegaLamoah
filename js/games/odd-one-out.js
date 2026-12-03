@@ -241,7 +241,7 @@
           var withRel = pool.filter(function (c) { return c.rel.length > 0; });
           if (withRel.length) pool = withRel;
         }
-        var base = ctx.pick(pool);
+        var base = ctx.freshAll(abs ? 'abs' : 'cat', pool, 1, function (c) { return c.id; })[0]; // not shown before (any session)
         usedBase.push(base.id);
         var odd;
         if (hard && base.rel.length) {
