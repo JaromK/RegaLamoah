@@ -1503,7 +1503,10 @@
     actions.push(againBtn);
     showPick();
     refreshScreen = showPick;
-    actions.push(homeButton('btn-quiet', renderHome));
+    // home, and beside it the settings of this game (the way to pick another level now that − / + are gone)
+    var setBtn = el('button', { class: 'btn btn-quiet with-icon', type: 'button', onclick: function () { openSettings({ gameId: game.id }); } }, [
+      el('span', { class: 'btn-ico', 'aria-hidden': 'true', html: document.querySelector('#btn-settings svg').outerHTML }), el('span', null, 'שינוי רמה')]);
+    actions.push(el('div', { class: 'result-row' }, [homeButton('btn-quiet', renderHome), setBtn]));
 
     app.appendChild(el('section', { class: 'result' }, [
       // which game this was, and at which level

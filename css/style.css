@@ -447,6 +447,8 @@ p { margin: 0; }
 .result-note { color: var(--ink-soft); }
 .result-level { font-size: 1.1rem; background: var(--sun-soft); padding: .8rem 1.2rem; border-radius: var(--radius); }
 .result-actions { display: flex; flex-direction: column; align-items: stretch; gap: .7rem; width: 100%; max-width: 24rem; padding-top: .5rem; }
+.result-row { display: flex; gap: .6rem; }
+.result-row .btn { flex: 1 1 0; min-width: 0; }
 /* the result has its own home button: no footer under it, so a computer screen shows it without a scrollbar */
 .on-result .footer { display: none; }
 /* a phone: the whole result on one screen (the result has its own home button, so the top bar steps aside as in a game) */
