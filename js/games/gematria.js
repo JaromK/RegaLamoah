@@ -92,7 +92,7 @@
   BrainGames.register({
     id: 'gematria',
     name: 'גימטריה',
-    skill: 'logic',
+    skill: 'math',
     isNew: true,
     tagline: 'כמה שווה המילה? חשבון עם אותיות',
     benefit: 'חשבון בראש, זיכרון ושפה',

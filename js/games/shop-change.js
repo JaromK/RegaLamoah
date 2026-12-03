@@ -350,7 +350,7 @@
   BrainGames.register({
     id: 'shop-change',
     name: 'עודף בקופה',
-    skill: 'logic',
+    skill: 'math',
     tagline: 'חשבו כמה עולה הקנייה וכמה עודף מגיע',
     benefit: 'חשבון שימושי ליום־יום וזיכרון עבודה',
     instructions: [

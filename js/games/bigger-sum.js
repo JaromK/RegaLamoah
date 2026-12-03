@@ -240,7 +240,7 @@
   BrainGames.register({
     id: 'bigger-sum',
     name: 'מה גדול יותר?',
-    skill: 'logic',
+    skill: 'math',
     tagline: 'השוו בין שני תרגילים ובחרו את הגדול',
     benefit: 'חשבון בראש, השוואה והחלטה',
     instructions: [

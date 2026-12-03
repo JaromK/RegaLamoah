@@ -385,7 +385,7 @@
   BrainGames.register({
     id: 'balance-scale',
     name: 'מאזניים',
-    skill: 'logic',
+    skill: 'math',
     tagline: 'כמה פירות צריך כדי לאזן?',
     benefit: 'חשיבה לוגית, יחסים וחשבון בראש',
     instructions: [

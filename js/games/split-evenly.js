@@ -267,7 +267,7 @@
   BrainGames.register({
     id: 'split-evenly',
     name: 'חלוקה שווה',
-    skill: 'logic',
+    skill: 'math',
     tagline: 'חלקו את הפירות שווה בשווה בין הסלסלות',
     benefit: 'חילוק, שארית וחשיבה כמותית',
     instructions: [

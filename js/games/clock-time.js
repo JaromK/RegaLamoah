@@ -588,7 +588,7 @@
   BrainGames.register({
     id: 'clock-time',
     name: 'מה השעה?',
-    skill: 'logic',
+    skill: 'math',
     tagline: 'קראו את השעון וחשבו כמה זמן עבר',
     benefit: 'התמצאות בזמן, תכנון וחשבון יומיומי',
     instructions: [

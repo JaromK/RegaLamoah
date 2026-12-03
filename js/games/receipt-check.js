@@ -136,7 +136,7 @@
   BrainGames.register({
     id: 'receipt-check',
     name: 'בדקו את הקבלה',
-    skill: 'logic',
+    skill: 'math',
     isNew: true,
     tagline: 'בקבלה מהסופר יש טעות. מצאו אותה',
     benefit: 'חשבון של יום יום, ריכוז ובדיקה',

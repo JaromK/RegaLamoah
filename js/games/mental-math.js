@@ -460,7 +460,7 @@
   BrainGames.register({
     id: 'mental-math',
     name: 'חשבון בראש',
-    skill: 'logic',
+    skill: 'math',
     tagline: 'תרגילים קצרים ושרשראות חשבון, בלי דף ועט',
     benefit: 'זיכרון עבודה, חישוב בראש וגמישות מספרית',
     instructions: [

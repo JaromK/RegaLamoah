@@ -319,7 +319,7 @@
   BrainGames.register({
     id: 'number-series',
     name: 'השלם את הסדרה',
-    skill: 'logic',
+    skill: 'math',
     tagline: 'גלו את החוקיות ומצאו את המספר החסר',
     benefit: 'חשיבה לוגית וזיהוי דפוסים',
     instructions: [

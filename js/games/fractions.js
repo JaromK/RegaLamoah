@@ -230,7 +230,7 @@
   BrainGames.register({
     id: 'fractions',
     name: 'שברים',
-    skill: 'logic',
+    skill: 'math',
     isNew: true,
     tagline: 'חיבור, חיסור, כפל וחילוק של שברים, עם הסבר',
     benefit: 'חשבון, הבנת חלקים ושלם',

@@ -130,7 +130,7 @@
   BrainGames.register({
     id: 'target-number',
     name: 'תרגיל המטרה',
-    skill: 'logic',
+    skill: 'math',
     isNew: true,
     tagline: 'חברו, חסרו, כפלו וחלקו מספרים עד שמגיעים למטרה',
     benefit: 'חשבון בראש, תכנון וחשיבה גמישה',

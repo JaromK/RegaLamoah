@@ -12,7 +12,8 @@
   var SKILLS = {
     memory:    { label: 'זיכרון', hue: 'memory' },
     attention: { label: 'קשב וריכוז', hue: 'attention' },
-    logic:     { label: 'חשיבה וחשבון', hue: 'logic' },
+    logic:     { label: 'חשיבה והיגיון', hue: 'logic' },
+    math:      { label: 'חשבון', hue: 'math' }, // split from "חשיבה וחשבון" (user: too many games in one group)
     language:  { label: 'שפה', hue: 'language' },
     perception: { label: 'תפיסה מרחבית', hue: 'perception' },
     executive: { label: 'תכנון וגמישות', hue: 'executive' },

@@ -254,7 +254,7 @@
   BrainGames.register({
     id: 'math-cages',
     name: 'כלובי חשבון',
-    skill: 'logic',
+    skill: 'math',
     tagline: 'מלאו את הלוח לפי החשבון בכל כלוב',
     benefit: 'חשבון, חשיבה לוגית והסקת מסקנות',
     instructions: [
