@@ -343,7 +343,8 @@
         say();
 
         root.innerHTML = '';
-        var catPill = ctx.el('span', { class: 'wt-cat', text: (spec.cat ? item.label + ' · ' : '') + n + ' אותיות' });
+        // the empty squares already show how many letters: the pill only names the kind of thing, when the level gives it
+        var catPill = spec.cat ? ctx.el('span', { class: 'wt-cat', text: item.label }) : null;
         var pic, wtRow = ctx.el('div', { class: 'wt-row' }, [hintBtn, catPill, clearBtn]);
         if (cfg.photo) {
           pic = ctx.el('div', { class: 'wt-photo' + (spec.zoom ? ' is-zoom' : ''), role: 'img', 'aria-label': 'תמונה לזיהוי' }, [

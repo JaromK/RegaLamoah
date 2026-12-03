@@ -761,6 +761,18 @@
       }
     }
     var speakBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button', hidden: true, onclick: function () { U.speak(speakText); } }, 'הקראת ההוראות');
+    /* The written rules wait behind one button: the guided round ("לימוד הכללים") is what the player presses first. */
+    var rulesBox = el('div', { class: 'intro-rules', hidden: true }, [
+      el('div', { class: 'intro-sub-row' }, [el('h2', { class: 'intro-sub' }, 'איך משחקים'), speakBtn]),
+      el('ol', { class: 'steps' }, game.instructions.map(function (s) { return el('li', null, s); }))
+    ]);
+    var rulesBtn = el('button', { class: 'btn btn-secondary rules-btn', type: 'button', 'aria-expanded': 'false',
+      onclick: function () {
+        rulesBox.hidden = !rulesBox.hidden;
+        rulesBtn.setAttribute('aria-expanded', String(!rulesBox.hidden));
+        rulesBtn.lastChild.textContent = rulesBox.hidden ? 'ההוראות בכתב' : 'הסתרת ההוראות';
+        if (!rulesBox.hidden) rulesBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      } }, [el('span', { class: 'rules-ico', 'aria-hidden': 'true' }, '📖'), el('span', null, 'ההוראות בכתב')]);
     function checkVoice() { if (U.canSpeak()) speakBtn.hidden = false; }
     checkVoice();
     if ('speechSynthesis' in window) window.speechSynthesis.addEventListener('voiceschanged', checkVoice, { once: true });
@@ -778,8 +790,8 @@
             el('p', { class: 'intro-tag' }, game.tagline)
           ])
         ]),
-        el('div', { class: 'intro-sub-row' }, [el('h2', { class: 'intro-sub' }, 'איך משחקים'), speakBtn]),
-        el('ol', { class: 'steps' }, game.instructions.map(function (s) { return el('li', null, s); })),
+        el('div', { class: 'intro-rules-row' }, [rulesBtn]),
+        rulesBox,
         game.benefit ? el('p', { class: 'benefit' }, [el('strong', null, 'מה זה מאמן: '), game.benefit]) : null,
         // games with levelPicker show the levels right here: tap one to play it
         game.levelPicker ? el('div', { class: 'intro-levels' }, [
@@ -1427,27 +1439,14 @@
     } else if (daily) {
       actions.push(el('div', { class: 'done-banner' }, 'סיימתם את כל האימון של היום! נתראה מחר עם משחקים חדשים.'));
     }
-    // "play again" uses the saved level, so a level picked in settings after the round counts
+    /* One button to go on (elderly players: no − / + here; the level can still be changed in settings).
+       It plays the saved level, so a level picked in settings after the round counts. */
     var againBtn = el('button', { class: 'btn ' + (actions.length ? 'btn-secondary' : 'btn-primary btn-lg'), type: 'button',
-      onclick: function () { startGame(game, daily, getLevel(game.id)); } }, 'לשחק שוב (רמה ' + newLevel + ')');
-    // the player may pick the next level here: − / + change the saved level, "play again" uses it
-    var pickNum = el('span', { class: 'result-pick-num', 'aria-live': 'polite' });
-    var minusBtn = el('button', { class: 'btn btn-secondary result-pick-btn', type: 'button', 'aria-label': 'רמה אחת פחות', onclick: function () { stepLevel(-1); } }, '−');
-    var plusBtn = el('button', { class: 'btn btn-secondary result-pick-btn', type: 'button', 'aria-label': 'רמה אחת יותר', onclick: function () { stepLevel(1); } }, '+');
+      onclick: function () { startGame(game, daily, getLevel(game.id)); } });
     function showPick() {
       var lv = getLevel(game.id);
-      pickNum.textContent = String(lv);
-      minusBtn.disabled = lv <= BG.MIN_LEVEL; plusBtn.disabled = lv >= top;
-      againBtn.textContent = 'לשחק שוב (רמה ' + lv + ')';
+      againBtn.textContent = lv > playedLevel ? 'להמשיך לרמה ' + lv : 'לשחק שוב (רמה ' + lv + ')';
     }
-    function stepLevel(d) {
-      var lv = Math.max(BG.MIN_LEVEL, Math.min(top, getLevel(game.id) + d));
-      BG.state.levels[game.id] = lv; BG.save();
-      showPick();
-    }
-    actions.push(el('div', { class: 'result-pick', role: 'group', 'aria-label': 'בחירת הרמה הבאה' }, [
-      el('span', { class: 'result-pick-label' }, 'הרמה הבאה:'), plusBtn, pickNum, minusBtn
-    ]));
     actions.push(againBtn);
     showPick();
     refreshScreen = showPick;
