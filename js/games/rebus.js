@@ -239,6 +239,7 @@
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var acts = el('div', { class: 'g-actions' }, [hintBtn]);
         root.appendChild(stage);
+        root.__tutKeep = function () { return stage; }; // "לימוד הכללים": the bubble never covers the drawing
         root.appendChild(el('div', { class: 'g-side' }, [box, explain, acts]));
         ctx.setStatus('איזה ביטוי מסתתר בציור?');
         setTimeout(fit, 0);
