@@ -34,7 +34,9 @@
   /* User 2026-12-01: still too easy. Level 1 is now the old level 21 (mirror images, shadows partly covered or on top
      of each other from the start); 31–50 ask only the hardest kinds (no saved levels move: it simply gets harder). */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
+    // 51–100: remember two pictures (three from 76) and pick all their shadows among six
+    if (L > 50) return { multi: L <= 75 ? 2 : 3, kinds: ['basic'], same: 3 };
     if (L > 30) return L <= 40
       ? { kinds: ['comboFlip', 'overlap', 'partialFlip', 'outlineFlip', 'reverseFlip'], same: 3 }
       : { kinds: ['partialFlip', 'outlineFlip', 'overlap', 'comboFlip', 'reverseFlip'], same: 3 };
@@ -59,6 +61,29 @@
   function others(it, rnd, n, sameGroup, needM) {
     var pool = ALL.filter(function (x) { return x.e !== it.e && (sameGroup ? x.g === it.g : x.g !== it.g) && (!needM || x.m); });
     return rnd.shuffle(pool).slice(0, n);
+  }
+
+  /* Levels 51–100: k pictures to remember; six shadows: each picture's own, and a look-alike for each (its mirror
+     image when it has one, else a shadow from its group), filled up with shadows from other groups. */
+  function makeMulti(k, rnd) {
+    var items = [], used = {};
+    rnd.shuffle(ALL.filter(function (x) { return GROUPS[x.g].length >= 3; })).forEach(function (x) {
+      if (items.length < k && !used[x.g]) { used[x.g] = 1; items.push(x); }
+    });
+    var sil = function (x, flip) { return { parts: [part(x, { flip: flip })], sil: true }; };
+    var opts = items.map(function (x) { return sil(x, false); });
+    items.forEach(function (x) { opts.push(x.m && rnd.randInt(0, 1) ? sil(x, true) : sil(others(x, rnd, 1, true)[0], false)); });
+    while (opts.length < 6) {
+      var y = rnd.pick(ALL.filter(function (z) { return !used[z.g]; }));
+      used[y.g] = 1; opts.push(sil(y, false));
+    }
+    var keys = opts.map(key), order = rnd.shuffle(opts.map(function (_, i) { return i; }));
+    return {
+      show: items.map(function (x) { return { parts: [part(x)] }; }),
+      options: order.map(function (i) { return opts[i]; }),
+      answers: order.map(function (i, j) { return i < k ? j : -1; }).filter(function (j) { return j >= 0; }),
+      keys: keys
+    };
   }
 
   function makeQuestion(sp, rnd) {
@@ -183,6 +208,10 @@
     '.sh-time{width:10rem;height:.6rem;border-radius:999px;background:var(--surface-2);overflow:hidden;}',
     '.sh-time span{display:block;height:100%;background:var(--accent);border-radius:999px;animation:sh-time linear forwards;}',
     '@keyframes sh-time{from{width:100%;}to{width:0;}}',
+    '.sh-row{display:flex;gap:.6rem;justify-content:center;}',
+    '.sh-show.is-small{width:min(6.2rem,27vw);height:5.4rem;}.sh-show.is-small .sh-pic,.sh-show.is-small .sh-q{font-size:3.3rem;}',
+    '.sh-opts.is-six{grid-template-columns:repeat(3,minmax(0,1fr));max-width:26rem;gap:.5rem;}',
+    '.sh-opts.is-six .sh-opt{min-height:5.8rem;}.sh-opts.is-six .sh-opt .sh-pic{font-size:3.3rem;}',
     '.sh-show.is-hidden{background:var(--surface-2);border-style:dashed;}',
     '.sh-q{font-family:var(--font-display);font-weight:900;font-size:5.2rem;line-height:1;color:var(--ink-soft);display:grid;place-items:center;width:1.2em;height:1.2em;}',
     '.sh-opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem;width:100%;max-width:24rem;}',
@@ -217,6 +246,7 @@
     name: 'איזה צל?',
     skill: 'perception',
     isNew: true,
+    maxLevel: 100,
     tagline: 'הסתכלו על הציור, זכרו אותו, ובחרו את הצל שלו',
     benefit: 'תפיסה חזותית, זיהוי צורות וזיכרון',
     instructions: [
@@ -233,7 +263,7 @@
       'נכון! זוכרים את הצורה, ואת הצד שהציור פונה אליו.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var Q = 8, q = 0, good = 0;
 
@@ -251,6 +281,7 @@
         if (q >= Q) { ctx.finish({ correct: good, total: Q, note: 'מצאתם ' + good + ' מתוך ' + Q + ' התאמות' }); return; }
         q++;
         ctx.setProgress(q, Q);
+        if (sp.multi) return multiQ();
         var it = makeQuestion(sp, ctx);
         root.innerHTML = '';
         var rev = !it.options[0].sil;
@@ -316,6 +347,57 @@
           });
         }
       }
+      /* 51–100: two or three pictures to remember, then pick all their shadows (a wrong one ends the question) */
+      function multiQ() {
+        var M = makeMulti(sp.multi, ctx), k = sp.multi;
+        root.innerHTML = '';
+        var showRow = el('div', { class: 'sh-row' }, M.show.map(function (pic) { return el('div', { class: 'sh-show is-small' }, picEl(pic)); }));
+        root.appendChild(showRow);
+        var askText = 'מהזיכרון: לחצו על ' + (k === 2 ? 'שני' : 'שלושת') + ' הצללים של הציורים שראיתם';
+        ctx.setStatus('זכרו את ' + (k === 2 ? 'שני' : 'שלושת') + ' הציורים' + (ctx.timed ? '. הם ייעלמו עוד רגע, או לחצו "זכרתי"' : ', ואז לחצו "זכרתי"'));
+        var box = el('div', { class: 'sh-opts is-six' });
+        box._ans = M.answers; // read by automated tests only
+        var found = 0, over = false;
+        M.options.forEach(function (o, i) {
+          var b = el('button', { class: 'sh-opt' + silClass(o), type: 'button', 'aria-label': 'אפשרות ' + (i + 1), onclick: function () { pickOpt(i, b); } }, picEl(o));
+          box.appendChild(b);
+        });
+        var actions = el('div', { class: 'g-actions' });
+        var lookMs = !ctx.timed ? 0 : Math.round(9000 - (level - 51) * 3000 / 49) + (k - 2) * 2000;
+        var bar = el('div', { class: 'sh-time', 'aria-hidden': 'true' }, el('span', { style: { animationDuration: lookMs + 'ms' } }));
+        var hideTimer = lookMs ? setTimeout(function () { if (readyBtn.isConnected) readyBtn.click(); }, lookMs) : 0;
+        var readyBtn = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () {
+          clearTimeout(hideTimer); readyBtn.remove(); bar.remove();
+          [].forEach.call(showRow.children, function (c) { c.classList.add('is-hidden'); c.innerHTML = ''; c.appendChild(el('span', { class: 'sh-q', 'aria-hidden': 'true' }, '?')); });
+          root.insertBefore(box, actions);
+          ctx.setStatus(askText);
+        } }, 'זכרתי ▶');
+        actions.appendChild(readyBtn);
+        if (lookMs) root.appendChild(bar);
+        root.appendChild(actions);
+        function reveal() {
+          [].forEach.call(showRow.children, function (c, j) { c.classList.remove('is-hidden'); c.innerHTML = ''; c.appendChild(picEl(M.show[j])); });
+        }
+        function pickOpt(i, b) {
+          if (over || b.disabled) return;
+          b.disabled = true;
+          if (M.answers.indexOf(i) !== -1) {
+            b.classList.add('is-correct'); found++; ctx.sound('good');
+            if (found < k) { ctx.setStatus('נכון! עוד ' + (k - found === 1 ? 'צל אחד' : (k - found) + ' צללים')); return; }
+            over = true; good++; reveal();
+            [].forEach.call(box.children, function (x) { x.disabled = true; });
+            ctx.feedback(true).then(nextQ);
+            return;
+          }
+          over = true;
+          b.classList.add('is-wrong');
+          [].forEach.call(box.children, function (x, j) { x.disabled = true; if (M.answers.indexOf(j) !== -1) x.classList.add('is-correct'); });
+          reveal();
+          ctx.setStatus('הצל הזה לא של אחד הציורים. הנכונים מסומנים בירוק; שימו לב לאיזה צד כל ציור פונה');
+          ctx.feedback(false, 'הנכונים מסומנים בירוק').then(function () { return ctx.next(q >= Q ? 'לסיכום' : 'לשאלה הבאה', actions); }).then(nextQ);
+        }
+      }
+
       nextQ();
     }
   });
