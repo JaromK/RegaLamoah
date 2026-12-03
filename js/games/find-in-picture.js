@@ -65,16 +65,18 @@
   /* Level 1–100: how many things, how many to find, the kind of question, turning, closeness and overlap */
   function spec(level) {
     var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
+    // user 2026-12-03: the first 30 levels were too easy; it starts fuller and each step comes sooner
     return {
       L: L,
-      n: Math.round(8 + (L - 1) * 34 / 99),          // 8 → 42 things
-      t: Math.round(3 + (L - 1) * 6 / 99),           // 3 → 9 to find
-      feature: L > 60 ? (L > 80 ? 0.8 : 0.5) : 0,     // share of feature questions
-      near: L <= 30 ? 0 : L <= 60 ? 0.5 : 0.6,        // share of the others from close kinds
-      turn: L <= 40 ? 0 : L <= 70 ? 25 : 40,          // degrees
-      vary: L <= 40 ? 0.08 : L <= 70 ? 0.18 : 0.28,   // size difference
-      overlap: L > 75,                                // things may lie partly on each other
-      miss: L <= 30 ? 2 : 1,                          // wrong taps a round may have and still count
+      n: Math.round(14 + (L - 1) * 30 / 99),         // 14 → 44 things
+      t: Math.round(4 + (L - 1) * 6 / 99),           // 4 → 10 to find
+      feature: L <= 20 ? 0 : L <= 40 ? 0.3 : L <= 70 ? 0.5 : 0.8, // share of feature questions ("all that fly")
+      near: L <= 10 ? 0.3 : L <= 40 ? 0.5 : 0.6,      // share of the others from close kinds (fruit among vegetables)
+      turn: L <= 10 ? 0 : L <= 40 ? 25 : 40,          // degrees
+      vary: L <= 10 ? 0.12 : L <= 40 ? 0.2 : 0.3,     // size difference
+      overlap: L > 45,                                // things may lie partly on each other
+      hideCount: L > 70,                              // how many there are is not told: "סיימתי" when sure
+      miss: L <= 15 ? 2 : 1,                          // wrong taps a round may have and still count
       rounds: L <= 50 ? 3 : 2
     };
   }
@@ -157,6 +159,7 @@
       'לחצו על כל אחד שמצאתם: הוא יקבל עיגול ירוק.',
       'לחיצה על משהו אחר נספרת כטעות, ותראו למה הוא לא מתאים.',
       'בהמשך יש יותר דברים, קטנים ומסובבים, ושאלות כמו "כל מה שעף" או "כל הדברים הצהובים".',
+      'ברמות הגבוהות לא כתוב כמה יש: מחפשים עד שבטוחים, ולוחצים "סיימתי".',
       'תקועים? "רמז" מסמן אזור שיש בו עוד אחד. אין שעון.'
     ],
     css: css,
@@ -190,11 +193,13 @@
         var things = ctx.shuffle(Q.targets.map(function (it) { return { it: it, t: true }; }).concat(Q.others.map(function (it) { return { it: it, t: false }; })));
         var total = Q.targets.length, found = 0, misses = 0, hints = 0, done = false, zone = null;
         var board = el('div', { class: 'fp-board', role: 'group', 'aria-label': 'התמונה', style: { background: scenes[(round - 1) % scenes.length] } });
+        var hide = sp.hideCount && !ctx.tutorial;
         var countEl = el('span', { class: 'fp-count' });
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var acts = el('div', { class: 'g-actions fp-acts' }, [countEl, hintBtn]);
+        var doneBtn = hide ? el('button', { class: 'btn btn-primary', type: 'button', onclick: function () { end(true); } }, 'סיימתי') : null;
+        var acts = el('div', { class: 'g-actions fp-acts' }, [countEl, hintBtn, doneBtn]);
         root.appendChild(board); root.appendChild(acts);
-        ctx.setStatus('מצאו את ' + Q.ask + ' (' + (total === 1 ? 'יש אחד' : 'יש ' + total) + ')');
+        ctx.setStatus(hide ? 'מצאו את ' + Q.ask + '. כמה יש? כשמצאתם את כולם, לחצו "סיימתי"' : 'מצאו את ' + Q.ask + ' (' + (total === 1 ? 'יש אחד' : 'יש ' + total) + ')');
         updateCount();
 
         // the picture takes the free height; the things get a size from the room per thing
@@ -223,12 +228,13 @@
           return null;
         };
 
-        function updateCount() { countEl.textContent = 'נמצאו ' + found + ' מתוך ' + total; }
+        function updateCount() { countEl.textContent = hide ? 'נמצאו ' + found : 'נמצאו ' + found + ' מתוך ' + total; }
         function tap(b) {
           if (done || b.classList.contains('is-found')) return;
           if (zone) { zone.remove(); zone = null; }
           if (b._th.t) {
             b.classList.add('is-found'); found++; ctx.sound('good'); updateCount();
+            if (hide) { ctx.setStatus('יפה, ' + b._th.it.name + '! יש עוד? כשסיימתם, לחצו "סיימתי"'); return; }
             ctx.setStatus(found < total ? 'יפה, ' + b._th.it.name + '! עוד ' + (total - found === 1 ? 'אחד' : (total - found)) : 'מצאתם את כולם!');
             if (found === total) end();
             return;
@@ -251,12 +257,20 @@
           board.appendChild(zone);
           ctx.setStatus('רמז: באזור המסומן יש עוד אחד. הסתכלו טוב, גם על הקטנים');
         }
-        function end() {
+        function end(pressed) {
           done = true;
           btns.forEach(function (b) { b.disabled = true; });
-          var ok = misses <= sp.miss && hints <= 1;
+          // "סיימתי" with some still hidden: they are shown (yellow ring), and the round does not count
+          var missed = btns.filter(function (b) { return b._th.t && !b.classList.contains('is-found'); });
+          missed.forEach(function (b) { b.classList.add('is-shown'); });
+          var ok = !missed.length && misses <= sp.miss && hints <= 1;
           if (ok) good++;
-          hintBtn.remove();
+          hintBtn.remove(); if (doneBtn) doneBtn.remove();
+          if (pressed && missed.length) {
+            ctx.setStatus('היו ' + total + '. ' + (missed.length === 1 ? 'אחד לא נמצא' : missed.length + ' לא נמצאו') + ' (מסומנים בצהוב): ' + missed.map(function (b) { return b._th.it.name; }).join(', '));
+            ctx.feedback(false, 'כמעט! חסרו ' + missed.length).then(function () { return ctx.next(round >= ROUNDS ? 'לסיכום' : 'הבנתי, ממשיכים', acts); }).then(next);
+            return;
+          }
           if (ok) { ctx.feedback(true).then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(next); return; }
           ctx.setStatus('מצאתם את כולם, עם ' + (misses ? misses + ' טעויות' : '') + (misses && hints > 1 ? ' ו' : '') + (hints > 1 ? hints + ' רמזים' : '') + '. בפעם הבאה: בודקים כל אחד לפני הלחיצה');
           ctx.feedback(false, 'מצאתם, אבל עם עזרה').then(function () { return ctx.next(round >= ROUNDS ? 'לסיכום' : 'הבנתי, ממשיכים', acts); }).then(next);
