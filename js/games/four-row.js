@@ -66,7 +66,9 @@
 
   /* Level 1–50: how far the computer looks ahead (0 = anywhere), slip = how often it plays a careless move */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, Math.round(Number(level)) || 1));
+    var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
+    // 51–100: the computer (full strength) opens the game; from 76 two games, both to be won
+    if (L > 50) return { depth: 8, slip: 0, cpuFirst: true, games: L > 75 ? 2 : 1 };
     if (L <= 5) return { depth: 0, slip: 1 };
     if (L <= 12) return { depth: 1, slip: 0.45 };
     if (L <= 20) return { depth: 2, slip: 0.3 };
@@ -117,6 +119,7 @@
     name: 'ארבע בשורה',
     skill: 'fun',
     isNew: true,
+    maxLevel: 100,
     tagline: 'מפילים דיסקיות ומחברים ארבע, מול המחשב',
     benefit: 'תכנון, חשיבה קדימה ושימת לב ליריב',
     instructions: [
@@ -159,9 +162,26 @@
       root.appendChild(who);
       root.appendChild(board);
       root.appendChild(acts);
-      ctx.setProgress(1, 1);
-      ctx.setStatus('תורכם: לחצו על טור');
-      draw();
+      var GAMES = T ? 1 : sp.games || 1, gameNo = 1, wins = 0;
+      if (T) { ctx.setProgress(1, 1); ctx.setStatus('תורכם: לחצו על טור'); draw(); } else reset();
+
+      /* a new game on an empty stand; at the top levels the computer opens */
+      function reset() {
+        for (var k = 0; k < g.length; k++) g[k] = 0;
+        over = false; win = null; last = -1; fresh = -1; tips = []; tipCol = -1;
+        ctx.setProgress(gameNo, GAMES);
+        if (!sp.cpuFirst) { ctx.setStatus(GAMES > 1 ? 'משחק ' + gameNo + ' מתוך ' + GAMES + '. תורכם: לחצו על טור' : 'תורכם: לחצו על טור'); draw(); return; }
+        busy = true; draw();
+        ctx.setStatus((GAMES > 1 ? 'משחק ' + gameNo + ' מתוך ' + GAMES + '. ' : '') + 'המחשב מתחיל…');
+        setTimeout(function () {
+          if (!root.isConnected) return;
+          var m = computerMove(g, sp, ctx), j = drop(g, m, CPU);
+          last = j; fresh = j; busy = false;
+          ctx.sound('tap', 2);
+          draw();
+          ctx.setStatus('המחשב פתח. תורכם: לחצו על טור');
+        }, 900);
+      }
 
       function draw() {
         for (var i = 0; i < R * C; i++) {
@@ -209,8 +229,15 @@
 
       function end(who) {
         over = true; draw();
-        var result = { correct: who === ME ? 1 : 0, total: 1,
-          note: who === ME ? 'ניצחתם את המחשב' + (hints ? ' (עם ' + hints + ' רמזים)' : '') : who === CPU ? 'הפעם המחשב ניצח' : 'תיקו: הלוח התמלא' };
+        var result = { correct: wins + (who === ME ? 1 : 0), total: GAMES,
+          note: who === ME ? (GAMES > 1 ? 'ניצחתם את המחשב ' + GAMES + ' פעמים ברצף' : 'ניצחתם את המחשב') + (hints ? ' (עם ' + hints + ' רמזים)' : '')
+            : who === CPU ? 'הפעם המחשב ניצח' : 'תיקו: הלוח התמלא' };
+        if (who === ME && gameNo < GAMES) {
+          // the first of two games: on to the next one
+          wins++;
+          ctx.setStatus('ניצחתם! ארבע ' + dirName(win) + '. עכשיו המשחק הבא');
+          return ctx.feedback(true, 'ניצחתם!').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(function () { gameNo++; reset(); });
+        }
         if (who === ME) {
           ctx.setStatus('ניצחתם! ארבע ' + dirName(win));
           return ctx.feedback(true, 'ניצחתם!').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(function () { ctx.finish(result); });

@@ -11,7 +11,10 @@
 
   /* Level 1–50: n = board side */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, Math.round(Number(level)) || 1));
+    var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
+    /* 51–100: big boards with a limit on turns (every tap counts): the shortest way plus 60% at 51, plus 10% at 100.
+       It asks to think which way each piece must face before tapping. */
+    if (L > 50) return { level: L, n: L <= 75 ? 7 : 8, rounds: 2, slack: 0.6 - (L - 51) * 0.5 / 49 };
     var n = L <= 4 ? 3 : L <= 10 ? 4 : L <= 18 ? 5 : L <= 28 ? 6 : L <= 38 ? 7 : 8;
     return { level: L, n: n, rounds: n <= 4 ? 3 : 2 };
   }
@@ -111,6 +114,7 @@
     '.pp-cell.is-tip{box-shadow:inset 0 0 0 4px var(--c-purple);z-index:1;}',
     '.pp-done .pp-cell{cursor:default;}',
     '.pp-count{flex:none;align-self:center;padding:.3rem .6rem;border-radius:999px;background:var(--c-blue-soft);font-weight:800;font-size:1.05rem;white-space:nowrap;direction:ltr;}',
+    '.pp-count.is-over{background:var(--c-red-soft);color:var(--c-red);}',
     '.pp-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:26rem;}.pp-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
     '@media (prefers-reduced-motion: reduce){.pp-spin{transition:none;}}'
   ].join('');
@@ -120,6 +124,7 @@
     name: 'צינורות',
     skill: 'perception',
     isNew: true,
+    maxLevel: 100,
     tagline: 'סובבו את הצינורות כדי שהמים יגיעו לכל הבתים',
     benefit: 'תפיסה מרחבית, תכנון וסבלנות',
     instructions: [
@@ -169,6 +174,9 @@
         // r[i] = quarter turns away from the right place (0 = right); the piece shows sol turned back by r
         var r = P.turn.slice(), ang = r.map(function (k) { return -k * 90; }); // ang: how the piece stands on the screen
         var done = false, hints = 0, past = [], tip = -1;
+        // the turn limit (levels 51–100): the fewest taps that solve the board, plus the level's slack
+        var need = P.turn.reduce(function (a, k, i) { return a + (P.sol[i] === 5 || P.sol[i] === 10 ? k % 2 : P.sol[i] === 15 ? 0 : k); }, 0);
+        var limit = sp.slack != null && !ctx.tutorial ? need + Math.max(2, Math.round(need * sp.slack)) : 0, taps = 0, overSaid = false;
         function cur(i) { return rot(P.sol[i], -r[i]); }
         var cells = [], spins = [];
         for (var i = 0; i < N; i++) (function (i) {
@@ -190,7 +198,7 @@
         root.appendChild(grid);
         root.appendChild(el('div', { class: 'g-side' }, [acts]));
         var houses = P.sol.filter(function (x, i) { return i !== P.src && bits(x) === 1; }).length;
-        ctx.setStatus('סובבו את הצינורות: מים לכל ' + houses + ' הבתים');
+        ctx.setStatus('סובבו את הצינורות: מים לכל ' + houses + ' הבתים' + (limit ? ', בעד ' + limit + ' סיבובים' : ''));
         draw();
         // the board as big as the screen allows (phone: the width; computer: the height)
         setTimeout(function () { ctx.fitSize(grid, '--cell', 'min(calc((100vw - 1.7rem - 14px) / ' + n + '), ' + (n <= 4 ? 9 : 7.5) + 'rem)', 34); }, 0);
@@ -207,8 +215,9 @@
             if (F.wet[i] && i !== P.src && bits(P.sol[i]) === 1) wetHouses++;
             b.disabled = done;
           });
-          countEl.textContent = '🏠 ' + wetHouses + '/' + houses;
-          countEl.setAttribute('aria-label', 'בתים עם מים: ' + wetHouses + ' מתוך ' + houses);
+          countEl.textContent = '🏠 ' + wetHouses + '/' + houses + (limit ? ' · 🔄 ' + taps + '/' + limit : '');
+          countEl.classList.toggle('is-over', !!limit && taps > limit);
+          countEl.setAttribute('aria-label', 'בתים עם מים: ' + wetHouses + ' מתוך ' + houses + (limit ? '. סיבובים: ' + taps + ' מתוך ' + limit : ''));
           undoBtn.disabled = done || !past.length;
           hintBtn.disabled = done;
           return F;
@@ -216,11 +225,12 @@
         function turn(i) {
           if (done || P.sol[i] === 15) return;
           ctx.sound('tap');
-          past.push(i); tip = -1;
+          past.push(i); tip = -1; taps++; // "בטלו" does not give a turn back
           ang[i] += 90; // the piece turns clockwise on the screen
           r[i] = (r[i] + 3) % 4; // …which brings it a quarter turn nearer (or further) to its place
           if ((P.sol[i] === 5 || P.sol[i] === 10) && r[i] >= 2) r[i] -= 2;
           var F = draw();
+          if (limit && taps > limit && !overSaid) { overSaid = true; ctx.setStatus('עברתם את ' + limit + ' הסיבובים. סיימו את הלוח, אבל הפעם הוא לא ייחשב'); }
           if (F.all && !F.loose) solved();
         }
         function undo() {
@@ -234,10 +244,13 @@
         function solved() {
           done = true; draw();
           grid.classList.add('pp-done');
-          var ok = hints <= 2;
+          var over = limit && taps > limit;
+          var ok = hints <= 2 && !over;
           if (ok) good++;
-          ctx.setStatus('המים הגיעו לכל הבתים!');
-          ctx.feedback(ok, ok ? undefined : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.setStatus(over ? 'המים הגיעו לכל הבתים, ב-' + taps + ' סיבובים (אפשר היה ' + need + ')' : 'המים הגיעו לכל הבתים!');
+          ctx.feedback(ok, ok ? undefined : over ? 'יותר מדי סיבובים' : 'פתרתם, בעזרת רמזים').then(function () {
+            return over ? ctx.next('הבנתי, ממשיכים', acts) : ctx.wait(ctx.SOLVED_MS); // too many turns: read why, then go on
+          }).then(nextRound);
         }
         /* a hint shows a piece to look at and why; it does not turn it */
         function hint() {

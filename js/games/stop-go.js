@@ -19,7 +19,16 @@
 
   /* Level 1–50: kind of the forbidden thing, n pictures in a round, ms each picture stays, gap between pictures */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, Math.round(Number(level)) || 1));
+    var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
+    /* 51–100: two forbidden shapes and every other shape looks like one of them (51–75), then three forbidden
+       shapes (76–100); a picture stays 1.3 s → 1 s */
+    if (L > 50) return {
+      level: L, kind: L <= 75 ? 'two' : 'three', alike: false, near: true,
+      n: 22 + Math.round((L - 50) * 8 / 50),
+      ms: Math.round(1300 - (L - 50) * 300 / 50),
+      gap: Math.round(450 - (L - 50) * 50 / 50),
+      nogo: 0.35
+    };
     return {
       level: L,
       kind: L <= 10 ? 'pic' : L <= 20 ? 'color' : L <= 30 ? 'both' : 'two',
@@ -55,9 +64,13 @@
     var bads = [];
     var c1 = rnd.pick(COLORS), s1 = rnd.pick(SHAPES);
     bads.push({ c: c1.k, s: s1.k });
-    if (sp.kind === 'two') {
+    if (sp.kind === 'two' || sp.kind === 'three') {
       var c2 = rnd.pick(COLORS.filter(function (x) { return x !== c1; })), s2 = rnd.pick(SHAPES.filter(function (x) { return x !== s1; }));
       bads.push({ c: c2.k, s: s2.k });
+      if (sp.kind === 'three') {
+        var c3 = rnd.pick(COLORS.filter(function (x) { return x !== c1 && x !== c2; })), s3 = rnd.pick(SHAPES.filter(function (x) { return x !== s1 && x !== s2; }));
+        bads.push({ c: c3.k, s: s3.k });
+      }
     }
     function isBad(o) { return bads.some(function (b) { return same(b, o); }); }
     return { bad: bads, isBad: isBad,
@@ -67,11 +80,11 @@
           var o = { c: rnd.pick(COLORS).k, s: rnd.pick(SHAPES).k };
           if (isBad(o)) continue;
           var near = bads.some(function (b) { return b.c === o.c || b.s === o.s; });
-          if (near || rnd.randInt(0, 1)) return o;
+          if (near || (!sp.near && rnd.randInt(0, 1))) return o;
         }
         return o;
       },
-      say: 'לוחצים על כל צורה, חוץ מ' + bads.map(shapeName).join(' ומ') };
+      say: 'לוחצים על כל צורה, חוץ מ' + (bads.length > 2 ? bads.slice(0, -1).map(shapeName).join(', מ') + ' ומ' + shapeName(bads[bads.length - 1]) : bads.map(shapeName).join(' ומ')) };
   }
 
   // the order of one round: true = forbidden. Never at the start, never two in a row.
@@ -117,6 +130,7 @@
     '.sg-rule.is-small{flex-direction:row;padding:.3rem .8rem;gap:.6rem;}.sg-rule.is-small p{font-size:1.05rem;}',
     '.sg-rule.is-small .sg-bad{width:2.8rem;height:2.8rem;font-size:2rem;}.sg-rule.is-small .sg-bad .sg-shape{width:2.2rem;height:2.2rem;}',
     '.sg-rule.is-small .sg-bad::after{border-width:3px;}',
+    '.sg-rule.is-small .sg-bads{flex-wrap:nowrap;gap:.5rem;}.sg-rule.is-small p{white-space:nowrap;}',
     '.sg-stage{position:relative;width:min(100%,24rem,calc(100svh - 22.5rem));aspect-ratio:1;border-radius:var(--radius);border:3px solid var(--line);',
     'background:var(--surface-2);display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation;font:inherit;color:inherit;}',
     '.sg-item{font-size:min(9rem,30vw);line-height:1;display:grid;place-items:center;animation:sg-in .15s ease-out;}',
@@ -137,6 +151,7 @@
     name: 'עצור!',
     skill: 'attention',
     isNew: true,
+    maxLevel: 100,
     tagline: 'לוחצים על כל תמונה, ועוצרים מול האסורה',
     benefit: 'שליטה בתגובה, קשב ומהירות',
     instructions: [
@@ -174,7 +189,7 @@
         return w;
       }
       function badsEl(rule) {
-        return el('div', { class: 'sg-bads' }, rule.bad.slice(0, 2).map(function (o) {
+        return el('div', { class: 'sg-bads' }, rule.bad.slice(0, 3).map(function (o) {
           var b = pic(o, 'sg-bad');
           b.setAttribute('aria-label', 'אסור: ' + itemName(o));
           return b;
@@ -205,7 +220,7 @@
         var box = el('div', { class: 'sg-rule' }, [el('p', null, words), badsEl(rule)]);
         root.appendChild(box);
         root.appendChild(el('div', { class: 'g-actions' }, el('button', { class: 'btn btn-primary btn-lg sg-start', type: 'button', onclick: function () { play(rule); } }, 'מתחילים ▶')));
-        ctx.setStatus(rule.colorOnly ? 'כל צורה ' + rule.colorOnly.fem + ' אסורה, כל צורה אחרת לוחצים' : rule.bad.length > 1 ? 'שני דברים אסורים: על כל השאר לוחצים' : 'זכרו מה אסור, ולחצו "מתחילים"');
+        ctx.setStatus(rule.colorOnly ? 'כל צורה ' + rule.colorOnly.fem + ' אסורה, כל צורה אחרת לוחצים' : rule.bad.length > 2 ? 'שלושה דברים אסורים: על כל השאר לוחצים' : rule.bad.length > 1 ? 'שני דברים אסורים: על כל השאר לוחצים' : 'זכרו מה אסור, ולחצו "מתחילים"');
       }
 
       function play(rule) {
