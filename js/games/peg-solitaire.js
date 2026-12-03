@@ -197,6 +197,10 @@
         root.appendChild(el('div', { class: 'g-side' }, [left, acts]));
         ctx.setStatus('לחצו על כדור, ואז על חור ירוק');
         draw();
+        // the board as big as the screen allows (a phone: the whole width)
+        setTimeout(function () {
+          ctx.fitSize(grid, '--cs', 'min(calc((100vw - 1.5rem - ' + ((B.C - 1) * 2 + 18) + 'px) / ' + B.C + '), 5.6rem)', 30);
+        }, 0);
 
         function targets(i) { return moves(B, peg).filter(function (m) { return m.from === i; }); }
         function draw() {

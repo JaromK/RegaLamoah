@@ -94,8 +94,8 @@
     '.gl-cell.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
     '.gl-cell.is-wrong{box-shadow:0 0 0 4px var(--c-red);}',
     '.gl-sign{width:.6rem;height:var(--cs);display:grid;place-items:center;font-weight:900;font-size:1.15rem;color:var(--c-red);}',
-    '.gl-vsign{width:var(--cs);height:1.05rem;display:grid;place-items:center;font-weight:900;font-size:1.05rem;color:var(--c-red);line-height:1;}',
-    '.gl-gap{width:.6rem;height:1.05rem;}',
+    '.gl-vsign{width:var(--cs);height:.85rem;display:grid;place-items:center;font-weight:900;font-size:1.05rem;color:var(--c-red);line-height:1;}',
+    '.gl-gap{width:.6rem;height:.85rem;}',
     '@media (min-width:900px){.g-split .gl-grid{--cs:min(calc((100svh - 13rem) / (var(--n) * 1.2)), 6.5rem) !important;flex:none;}.g-split .gl-pad{width:min(24rem,100%);}',
     '.g-split .gl-sign,.g-split .gl-vsign{font-size:1.6rem;}.g-split .gl-sign,.g-split .gl-gap{width:1.1rem;}}',
     '.gl-pad{display:grid;grid-template-columns:repeat(calc(var(--n) + 1),minmax(0,1fr));gap:.4rem;width:100%;max-width:24rem;}',
@@ -157,6 +157,7 @@
         function signBetween(i, j) { return less[i + '<' + j] ? '<' : less[j + '<' + i] ? '>' : ''; }
         // the board: squares with sign slots between them (left to right, top to bottom)
         // the squares take the width (thin side margins on a phone) or the height left on the screen
+        var csMax = 'min(calc((100vw - 1.9rem - ' + (n - 1) * 0.6 + 'rem) / ' + n + '), 5.6rem)';
         var cs = 'min(calc((100vw - 1.9rem - ' + (n - 1) * 0.6 + 'rem) / ' + n + '), calc((100svh - 24rem) / ' + n + '), 4.6rem)';
         var grid = el('div', { class: 'gl-grid', style: { '--n': n, '--cs': cs } });
         var cellEls = [];
@@ -186,6 +187,8 @@
         root.appendChild(grid); root.appendChild(el('div', { class: 'g-side' }, [pad, acts]));
         ctx.setStatus('לחצו על משבצת ריקה, ואז על מספר');
         draw();
+        // the squares as big as the screen allows (they follow the status line when a hint makes it longer)
+        setTimeout(function () { ctx.fitSize(grid, '--cs', csMax, 34); }, 0);
 
         function bad(i) {
           var v = g[i]; if (!v) return false;

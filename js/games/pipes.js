@@ -192,6 +192,8 @@
         var houses = P.sol.filter(function (x, i) { return i !== P.src && bits(x) === 1; }).length;
         ctx.setStatus('סובבו את הצינורות: מים לכל ' + houses + ' הבתים');
         draw();
+        // the board as big as the screen allows (phone: the width; computer: the height)
+        setTimeout(function () { ctx.fitSize(grid, '--cell', 'min(calc((100vw - 1.7rem - 14px) / ' + n + '), ' + (n <= 4 ? 9 : 7.5) + 'rem)', 34); }, 0);
 
         function draw() {
           var cm = P.sol.map(function (x, i) { return cur(i); });

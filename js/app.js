@@ -1105,8 +1105,15 @@
 
     // the top bar is hidden while playing, so settings stay reachable from the game header
     var settingsBtn = toolBtn(document.querySelector('#btn-settings svg').outerHTML, 'הגדרות', function () { openSettings({ gameId: game.id }); });
+    /* the progress line sits under the game's name, beside the buttons, so the board gets that row's height */
+    var progressRow = el('div', { class: 'play-progress-row' }, [
+      el('span', { class: 'play-bar', 'aria-hidden': 'true' }, progressBar),
+      progressText,
+      tutorial ? el('span', { class: 'level-pill tut-pill' }, '🎓 לימוד') : levelPill(level), // beside the progress, not the name
+      clock
+    ]);
     var head = el('div', { class: 'play-head' }, [
-      el('div', { class: 'play-title' }, [gameIcon(game), el('span', { class: 'play-name' }, game.name)]),
+      el('div', { class: 'play-title' }, [gameIcon(game), el('div', { class: 'play-title-text' }, [el('span', { class: 'play-name' }, game.name), progressRow])]),
       homeBtn,
       settingsBtn,
       exitBtn
@@ -1116,12 +1123,6 @@
     app.appendChild(el('section', { class: 'play' }, [
       head,
       confirmBox,
-      el('div', { class: 'play-progress-row' }, [
-        el('span', { class: 'play-bar', 'aria-hidden': 'true' }, progressBar),
-        progressText,
-        tutorial ? el('span', { class: 'level-pill tut-pill' }, '🎓 לימוד') : levelPill(level), // beside the progress, not the name
-        clock
-      ]),
       status,
       board,
       toast
@@ -1213,6 +1214,34 @@
       },
       /* Short screens (a phone with its browser bars): add the classes one after another to `host` while the page is
          taller than the screen; each class makes the round a little more compact. Starts from none. */
+      /* A board as big as the screen allows: sets the CSS length `name` (a square's side) on `target` to the
+         largest size, at most `maxExpr` (a CSS length, usually the width limit), and at least minPx, that keeps the
+         page on one screen with `reserve` px to spare (room for a hint line). Call it once the round's board and
+         buttons are on the page (and again when something is added under it). On a computer a stylesheet rule
+         with !important may set the size instead; this then changes nothing. Returns the size in px. */
+      fitSize: function (target, name, maxExpr, minPx, reserve) {
+        if (!target || !target.isConnected) return 0;
+        session.refit = function () { ctx.fitSize(target, name, maxExpr, minPx, reserve); };
+        var probe = el('div', { 'aria-hidden': 'true', style: { position: 'absolute', visibility: 'hidden', height: '0', width: 'var(' + name + ')' } });
+        target.style.setProperty(name, maxExpr);
+        target.appendChild(probe);
+        var hi = probe.getBoundingClientRect().width;
+        probe.remove();
+        // the page is never shorter than the screen, so measure where the board ends (plus the margin under it)
+        var pad = parseFloat(getComputedStyle(app).paddingBottom) || 0;
+        var room = window.innerHeight - (reserve || 0) - pad;
+        function fits(v) {
+          target.style.setProperty(name, v + 'px');
+          return board.getBoundingClientRect().bottom + window.scrollY <= room && document.documentElement.scrollWidth <= window.innerWidth;
+        }
+        var lo = Math.min(minPx || 30, hi);
+        if (fits(hi)) return hi;
+        if (!fits(lo)) return lo;
+        for (var k = 0; k < 9 && hi - lo > 0.5; k++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+        lo = Math.floor(lo);
+        target.style.setProperty(name, lo + 'px');
+        return lo;
+      },
       fitSteps: function (host, classes) {
         if (!host) return;
         classes.forEach(function (c) { host.classList.remove(c); });
@@ -1246,11 +1275,20 @@
       },
       setProgress: guard(function (cur, total) {
         if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' }); // each round starts at the top
-        progressText.textContent = 'שלב ' + cur + ' מתוך ' + total;
+        progressText.innerHTML = '';
+        progressText.setAttribute('aria-label', 'שלב ' + cur + ' מתוך ' + total);
+        // a phone shows the short "שלב 2/6" beside the buttons
+        progressText.appendChild(el('span', { 'aria-hidden': 'true' }, ['שלב ' + cur, el('span', { class: 'pp-of' }, ' מתוך '),
+          el('span', { class: 'pp-sl' }, '/'), String(total)]));
         progressBar.style.width = Math.round(((cur - 1) / total) * 100) + '%';
       }),
       // a long line (a hint, an explanation) is set a little smaller, so it takes two lines instead of three
-      setStatus: guard(function (text) { status.textContent = text || ''; status.classList.toggle('is-long', String(text || '').length > 45); }),
+      setStatus: guard(function (text) {
+        var h = status.offsetHeight;
+        status.textContent = text || ''; status.classList.toggle('is-long', String(text || '').length > 45);
+        // a board sized by fitSize follows the status line when it gets taller or shorter (a hint, an explanation)
+        if (session.refit && status.offsetHeight !== h) session.refit();
+      }),
       sound: function (kind, note) { if (session.active) U.playSound(kind, note); },
       feedback: function (ok, message) {
         if (!session.active) return new Promise(function () {});

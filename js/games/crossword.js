@@ -307,6 +307,10 @@
     'font-size:1.4rem;font-weight:800;cursor:pointer;touch-action:manipulation;}',
     '.cw-key:active{background:var(--c-yellow-soft);}',
     '.cw-key.is-back{grid-column:span 2;font-size:1.05rem;white-space:nowrap;}',
+    '.cw-kbd.is-9{grid-template-columns:repeat(9,minmax(0,1fr));max-width:none;}',
+    '.cw-key.is-act{grid-column:span 2;font-size:1.05rem;font-weight:800;white-space:nowrap;}',
+    '.cw-key.is-hint{border-color:var(--accent);color:var(--accent);}',
+    '.cw-key:disabled{opacity:.45;}',
     '.cw-acts{display:flex;gap:.5rem;justify-content:center;width:100%;}',
     '.cw-acts .btn{min-height:2.9rem;padding-block:.3rem;}',
     '.play-board.cw-board{gap:.55rem;padding-block:.6rem;}',
@@ -396,12 +400,24 @@
           el('button', { class: 'cw-nav', type: 'button', 'aria-label': 'ההגדרה הבאה', onclick: function () { step(1); } }, '‹')
         ]);
 
-        var kbd = el('div', { class: 'cw-kbd' }, ABC.split('').map(function (l) {
+        /* a phone: "רמז" and "פתרון" are keys in the keyboard's last row, so the board gets the height of a button row */
+        var phone = window.innerWidth < 900;
+        var keys = ABC.split('').map(function (l) {
           return el('button', { class: 'cw-key', type: 'button', onclick: function () { type(l); } }, l);
-        }).concat([el('button', { class: 'cw-key is-back', type: 'button', 'aria-label': 'מחיקה', onclick: back }, 'מחק ⌫')]));
-        var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var showBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reveal }, 'הראו פתרון');
-        var acts = el('div', { class: 'cw-acts' }, [hintBtn, showBtn]);
+        });
+        var hintBtn, showBtn, acts;
+        if (phone) {
+          hintBtn = el('button', { class: 'cw-key is-act is-hint', type: 'button', onclick: hint }, 'רמז');
+          showBtn = el('button', { class: 'cw-key is-act', type: 'button', 'aria-label': 'הראו פתרון', onclick: reveal }, 'פתרון');
+          keys.push(el('button', { class: 'cw-key is-back1', type: 'button', 'aria-label': 'מחיקה', onclick: back }, '⌫'), hintBtn, showBtn);
+          acts = el('div', { class: 'cw-acts', hidden: true });
+        } else {
+          keys.push(el('button', { class: 'cw-key is-back', type: 'button', 'aria-label': 'מחיקה', onclick: back }, 'מחק ⌫'));
+          hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
+          showBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reveal }, 'הראו פתרון');
+          acts = el('div', { class: 'cw-acts' }, [hintBtn, showBtn]);
+        }
+        var kbd = el('div', { class: 'cw-kbd' + (phone ? ' is-9' : '') }, keys);
         root.appendChild(clue);
         root.appendChild(gridEl);
         root.appendChild(kbd);
@@ -412,6 +428,17 @@
         function fit() {
           if (!gridEl.isConnected) return;
           gridEl.style.removeProperty('--cs');
+          if (phone) {
+            // the squares as big as the width and the height allow; only when they would get small do the keys get lower
+            root.classList.remove('cw-c1', 'cw-c2', 'cw-c3');
+            var big = 'min(calc((100vw - 1.7rem) / var(--cols)), 4.4rem)';
+            var steps = ['cw-c1', 'cw-c2', 'cw-c3'];
+            for (var k = 0; k <= steps.length; k++) {
+              if (k) root.classList.add(steps[k - 1]);
+              if (ctx.fitSize(gridEl, '--cs', big, 25) >= 36) break;
+            }
+            return;
+          }
           // a short phone screen: the keys and the clue line get a little lower before the squares shrink
           if (window.innerWidth < 900) ctx.fitSteps(root, ['cw-c1', 'cw-c2', 'cw-c3']);
           var over = document.documentElement.scrollHeight - window.innerHeight;
@@ -615,7 +642,7 @@
           ctx.setStatus(shownAll ? 'זה הפתרון המלא' : ok ? 'כל הכבוד, פתרתם את התשבץ!' : 'פתרתם, בעזרת כמה רמזים');
           ctx.feedback(ok, shownAll ? 'הנה הפתרון' : undefined).then(function () {
             kbd.remove();
-            acts.innerHTML = '';
+            acts.innerHTML = ''; acts.hidden = false;
             if (!shownAll) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
               round >= ROUNDS ? 'לסיכום' : 'לתשבץ הבא');

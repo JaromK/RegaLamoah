@@ -102,7 +102,8 @@
   var css = [
     '.rc-wrap{position:relative;flex:none;direction:ltr;}',
     '.rc-grid{--n:5;--cell:min(calc((100vw - 2.2rem - 14px) / var(--n)), calc((100svh - 19rem) / var(--n)), 4.4rem);display:grid;',
-    'grid-template-columns:repeat(var(--n),var(--cell));gap:0;padding:4px;background:var(--surface);border:3px solid var(--ink-soft);border-radius:12px;touch-action:none;}',
+    'grid-template-columns:repeat(var(--n),var(--cell));gap:0;padding:4px;background:var(--surface);border:3px solid var(--ink-soft);border-radius:12px;touch-action:none;',
+    '-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}',
     '.rc-cell{position:relative;z-index:2;width:var(--cell);height:var(--cell);padding:0;margin:0;border:1px dashed #cbbfae;background:transparent;cursor:pointer;',
     'display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:calc(var(--cell) * .5);line-height:1;color:var(--ink);}',
     '.rc-cell.is-pend{box-shadow:inset 0 0 0 4px var(--c-blue);background:var(--c-blue-soft);}',
@@ -127,7 +128,7 @@
     instructions: [
       'חלקו את כל הלוח למלבנים (גם ריבוע הוא מלבן). בכל מלבן יש בדיוק מספר אחד.',
       'המספר אומר מכמה משבצות המלבן בנוי: 4 יכול להיות שורה של 4, טור של 4, או ריבוע 2 על 2.',
-      'לציור מלבן: לחצו על פינה אחת ואחר כך על הפינה שמולה (או גררו באצבע מפינה לפינה). לחיצה על מלבן מוחקת אותו.',
+      'לציור מלבן: גררו באצבע (או בעכבר) מפינה לפינה, או לחצו על פינה אחת ואחר כך על הפינה שמולה. לחיצה על מלבן מוחקת אותו.',
       'מלבן שלא מתאים מסומן בפסים אדומים. יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
     ],
     css: css,
@@ -140,7 +141,7 @@
         { say: 'ה-3 למעלה: מלבן של 3 משבצות. מציירים אותו בשתי לחיצות: לחצו קודם על הפינה המסומנת.', tap: function (b) { return b.querySelectorAll('.rc-cell')[0]; },
           wait: function (b) { return b.querySelectorAll('.rc-cell')[0].classList.contains('is-pend'); } },
         { say: 'ועכשיו על הפינה השנייה, בקצה השני של השורה.', tap: function (b) { return b.querySelectorAll('.rc-cell')[2]; },
-          why: 'יפה! מלבן של 3 משבצות, ובו ה-3.' },
+          why: 'יפה! מלבן של 3 משבצות, ובו ה-3. אפשר גם לגרור באצבע מפינה לפינה, בתנועה אחת.' },
         { say: 'ה-4: ריבוע של 2 על 2. לחצו על הפינה המסומנת…', tap: function (b) { return b.querySelectorAll('.rc-cell')[4]; },
           wait: function (b) { return b.querySelectorAll('.rc-cell')[4].classList.contains('is-pend'); } },
         { say: '…ועל הפינה שמולה, למטה.', tap: function (b) { return b.querySelectorAll('.rc-cell')[8]; },
@@ -167,6 +168,8 @@
         play(P);
       }
 
+      // dragging comes first in the words: it is the quicker way, and players did not know it was there
+      var START = 'גררו מפינה לפינה, או לחצו על שתי פינות של המלבן';
       function play(P) {
         root.innerHTML = '';
         root.__rc = P; // read by the automated tests
@@ -186,8 +189,12 @@
         root.classList.add('g-split');
         root.appendChild(wrap);
         root.appendChild(el('div', { class: 'g-side' }, [acts]));
-        ctx.setStatus('לחצו על פינה של מלבן, ואחר כך על הפינה שמולה');
+        ctx.setStatus(START);
         draw();
+        // the board as big as the screen allows; the rectangles are drawn again whenever the squares change size
+        var cellMax = 'min(calc((100vw - 1.7rem - 14px) / ' + n + '), ' + (n <= 5 ? 6.5 : 6) + 'rem)';
+        if (window.ResizeObserver) new ResizeObserver(function () { if (grid.isConnected) draw(); }).observe(grid);
+        setTimeout(function () { ctx.fitSize(grid, '--cell', cellMax, 34); draw(); }, 0);
 
         function rectOf(a, b) {
           var r1 = Math.floor(a / n), c1 = a % n, r2 = Math.floor(b / n), c2 = b % n;
@@ -237,7 +244,7 @@
           if (!cs.length) ctx.setStatus('במלבן הזה אין מספר. בכל מלבן צריך להיות מספר אחד');
           else if (cs.length > 1) ctx.setStatus('במלבן הזה יש ' + cs.length + ' מספרים. בכל מלבן מספר אחד בלבד');
           else if (P.clues[cs[0]] !== q.h * q.w) ctx.setStatus('המלבן בנוי מ-' + q.h * q.w + ' משבצות, אבל המספר בו הוא ' + P.clues[cs[0]]);
-          else ctx.setStatus('לחצו על פינה של מלבן, ואחר כך על הפינה שמולה');
+          else ctx.setStatus(START);
           check();
         }
         function check() {
@@ -254,7 +261,7 @@
         // a tap: first corner, then the other one; a tap on a rectangle (with no corner chosen) takes it away
         function tap(i) {
           if (done) return;
-          if (pend >= 0) { var a = pend; pend = -1; if (a === i) { draw(); ctx.setStatus('לחצו על פינה של מלבן, ואחר כך על הפינה שמולה'); return; } addRect(rectOf(a, i)); return; }
+          if (pend >= 0) { var a = pend; pend = -1; if (a === i) { draw(); ctx.setStatus(START); return; } addRect(rectOf(a, i)); return; }
           var k = owner(i);
           if (k >= 0) {
             snapshot(); rects.splice(k, 1); tip = null; ctx.sound('tap'); draw();

@@ -329,6 +329,18 @@ p { margin: 0; }
 .play-tool .btn-ico svg { width: 1.25rem; height: 1.25rem; }
 .play-tool-word { font-size: .72rem; font-weight: 800; margin-top: .12rem; white-space: nowrap; }
 .play-progress-row { display: flex; align-items: center; gap: .7rem; }
+.pp-sl { display: none; }
+@media (max-width: 600px) { .play-title-text .pp-sl { display: inline; } }
+.play-title-text { display: flex; flex-direction: column; gap: .15rem; min-width: 0; flex: 1; }
+.play-title-text .play-progress-row { font-size: .95rem; gap: .5rem; }
+.play-title-text .level-pill { font-size: .85rem; padding-block: .05rem; }
+@media (max-width: 600px) {
+  .play-title-text .play-bar { display: none; }
+  .play-title-text .play-progress-row { font-size: .85rem; gap: .35rem; white-space: nowrap; }
+  .play-title-text .play-progress { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .play-title-text .pp-of { display: none; }
+  .is-playing .play > .play-board { padding-block: .55rem; }
+}
 .play-progress-row .play-bar { flex: 1; }
 .play-title .skill-icon { width: 2.2rem; height: 2.2rem; font-size: 1.3rem; }
 .play-title .skill-icon svg { width: 1.3rem; height: 1.3rem; }
@@ -355,8 +367,8 @@ p { margin: 0; }
 .is-playing .app { padding-block: .75rem 1.2rem; }
 /* a phone, a dense board (many squares or keys in a row): thin side margins, so each square or key gets the width */
 @media (max-width: 600px) {
-  .is-playing .app:has(.sp-board, .sh2-sea, .wsr-grid, .kk-grid, .tc-grid, .pb-box, .ap-grid, .cw-grid, .gw-kbd, .sm-kb, .dt-board, .hi-big, .ws-slots, .sk-grid, .gl-grid, .mc-grid, .cr-grid, .ng-wrap, .pp-grid, .fr-board) { padding-inline: .45rem; }
-  .is-playing .play-board:has(.sp-board, .sh2-sea, .wsr-grid, .kk-grid, .tc-grid, .pb-box, .ap-grid, .cw-grid, .gw-kbd, .sm-kb, .dt-board, .hi-big, .ws-slots, .sk-grid, .gl-grid, .mc-grid, .cr-grid, .ng-wrap, .pp-grid, .fr-board) { padding-inline: .3rem; }
+  .is-playing .app:has(.sp-board, .sh2-sea, .wsr-grid, .kk-grid, .tc-grid, .pb-box, .ap-grid, .cw-grid, .gw-kbd, .sm-kb, .dt-board, .hi-big, .ws-slots, .sk-grid, .gl-grid, .mc-grid, .cr-grid, .ng-wrap, .pp-grid, .fr-board, .rc-grid, .ps-board) { padding-inline: .45rem; }
+  .is-playing .play-board:has(.sp-board, .sh2-sea, .wsr-grid, .kk-grid, .tc-grid, .pb-box, .ap-grid, .cw-grid, .gw-kbd, .sm-kb, .dt-board, .hi-big, .ws-slots, .sk-grid, .gl-grid, .mc-grid, .cr-grid, .ng-wrap, .pp-grid, .fr-board, .rc-grid, .ps-board) { padding-inline: .3rem; }
 }
 .is-playing .play { gap: .5rem; }
 .is-playing .play-status { font-size: 1.15rem; min-height: 1.6rem; }

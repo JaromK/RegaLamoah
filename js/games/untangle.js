@@ -84,16 +84,19 @@
     '.ut-board{position:relative;width:100%;max-width:44rem;height:24rem;border-radius:var(--radius);border:2px solid var(--line);',
     'background:var(--surface-2);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;}',
     '.ut-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}',
-    '.ut-ln{stroke:var(--c-green);stroke-width:5;stroke-linecap:round;}',
-    '.ut-ln.is-bad{stroke:var(--c-red);stroke-dasharray:12 7;}',
-    '.ut-ln.is-tip{stroke-width:8;}',
+    '.ut-ln{stroke:var(--c-green);stroke-width:2.5;stroke-linecap:round;}',
+    '.ut-ln.is-bad{stroke:var(--c-red);stroke-dasharray:8 5;}',
+    '.ut-ln.is-tip{stroke-width:4.5;}',
+    /* the button is the finger's target (2.7rem); the dot you see is half of it, drawn in the middle */
     '.ut-dot{--d:2.7rem;position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;',
-    'border:4px solid var(--ink);background:var(--c-yellow);padding:0;cursor:grab;touch-action:none;box-shadow:0 2px 4px rgba(0,0,0,.25);}',
-    '.ut-dot.is-small{--d:2.3rem;border-width:3px;}',
-    '.ut-dot.is-sel{background:var(--c-blue);border-color:var(--c-blue);box-shadow:0 0 0 6px var(--c-blue-soft);}',
-    '.ut-dot.is-drag{cursor:grabbing;transform:scale(1.12);}',
-    '.ut-dot.is-tip{box-shadow:0 0 0 6px var(--c-purple);}',
-    '.ut-dot.is-near{box-shadow:0 0 0 5px var(--c-purple-soft);}',
+    'border:0;background:transparent;padding:0;cursor:grab;touch-action:none;}',
+    '.ut-dot::before{content:"";position:absolute;inset:25%;border-radius:50%;border:3px solid var(--ink);background:var(--c-yellow);',
+    'box-shadow:0 1px 3px rgba(0,0,0,.25);}',
+    '.ut-dot.is-small{--d:2.3rem;}.ut-dot.is-small::before{border-width:2px;}',
+    '.ut-dot.is-sel::before{background:var(--c-blue);border-color:var(--c-blue);box-shadow:0 0 0 4px var(--c-blue-soft);}',
+    '.ut-dot.is-drag{cursor:grabbing;transform:scale(1.15);}',
+    '.ut-dot.is-tip::before{box-shadow:0 0 0 4px var(--c-purple);}',
+    '.ut-dot.is-near::before{box-shadow:0 0 0 3px var(--c-purple-soft);}',
     '.ut-spot{position:absolute;width:3.2rem;height:3.2rem;margin:-1.6rem 0 0 -1.6rem;border-radius:50%;border:4px dashed var(--c-blue);pointer-events:auto;}',
     '.ut-done .ut-dot{cursor:default;}',
     '.ut-acts{gap:.35rem;flex-wrap:nowrap;width:100%;max-width:30rem;}.ut-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.5rem;white-space:nowrap;}',
@@ -179,7 +182,8 @@
         ctx.setStatus('הזיזו נקודות עד שלא נשאר קו אדום');
         draw();
 
-        function size() { return { W: board.clientWidth || 300, H: board.clientHeight || 300, r: (dots[0].offsetWidth || 40) / 2 }; }
+        // r = the radius of the dot you see (half of its button)
+        function size() { return { W: board.clientWidth || 300, H: board.clientHeight || 300, r: (dots[0].offsetWidth || 40) / 4 }; }
         function draw() {
           var S = size();
           svg.setAttribute('viewBox', '0 0 ' + S.W + ' ' + S.H);
@@ -208,7 +212,7 @@
         }
         // two dots on top of each other hide a crossing: they push apart
         function apart(i) {
-          var S = size(), minD = S.r * 2.2;
+          var S = size(), minD = S.r * 3.2; // the fingers' targets may touch, but not cover each other
           for (var k = 0; k < pos.length; k++) {
             if (k === i) continue;
             var dx = (pos[i].x - pos[k].x) * S.W, dy = (pos[i].y - pos[k].y) * S.H, d = Math.hypot(dx, dy);

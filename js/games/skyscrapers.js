@@ -170,6 +170,7 @@
         var n = P.n, g = P.fixed.slice(), sel = -1, done = false, hints = 0, past = [], tip = null;
         // the squares take the width (thin side margins; the clue strips are .4 of a square) or the height left on the screen
         var cs = 'min(calc((100vw - 1.8rem - ' + (n + 1) * 2 + 'px) / ' + (n + 0.8) + '), calc((100svh - 22rem) / ' + (n + 0.8) + '), 5.5rem)';
+        var csMax = 'min(calc((100vw - 1.8rem - ' + (n + 1) * 2 + 'px) / ' + (n + 0.8) + '), 6.5rem)';
         var grid = el('div', { class: 'sk-grid', style: { '--n': n, '--cs': cs } });
         var cellEls = [], clueEls = { top: [], bottom: [], left: [], right: [] };
         function clueEl(side, k, arrow) {
@@ -203,6 +204,7 @@
         root.appendChild(grid); root.appendChild(el('div', { class: 'g-side' }, [pad, acts]));
         ctx.setStatus('לחצו על משבצת, ואז על גובה הבניין');
         draw();
+        setTimeout(function () { ctx.fitSize(grid, '--cs', csMax, 34); }, 0); // the city as big as the screen allows
 
         function dup(i) {
           var v = g[i]; if (!v) return false;
