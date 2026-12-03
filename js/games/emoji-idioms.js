@@ -147,19 +147,42 @@
     return out;
   }
 
+  // the pictures of a row, one by one (a picture may be several code points: ⬅️, 2️⃣)
+  function pics(e) {
+    if (window.Intl && Intl.Segmenter) return Array.from(new Intl.Segmenter('he', { granularity: 'grapheme' }).segment(e), function (x) { return x.segment; });
+    return [e];
+  }
+  /* a numbered row: 1 under the first picture on the right, so the reading order is clear (user request) */
+  function rowEl(el, e, big) {
+    var P = pics(e), n = Math.max(3, P.length);
+    // a long row gets smaller pictures, so it always fits the width of a phone
+    var size = big ? 'min(3.4rem, calc((100vw - 5.5rem) / ' + (n * 1.45) + '))' : 'min(1.8rem, calc((100vw - 7rem) / ' + (n * 1.6) + '))';
+    return el('span', { class: 'ei-row', style: { fontSize: size } }, P.map(function (g, i, a) {
+      return el('span', { class: 'ei-g' }, [el('span', { class: 'ei-e' }, g), a.length > 1 ? el('small', { class: 'ei-n' }, String(i + 1)) : null]);
+    }));
+  }
+
   var css = [
     '.ei-card{margin:0;padding:.7rem 1rem;border-radius:var(--radius);background:var(--surface-2);border:2px solid var(--line);text-align:center;',
     'font-size:clamp(2.6rem,12vw,3.6rem);line-height:1.15;letter-spacing:.12em;direction:rtl;max-width:100%;overflow-wrap:anywhere;}',
+    '.ei-row{display:inline-flex;direction:rtl;gap:.35em;align-items:flex-start;}',
+    '.ei-g{display:inline-flex;flex-direction:column;align-items:center;letter-spacing:0;}',
+    '.ei-n{font-family:var(--font-body);font-size:.95rem;font-weight:800;color:var(--ink-soft);line-height:1;margin-top:.15rem;',
+    'min-width:1.4rem;padding:.1rem .3rem;border-radius:999px;background:var(--surface);}',
+    '.ei-way{margin:.2rem 0 0;font-size:1rem;font-weight:700;color:var(--ink-soft);letter-spacing:0;line-height:1.2;}',
+    '.ei-choice .ei-n{font-size:.72rem;margin-top:.05rem;padding-block:0;}',
     '.ei-card.is-text{font-size:1.5rem;font-weight:800;letter-spacing:0;direction:rtl;line-height:1.3;}',
     '.ei-choices{display:grid;grid-template-columns:1fr;gap:.5rem;width:100%;max-width:28rem;}',
     '.ei-choice{min-height:3.2rem;font-size:1.2rem;font-weight:700;line-height:1.25;padding:.45rem .8rem;}',
-    '.ei-choice.is-emoji{font-size:2rem;letter-spacing:.1em;direction:rtl;font-weight:400;}',
+    '.ei-choice.is-emoji{min-height:0;padding-block:.3rem;font-size:1.8rem;letter-spacing:.1em;direction:rtl;font-weight:400;}',
     '.ei-choice.is-out{opacity:.35;text-decoration:line-through;}',
     '.ei-explain{margin:0;max-width:28rem;padding:.6rem .9rem;border-radius:12px;font-size:1.1rem;line-height:1.4;text-align:center;}',
     '.ei-explain.is-good{background:var(--good-soft);}.ei-explain.is-bad{background:var(--bad-soft);}',
     '.ei-acts{gap:.5rem;}',
-    '.ei-c1 .ei-card{padding:.4rem .8rem;font-size:2.6rem;}.ei-c1 .ei-choice{min-height:2.8rem;font-size:1.1rem;}.ei-c1 .ei-choice.is-emoji{font-size:1.7rem;}',
-    '.ei-c2 .ei-explain{font-size:1rem;padding:.4rem .7rem;}.ei-c2 .ei-choices{gap:.35rem;}'
+    '.ei-c1 .ei-card{padding:.4rem .8rem;}.ei-c1 .ei-card:not(.is-text){font-size:2.6rem;}.ei-c1 .ei-choice{min-height:2.8rem;font-size:1.1rem;}.ei-c1 .ei-choice.is-emoji{font-size:1.7rem;}',
+    '.ei-c2 .ei-explain{font-size:1rem;padding:.4rem .7rem;}.ei-c2 .ei-choices{gap:.35rem;}.ei-c2 .ei-choice:not(.is-emoji){min-height:2.6rem;padding-block:.3rem;}',
+    '.ei-c3 .ei-card:not(.is-text) .ei-row{font-size:2.2rem !important;}.ei-c3 .ei-card:not(.is-text){padding-block:.25rem;}.ei-c3 .ei-way{font-size:.9rem;}.ei-c3 .ei-choice.is-emoji{font-size:1.5rem;}',
+    '.ei-c3 .ei-card.is-text{font-size:1.3rem;padding-block:.3rem;}'
   ].join('');
 
   BrainGames.register({
@@ -172,6 +195,7 @@
     benefit: 'אוצר מילים, ביטויים ודמיון',
     instructions: [
       'מופיעה שורה של אימוג׳י (ציורים קטנים). יחד הם מספרים ביטוי מוכר בעברית.',
+      'קוראים את הציורים כמו מילים בעברית: מימין לשמאל. מתחת לכל ציור יש מספר: 1 הוא הראשון, מימין.',
       'בחרו את הביטוי הנכון מבין האפשרויות.',
       'אחרי כל תשובה רואים מה הביטוי אומר.',
       'בהמשך יש יותר אפשרויות, ביטויים פחות מוכרים, ולפעמים זה הפוך: רואים ביטוי ובוחרים את שורת האימוג׳י שלו.',
@@ -180,7 +204,7 @@
     css: css,
     _model: { ITEMS: ITEMS, spec: spec, likeness: likeness, wrongFor: wrongFor },
     tutorial: BrainGames.answerTutorial('כל אימוג׳י הוא חלק מהביטוי. קוראים אותם כמו מילים: מימין לשמאל.',
-      'איזה ביטוי מספרים האימוג׳י? המסומן: לחצו עליו.',
+      'קוראים מימין לשמאל: 1, 2, 3. איזה ביטוי מספרים האימוג׳י? המסומן: לחצו עליו.',
       'נכון! פיל 🐘, חנות 🏪 וכלים עדינים 🍽️: "פיל בחנות חרסינה". כך פותרים: כל ציור הוא מילה.',
       { level: 1 }),
     start: function (root, ctx) {
@@ -206,14 +230,15 @@
         var rev = kind === 'rev';
         var wrong = ctx.tutorial ? [ITEMS[13], ITEMS[36]] : wrongFor(item, sp, ctx);
         var all = ctx.shuffle([item].concat(wrong));
-        var card = el('p', { class: 'ei-card' + (rev ? ' is-text' : ''), 'aria-label': rev ? item.x : 'אימוג׳י: ' + item.e }, rev ? '"' + item.x + '"' : item.e);
+        var card = el('div', { class: 'ei-card' + (rev ? ' is-text' : ''), 'aria-label': rev ? item.x : 'אימוג׳י: ' + item.e },
+          rev ? '"' + item.x + '"' : [rowEl(el, item.e, true), el('p', { class: 'ei-way' }, '⬅ קוראים מימין לשמאל')]);
         var box = el('div', { class: 'ei-choices' });
         var answered = false, hints = 0, btns = [];
         all.forEach(function (o) {
           var b = el('button', { class: 'g-choice ei-choice' + (rev ? ' is-emoji' : ''), type: 'button',
             'data-tut': ctx.tutorial && o === item ? 'answer' : null,
-            'data-tut-say': ctx.tutorial && o === item ? 'פיל 🐘, חנות 🏪 וצלחות 🍽️. איזה ביטוי מדבר על פיל בחנות? "פיל בחנות חרסינה". לחצו עליו.' : null,
-            onclick: function () { answer(o, b); } }, rev ? o.e : o.x);
+            'data-tut-say': ctx.tutorial && o === item ? 'מימין לשמאל: 1 פיל 🐘, 2 חנות 🏪, 3 צלחות 🍽️. איזה ביטוי מדבר על פיל בחנות? "פיל בחנות חרסינה". לחצו עליו.' : null,
+            onclick: function () { answer(o, b); } }, rev ? rowEl(el, o.e) : o.x);
           b._o = o; btns.push(b); box.appendChild(b);
         });
         var explain = el('p', { class: 'ei-explain', hidden: true });
@@ -221,7 +246,7 @@
         var acts = el('div', { class: 'g-actions ei-acts' }, [hintBtn]);
         [card, box, explain, acts].forEach(function (x) { root.appendChild(x); });
         ctx.setStatus(rev ? 'איזו שורת אימוג׳י מספרת את הביטוי?' : 'איזה ביטוי מספרים האימוג׳י?');
-        setTimeout(function () { ctx.fitSteps(root, ['ei-c1', 'ei-c2']); }, 0);
+        setTimeout(function () { ctx.fitSteps(root, ['ei-c1', 'ei-c2', 'ei-c3']); }, 0);
 
         // a hint takes out one wrong choice (at most all but two)
         function hint() {
@@ -247,14 +272,16 @@
           });
           if (!ok) b.classList.add('is-wrong');
           hintBtn.remove();
-          if (rev) card.textContent = '"' + item.x + '" ' + '‏' + item.e;
+          if (rev) { card.innerHTML = ''; card.appendChild(document.createTextNode('"' + item.x + '"')); }
           explain.className = 'ei-explain ' + (ok ? 'is-good' : 'is-bad');
           explain.textContent = (ok ? 'נכון! ' : 'הביטוי: "' + item.x + '". ') + 'פירושו: ' + item.m + '.';
           explain.hidden = false;
-          ctx.fitSteps(root, ['ei-c1', 'ei-c2']);
+          ctx.fitSteps(root, ['ei-c1', 'ei-c2', 'ei-c3']);
           ctx.feedback(ok, ok ? undefined : 'התשובה הנכונה מסומנת בירוק').then(function () {
             if (ok) return ctx.wait(ctx.readMs(explain.textContent)).then(next); // right: on by itself
-            return ctx.next(round >= ROUNDS ? 'לסיכום' : 'הבנתי, ממשיכים', acts).then(next);
+            var go = ctx.next(round >= ROUNDS ? 'לסיכום' : 'הבנתי, ממשיכים', acts);
+            ctx.fitSteps(root, ['ei-c1', 'ei-c2', 'ei-c3']); // the button is in: fit once more
+            return go.then(next);
           });
         }
       }
