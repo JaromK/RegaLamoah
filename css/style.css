@@ -23,6 +23,8 @@
   --focus: #f2b33d;
   --silver: #8d9aa3;
   --silver-soft: #e9eef1;
+  --bronze: #b0672a;
+  --bronze-soft: #f6e5d6;
   --platinum: #5e7f9e;
   --platinum-soft: #e1ebf4;
   --diamond: #12a6c8;
@@ -61,7 +63,7 @@
     --bg: #1d1714; --surface: #2a211c; --surface-2: #352a23; --ink: #f6ede6; --ink-soft: #c9b8ab;
     --line: #4a3b31; --accent: #ff9b66; --accent-hover: #ffb48a; --accent-ink: #2b1408; --accent-soft: #45261a;
     --sun: #f2be5c; --sun-soft: #3d3220; --good: #6fd08a; --good-soft: #193a24; --bad: #f08a72; --bad-soft: #43231c;
-    --focus: #f2be5c; --silver: #c4cfd6; --silver-soft: #2a3438;
+    --focus: #f2be5c; --silver: #c4cfd6; --silver-soft: #2a3438; --bronze: #d99a62; --bronze-soft: #3d2a1b;
     --platinum: #a9c6e2; --platinum-soft: #22303d; --diamond: #5fd8f2; --diamond-soft: #133740;
     --memory: #a998f2; --memory-soft: #2a2550; --attention: #f0987b; --attention-soft: #44261d;
     --logic: #7cbbe8; --logic-soft: #1a3247; --math: #c9d66b; --math-soft: #2f3314; --language: #84cf92; --language-soft: #1c3a22;
@@ -76,7 +78,7 @@
   --bg: #1d1714; --surface: #2a211c; --surface-2: #352a23; --ink: #f6ede6; --ink-soft: #c9b8ab;
   --line: #4a3b31; --accent: #ff9b66; --accent-hover: #ffb48a; --accent-ink: #2b1408; --accent-soft: #45261a;
   --sun: #f2be5c; --sun-soft: #3d3220; --good: #6fd08a; --good-soft: #193a24; --bad: #f08a72; --bad-soft: #43231c;
-  --focus: #f2be5c; --silver: #c4cfd6; --silver-soft: #2a3438;
+  --focus: #f2be5c; --silver: #c4cfd6; --silver-soft: #2a3438; --bronze: #d99a62; --bronze-soft: #3d2a1b;
   --platinum: #a9c6e2; --platinum-soft: #22303d; --diamond: #5fd8f2; --diamond-soft: #133740;
   --memory: #a998f2; --memory-soft: #2a2550; --attention: #f0987b; --attention-soft: #44261d;
   --logic: #7cbbe8; --logic-soft: #1a3247; --math: #c9d66b; --math-soft: #2f3314; --language: #84cf92; --language-soft: #1c3a22;
@@ -618,6 +620,8 @@ button.path-dot:hover { background: var(--accent-soft); }
 .trophy-icon svg, .card-trophy svg { width: 100%; height: 100%; }
 .trophy-icon .tr-cup, .card-trophy .tr-cup { fill: var(--sun); }
 .trophy-icon .tr-handle, .card-trophy .tr-handle { stroke: var(--sun); }
+.is-bronze .tr-cup { fill: var(--bronze); }
+.is-bronze .tr-handle { stroke: var(--bronze); }
 .is-silver .tr-cup { fill: var(--silver); }
 .is-silver .tr-handle { stroke: var(--silver); }
 .is-platinum .tr-cup { fill: var(--platinum); }
@@ -631,6 +635,7 @@ button.path-dot:hover { background: var(--accent-soft); }
   background: var(--sun-soft); border: 2px solid var(--sun); border-radius: var(--radius); padding: 1rem 1.2rem;
 }
 .trophy-card.is-silver { background: var(--silver-soft); border-color: var(--silver); }
+.trophy-card.is-bronze { background: var(--bronze-soft); border-color: var(--bronze); }
 .trophy-card.is-platinum { background: var(--platinum-soft); border-color: var(--platinum); }
 .trophy-card.is-diamond { background: var(--diamond-soft); border-color: var(--diamond); }
 .trophy-card .trophy-icon { width: 5.5rem; height: 5.5rem; animation: trophy-pop .6s ease-out; }
@@ -643,6 +648,11 @@ button.path-dot:hover { background: var(--accent-soft); }
   background: var(--sun-soft); font-weight: 700;
 }
 .trophy-item.is-silver { background: var(--silver-soft); }
+.trophy-item.is-bronze { background: var(--bronze-soft); }
+/* a medal's ribbon and the ring on its coin */
+.md-ribbon-a { fill: var(--c-blue, #2563eb); }
+.md-ribbon-b { fill: var(--c-red, #dc2626); }
+.md-rim { stroke: rgba(255, 255, 255, .55); }
 .trophy-item.is-platinum { background: var(--platinum-soft); }
 .trophy-item.is-diamond { background: var(--diamond-soft); }
 .trophy-item .trophy-icon { width: 2rem; height: 2rem; }

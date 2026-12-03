@@ -426,7 +426,7 @@
         g.isNew ? el('span', { class: 'card-new' }, 'חדש') : null,
         trophyKind(g.id) ? el('span', {
           class: 'card-trophy' + trophyClass(trophyKind(g.id)),
-          title: 'זכיתם בגביע ה' + trophyInfo(trophyKind(g.id)).label, html: TROPHY_SVG
+          title: 'זכיתם ב' + trophyInfo(trophyKind(g.id)).label, html: rewardSvg(trophyKind(g.id))
         }) : null
       ])]),
       el('span', { class: 'game-card-tag' }, g.tagline),
@@ -614,7 +614,8 @@
       app.appendChild(el('p', { class: 'home-streak' }, [
         streak > 1 ? '🔥 ' + streak + ' ימים ברצף · ' : '',
         totalDays === 1 ? '🌱 יום אימון אחד' : '🌱 ' + totalDays + ' ימי אימון',
-        won0() ? ' · 🏆 ' + (won0() === 1 ? 'גביע אחד' : won0() + ' גביעים') : ''
+        wonCount('medal') ? ' · 🏅 ' + (wonCount('medal') === 1 ? 'מדליה אחת' : wonCount('medal') + ' מדליות') : '',
+        wonCount('trophy') ? ' · 🏆 ' + (wonCount('trophy') === 1 ? 'גביע אחד' : wonCount('trophy') + ' גביעים') : ''
       ]));
     }
     app.appendChild(el('aside', { class: 'thought' }, [
@@ -627,13 +628,18 @@
         el('li', null, [el('strong', null, 'כל יום אימון קצר. '), 'לחצו על הכפתור הגדול למעלה: ' + daily.length + ' משחקים קצרים, אחד אחרי השני. מחר יחכו משחקים אחרים.']),
         el('li', null, [el('strong', null, 'אין שעון. '), 'קחו את הזמן לחשוב. הדיוק חשוב יותר מהמהירות. מי שרוצה אתגר יכול להפעיל את השעון ב"הגדרות" למעלה.']),
         el('li', null, [el('strong', null, BG.MAX_LEVEL + ' רמות בכל משחק. '), 'כשמצליחים עולים רמה, וכשקשה יורדים רמה. אפשר גם לבחור רמה בעצמכם ב"הגדרות".']),
-        el('li', null, [el('strong', null, 'גביעים לאלופים. '), 'מי שמנצח במשחק ברמה 20 מקבל גביע כסף, ברמה 30 זהב, ברמה 40 פלטינה וברמה 50 יהלום.'])
+        el('li', null, [el('strong', null, 'מדליות וגביעים. '), 'ניצחון ברמה 10, 20, 30 או 40 מביא מדליה: ארד, כסף, זהב ופלטינה. ברמה 50 ומעלה מקבלים גביעים: כסף, ואחר כך זהב, פלטינה ויהלום.'])
       ]),
       el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: function () { openSettings(); } },
         'הגדרות: שם, טקסט, צלילים, שעון ורמות')
     ]));
   }
-  function won0() { return BG.all().filter(function (g) { return trophyKind(g.id); }).length; }
+  // how many medals (or trophies) were won, in all the games together
+  function wonCount(type) {
+    var n = 0;
+    BG.all().forEach(function (g) { Object.keys(BG.state.trophies[g.id] || {}).forEach(function (k) { if (trophyInfo(k).type === type && rewardRank(k) >= 0) n++; }); });
+    return n;
+  }
 
   /* ---------- choose a game: search, the categories, then the games of one category ---------- */
   function renderGames(skill) {
@@ -673,27 +679,24 @@
   }
 
   function trophiesSection() {
-    // Best trophies first; each game shows its best trophy once.
+    // Best rewards first; each game shows its best medal or trophy once.
     var won = BG.all().filter(function (g) { return trophyKind(g.id); }).sort(function (a, b) {
-      return TROPHY_RANK[trophyKind(b.id)] - TROPHY_RANK[trophyKind(a.id)];
+      return rewardRank(trophyKind(b.id)) - rewardRank(trophyKind(a.id));
     });
     if (!won.length) return null;
-    // how many games reached each trophy (a game with diamond also counts for the trophies below it)
+    // how many games gave each medal or trophy (only the ones won at least once)
     var counts = BG.TROPHIES.slice().reverse().map(function (tr) {
-      var n = BG.all().filter(function (g) {
-        var k = trophyKind(g.id);
-        return k && TROPHY_RANK[k] >= TROPHY_RANK[tr.kind] && (tr.kind === 'gold' || BG.maxLevelOf(g.id) >= tr.level);
-      }).length;
-      return el('span', null, [el('span', { class: 'trophy-icon' + trophyClass(tr.kind), html: TROPHY_SVG }), tr.label + ': ' + n]);
+      var n = BG.all().filter(function (g) { var t = BG.state.trophies[g.id]; return t && t[tr.kind]; }).length;
+      return n ? el('span', null, [el('span', { class: 'trophy-icon' + trophyClass(tr.kind), html: rewardSvg(tr.kind) }), tr.label + ': ' + n]) : null;
     });
     var atTop = won.some(function (g) { return trophyKind(g.id) === trophyForLevel(g.id, BG.maxLevelOf(g.id)); });
     return el('section', { class: 'section trophies' }, [
-      el('h2', { class: 'section-title' }, 'הגביעים שלי'),
+      el('h2', { class: 'section-title' }, 'המדליות והגביעים שלי'),
       el('p', { class: 'trophy-counts' }, counts),
       el('ul', { class: 'trophy-list' }, won.map(function (g) {
         var k = trophyKind(g.id);
         return el('li', { class: 'trophy-item' + trophyClass(k) }, [
-          el('span', { class: 'trophy-icon' + trophyClass(k), html: TROPHY_SVG }),
+          el('span', { class: 'trophy-icon' + trophyClass(k), html: rewardSvg(k) }),
           el('span', null, g.name),
           el('span', { class: 'trophy-kind' }, trophyInfo(k).label)
         ]);
@@ -1373,50 +1376,62 @@
     '<path class="tr-star" d="M32 14l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z"/>' +
     '</svg>';
 
-  var TROPHY_RANK = { silver: 1, gold: 2, platinum: 3, diamond: 4 };
+  // a medal: a coin on a ribbon (the coin takes the metal's colour, like the cup of a trophy)
+  var MEDAL_SVG =
+    '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<path class="md-ribbon-a" d="M20 3h10l7 22h-10z"/><path class="md-ribbon-b" d="M44 3H34l-7 22h10z"/>' +
+    '<circle class="tr-cup" cx="32" cy="40" r="18"/>' +
+    '<circle class="md-rim" cx="32" cy="40" r="13" fill="none" stroke-width="2.5"/>' +
+    '<path class="tr-star" d="M32 31.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>' +
+    '</svg>';
+
+  // the rewards a game gives: those up to its top level; a game that stops before 50 gives the first trophy at its top
+  function rewardsOf(id) {
+    var top = BG.maxLevelOf(id);
+    var list = BG.TROPHIES.filter(function (r) { return r.level <= top; });
+    if (top < 50) {
+      var first = BG.TROPHIES.filter(function (r) { return r.type === 'trophy'; })[0];
+      list = list.filter(function (r) { return r.level < top; }).concat([Object.assign({}, first, { level: top })]);
+    }
+    return list;
+  }
+  function rewardRank(kind) { for (var i = 0; i < BG.TROPHIES.length; i++) if (BG.TROPHIES[i].kind === kind) return i; return -1; }
   function trophyInfo(kind) {
     for (var i = 0; i < BG.TROPHIES.length; i++) if (BG.TROPHIES[i].kind === kind) return BG.TROPHIES[i];
     return BG.TROPHIES[0];
   }
-  function trophyClass(kind) { return kind === 'gold' ? '' : ' is-' + kind; }
+  function trophyClass(kind) { var m = trophyInfo(kind).metal; return m === 'gold' ? '' : ' is-' + m; }
+  function rewardSvg(kind) { return trophyInfo(kind).type === 'medal' ? MEDAL_SVG : TROPHY_SVG; }
 
-  // the trophy won by winning `level` in a game, or null
+  // the reward won by winning `level` in a game, or null
   function trophyForLevel(id, level) {
-    var top = BG.maxLevelOf(id);
-    // a game that stops at level 20 gives its gold trophy there (no silver step)
-    if (level === top && top <= BG.SILVER_LEVEL) return 'gold';
-    for (var i = 0; i < BG.TROPHIES.length; i++) if (BG.TROPHIES[i].level === level && level <= top) return BG.TROPHIES[i].kind;
-    return null;
+    var r = rewardsOf(id).filter(function (x) { return x.level === level; })[0];
+    return r ? r.kind : null;
   }
 
-  // 'diamond', 'platinum', 'gold', 'silver' or null: the best trophy won in a game
+  // the best reward won in a game (a kind from BG.TROPHIES), or null
   function trophyKind(id) {
     var t = BG.state.trophies[id];
     if (!t) return null;
     var best = null;
-    Object.keys(TROPHY_RANK).forEach(function (k) {
-      if (!t[k]) return;
-      // in a game that stops at level 20, winning 20 is its top: that counts as gold
-      var kk = k === 'silver' && BG.maxLevelOf(id) <= BG.SILVER_LEVEL ? 'gold' : k;
-      if (!best || TROPHY_RANK[kk] > TROPHY_RANK[best]) best = kk;
-    });
+    Object.keys(t).forEach(function (k) { if (rewardRank(k) > rewardRank(best)) best = k; });
     return best;
   }
 
   function trophyCard(game, kind, level) {
     var info = trophyInfo(kind);
     var top = BG.maxLevelOf(game.id);
-    var next = BG.TROPHIES.filter(function (t) { return t.level > level && t.level <= top; })[0];
+    var next = rewardsOf(game.id).filter(function (t) { return t.level > level; })[0];
     return el('div', { class: 'trophy-card' + trophyClass(kind) }, [
-      el('span', { class: 'trophy-icon' + trophyClass(kind), html: TROPHY_SVG }),
+      el('span', { class: 'trophy-icon' + trophyClass(kind), html: rewardSvg(kind) }),
       el('div', { class: 'trophy-text' }, level >= top ? [
-        el('h2', { class: 'trophy-title' }, 'זכיתם בגביע ה' + info.label + '!'),
+        el('h2', { class: 'trophy-title' }, 'זכיתם ב' + info.label + '!'),
         el('p', null, 'ניצחתם ברמה ' + top + ', הרמה הגבוהה ביותר ב"' + game.name + '". הישג מרשים במיוחד.'),
         el('p', { class: 'trophy-call' }, 'רוצים עוד רמות? התקשרו לירון.')
       ] : [
-        el('h2', { class: 'trophy-title' }, 'זכיתם בגביע ה' + info.label + '!'),
+        el('h2', { class: 'trophy-title' }, 'זכיתם ב' + info.label + '!'),
         el('p', null, 'ניצחתם ברמה ' + level + ' ב"' + game.name + '". הישג מרשים!'),
-        next ? el('p', null, 'הגביע הבא: ' + next.label + ', ברמה ' + next.level + '.') : null
+        next ? el('p', null, 'הפרס הבא: ' + next.label + ', ברמה ' + next.level + '.') : null
       ])
     ]);
   }
@@ -1439,7 +1454,7 @@
     var oldBest = getBest(game.id);
     var oldStage = BG.stageOf(playedLevel);
     var newStage = BG.stageOf(newLevel);
-    // Winning level 20, 30, 40 or 50 earns silver, gold, platinum or diamond
+    // Winning level 10, 20, 30 or 40 earns a medal; 50, 70, 85 or 100 a trophy (BG.TROPHIES)
     // (each once per game; replays still show the card)
     var won = acc >= 0.85;
     var wonTop = playedLevel === top && won;

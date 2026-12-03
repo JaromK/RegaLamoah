@@ -46,7 +46,7 @@
     'two-colors', 'skyscrapers', 'treasures', 'kakuro', 'mancala']; // moved together under the old flag 'learn-1'
   function gameLevel(id, L) {
     var k = LEARN_SHIFT[id];
-    if (!k) return L;
+    if (!k || L > 50) return L; // 51–100 are the game's own new levels, the same on both scales
     return Math.max(1, Math.min(50, Math.round(k + (L - 1) * (50 - k) / 49)));
   }
   function fromOldLevel(id, old) {
@@ -106,16 +106,22 @@
 
   var MIN_LEVEL = 1;
   var MAX_LEVEL = 50;      // the usual top level
-  var MAX_GAME_LEVEL = 50; // a game may set maxLevel up to this
+  var MAX_GAME_LEVEL = 100; // a game may set maxLevel up to this (games get levels 51–100 one by one: maxLevel: 100)
   var START_LEVEL = 3; // level 1–2 stay available as warm-ups
   var SILVER_LEVEL = 20; // winning this level earns the silver trophy
-  /* Trophies, lowest first: winning the level earns it. A game that stops at level 20 gives gold there. */
+  /* Rewards, lowest first: winning the level earns it (user 2026-12-03: medals in the early stages, trophies later).
+     metal = its colour. A game that stops before level 50 gives the first trophy when its top level is won. */
   var TROPHIES = [
-    { kind: 'silver',   level: 20, label: 'כסף' },
-    { kind: 'gold',     level: 30, label: 'זהב' },
-    { kind: 'platinum', level: 40, label: 'פלטינה' },
-    { kind: 'diamond',  level: 50, label: 'יהלום' }
+    { kind: 'm10',  level: 10,  type: 'medal',  metal: 'bronze',   label: 'מדליית ארד' },
+    { kind: 'm20',  level: 20,  type: 'medal',  metal: 'silver',   label: 'מדליית כסף' },
+    { kind: 'm30',  level: 30,  type: 'medal',  metal: 'gold',     label: 'מדליית זהב' },
+    { kind: 'm40',  level: 40,  type: 'medal',  metal: 'platinum', label: 'מדליית פלטינה' },
+    { kind: 't50',  level: 50,  type: 'trophy', metal: 'silver',   label: 'גביע כסף' },
+    { kind: 't70',  level: 70,  type: 'trophy', metal: 'gold',     label: 'גביע זהב' },
+    { kind: 't85',  level: 85,  type: 'trophy', metal: 'platinum', label: 'גביע פלטינה' },
+    { kind: 't100', level: 100, type: 'trophy', metal: 'diamond',  label: 'גביע יהלום' }
   ];
+  var SHORT_GAMES = ['ball-tower', 'word-links']; // stop at level 20 (user decision)
 
   /* Levels are grouped into named stages shown on the level path. */
   var STAGES = [
@@ -129,7 +135,18 @@
     { from: 31, to: 35, name: 'כוכבים' },
     { from: 36, to: 40, name: 'גאונים' },
     { from: 41, to: 45, name: 'מאסטרים' },
-    { from: 46, to: 50, name: 'שיאנים' }
+    { from: 46, to: 50, name: 'שיאנים' },
+    // levels 51–100 (games get them one by one)
+    { from: 51, to: 55, name: 'פורצי דרך' },
+    { from: 56, to: 60, name: 'חדי מחשבה' },
+    { from: 61, to: 65, name: 'מבריקים' },
+    { from: 66, to: 70, name: 'חכמי חכמים' },
+    { from: 71, to: 75, name: 'וירטואוזים' },
+    { from: 76, to: 80, name: 'אלופי על' },
+    { from: 81, to: 85, name: 'בלתי נעצרים' },
+    { from: 86, to: 90, name: 'אגדות חיות' },
+    { from: 91, to: 95, name: 'פסגת ההר' },
+    { from: 96, to: 100, name: 'גדולי הדור' }
   ];
 
   function stageOf(level) {
@@ -147,7 +164,7 @@
       version: STATE_VERSION, name: '', welcomed: false,
       levels: {}, best: {}, trophies: {}, history: {}, prefs: { sound: true, bigText: false, timer: false },
       recent: {}, // names, animals and stories each game used lately (ctx.fresh), so the next rounds bring others
-      moved: { 'shadow-match-10': true, 'learn-1': true, fresh: true }, // a new player has nothing to move // level renumberings already applied (a new player needs none)
+      moved: { 'shadow-match-10': true, 'learn-1': true, fresh: true, rewards: true }, // a new player has nothing to move // level renumberings already applied (a new player needs none)
       tutored: {} // games whose "לימוד הכללים" (guided first round) the player has done
     };
     try {
@@ -200,6 +217,20 @@
             var t = base.trophies[id];
             if (t && t.gold && !t.diamond) t.diamond = t.gold;
           });
+        }
+        // medals and trophies (2026-12-03): the old trophies of levels 20 / 30 / 40 are the medals of those levels,
+        // the diamond of level 50 is the silver trophy of 50; a game that stops at 20 gave gold there: its trophy
+        if (!base.moved.rewards) {
+          var OLD = { silver: 'm20', gold: 'm30', platinum: 'm40', diamond: 't50' };
+          Object.keys(base.trophies).forEach(function (id) {
+            var t = base.trophies[id], n = {};
+            Object.keys(t).forEach(function (k) {
+              var nk = OLD[k] ? (SHORT_GAMES.indexOf(id) !== -1 && k === 'gold' ? 't50' : OLD[k]) : k;
+              n[nk] = t[k];
+            });
+            base.trophies[id] = n;
+          });
+          base.moved.rewards = true;
         }
       }
     } catch (e) {
