@@ -180,6 +180,11 @@
     '.sh-pic.two .big{position:absolute;left:0;bottom:0;font-size:.82em;}',
     '.sh-pic.two .top{position:absolute;right:0;top:0;font-size:.6em;}',
     '.sh-show .sh-pic{font-size:5.2rem;}',
+    '.sh-time{width:10rem;height:.6rem;border-radius:999px;background:var(--surface-2);overflow:hidden;}',
+    '.sh-time span{display:block;height:100%;background:var(--accent);border-radius:999px;animation:sh-time linear forwards;}',
+    '@keyframes sh-time{from{width:100%;}to{width:0;}}',
+    '.sh-show.is-hidden{background:var(--surface-2);border-style:dashed;}',
+    '.sh-q{font-family:var(--font-display);font-weight:900;font-size:5.2rem;line-height:1;color:var(--ink-soft);display:grid;place-items:center;width:1.2em;height:1.2em;}',
     '.sh-opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem;width:100%;max-width:24rem;}',
     '.sh-opt{display:grid;place-items:center;min-width:0;min-height:7.3rem;padding:.3rem;border-radius:var(--radius);border:3px solid var(--line);background:var(--surface);cursor:pointer;}',
     '.sh-opt.is-sil{background:var(--c-yellow-soft);}',
@@ -212,19 +217,20 @@
     name: 'איזה צל?',
     skill: 'perception',
     isNew: true,
-    tagline: 'התאימו כל ציור לצל שלו',
-    benefit: 'תפיסה חזותית וזיהוי צורות',
+    tagline: 'הסתכלו על הציור, זכרו אותו, ובחרו את הצל שלו',
+    benefit: 'תפיסה חזותית, זיהוי צורות וזיכרון',
     instructions: [
-      'למעלה יש ציור. למטה ארבעה צללים שחורים.',
-      'בחרו את הצל שיש לו בדיוק אותה צורה. שימו לב לפרטים הקטנים: אוזניים, ידיות, זנבות.',
+      'מופיע ציור. הסתכלו עליו היטב וזכרו את הצורה שלו. אחרי כמה שניות הוא נעלם; זכרתם מוקדם יותר? לחצו "זכרתי".',
+      'הציור נעלם ומופיעים ארבעה צללים שחורים. בחרו מהזיכרון את הצל שיש לו בדיוק אותה צורה: אוזניים, ידיות, זנבות.',
       'ברמות גבוהות יש צללים הפוכים או מסובבים. הצל הנכון פונה לאותו צד כמו הציור.',
-      'אחר כך זה מתהפך: רואים צל ובוחרים את הציור. בהמשך: רק קו מתאר, צל שחלק ממנו מוסתר, ושני צללים זה על זה. אין שעון.'
+      'אחר כך זה מתהפך: רואים צל ובוחרים את הציור. בהמשך: רק קו מתאר, צל שחלק ממנו מוסתר, ושני צללים זה על זה. אחרי שהציור נעלם, עונים בלי למהר.'
     ],
     css: css,
     _model: { spec: spec, makeQuestion: makeQuestion, key: key, GROUPS: GROUPS },
-    tutorial: BrainGames.answerTutorial('מוצאים איזה צל שייך לציור: אותה צורה בדיוק, רק שחורה.',
-      'איזה צל מתאים? המסומן: לחצו עליו.',
-      'נכון! בודקים את הצורה, ואת הצד שהציור פונה אליו.'),
+    tutorial: BrainGames.memoryTutorial('מסתכלים על ציור וזוכרים אותו. אחר כך הוא נעלם, ובוחרים את הצל שלו: אותה צורה בדיוק, רק שחורה.',
+      'הסתכלו על הציור: לאיזה צד הוא פונה, ומה בולט ממנו? כשאתם זוכרים, לחצו "זכרתי".',
+      'איזה צל מתאים לציור שזכרתם? המסומן: לחצו עליו.',
+      'נכון! זוכרים את הצורה, ואת הצד שהציור פונה אליו.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
@@ -248,13 +254,18 @@
         var it = makeQuestion(sp, ctx);
         root.innerHTML = '';
         var rev = !it.options[0].sil;
-        root.appendChild(el('div', { class: 'sh-show' + silClass(it.show) }, picEl(it.show)));
+        /* first only the picture, to look at and remember (user 2026-12-03: matching side by side was too easy). It
+           disappears by itself after a few seconds (7 s at level 1, 3 s at 50; a bar shows the time left), and
+           "זכרתי" brings the answers sooner (user: let the player press before it disappears). */
+        var show = el('div', { class: 'sh-show' + silClass(it.show) }, picEl(it.show));
+        root.appendChild(show);
         var ASK = {
           outline: 'של מי קו המתאר הזה?', partial: 'של מי הצל? חלק ממנו מוסתר', overlap: 'שני צללים זה על זה. של מי הם?',
           outlineOpt: 'איזה קו מתאר מתאים לציור?', partialOpt: 'איזה צל מתאים? בכל צל חלק מוסתר',
           outlineFlip: 'איזה קו מתאר מתאים? שימו לב לאיזה צד הוא פונה', partialFlip: 'איזה צל מתאים? חלק מוסתר, ושימו לב לצד'
         };
-        ctx.setStatus(ASK[it.kind] || (rev ? 'של מי הצל הזה?' : it.show.parts.length > 1 ? 'איזה צל מתאים לשניהם יחד?' : 'איזה צל מתאים לציור?'));
+        var askText = ASK[it.kind] || (rev ? 'של מי הצל הזה?' : it.show.parts.length > 1 ? 'איזה צל מתאים לשניהם יחד?' : 'איזה צל מתאים לציור?');
+        ctx.setStatus((rev || /outline|partial|overlap/.test(it.kind) && it.show.sil ? 'זכרו את הצורה' : 'זכרו את הציור') + '. הוא ייעלם עוד רגע, או לחצו "זכרתי"');
         var box = el('div', { class: 'sh-opts' });
         box._ans = it.answer; // read by automated tests only
         var answered = false;
@@ -266,9 +277,24 @@
               (shFlip ? 'צל אחד הוא של אותו ציור, אבל פונה לצד השני, אז הוא לא מתאים. ' : '') + 'השאר הם צללים של דברים אחרים. רק הצל המסומן הוא בדיוק הצורה של הציור.' : null, onclick: function () { answer(i, b); } }, picEl(o));
           box.appendChild(b);
         });
-        root.appendChild(box);
         var actions = el('div', { class: 'g-actions' });
+        var lookMs = ctx.tutorial ? 0 : Math.round(7000 - (level - 1) * 4000 / 49);
+        var bar = el('div', { class: 'sh-time', 'aria-hidden': 'true' }, el('span', { style: { animationDuration: lookMs + 'ms' } }));
+        var hideTimer = lookMs ? setTimeout(function () { if (readyBtn.isConnected) readyBtn.click(); }, lookMs) : 0;
+        var readyBtn = el('button', { class: 'btn btn-primary btn-lg', type: 'button', 'data-tut': 'go', onclick: function () {
+          clearTimeout(hideTimer);
+          readyBtn.remove(); bar.remove();
+          show.classList.add('is-hidden');
+          show.innerHTML = '';
+          show.appendChild(el('span', { class: 'sh-q', 'aria-hidden': 'true' }, '?'));
+          root.insertBefore(box, actions);
+          ctx.setStatus('מהזיכרון: ' + askText);
+        } }, 'זכרתי ▶');
+        actions.appendChild(readyBtn);
+        if (lookMs) root.appendChild(bar);
         root.appendChild(actions);
+        // after the answer the picture comes back, so the player sees what it was
+        function reveal() { show.classList.remove('is-hidden'); show.innerHTML = ''; show.appendChild(picEl(it.show)); }
 
         function answer(i, b) {
           if (answered) return;
@@ -277,6 +303,7 @@
           if (ok) good++;
           [].forEach.call(box.children, function (x, j) { x.disabled = true; if (j === it.answer) x.classList.add('is-correct'); });
           if (!ok) b.classList.add('is-wrong');
+          reveal();
           var msg = ok ? undefined : it.kind === 'partial' || it.kind === 'partialOpt' ? 'הנכון מסומן בירוק. הסתכלו על החלק שרואים'
             : it.kind === 'overlap' ? 'הנכון מסומן בירוק. חפשו בצל את הצורה של כל אחד'
             : it.kind === 'outlineFlip' || it.kind === 'partialFlip' ? 'הנכון מסומן בירוק. שימו לב לאיזה צד הציור פונה'
