@@ -16,7 +16,11 @@
   /* Level 1–50: lines on the receipt, most of one item, cents = agorot in the prices (0 none, 1 = .50, 2 = .90 and so on),
      the kinds of mistake, cart = the cart is shown, ok = some receipts have no mistake */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, Math.round(Number(level)) || 1));
+    var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
+    /* 51–100: any agorot, up to 5 of an item, and the mistakes are small (10 or 50 agorot, a shekel, two digits
+       swapped); from 76 also deals of "3 ב-X" */
+    if (L > 50) return { L: L, lines: 5, maxQ: 5, cents: 3, cart: true, weight: true, promo: true, ok: true, subtle: true, deal3: L > 75,
+      kinds: ['line', 'line', 'total', 'twice', 'qty', 'promo', 'none'], rounds: 4 };
     if (L <= 8) return { L: L, lines: 3, maxQ: 2, cents: 0, kinds: ['line', 'total'], rounds: 5 };
     if (L <= 16) return { L: L, lines: 4, maxQ: 3, cents: 1, kinds: ['line', 'line', 'total'], rounds: 5 };
     if (L <= 24) return { L: L, lines: 5, maxQ: 4, cents: 2, kinds: ['line', 'line', 'total'], rounds: 5 };
@@ -37,7 +41,8 @@
     for (var k = 0; k < count && k < pool.length; k++) {
       var it = pool[k], price = it[2];
       if (sp.cents === 1) price += rnd.pick([0, 0.5]);
-      if (sp.cents >= 2) price = rnd.pick([price - 0.1, price + 0.5, price - 0.1, price]);
+      if (sp.cents === 2) price = rnd.pick([price - 0.1, price + 0.5, price - 0.1, price]);
+      if (sp.cents >= 3) price = Math.max(0.9, price + rnd.pick([-0.1, 0.35, 0.45, -0.15, 0.9, 0.25]));
       var line = { name: it[0], pic: it[1], price: r2(price), kg: !!it[3] };
       line.q = line.kg ? rnd.pick([0.5, 1, 1.5, 2, 2.5]) : rnd.randInt(1, sp.maxQ);
       lines.push(line);
@@ -46,16 +51,20 @@
     var dealLine = null;
     if (sp.promo && (kind === 'promo' || rnd.randInt(0, 2) === 0)) {
       dealLine = lines.filter(function (l) { return !l.kg; })[0];
-      if (dealLine) { dealLine.q = rnd.pick([2, 3]); dealLine.deal = Math.max(1, Math.round(dealLine.price * 2 * 0.8)); }
+      if (dealLine) {
+        dealLine.per = sp.deal3 && rnd.randInt(0, 1) ? 3 : 2; // "2 ב-X" or (76+) "3 ב-X"
+        dealLine.q = dealLine.per === 3 ? rnd.pick([3, 4, 5]) : rnd.pick([2, 3]);
+        dealLine.deal = Math.max(1, Math.round(dealLine.price * dealLine.per * 0.8));
+      }
     }
     if (kind === 'promo' && !dealLine) kind = 'line';
-    function right(l) { return l.deal ? r2(Math.floor(l.q / 2) * l.deal + (l.q % 2) * l.price) : r2(l.q * l.price); }
+    function right(l) { var k = l.per || 2; return l.deal ? r2(Math.floor(l.q / k) * l.deal + (l.q % k) * l.price) : r2(l.q * l.price); }
     lines.forEach(function (l) { l.total = right(l); l.shown = l.total; });
     var cart = lines.map(function (l) { return { name: l.name, pic: l.pic, q: l.q, kg: l.kg }; });
     var bad = null, why = '';
 
     function wrongNumber(x) {
-      var opts = [x + 1, x + 2, x + 10, x - 1, x + 0.9, x + 0.1];
+      var opts = sp.subtle ? [x + 0.1, x - 0.1, x + 0.5, x - 0.5, x + 1, x - 1] : [x + 1, x + 2, x + 10, x - 1, x + 0.9, x + 0.1];
       var s = money(x), sw = s.length >= 4 ? s.slice(0, s.length - 4) + s[s.length - 3] + s[s.length - 4] + s.slice(s.length - 2) : s; // 9.80 → 8.90 (digit swap)
       if (sw !== s && Number(sw) > 0) opts.push(Number(sw.replace(/^0+(?=\d)/, '')));
       opts = opts.filter(function (v) { return v > 0 && Math.abs(v - x) > 0.001; });
@@ -70,7 +79,7 @@
     } else if (kind === 'promo') {
       dealLine.shown = r2(dealLine.q * dealLine.price); // the deal was not given
       bad = lines.indexOf(dealLine);
-      why = 'במבצע 2 ב-' + dealLine.deal + ', ' + dealLine.q + ' ' + dealLine.name + ' עולים ' + money(dealLine.total) + ', ולא ' + money(dealLine.shown);
+      why = 'במבצע ' + (dealLine.per || 2) + ' ב-' + dealLine.deal + ', ' + dealLine.q + ' ' + dealLine.name + ' עולים ' + money(dealLine.total) + ', ולא ' + money(dealLine.shown);
     } else if (kind === 'twice') {
       var l2 = rnd.pick(lines.filter(function (x) { return !x.deal; }));
       var copy = JSON.parse(JSON.stringify(l2));
@@ -99,7 +108,7 @@
   function qtyText(l) { return l.kg ? String(l.q).replace(/\.0$/, '') + ' ק״ג' : String(l.q); }
   // why a line that was tapped is right
   function rightText(l) {
-    return l.name + ': ' + qtyText(l) + ' × ' + money(l.price) + (l.deal ? ' במבצע 2 ב-' + l.deal : '') + ' = ' + money(l.total) + '. השורה נכונה';
+    return l.name + ': ' + qtyText(l) + ' × ' + money(l.price) + (l.deal ? ' במבצע ' + (l.per || 2) + ' ב-' + l.deal : '') + ' = ' + money(l.total) + '. השורה נכונה';
   }
 
   var css = [
@@ -138,6 +147,7 @@
     name: 'בדקו את הקבלה',
     skill: 'math',
     isNew: true,
+    maxLevel: 100,
     tagline: 'בקבלה מהסופר יש טעות. מצאו אותה',
     benefit: 'חשבון של יום יום, ריכוז ובדיקה',
     instructions: [
@@ -185,7 +195,7 @@
         paper.appendChild(el('p', { class: 'rk-head' }, '🧾 סופר השכונה'));
         var buttons = [];
         Q.lines.forEach(function (l, i) {
-          var nm = el('span', { class: 'nm' }, [el('span', { class: 'nm1' }, l.pic + ' ' + l.name), l.deal ? el('small', null, 'מבצע: 2 ב-' + l.deal + ' ₪') : l.kg ? el('small', { class: 'kg' }, 'לפי ק״ג') : null]);
+          var nm = el('span', { class: 'nm' }, [el('span', { class: 'nm1' }, l.pic + ' ' + l.name), l.deal ? el('small', null, 'מבצע: ' + (l.per || 2) + ' ב-' + l.deal + ' ₪') : l.kg ? el('small', { class: 'kg' }, 'לפי ק״ג') : null]);
           var b = el('button', { class: 'rk-line', type: 'button', 'aria-label': l.name + ' ' + qtyText(l) + ' כפול ' + money(l.price) + ' שווה ' + money(l.shown),
             'data-tut': ctx.tutorial && i === Q.bad ? 'answer' : null, 'data-tut-why': ctx.tutorial && i === Q.bad ? 'נכון! ' + Q.why + '. ככה בודקים כל שורה, ובסוף גם את הסכום.' : null, onclick: function () { pick(i, b); } },
             [nm, el('span', { class: 'calc' }, String(l.q) + ' × ' + money(l.price)), el('span', { class: 'sum' }, money(l.shown))]);
