@@ -34,7 +34,9 @@
 
   /* Level 1–50 → rooms on the plan, objects, furniture (spots), story moves, "what is in the room?" questions. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
+    // 51–100: more things to keep track of (9, then 10) and three moves
+    if (L > 50) return { rooms: 6, objects: L <= 75 ? 9 : 10, spots: true, moves: 3, which: true, alike: true };
     if (L <= 20) return { rooms: L <= 3 ? 3 : L <= 7 ? 4 : L <= 12 ? 5 : 6, objects: Math.min(8, 2 + Math.floor((L - 1) / 3)), spots: false, moves: 0, which: false };
     if (L <= 30) return { rooms: 6, objects: 4 + Math.floor((L - 21) / 2), spots: true, moves: 0, which: L >= 27 };
     if (L <= 40) return { rooms: 6, objects: 5 + Math.floor((L - 31) / 3), spots: false, moves: L <= 35 ? 1 : 2, which: L >= 34, alike: true };
@@ -138,6 +140,9 @@
     '.wi-room.is-wrong,.wi-spot.is-wrong{box-shadow:0 0 0 4px var(--bad);border-color:var(--bad);}',
     '.wi-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:.1rem .7rem;font-size:1.05rem;font-weight:700;color:var(--ink-soft);line-height:1.35;}',
     '.wi-legend span{white-space:nowrap;display:inline-flex;align-items:center;gap:.15rem;}',
+    /* a short phone (the general .is-tight / .is-tighter of the board): smaller names under the map, lower spots */
+    '.play-board.is-tight .wi-legend{font-size:.92rem;gap:0 .5rem;line-height:1.25;}.play-board.is-tight .wi-wrap{gap:.3rem;}',
+    '.play-board.is-tighter .wi-it{font-size:1.45rem;}.play-board.is-tighter .wi-rh{font-size:.95rem;}.play-board.is-tighter .wi-plan{gap:.25rem;}',
     '.wi-big{min-width:12rem;align-items:center;padding:.5rem 1rem;}',
     '.wi-big .wi-rh{font-size:1.4rem;}',
     '.wi-big .wi-rh .wi-em{font-size:2.2rem;}',
@@ -157,7 +162,7 @@
     name: 'איפה שמתי?',
     skill: 'memory',
     isNew: true,
-    maxLevel: 50,
+    maxLevel: 100,
     tagline: 'זכרו איפה בבית נמצא כל חפץ',
     benefit: 'זיכרון של מקומות וחפצים יומיומיים',
     instructions: [
@@ -171,7 +176,7 @@
     tutorial: BrainGames.memoryTutorial('זוכרים איפה נמצא כל חפץ בבית, ואחר כך עונים איפה הוא.', 'הסתכלו איפה כל חפץ. כשזכרתם, לחצו "זכרתי, הלאה".', 'איפה הוא? התשובה המסומנת: לחצו עליה.', 'נכון! טיפ: מחברים כל חפץ לחדר בסיפור קטן.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = roundsFor(sp), round = 0, good = 0, total = 0;
 

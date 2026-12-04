@@ -14,7 +14,14 @@
 
   /* Level 1–50 → a list of task kinds to cycle through; each { kind: plain|back|two|words, n: digits, words?, alike? } */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
+    // 51–100: every number is said in words, backwards or two look-alike numbers at once, and more of them in a row
+    if (L > 50) {
+      var t5 = [{ kind: 'back', n: 10, words: true }, { kind: 'two', n: 10, alike: true, words: true }, { kind: 'back', n: 10, words: true },
+        { kind: 'two', n: 10, alike: true, words: true }, { kind: 'plain', n: 10, words: true }];
+      if (L > 75) t5.push({ kind: 'back', n: 10, words: true });
+      return { tasks: t5 };
+    }
     if (L <= 10) return { tasks: [{ kind: 'plain', n: PLAIN[L - 1] }] };
     if (L <= 20) {
       var nb = 4 + Math.floor((L - 11) / 2);           // 4 → 8 digits backwards
@@ -118,7 +125,7 @@
     name: 'מספר טלפון',
     skill: 'memory',
     isNew: true,
-    maxLevel: 50,
+    maxLevel: 100,
     tagline: 'זכרו מספר טלפון והקלידו אותו',
     benefit: 'זיכרון עבודה למספרים',
     instructions: [
@@ -140,7 +147,7 @@
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var COUNT = 6, tasks = makeSession(sp, ctx, COUNT), idx = 0, good = 0;
 

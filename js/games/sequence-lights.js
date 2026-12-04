@@ -45,6 +45,8 @@
     { len: 13, pads: 5, mix: 4 }, { len: 13, pads: 6, mix: 4 }, { len: 14, pads: 5, mix: 4 },       // 47–49
     { len: 14, pads: 6, mix: 4 }                                                                     // 50
   ];
+  // 51–100: longer tunes to repeat (15 → 18 lights)
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ len: 15 + Math.floor((L5 - 51) / 13), pads: 6, mix: 4 });
 
   /* Orders the player may be asked for. 'fwd' = as shown, 'rev' = last light first,
      'up' = by the numbers from the smallest (every light, repeats too), 'down' = from the biggest. */
@@ -89,6 +91,7 @@
 
   BrainGames.register({
     id: 'sequence-lights',
+    maxLevel: 100,
     name: 'רצף אורות',
     skill: 'memory',
     tagline: 'צפו ברצף האורות וחזרו עליו',

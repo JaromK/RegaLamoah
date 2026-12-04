@@ -89,6 +89,8 @@
     { n: 8, d: 6, cats: 2, flipAll: true, yn: 0.7, pause: 4 },         // 49
     { n: 8, d: 6, cats: 2, flipAll: true, yn: 0.7, pause: 5 }          // 50
   ];
+  // 51–100: more pairs to remember (9, then 10)
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ n: L5 <= 75 ? 9 : 10, d: 6, cats: 2, flipAll: true, yn: 0.7, pause: 5 });
 
   var css = [
     '.wp-pairs{width:100%;max-width:34rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem;}',
@@ -100,6 +102,8 @@
     'border:3px solid var(--memory);border-radius:var(--radius);padding:.5rem 1.6rem;text-align:center;}',
     '.wp-choices{max-width:28rem;grid-template-columns:repeat(2,minmax(0,1fr));}',
     '.wp-choices .g-choice{padding:.7rem .4rem;overflow-wrap:break-word;}',
+    /* a long list on a phone (more than 8 pairs): lower rows, so the whole list stays on one screen */
+    '.wp-pairs.is-long{gap:.3rem;}.wp-pairs.is-long .wp-pair{padding-block:.1rem;min-height:0;}.wp-pairs.is-long .wp-word{font-size:1.2rem;}',
     '.wp-count{font-size:1.15rem;font-weight:700;color:var(--ink-soft);text-align:center;}'
   ].join('');
 
@@ -110,6 +114,7 @@
 
   BrainGames.register({
     id: 'word-pairs',
+    maxLevel: 100,
     name: 'צמדי מילים',
     skill: 'memory',
     tagline: 'זכרו אילו מילים הופיעו יחד',
@@ -211,7 +216,7 @@
       function study(pairs) {
         root.innerHTML = '';
         ctx.setStatus('זכרו את ' + pairs.length + ' הצמדים');
-        var list = el('div', { class: 'wp-pairs' }, pairs.map(function (p) {
+        var list = el('div', { class: 'wp-pairs' + (pairs.length > 7 ? ' is-long' : '') }, pairs.map(function (p) {
           return el('div', { class: 'wp-pair' }, [
             el('span', { class: 'wp-word' }, p[0]),
             el('span', { class: 'wp-dash', 'aria-hidden': 'true' }, '—'),

@@ -62,8 +62,12 @@
     { cols: 4, rows: 6, count: 12, colors: 3 }, // 49
     { cols: 4, rows: 6, count: 12, colors: 3 } // 50
   ];
+  // 51–100: more squares to remember (13 → 15), and a fourth colour from 76
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ cols: 4, rows: 6, count: 13 + Math.floor((L5 - 51) / 17), colors: L5 <= 75 ? 3 : 4 });
 
   var css = [
+    '.play-board.is-tighter .gm-count{font-size:1rem;margin:0;line-height:1.2;}', // a short phone: the count line gives a little room
+    '.play-board.is-tight .gm-grid{gap:.3rem;}.play-board.is-tight .gm-key{flex-wrap:nowrap;white-space:nowrap;font-size:.95rem;gap:.15rem;}.play-board.is-tight .gm-keyc{width:1.6rem;height:1.6rem;}',
     '.gm-grid{max-width:16rem;}',
     '.gm-grid.gm-tall{max-width:13rem;}',
     '.gm-grid .g-tile{font-weight:900;color:var(--ink);font-size:clamp(1.6rem,7vw,1.9rem);}',
@@ -75,6 +79,7 @@
     '.gm-grid .g-tile.gm-col-y{background:var(--c-yellow);border-color:var(--c-yellow);color:var(--c-on-yellow);}',
     '.gm-grid .g-tile.gm-col-b{background:var(--c-blue);border-color:var(--c-blue);color:#fff;}',
     '.gm-grid .g-tile.gm-col-r{background:var(--c-red);border-color:var(--c-red);color:#fff;}',
+    '.gm-grid .g-tile.gm-col-g{background:var(--c-green);border-color:var(--c-green);color:#fff;}', // the fourth colour (76–100)
     '.gm-grid .g-tile.gm-done{background:var(--surface);border:3px solid var(--ink-soft);color:var(--ink-soft);}',
     '.gm-grid .g-tile.gm-soft{opacity:.45;}',
     '.gm-legend{display:flex;flex-wrap:wrap;gap:.2rem 1rem;justify-content:center;color:var(--ink-soft);font-size:1.1rem;}',
@@ -83,11 +88,12 @@
     /* the colour levels: a 4 × 6 board, the key and two buttons on one phone screen */
     '.gm-grid.gm-colour{max-width:14.5rem;}.play-board:has(.gm-colour){gap:.6rem;}',
     '.gm-acts{flex-wrap:nowrap;gap:.5rem;width:100%;max-width:22rem;}.gm-acts .btn{min-width:0;flex:1 1 auto;padding-inline:.6rem;white-space:nowrap;}',
-    '.gm-keyc.gm-col-y{background:var(--c-yellow);color:var(--c-on-yellow);}.gm-keyc.gm-col-b{background:var(--c-blue);color:#fff;}.gm-keyc.gm-col-r{background:var(--c-red);color:#fff;}'
+    '.gm-keyc.gm-col-y{background:var(--c-yellow);color:var(--c-on-yellow);}.gm-keyc.gm-col-b{background:var(--c-blue);color:#fff;}.gm-keyc.gm-col-r{background:var(--c-red);color:#fff;}.gm-keyc.gm-col-g{background:var(--c-green);color:#fff;}'
   ].join('');
 
   BrainGames.register({
     id: 'grid-memory',
+    maxLevel: 100,
     name: 'משבצות זוכרות',
     skill: 'memory',
     tagline: 'זכרו אילו משבצות נדלקו',
@@ -111,13 +117,13 @@
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = ctx.tutorial ? { cols: 3, rows: 3, count: 3, colors: 2 } : LEVELS[level - 1]; // the guided round: 3 squares in 2 colours
       var cols = spec.cols, rows = spec.rows;
       var count = Math.min(spec.count, cols * rows - 1);
       var showMs = 3500 + 500 * count + (spec.colors ? 3000 : 0);
       // colour levels: [class, name of the colour for the cells, symbol for those who see colours poorly]
-      var COLS = [['gm-col-y', 'צהובות', '◆'], ['gm-col-b', 'כחולות', '■'], ['gm-col-r', 'אדומות', '▲']];
+      var COLS = [['gm-col-y', 'צהובות', '◆'], ['gm-col-b', 'כחולות', '■'], ['gm-col-r', 'אדומות', '▲'], ['gm-col-g', 'ירוקות', '●']];
 
       var round = 0;
       var score = 0;

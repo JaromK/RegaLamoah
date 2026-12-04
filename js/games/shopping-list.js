@@ -101,11 +101,12 @@
 
   function clampLevel(l) {
     l = Math.round(Number(l) || 1);
-    return Math.max(1, Math.min(50, l));
+    return Math.max(1, Math.min(100, l));
   }
 
   BrainGames.register({
     id: 'shopping-list',
+    maxLevel: 100,
     name: 'רשימת קניות',
     skill: 'memory',
     tagline: 'זכרו מה צריך לקנות במכולת',
@@ -132,14 +133,15 @@
       // bought — they wait on the shelf as traps; from 41 the list has words only (no pictures);
       // from 46 an item may be needed up to 4 times.
       var CROSSED = [1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3];
-      var nCrossed = level >= 31 ? CROSSED[level - 31] : 0;
+      var nCrossed = level >= 31 ? CROSSED[Math.min(50, level) - 31] : 0;
       var wordsOnly = level >= 41;
-      var maxQ = level >= 46 ? 4 : 3;
+      var maxQ = level > 75 ? 5 : level >= 46 ? 4 : 3;
       var withQty = level >= 21;
-      var listLen = withQty ? QTY_LEN[level - 21] : Math.round(3 + (level - 1) * 7 / 19); // 3 → 10
+      var listLen = withQty ? QTY_LEN[Math.min(50, level) - 21] : Math.round(3 + (level - 1) * 7 / 19); // 3 → 10
+      if (level > 50) listLen = level <= 75 ? 11 : 12; // 51–100: a longer list (and a bigger shelf, below)
       // Shelf size is capped so every tile stays big and the round fits one phone screen
       // (12 tiles = 4 rows of 3 up to level 15; at 16–20 a little scrolling is allowed).
-      var shelfMax = level <= 15 ? 12 : 15;
+      var shelfMax = level <= 15 ? 12 : level <= 50 ? 15 : 16; // 51–100: a full 4 × 4 shelf (a fifth row does not fit a phone)
       var distractors = Math.min(listLen + Math.floor((level - 1) / 6), shelfMax - listLen - nCrossed);
       var sameCatRatio = Math.min(0.9, 0.9 * (level - 1) / 19);          // 0 → 0.9
 
@@ -182,7 +184,7 @@
         var qty = {};
         list.forEach(function (it) { qty[it.id] = 1; });
         if (withQty) {
-          var nQty = Math.max(1, Math.round(listLen * QTY_SHARE[level - 21]));
+          var nQty = Math.max(1, Math.round(listLen * QTY_SHARE[Math.min(50, level) - 21]));
           ctx.shuffle(list).slice(0, nQty).forEach(function (it) { qty[it.id] = ctx.randInt(2, maxQ); });
         }
         return { list: list, inList: inList, qty: qty, crossed: crossed, isCrossed: isCrossed,

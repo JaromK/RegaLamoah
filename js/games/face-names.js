@@ -51,6 +51,9 @@
     '.fn-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .5rem;min-width:0;line-height:1.2;}',
     '.fn-list .fn-name{font-size:1.25rem;}',
     '.fn-list .fn-detail{font-size:1.05rem;line-height:1.2;}',
+    /* 9–10 people (levels 51–100): lower rows, so the whole list stays on one screen */
+    '.fn-people.fn-list.is-long{gap:.15rem;}.fn-list.is-long .fn-card{padding-block:.05rem;}.fn-list.is-long .fn-face{font-size:1.65rem;}',
+    '.fn-list.is-long .fn-name{font-size:1.2rem;}.fn-list.is-long .fn-detail{font-size:.98rem;}',
     '.fn-ask{display:flex;flex-direction:column;align-items:center;gap:.4rem;}',
     '.fn-ask .fn-face{font-size:5rem;background:var(--memory-soft);border:3px solid var(--memory);border-radius:50%;',
     'width:8rem;height:8rem;display:grid;place-items:center;}',
@@ -65,11 +68,12 @@
 
   function clampLevel(l) {
     l = Math.round(Number(l) || 1);
-    return Math.max(1, Math.min(50, l));
+    return Math.max(1, Math.min(100, l));
   }
 
   BrainGames.register({
     id: 'face-names',
+    maxLevel: 100,
     name: 'פנים ושמות',
     skill: 'memory',
     tagline: 'זכרו מי זה מי',
@@ -86,6 +90,7 @@
       var el = ctx.el;
       var level = clampLevel(ctx.level);
       var n = Math.min(8, 2 + Math.round((level - 1) * 6 / 19));   // 2 → 8 people
+      if (level > 50) n = level <= 75 ? 9 : 10;                   // 51–100: 9, then 10 people
       var withProf = level >= 8;
       var withCity = level >= 15;
       // Levels 21–30 keep 8 people but make them easier to mix up: everyone on a board is the same
@@ -258,7 +263,7 @@
           return el('div', { class: 'fn-card' }, [face, el('span', { class: 'fn-name' }, p.name)]);
         });
         var readyBtn = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: go }, 'זכרתי, הלאה');
-        root.appendChild(el('div', { class: 'fn-people' + (withProf ? ' fn-list' : '') }, cards));
+        root.appendChild(el('div', { class: 'fn-people' + (withProf ? ' fn-list' : '') + (cards.length > 8 ? ' is-long' : '') }, cards));
         if (!ctx.timed && !withProf) root.appendChild(el('p', { class: 'g-hint' }, 'אין מגבלת זמן. קחו את הזמן שאתם צריכים.'));
         root.appendChild(el('div', { class: 'g-actions' }, readyBtn));
         ctx.studyTimer(readyBtn, 4000 + people.length * (withCity ? 4500 : withProf ? 3500 : 2500));

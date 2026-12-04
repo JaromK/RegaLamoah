@@ -109,6 +109,8 @@
     { pairs: 12, mix: 'wordFace', swap: 2 }, // 49
     { pairs: 12, mix: 'wordFace', swap: 2 } // 50
   ];
+  // 51–100: more pairs on the table (14, then 15)
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ pairs: L5 <= 75 ? 14 : 15, mix: 'wordFace', swap: 2 });
 
   var MIN_TAP = 56; // px, smallest card we allow
 
@@ -217,6 +219,7 @@
 
   BrainGames.register({
     id: 'memory-pairs',
+    maxLevel: 100,
     name: 'זוגות',
     skill: 'memory',
     tagline: 'מצאו את הזוגות של הקלפים',

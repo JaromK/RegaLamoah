@@ -38,6 +38,8 @@
     { t: [3], len: [5, 9], dec: 5, look: 4, zoom: 2.5 },    // 49
     { t: [2, 3], len: [6, 9], dec: 5, look: 5, zoom: 2.6 }  // 50
   ]);
+  // 51–100: closer and closer (zoom 2.6 → 3.2) with the most extra letters
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ t: L5 <= 75 ? [2, 3] : [3, 2], len: [5, 9], dec: 5, look: 5, zoom: Math.round(260 + (L5 - 50) * 1.2) / 100 });
 
   BrainGames.register(make({
     id: 'photo-name',
@@ -53,7 +55,7 @@
     ],
     items: ITEMS,
     levels: LEVELS,
-    maxLevel: 50,
+    maxLevel: 100,
     photo: true
   }));
 })();

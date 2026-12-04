@@ -853,7 +853,9 @@
           var cols = parseInt(window.getComputedStyle(g).getPropertyValue('--cols'), 10) || 4;
           var rows = Math.max(1, Math.ceil(g.children.length / cols));
           var w = g.getBoundingClientRect().width;
-          var target = Math.max(cols * minTile + (cols - 1) * gap, w - (over / grids.length) * cols / rows);
+          // a tall board (6 rows or more) may go down to 50px squares, still big for older eyes
+          var tile = rows >= 6 ? 50 : minTile;
+          var target = Math.max(cols * tile + (cols - 1) * gap, w - (over / grids.length) * cols / rows);
           if (target < w) g.style.maxWidth = Math.floor(target) + 'px';
         });
       }

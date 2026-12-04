@@ -162,6 +162,8 @@
     { t: [2, 3], len: [5, 8], dec: 8, look: 8, dup: 3 },     // 49
     { t: [3], len: [5, 8], dec: 8, look: 8, dup: 3 }         // 50
   ];
+  // 51–100: longer names (6 to 9 letters) with all the extra and look-alike letters
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ t: L5 <= 75 ? [2, 3] : [3], len: [6, 9], dec: 8, look: 8, dup: 3 });
 
   /* Tiles: the word's letters plus extra letters that are not in the word; never in the right order. */
   function makeTiles(letters, nDecoy, nLook, shuffle, pick, nDup) {
@@ -255,7 +257,7 @@
     _items: ITEMS,
     _levels: LEVELS,
     start: function (root, ctx) {
-      var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = LEVELS[level - 1];
       var maxTiles = level <= 15 ? 8 : 12;
       var round = 0;
@@ -522,6 +524,7 @@
     ],
     items: ITEMS,
     levels: LEVELS,
+    maxLevel: 100,
     rounds: ROUNDS
   }));
 

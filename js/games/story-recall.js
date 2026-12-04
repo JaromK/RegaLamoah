@@ -231,7 +231,9 @@
 
   /* Level 1–50 → panels, questions, kinds of questions, answer count. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, Math.round(Number(level)) || 1));
+    var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
+    // 51–100: more questions on the same comic (7, then 8), more order and "did NOT happen" questions (5 answers do not fit a phone)
+    if (L > 50) return { level: L, panels: 6, q: L <= 75 ? 7 : 8, opts: 4, detail: true, order: L <= 75 ? 2 : 3, order3: true, not: 2, lure: true, back: false };
     return {
       level: L,
       panels: L <= 6 ? 3 : L <= 14 ? 4 : L <= 24 ? 5 : 6,
@@ -380,6 +382,7 @@
 
   BrainGames.register({
     id: 'story-recall',
+    maxLevel: 100,
     name: 'זוכרים סיפור',
     skill: 'memory',
     tagline: 'סיפור קומיקס קצר בתמונות, ואז שאלות מהזיכרון',
