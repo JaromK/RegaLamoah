@@ -47,7 +47,10 @@
   /* Level 1–50: mode = how the letters are hidden; keyShare = part of the key shown (the rest is worked out
      from the message); len = which messages. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
+    // 51–100: no key at all: the mirror code (א↔ת), and from 76 every other level a shift by 3
+    if (L > 75 && L % 2) return { mode: 'shift', shift: 3, keyShare: 0, len: [18, 28] };
+    if (L > 50) return { mode: 'atbash', keyShare: 0, len: [20, 30] };
     // len = letters in the message (min–max): longer as the levels go, a bit shorter where a key takes room on screen
     if (L <= 4) return { mode: 'symbol', keyShare: 1, len: [8, 13] };
     if (L <= 10) return { mode: 'symbol', keyShare: 1, len: [10, 16] };
@@ -121,6 +124,7 @@
 
   BrainGames.register({
     id: 'secret-message',
+    maxLevel: 100,
     name: 'פענוח מסר',
     skill: 'executive',
     isNew: true,
@@ -142,7 +146,7 @@
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = 3, round = 0, good = 0;
       var msgs = ctx.freshAll('messages', messagesFor(sp), ROUNDS, function (m) { return typeof m === 'object' ? JSON.stringify(m) : String(m); }); // none comes back before all were shown

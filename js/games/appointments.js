@@ -22,7 +22,7 @@
 
   /* Level 1–50 → diary size, appointments, rule kinds, busy slots, "one a day" rule, how tight the puzzle must be. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
     var kinds = ['onlyTime', 'notDay', 'onDay'];
     if (L >= 6) kinds.push('notTime', 'days2');
     if (L >= 13) kinds.push('dayAfter', 'sameDay');
@@ -32,12 +32,12 @@
     return {
       days: L <= 3 ? 3 : L <= 6 ? 4 : L <= 9 ? 5 : 6,
       times: L <= 4 ? [0, 2] : [0, 1, 2],
-      appts: L <= 4 ? 2 : L <= 9 ? 3 : L <= 15 ? 4 : L <= 25 ? 5 : 6,
+      appts: L <= 4 ? 2 : L <= 9 ? 3 : L <= 15 ? 4 : L <= 25 ? 5 : L <= 50 ? 6 : 7, // 51–100: 7 (8 cards do not fit a phone)
       kinds: kinds,
-      busy: L <= 12 ? 0 : L <= 16 ? 1 : L <= 20 ? 3 : L <= 25 ? 4 : L <= 30 ? 6 : L <= 40 ? 7 : 8,
+      busy: L <= 12 ? 0 : L <= 16 ? 1 : L <= 20 ? 3 : L <= 25 ? 4 : L <= 30 ? 6 : L <= 40 ? 7 : L <= 50 ? 8 : 7, // (fewer busy slots: room for the extra appointments)
       oneADay: oneADay,
       target: L <= 10 ? Infinity : L <= 20 ? 60 : L <= 30 ? 40 : L <= 40 ? 25 : 12,
-      relational: L >= 13 ? (L >= 31 ? 0.6 : 0.4) : 0
+      relational: L >= 13 ? (L > 75 ? 0.75 : L >= 31 ? 0.6 : 0.4) : 0 // 76–100: most rules tie two appointments together
     };
   }
 
@@ -269,6 +269,9 @@
     '.ap-card.is-bad{border-color:var(--c-red);}',
     '.ap-rule.is-bad{color:var(--c-red);text-decoration:underline wavy;}',
     '.ap-grid{display:grid;gap:3px;width:100%;max-width:28rem;direction:rtl;}',
+    /* a short phone (the general .is-tight / .is-tighter of the board): lower cards and squares */
+    '.play-board.is-tight .ap-card{padding-block:.1rem;font-size:.98rem;line-height:1.15;}.play-board.is-tight .ap-list{gap:.12rem;}',
+    '.play-board.is-tighter .ap-cell{min-height:2.1rem;}.play-board.is-tighter .ap-grid{gap:2px;}',
     '.ap-h{font-weight:800;text-align:center;font-size:1.05rem;}',
     '.ap-t{font-weight:800;font-size:.95rem;align-self:center;}',
     '.ap-cell{min-height:2.55rem;min-width:0;padding:0;border:2px solid var(--line);border-radius:8px;background:var(--surface-2);cursor:pointer;',
@@ -288,7 +291,7 @@
     name: 'יומן פגישות',
     skill: 'executive',
     isNew: true,
-    maxLevel: 50,
+    maxLevel: 100,
     tagline: 'שבצו את הפגישות ביומן לפי הכללים',
     benefit: 'תכנון, חשיבה מראש ושמירה על כמה כללים יחד',
     instructions: [
@@ -302,7 +305,7 @@
     tutorial: BrainGames.followTutorial('יש פגישות, ולכל אחת כלל (למשל "ביום ב׳" או "אחרי הבנק"). שמים כל פגישה ביומן כך שכל הכללים מתקיימים.', 'לחצו על הפגישה המסומנת, ואז על המשבצת המסומנת ביומן. בסוף "בדיקה".', 'היומן מסודר! מתחילים מפגישה עם יום קבוע, ואחריה אלה שתלויות בה.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = 2, round = 0, good = 0;
 

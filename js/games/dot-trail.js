@@ -104,7 +104,9 @@
      to the last one (40–50). */
   var PIC_LAST = 24;
   function spec(level) {
-    var L = Math.max(1, Math.min(50, Math.round(Number(level)) || 1));
+    var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
+    // 51–100: more numbers far apart (80 → 100; a phone shows as many as fit with big dots)
+    if (L > 50) return { level: L, mode: 'scatter', n: 80 + Math.round((L - 50) * 20 / 50), minD: Math.round(27 - (L - 50) * 2 / 50), order: 'far' };
     if (L <= PIC_LAST) return { level: L, mode: 'pic', n: 8 + Math.round((L - 1) * 32 / (PIC_LAST - 1)), minD: L < 16 ? 32 : 30 };
     return { level: L, mode: 'scatter', n: 20 + Math.round((L - PIC_LAST - 1) * 60 / (50 - PIC_LAST - 1)),
       minD: Math.round(32 - (L - PIC_LAST - 1) * 5 / 25), order: L < 32 ? 'near' : L < 40 ? 'any' : 'far' };
@@ -331,6 +333,7 @@
 
   BrainGames.register({
     id: 'dot-trail',
+    maxLevel: 100,
     name: 'חיבור נקודות',
     skill: 'executive',
     tagline: 'חברו את הנקודות לפי הסדר: 1, 2, 3…',

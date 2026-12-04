@@ -20,7 +20,7 @@
      posWords = the rows are labelled with words too). numKind: 'parity' (זוגי / אי-זוגי) or 'big' (גדול / קטן מ-5).
      tricky = share of cards on which the other features point to the other button. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, Math.round(Number(level)) || 1));
+    var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
     var s = { level: L };
     if (L <= 10) {
       s.rules = ['color', 'shape'];
@@ -37,6 +37,8 @@
     s.numKind = L >= 21 && L % 2 === 0 ? 'big' : 'parity';
     s.tricky = L <= 4 ? 0 : Math.min(0.9, 0.3 + (L - 5) * 0.02);
     s.mixPairs = L >= 21; // which shape goes with which colour on the buttons changes per session
+    // 51–100: longer runs with more rule changes, the rule shown only by its place, and almost every card tricky
+    if (L > 50) { s.switches = Math.min(20, 15 + Math.floor((L - 51) / 10)); s.cue = 'pos'; s.posWords = false; s.tricky = 0.95; }
     return s;
   }
 
@@ -154,6 +156,7 @@
 
   BrainGames.register({
     id: 'brain-shift',
+    maxLevel: 100,
     name: 'החלפת משימה',
     skill: 'executive',
     tagline: 'הכלל מתחלף: פעם הצבע קובע, פעם הצורה ופעם המספר',

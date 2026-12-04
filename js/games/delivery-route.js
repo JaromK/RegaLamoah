@@ -63,6 +63,8 @@
     { cols: 5, rows: 5, k: 7, walls: 11, slack: 0, urgent: 2, hideBest: true }, // 49
     { cols: 5, rows: 5, k: 7, walls: 12, slack: 0, urgent: 2, hideBest: true }  // 50
   ];
+  // 51–100: more stops and walls, and three urgent deliveries from 76
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ cols: 5, rows: 5, k: 8, walls: L5 <= 75 ? 12 : 13, slack: 0, urgent: L5 <= 75 ? 2 : 3, hideBest: true });
 
   /* ---------- map helpers (pure) ---------- */
 
@@ -206,6 +208,7 @@
 
   BrainGames.register({
     id: 'delivery-route',
+    maxLevel: 100,
     name: 'מסלול חלוקה',
     skill: 'executive',
     tagline: 'תכננו את הדרך הקצרה לחלוקת החבילות',

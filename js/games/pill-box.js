@@ -9,7 +9,8 @@
   // the time slots in a box with T rows: two rows are morning and evening
   function slots(T) { return T === 2 ? ['בוקר', 'ערב'] : ALL_TIMES.slice(0, T); }
   var PILLS = [
-    { name: 'אדום', c: '--c-red' }, { name: 'כחול', c: '--c-blue' }, { name: 'צהוב', c: '--c-yellow' }, { name: 'שחור', c: '--c-black' }
+    { name: 'אדום', c: '--c-red' }, { name: 'כחול', c: '--c-blue' }, { name: 'צהוב', c: '--c-yellow' }, { name: 'שחור', c: '--c-black' },
+    { name: 'ירוק', c: '--c-green' } // the fifth medicine (levels 51–100)
   ];
 
   /* Level 1–50: pills = how many kinds, times = time slots in the box, rules = which kinds of rules may appear. */
@@ -23,6 +24,7 @@
     if (L >= 18) rules.push('weekdays', 'other');
     if (L >= 26) rules.push('weekend', 'three');
     if (L >= 38) rules.push('notWith');
+    if (L > 50) pills = 5; // 51–100: five medicines
     return { pills: pills, times: times, rules: rules };
   }
 
@@ -97,6 +99,9 @@
     '.pb-cell .pb-dot{width:.85rem;height:.85rem;margin:0;border-width:1.5px;}',
     '.pb-cell.is-bad{border-color:var(--c-red);box-shadow:inset 0 0 0 2px var(--c-red);}',
     '.pb-cell.is-good{border-color:var(--good);}',
+    /* a short phone (the general .is-tight / .is-tighter of the board): smaller rule lines, lower squares */
+    '.play-board.is-tight .pb-line{font-size:.93rem;line-height:1.15;padding-block:.15rem;}.play-board.is-tight .pb-note{padding:.15rem;}',
+    '.play-board.is-tighter .pb-cell{min-height:1.9rem;}.play-board.is-tighter .pb-box{gap:2px;}',
     '.pb-pick{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;}',
     '.pb-pick .btn{display:inline-flex;align-items:center;gap:.4rem;}',
     '.pb-pick .btn[aria-pressed="true"]{box-shadow:0 0 0 4px var(--sun);}'
@@ -104,6 +109,7 @@
 
   BrainGames.register({
     id: 'pill-box',
+    maxLevel: 100,
     name: 'קופסת תרופות',
     skill: 'executive',
     isNew: true,
@@ -120,7 +126,7 @@
     tutorial: BrainGames.followTutorial('בפתק של הרופא כתוב מתי לוקחים כל כדור. ממלאים את הקופסה לפי הפתק: בוחרים כדור, ולוחצים על הימים והשעות שלו.', 'לחצו על המסומן: שורה בפתק, ואחר כך המשבצות שלה בקופסה. בסוף "בדיקה".', 'הקופסה מוכנה! קוראים כל שורה בפתק לאט, ומסמנים רק אותה.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = 2, round = 0, good = 0;
 

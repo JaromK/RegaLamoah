@@ -289,6 +289,9 @@
     '.do-num{flex:none;width:1.9rem;height:1.9rem;display:grid;place-items:center;border-radius:50%;',
     'border:2px dashed var(--line);font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums;}',
     '.do-text{flex:1;min-width:0;}',
+    /* a short phone (the general .is-tight / .is-tighter of the board): lower rows and a little smaller text */
+    '.play-board.is-tight .do-list{gap:.18rem;}.play-board.is-tight .do-title{font-size:1.05rem;}',
+    '.play-board.is-tighter .do-list .do-step{min-height:2.2rem;padding-block:.05rem;font-size:.98rem;line-height:1.12;}.play-board.is-tighter .do-num{width:1.6rem;height:1.6rem;}',
     '.do-from{flex:none;font-size:.9rem;font-weight:700;color:var(--ink-soft);}',
     '.do-step.is-placed{border-color:var(--executive);background:var(--executive-soft);}',
     '.do-step.is-placed .do-num{border:0;background:var(--executive);color:var(--surface);}',

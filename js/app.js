@@ -841,11 +841,19 @@
       var grids = Array.prototype.slice.call(board.querySelectorAll('.g-grid'));
       grids.forEach(function (g) { g.style.maxWidth = ''; });
       board.classList.remove('is-tight', 'is-tighter');
+      [].forEach.call(board.querySelectorAll('[data-lowered]'), function (b) { b.style.minHeight = ''; b.removeAttribute('data-lowered'); });
       var over = document.documentElement.scrollHeight - window.innerHeight;
       // a little too tall (a long saying with its explanation): first less room between things, then lower buttons
       if (over > 0 && over < 160) {
         board.classList.add('is-tight');
-        if (document.documentElement.scrollHeight > window.innerHeight) board.classList.add('is-tighter');
+        if (document.documentElement.scrollHeight > window.innerHeight) {
+          board.classList.add('is-tighter');
+          // buttons taller than about 2.6rem get that height (a button already lower keeps its own)
+          var low = 2.6 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+          [].forEach.call(board.querySelectorAll('.g-choice, .btn'), function (b) {
+            if (parseFloat(getComputedStyle(b).minHeight) > low) { b.style.minHeight = low + 'px'; b.setAttribute('data-lowered', '1'); }
+          });
+        }
         over = document.documentElement.scrollHeight - window.innerHeight;
       }
       if (over > 0) {

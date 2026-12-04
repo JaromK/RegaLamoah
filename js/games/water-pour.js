@@ -17,7 +17,8 @@
     else if (L <= 26) s = { n: 3, capMax: 8, lo: 4, hi: 6 };
     else if (L <= 32) s = { n: 3, capMax: 10, lo: 5, hi: 7 };
     else if (L <= 40) s = { n: 3, capMax: 12, lo: 6, hi: 9 };
-    else s = { n: 3, capMax: 12, lo: 8, hi: 12 };
+    else if (L <= 50) s = { n: 3, capMax: 12, lo: 8, hi: 12 };
+    else s = { n: 3, capMax: L <= 75 ? 13 : 15, lo: 9, hi: L <= 75 ? 13 : 15 }; // 51–100: bigger jugs, longer plans
     s.tap = !(L >= 36 && L % 2 === 0);      // from 36, every other level: no tap, only pouring
     s.named = (L >= 17 && L <= 20) || (L >= 29 && L % 3 !== 0) || L >= 41;
     s.slack = L <= 8 ? 4 : L <= 18 ? 3 : L <= 30 ? 2 : 1;
@@ -157,6 +158,7 @@
 
   BrainGames.register({
     id: 'water-pour',
+    maxLevel: 100,
     name: 'מזיגת מים',
     skill: 'executive',
     isNew: true,
@@ -173,7 +175,7 @@
     tutorial: BrainGames.followTutorial('יש כדים בגדלים שונים. מוזגים מכד לכד עד שהכד מתמלא או שהראשון מתרוקן. המטרה: בדיוק כמות המים שכתובה למעלה.', 'לחצו על הכד המסומן, ואז על הכד המסומן שאליו מוזגים.', 'הצלחתם! טיפ: כד קטן ומלא עוזר למדוד כמויות.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = 3, round = 0, good = 0;
       var seenRiddle = {}, seenJugs = {};

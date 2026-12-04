@@ -21,7 +21,9 @@
   /* Level 1–50: n = board side, k = colours, free = colour and symbol vary separately (otherwise each colour has its
      own symbol), goals = [{ t: 'any' | 'color' | 'symbol' | 'both', n }], big = largest block. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
+    // 51–100: more goals that need colour and symbol together (an 8 × 8 board makes the squares too small on a phone)
+    if (L > 50) return { n: 7, k: 3, free: true, goals: [{ t: 'both', n: 2 }, { t: 'color', n: 1 }], big: 4 };
     if (L <= 6) return { n: 6, k: 3, free: false, goals: [{ t: 'any', n: 2 }], big: 3 };
     if (L <= 12) return { n: 6, k: 3, free: false, goals: [{ t: 'any', n: 3 }], big: 4 };
     if (L <= 18) return { n: 6, k: 2, free: false, goals: [{ t: 'color', n: 2 }], big: 4 };
@@ -116,6 +118,7 @@
 
   BrainGames.register({
     id: 'block-rows',
+    maxLevel: 100,
     name: 'מלאו שורות',
     skill: 'executive',
     isNew: true,
@@ -132,7 +135,7 @@
     tutorial: BrainGames.followTutorial('מניחים חלקים על הלוח. שורה (או טור) שמתמלאת לגמרי מתנקה ונותנת נקודות. המטרה כתובה למעלה.', 'לחצו על החלק המסומן למטה, ואז על המשבצת המסומנת. הצל מראה איפה הוא ינחת; לחצו שוב כדי להניח.', 'החלק על הלוח! עכשיו ממלאים שורות לפי המטרה. ממשיכים כך לבד.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = 2, round = 0, good = 0;
       var dragCleanup = null;
