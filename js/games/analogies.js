@@ -8,7 +8,7 @@
      tier 1 = everyday, 2 = needs a little thought, 3 = less common words. */
   var RELATIONS = [
     { id: 'young', tier: 1, why: 'הוא הגור של', pairs: 'כלב:גור|חתול:חתלתול|פרה:עגל|סוס:סייח|כבשה:טלה|תרנגולת:אפרוח|ברווז:ברווזון|עז:גדי|צפרדע:ראשן' },
-    { id: 'opp', tier: 1, why: 'הוא ההפך של', pairs: 'חם:קר|גדול:קטן|גבוה:נמוך|יום:לילה|מהיר:איטי|שמח:עצוב|פתוח:סגור|רטוב:יבש|כבד:קל|ארוך:קצר|עשיר:עני|חזק:חלש|מלא:ריק' },
+    { id: 'opp', tier: 1, sym: true, why: 'הוא ההפך של', pairs: 'חם:קר|גדול:קטן|גבוה:נמוך|יום:לילה|מהיר:איטי|שמח:עצוב|פתוח:סגור|רטוב:יבש|כבד:קל|ארוך:קצר|עשיר:עני|חזק:חלש|מלא:ריק' },
     { id: 'female', tier: 1, why: 'היא הנקבה של', pairs: 'מלך:מלכה|אבא:אמא|סבא:סבתא|חתן:כלה|אח:אחות|דוד:דודה|בן:בת|נכד:נכדה' },
     { id: 'home', tier: 2, why: 'הוא הבית של', pairs: 'דבורה:כוורת|ציפור:קן|כלב:מלונה|סוס:אורווה|פרה:רפת|תרנגולת:לול|אריה:מאורה' },
     { id: 'work', tier: 2, why: 'הוא מקום העבודה של', pairs: 'מורה:כיתה|טבח:מטבח|טייס:מטוס|מלצר:מסעדה|ספרן:ספרייה|חקלאי:שדה|שחקן:במה|כורה:מכרה' },
@@ -20,9 +20,22 @@
     { id: 'more', tier: 3, fam: 'near', why: 'הוא הרבה יותר מ', pairs: 'גדול:ענק|קטן:זעיר|קר:קפוא|חם:לוהט|טוב:מצוין|עייף:מותש' },
     // tier 4 (levels 36+): relations whose words also appear in other relations, so the look-alike answers are close
     { id: 'capital', tier: 4, why: 'היא עיר הבירה של', pairs: 'צרפת:פריז|איטליה:רומא|ספרד:מדריד|יוון:אתונה|רוסיה:מוסקבה|גרמניה:ברלין|סין:בייג\'ינג|מצרים:קהיר' },
-    { id: 'syn', tier: 4, fam: 'near', why: 'פירושו כמעט כמו', pairs: 'שמח:עליז|חכם:נבון|יפה:נאה|מהיר:זריז|מתנה:שי|חזק:איתן' },
+    { id: 'syn', tier: 4, fam: 'near', sym: true, why: 'פירושו כמעט כמו', pairs: 'שמח:עליז|חכם:נבון|יפה:נאה|מהיר:זריז|מתנה:שי|חזק:איתן' },
     { id: 'measure', tier: 4, why: 'הוא מה שמודד', pairs: 'חום:מדחום|זמן:שעון|אורך:סרגל|משקל:מאזניים|מהירות:מד מהירות' },
-    { id: 'maker', tier: 4, why: 'הוא בעל המקצוע שמכין', pairs: 'לחם:אופה|נעל:סנדלר|שמלה:תופרת|רהיט:נגר|עוגה:קונדיטור|תכשיט:צורף' }
+    { id: 'maker', tier: 4, why: 'הוא בעל המקצוע שמכין', pairs: 'לחם:אופה|נעל:סנדלר|שמלה:תופרת|רהיט:נגר|עוגה:קונדיטור|תכשיט:צורף' },
+    // tier 5 (levels 51–100): new relations; many start with words from other relations (countries, holidays,
+    // professions, measures), so the wrong answers are what the same word leads to elsewhere (פסח → מצה or הגדה?)
+    { id: 'group', tier: 5, why: 'זה השם לקבוצה של', pairs: 'כבשים:עדר|דבורים:נחיל|דגים:להקה|עצים:יער|פרחים:זר|ענבים:אשכול|נגנים:תזמורת|מפתחות:צרור' },
+    { id: 'material', tier: 5, why: 'זה ממה שעושים', pairs: 'גבינה:חלב|יין:ענבים|לחם:קמח|נייר:עץ|זכוכית:חול|פופקורן:תירס|טחינה:שומשום|קטשופ:עגבניות|חמאה:שמנת' },
+    { id: 'cure', tier: 5, why: 'זה מה שעוזר נגד', pairs: 'רעב:אוכל|צמא:מים|עייפות:שינה|חושך:אור|מחלה:תרופה|לכלוך:סבון|בדידות:חברים' },
+    { id: 'cover', tier: 5, why: 'זה מה שמכסה', pairs: 'דג:קשקשים|ציפור:נוצות|כבשה:צמר|צב:שריון|קיפוד:קוצים|עץ:קליפה|ספר:כריכה|מכתב:מעטפה' },
+    { id: 'does', tier: 5, why: 'זה מה שעושה', pairs: 'זמר:שר|רקדן:רוקד|צייר:מצייר|סופר:כותב|שחיין:שוחה|טבח:מבשל|נהג:נוהג|צלם:מצלם' },
+    { id: 'opp2', tier: 5, sym: true, why: 'הוא ההפך של', pairs: 'אויב:ידיד|הצלחה:כישלון|נדיב:קמצן|אמיץ:פחדן|שקט:רועש|זול:יקר|אמת:שקר|שלום:מלחמה|ראשון:אחרון' },
+    { id: 'unit', tier: 5, why: 'זו יחידת מידה של', pairs: 'אורך:מטר|משקל:קילוגרם|נפח:ליטר|חום:מעלות|זמן:שניות|שטח:דונם' },
+    { id: 'money', tier: 5, why: 'הוא המטבע של', pairs: 'ישראל:שקל|אמריקה:דולר|יפן:ין|אנגליה:לירה שטרלינג|רוסיה:רובל|הודו:רופי|שווייץ:פרנק' },
+    { id: 'food', tier: 5, why: 'זה המאכל המסורתי של', pairs: 'חנוכה:סופגנייה|פורים:אוזני המן|פסח:מצה|ראש השנה:תפוח בדבש|שבועות:עוגת גבינה|ט"ו בשבט:פירות יבשים' },
+    { id: 'symbol', tier: 5, why: 'זה הסמל של', pairs: 'חנוכה:חנוכייה|סוכות:סוכה|פורים:רעשן|פסח:הגדה|ראש השנה:שופר' },
+    { id: 'gear', tier: 5, why: 'זה הכלי של', pairs: 'צייר:מכחול|דייג:חכה|תופרת:מחט|צלם:מצלמה|חקלאי:מחרשה|נגר:מסור|רופא:סטטוסקופ' }
   ];
   RELATIONS.forEach(function (r) { r.list = r.pairs.split('|').map(function (p) { return p.split(':'); }); });
 
@@ -55,12 +68,17 @@
     { tiers: [1, 2, 3, 4], d: 'cross', rev: 3, back: 4, hardRev: true }, { tiers: [3, 4], d: 'cross', rev: 3, back: 4, hardRev: true },
     { tiers: [3, 4], d: 'cross', rev: 4, back: 4, hardRev: true }                                                                                 // 46–50
   ];
+  // 51–100: the tier 5 relations (mixed with tier 4 on some levels), more rounds that are backwards or ask for a pair
+  for (var L5 = 51; L5 <= 100; L5++) {
+    LEVELS.push({ tiers: L5 <= 60 ? [4, 5] : L5 % 3 === 0 ? [3, 4, 5] : [5], d: 'cross',
+      rev: L5 <= 75 ? 3 : 4, back: L5 <= 60 ? 3 : 4, hardRev: true });
+  }
 
   // what the same word means in other relations (different meaning), e.g. פרה → רפת, געייה; backwards: which other words lead to it
-  function crossWords(rel, word, back) {
+  function crossWords(rel, word, back, top) {
     var out = [];
     RELATIONS.forEach(function (r) {
-      if (family(r) === family(rel)) return;
+      if (family(r) === family(rel) || r.tier > (top || 4)) return;
       r.list.forEach(function (p) {
         if (!back && p[0] === word) out.push(p[1]);
         if (back && p[1] === word) out.push(p[0]);
@@ -82,16 +100,16 @@
     var A = two[0], C = two[1];
     // relations that mean the same thing (tool → use, body part → use) count as one family;
     // tier 4 words only show up as wrong answers on the levels that use tier 4
-    var t4 = spec.tiers.indexOf(4) !== -1;
-    var others = RELATIONS.filter(function (r) { return family(r) !== family(rel) && (t4 || r.tier < 4); });
+    var top = Math.max(3, Math.max.apply(null, spec.tiers)); // the highest tier this level reaches
+    var others = RELATIONS.filter(function (r) { return family(r) !== family(rel) && r.tier <= top; });
     if (kind === 'rev') {
       // which pair works like A:B?
       var right = C[0] + ' : ' + C[1];
       var wrong = [];
       if (spec.hardRev) {
-        wrong.push(C[1] + ' : ' + C[0]);                                                // backwards
+        if (!rel.sym) wrong.push(C[1] + ' : ' + C[0]);                                  // backwards (not for opposites: they work both ways)
         if (spec.d === 'cross') {                                                       // same first word, another relation
-          var cw = rnd.shuffle(crossWords(rel, C[0], false).filter(function (w) { return w !== C[1]; }));
+          var cw = rnd.shuffle(crossWords(rel, C[0], false, top).filter(function (w) { return w !== C[1]; }));
           if (cw.length) wrong.push(C[0] + ' : ' + cw[0]);
         }
         var third = rnd.pick(rel.list.filter(function (p) { return p !== A && p !== C; }));
@@ -107,7 +125,7 @@
       var ans = C[0], bp = [];
       var badd = function (w) { if (w && w !== ans && w !== C[1] && bp.indexOf(w) === -1 && bp.length < 3) bp.push(w); };
       badd(A[0]);                                                                       // the first pair's word: a common slip
-      rnd.shuffle(crossWords(rel, C[1], false).concat(crossWords(rel, C[1], true))).slice(0, 1).forEach(badd);
+      rnd.shuffle(crossWords(rel, C[1], false, top).concat(crossWords(rel, C[1], true, top))).slice(0, 1).forEach(badd);
       rnd.shuffle(rel.list.filter(function (p) { return p !== C && p[1] !== C[1]; }).map(function (p) { return p[0]; })).forEach(badd);
       return { kind: 'back', rel: rel, A: A, C: C, answer: ans, options: rnd.shuffle([ans].concat(bp)) };
     }
@@ -120,7 +138,7 @@
     function add(w) { if (w && w !== answer && w !== C[0] && picks.indexOf(w) === -1 && picks.length < 3) picks.push(w); }
     if (spec.d === 'cross') {
       add(lure);
-      rnd.shuffle(crossWords(rel, C[0], false).concat(crossWords(rel, C[0], true))).slice(0, 2).forEach(add);
+      rnd.shuffle(crossWords(rel, C[0], false, top).concat(crossWords(rel, C[0], true, top))).slice(0, 2).forEach(add);
       rnd.shuffle(same).forEach(add);
     }
     else if (spec.d === 'hard') { add(lure); rnd.shuffle(same).forEach(add); }
@@ -143,6 +161,7 @@
 
   BrainGames.register({
     id: 'analogies',
+    maxLevel: 100,
     name: 'זה כמו זה',
     skill: 'language',
     tagline: 'מצאו את המילה שמשלימה את ההשוואה',
