@@ -27,6 +27,8 @@
     if (L >= 41) { s.step = 2; s.from = 2 * (1 + (L % 4)); }
     if (L >= 46) { s.step = 3; s.from = 3; s.hide = true; }
     if (L >= 44) s.hide = true;
+    // 51–100: two boom numbers, counting up and down by 3 (by 4 from 76), four friends, the numbers hidden
+    if (L > 50) { s.a = 7; s.b = [3, 4, 6, 8][L % 4]; s.step = L > 75 ? 4 : 3; s.down = L % 2 === 0; s.from = s.down ? 90 + 3 * (L % 7) : 3 + (L % 3); s.friends = 4; s.hide = true; }
     return s;
   }
 
@@ -95,6 +97,7 @@
 
   BrainGames.register({
     id: 'seven-boom',
+    maxLevel: 100,
     name: '7 בום',
     skill: 'attention',
     isNew: true,
@@ -117,7 +120,7 @@
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var s = spec(level);
       if (ctx.tutorial) { s.from = 2; s.friends = 2; } // the guided round: your turns are 4 and 7
       var TURNS = 12;

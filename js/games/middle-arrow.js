@@ -75,6 +75,9 @@
     { forms: ['diamond13'], dirs: 4, inc: 1, mixed: 1, ring: false, shift: true, outer: 0.25, anti: 0.3, antiOuter: 0.35 }, // 49
     { forms: ['diamond13'], dirs: 4, inc: 1, mixed: 1, ring: false, shift: true, outer: 0.25, anti: 0.3, antiOuter: 0.4 } // 50
   ];
+  // 51–100: more questions about the outer arrows, and more of them pointing against the middle one
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ forms: ['diamond13'], dirs: 4, inc: 1, mixed: 1, ring: false, shift: true,
+    outer: Math.round(25 + (L5 - 50) * 0.4) / 100, anti: 0.3, antiOuter: Math.round(40 + (L5 - 50) * 0.4) / 100 });
 
   var FIELD = 7;   // largest field side when the formation is shifted off-centre
   var DIRS = ['left', 'right', 'up', 'down'];
@@ -201,6 +204,7 @@
 
   BrainGames.register({
     id: 'middle-arrow',
+    maxLevel: 100,
     name: 'החץ האמצעי',
     skill: 'attention',
     tagline: 'לאן מצביע החץ שבאמצע?',
@@ -220,7 +224,7 @@
       'נכון! לא מסתכלים על החצים שמסביב.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = LEVELS[level - 1];
       var trials = makeSession(spec);
       var idx = 0;

@@ -121,6 +121,8 @@
     { cols: 4, rows: 5, t: [8, 12], sim: 14 }, // 49
     { cols: 4, rows: 5, t: [8, 12], sim: 15 }  // 50
   ];
+  // 51–100: a fifth column (25 symbols) and more of them to find
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ cols: 5, rows: 5, t: L5 <= 75 ? [9, 13] : [10, 14], sim: 15 });
 
   var css = [
     '.ss-top{display:flex;align-items:center;justify-content:center;gap:1rem;}',
@@ -161,6 +163,7 @@
 
   BrainGames.register({
     id: 'symbol-search',
+    maxLevel: 100,
     name: 'חיפוש סמלים',
     skill: 'attention',
     tagline: 'מצאו את כל הסמלים הזהים',
@@ -182,7 +185,7 @@
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = LEVELS[level - 1];
       var cols = spec.cols, rows = spec.rows;
       var tRange = Array.isArray(spec.t) ? spec.t : [spec.t, spec.t];

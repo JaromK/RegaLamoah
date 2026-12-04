@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var ROUNDS = 10;
+  var BASE_ROUNDS = 10;
 
   var COLORS = [
     { id: 'red', name: 'אדום' },
@@ -61,6 +61,8 @@
   var P_MATCH = { 18: 0.25, 19: 0.3, 20: 0.35, // share of rule changes that go to the yes/no rule
     21: 0.35, 22: 0.38, 23: 0.38, 24: 0.4, 25: 0.4, 26: 0.42, 27: 0.42, 28: 0.45, 29: 0.45, 30: 0.5 };
   for (lv = 31; lv <= 50; lv++) P_MATCH[lv] = 0.3;
+  // 51–100: the rule changes almost every time, the yes/no rule a little more often, and more questions in a row
+  for (lv = 51; lv <= 100; lv++) { P_SWITCH[lv] = Math.min(0.97, 0.92 + (lv - 50) * 0.001); P_MATCH[lv] = 0.35; }
   // Levels 31-50: the word sits in a coloured frame, and a fourth rule asks for the frame's colour.
   // From 41 a rule change is no longer announced; from 46 the rule is shown in one short word.
   var FRAME_FROM = 31, QUIET_FROM = 41, SHORT_FROM = 46;
@@ -85,6 +87,7 @@
 
   BrainGames.register({
     id: 'color-word',
+    maxLevel: 100,
     name: 'צבע המילה',
     skill: 'attention',
     tagline: 'שימו לב לצבע, לא למה שכתוב',
@@ -104,7 +107,8 @@
       { say: cwSay, tap: '[data-tut="answer"]:not(:disabled)', why: cwWhy }
     ] },
     start: function (root, ctx) {
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level) || 1)));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level) || 1)));
+      var ROUNDS = ctx.tutorial ? BASE_ROUNDS : level > 75 ? 14 : level > 50 ? 12 : BASE_ROUNDS;
       var nChoices = N_CHOICES[Math.min(30, level) - 1];
       var pCongruent = P_CONGRUENT[Math.min(30, level) - 1];
       var pWordRule = level <= 15 ? P_WORD[level - 1] : 0;

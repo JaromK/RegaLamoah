@@ -71,6 +71,8 @@
     { f: 4, n: 15, find: 9, exact: true, hard: true, diff: 4, quiet: true }, // 49
     { f: 4, n: 15, find: 9, exact: true, hard: true, diff: 4, quiet: true, noRule: true } // 50
   ];
+  // 51–100: more trios hidden on the 15 cards (10, then 11), and more of them different in every feature
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ f: 4, n: 15, find: L5 <= 75 ? 10 : 11, exact: true, hard: true, diff: L5 <= 75 ? 5 : 6, quiet: true, noRule: true });
   // Boards per session, so a session stays about the same length.
   var BOARDS = { 1: 7, 2: 5, 3: 4, 4: 3, 5: 3, 6: 2, 7: 2, 8: 2, 9: 2 };
 
@@ -193,6 +195,7 @@
 
   BrainGames.register({
     id: 'trios',
+    maxLevel: 100,
     name: 'שלישיות',
     skill: 'logic',
     tagline: 'מצאו שלושה קלפים שמתאימים לפי הכלל',
@@ -210,7 +213,7 @@
     tutorial: BrainGames.followTutorial('שלישייה = שלושה קלפים שבכל תכונה (צורה, צבע, מספר, מילוי) הם או כולם שווים, או כולם שונים.', 'לחצו על שלושת הקלפים המסומנים, אחד אחד.', 'שלישייה! בדקו: בכל תכונה, או שלושתם שווים, או שלושתם שונים. ממשיכים כך לבד.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = LEVELS[level - 1];
       var f = spec.f, need = spec.find || 1;
       var boards = BOARDS[need] || 3;

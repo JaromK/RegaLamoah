@@ -41,11 +41,12 @@
 
   function clampLevel(l) {
     l = Math.round(Number(l) || 1);
-    return Math.max(1, Math.min(50, l));
+    return Math.max(1, Math.min(100, l));
   }
 
   BrainGames.register({
     id: 'count-items',
+    maxLevel: 100,
     name: 'כמה יש?',
     skill: 'attention',
     tagline: 'ספרו פריט אחד מתוך תמונה עמוסה',
@@ -69,6 +70,12 @@
       var totalItems = Math.round(cells * Math.min(0.66, 0.4 + 0.012 * (level - 1)));      // 6 → 24
       var tLo = Math.min(8, 2 + Math.floor((level - 1) / 3));             // 2 → 8
       var tHi = Math.min(11, tLo + 2 + Math.floor(level / 10));           // 4 → 11
+      // 51–100: a 7 × 7 picture, a little fuller, and more to count (up to 15); the kinds of question stay those of 46–50
+      if (level > 50) {
+        cols = 7; cells = 49;
+        totalItems = Math.round(cells * Math.min(0.72, 0.62 + (level - 50) * 0.002));
+        tLo = Math.min(11, 8 + Math.floor((level - 50) / 12)); tHi = tLo + 4;
+      }
       var sameFamilyRatio = Math.max(0, Math.min(0.85, (level - 3) / 12));
       var distractorKinds = Math.min(5, 2 + Math.floor((level - 1) / 5)); // 2 → 5
 

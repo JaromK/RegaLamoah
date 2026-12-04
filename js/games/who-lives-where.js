@@ -41,6 +41,9 @@
     var maxAt = Math.max(0, Math.round((n - 1) * (1 - band) - (L >= 30 ? 1 : 0)));
     if (L <= 3) maxAt = n - 1;
     var maxClues = n === 3 ? (pets ? 7 : 5) : n === 4 ? (pets ? 8 : 6) : (pets ? 8 : 7);
+    // 51–100: only clues that need thinking (no "lives in house 2" or "at the end"), and fewer of them from 76;
+    // six houses take a phone too long to make with one solution
+    if (L > 50) return { n: 5, pets: true, kinds: ['not', 'next', 'with', 'notnext', 'more', 'plus1', 'notend', 'notwith'], colour: true, maxAt: 0, maxClues: L <= 75 ? 8 : 7 };
     return { n: n, pets: pets, kinds: kinds, colour: L >= 10, maxAt: maxAt, maxClues: maxClues };
   }
 
@@ -255,6 +258,7 @@
 
   BrainGames.register({
     id: 'who-lives-where',
+    maxLevel: 100,
     name: 'מי גר איפה?',
     skill: 'logic',
     isNew: true,
@@ -271,7 +275,7 @@
     tutorial: BrainGames.followTutorial('בכל בית גר מישהו אחר. קוראים את הרמזים, ומחליטים מי גר איפה. אפשר לסמן ✓ ליד רמז שכבר השתמשתם בו.', 'לחצו על הבית המסומן, ובחרו את מי שגר בו (מסומן). בסוף לחצו "בדיקה".', 'פתרתם! בכל רמז שואלים: מה הוא אומר בוודאות?'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = 2, round = 0, solved = 0, sheet = null;
 

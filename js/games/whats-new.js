@@ -74,6 +74,7 @@
 
   BrainGames.register({
     id: 'whats-new',
+    maxLevel: 100,
     name: 'מה חדש?',
     skill: 'attention',
     tagline: 'זכרו את הפריטים ומצאו את החדש',
@@ -88,8 +89,9 @@
     css: CSS,
     tutorial: BrainGames.memoryTutorial('זוכרים את הפריטים. אחר כך הם מתערבבים, ומשהו משתנה: מוצאים מה.', 'הסתכלו על הפריטים. כשזכרתם, לחצו "זכרתי, הלאה".', 'מה השתנה? המסומן: לחצו עליו.', 'נכון! זה הפריט שלא היה קודם.', { multi: true }),
     start: function (root, ctx) {
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level) || 1)));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level) || 1)));
       var count = COUNTS[Math.min(30, level) - 1] - (level >= 36 && level <= 40 ? 1 : 0); // 'two' rounds add 2 items
+      if (level > 50) count = level <= 75 ? 16 : 17; // 51–100: more to remember (a 'two' round shows 2 more)
       var sameCat = level >= SAME_CAT_FROM;
       var round = 0;
       var correct = 0;
@@ -109,7 +111,8 @@
         var mix = level <= 35 ? ['swap', 'swap', 'swap', 'new', 'gone', 'gone']
           : level <= 40 ? ['two', 'two', 'two', 'swap', 'gone', 'gone']
           : level <= 45 ? ['swap', 'swap', 'swap', 'swap', 'two', 'gone']
-          : ['swap', 'swap', 'two', 'two', 'gone', 'gone'];
+          : level <= 50 ? ['swap', 'swap', 'two', 'two', 'gone', 'gone']
+          : ['swap', 'two', 'swap', 'two', 'swap', 'gone']; // 51–100: mostly look-alikes and two new ones
         kinds = ['new'].concat(ctx.shuffle(mix));
       }
       // look-alike groups with more than one picture (🍎/🍓, 🐶/🐱, 🚗/🚌…)

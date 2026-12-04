@@ -15,7 +15,9 @@
      "suppose X tells the truth… that cannot be" (min–max). The early levels had only two riddles and repeated them
      (user report), so: many kinds of sentences, three neighbours from level 5, and assumptions needed from level 13. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
+    // 51–100: five neighbours (six do not fit a phone) and puzzles that need more "what if…" steps
+    if (L > 50) return { k: 5, kinds: ALL, assume: L <= 75 ? [3, 3] : [3, 4] };
     if (L <= 4) return { k: 2, kinds: ['liar', 'honest', 'same', 'diff', 'someLiar', 'someHonest', 'allLiars'], assume: [0, 1] };
     if (L <= 12) return { k: 3, kinds: ['liar', 'honest', 'same', 'diff', 'both', 'eitherLiar', 'someLiar', 'allLiars'], assume: [0, 0] };
     if (L <= 20) return { k: 3, kinds: ALL, assume: [1, 2] };
@@ -185,6 +187,11 @@
     '.tl-pick button{min-height:2.35rem;min-width:4.2rem;padding:0 .4rem;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:1rem;cursor:pointer;}',
     '.tl-pick button.is-on.t{background:var(--c-green-soft);border-color:var(--c-green);}',
     '.tl-pick button.is-on.l{background:var(--c-red-soft);border-color:var(--c-red);}',
+    /* a short phone (the general .is-tight / .is-tighter of the board): lower answer buttons and rows */
+    '.play-board.is-tight .tl-list{gap:.25rem;}.play-board.is-tight .tl-p{padding-block:.2rem;}',
+    '.play-board.is-tighter .tl-pick button{min-height:2rem;font-size:.95rem;}.play-board.is-tighter .tl-pick{gap:.15rem;}',
+    '.play-board.is-tighter .tl-many .tl-pick button{min-height:1.85rem;}.play-board.is-tighter .tl-many .tl-pick{gap:.12rem;}',
+    '.play-board.is-tighter .tl-many .tl-say{font-size:.88rem;line-height:1.2;}.play-board.is-tighter .tl-many .tl-p{padding-block:.12rem;}',
     '.tl-p.is-right{box-shadow:inset 0 0 0 3px var(--c-green);}.tl-p.is-wrong{box-shadow:inset 0 0 0 3px var(--c-red);}',
     '.tl-why{width:100%;max-width:30rem;padding:.45rem .65rem;background:var(--c-yellow-soft);border-radius:var(--radius-sm);',
     'display:flex;flex-direction:column;gap:.3rem;}',
@@ -202,6 +209,7 @@
 
   BrainGames.register({
     id: 'truth-lies',
+    maxLevel: 100,
     name: 'אמת ושקר',
     skill: 'logic',
     isNew: true,
@@ -236,7 +244,7 @@
     _model: { spec: spec, makePuzzle: makePuzzle, worldsFitting: worldsFitting, truth: truth, explain: explain, puzzleKey: puzzleKey },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : sp.k === 2 ? 4 : sp.k === 3 ? 3 : 2, round = 0, good = 0, seen = {};
 

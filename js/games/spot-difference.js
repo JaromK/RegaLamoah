@@ -9,7 +9,7 @@
   function clampLevel(l) {
     l = Math.round(Number(l));
     if (!isFinite(l)) l = 3;
-    return Math.max(1, Math.min(50, l));
+    return Math.max(1, Math.min(100, l));
   }
 
   /* [rows, cols] per level (index = level). */
@@ -18,6 +18,7 @@
      changes (see kindsFor). */
   var SIZES = [null, [2, 3], [3, 3], [3, 3]];
   for (var lv = 4; lv <= 50; lv++) SIZES.push([3, 4]);
+  for (lv = 51; lv <= 100; lv++) SIZES.push([3, 4]); // 51–100 too: two 4 × 4 pictures do not fit a phone with big tiles
 
   /* Which kinds of change can appear at each level (similarity rises with level). */
   function kindsFor(L) {
@@ -37,7 +38,8 @@
     // from 46 the grid holds only two near-identical pictures ('subtle2'). Tilt and size stay clear.
     if (L <= 35) return ['subtle', 'swap', 'tilt', 'size'];
     if (L <= 45) return ['subtle', 'swapsub', 'tilt', 'size'];
-    return ['subtle2', 'swapsub', 'tilt', 'size'];
+    if (L <= 50) return ['subtle2', 'swapsub', 'tilt', 'size'];
+    return ['subtle2', 'swapsub']; // 51–100: only the closest look-alikes and swapped neighbours (no easy tilt or size)
   }
   /* elderly eyes: a tilt or a size change is always clear (35°, about 60%); the levels get harder through the board
      and the look-alike pictures, never through a tiny angle */
@@ -217,6 +219,7 @@
 
   BrainGames.register({
     id: 'spot-difference',
+    maxLevel: 100,
     name: 'מצאו את ההבדל',
     skill: 'attention',
     tagline: 'שתי תמונות כמעט זהות. מה השתנה?',

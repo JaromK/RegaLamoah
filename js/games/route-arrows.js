@@ -9,7 +9,7 @@
   function clampLevel(l) {
     l = Math.round(Number(l));
     if (!isFinite(l)) l = 3;
-    return Math.max(1, Math.min(50, l));
+    return Math.max(1, Math.min(100, l));
   }
 
   var LANDMARKS = [
@@ -31,12 +31,14 @@
   // 31–50: chance that a step is "turn around" (a U-turn), which reverses the way the walker faces.
   var BACK = [0.15, 0.15, 0.2, 0.2, 0.2, 0.25, 0.25, 0.25, 0.3, 0.3,
     0.25, 0.25, 0.3, 0.3, 0.3, 0.3, 0.35, 0.35, 0.35, 0.35];
+  // 51–100: longer routes to remember (11, then 12 steps), more U-turns, and from 76 steps of up to 4 squares
+  for (var L5 = 51; L5 <= 100; L5++) { STEPS[L5] = L5 <= 75 ? 11 : 12; BACK[L5 - 31] = L5 <= 75 ? 0.38 : 0.4; }
 
   function params(L) {
     return {
       N: L <= 5 ? 4 : L <= 11 ? 5 : 6,
       steps: STEPS[L],
-      maxDist: L <= 8 ? 2 : 3,
+      maxDist: L <= 8 ? 2 : L <= 75 ? 3 : 4,
       relative: L >= 16,
       extra: L <= 2 ? 0 : L <= 5 ? 1 : L <= 11 ? 2 : L <= 15 ? 3 : L <= 20 ? 4 : 5,
       // 21–30: read the steps, press "זכרתי, הלאה", and follow them on the map from memory
@@ -178,6 +180,7 @@
 
   BrainGames.register({
     id: 'route-arrows',
+    maxLevel: 100,
     name: 'מסלול',
     skill: 'logic',
     tagline: 'עקבו אחרי ההוראות במפה ומצאו לאן הגעתם',

@@ -74,6 +74,8 @@
     { n: 16, cols: 4, f: 'all', v: 4, gs: 2, sim: 'near4', build: true, two: true, twin: true, tight: true }, // 49
     { n: 16, cols: 4, f: 'all', v: 3, gs: 2, sim: 'near4', build: true, two: true, twin: true, tight: true }  // 50
   ];
+  // 51–100: more cards to compare (20 in 5 rows, then 24 in 6)
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ n: L5 <= 75 ? 20 : 24, cols: 4, f: 'all', v: L5 % 2 ? 3 : 4, gs: 2, sim: 'near4', build: true, two: true, twin: true, tight: true });
 
   function valuesOf(feature, v) {
     if (feature === 'shape') return SHAPES.slice(0, v);
@@ -274,6 +276,7 @@
 
   BrainGames.register({
     id: 'unique-one',
+    maxLevel: 100,
     name: 'היחיד מסוגו',
     skill: 'attention',
     tagline: 'מצאו את הציור שאין לו זוג',
@@ -293,7 +296,7 @@
       'נכון! לכל שאר הציורים יש זוג, ולזה אין.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = LEVELS[level - 1];
       var round = 0;
       var score = 0;

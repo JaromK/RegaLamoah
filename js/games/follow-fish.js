@@ -60,6 +60,9 @@
     { n: 8, k: 5, ms: 14000, speed: 0.22, wander: 1.9, uturn: 0.1, murk: 2, dim: 0.2 }, // 49
     { n: 8, k: 5, ms: 15000, speed: 0.22, wander: 2.0, uturn: 0.1, murk: 2, dim: 0.2 } // 50
   ];
+  // 51–100: a fuller pond (9, then 10 fish), six to follow from 76, longer and darker swims
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push(L5 <= 75 ? { n: 9, k: 5, ms: 16000, speed: 0.23, wander: 2.0, uturn: 0.11, murk: 3, dim: 0.18 }
+    : { n: 10, k: 6, ms: 17000, speed: 0.24, wander: 2.1, uturn: 0.12, murk: 3, dim: 0.15 });
 
   var STEP_MS = 550; // reduced motion: show a new position only this often
 
@@ -97,6 +100,7 @@
 
   BrainGames.register({
     id: 'follow-fish',
+    maxLevel: 100,
     name: 'עקבו אחרי הדגים',
     skill: 'attention',
     startLevel: 1,
@@ -115,7 +119,7 @@
       'נכון! עוקבים בעיניים בלי למצמץ. ברמות הבאות יהיו שני דגים לעקוב אחריהם.', { multi: true }),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = LEVELS[level - 1];
       var N = spec.n, K = spec.k;
       var calm = reducedMotion();
