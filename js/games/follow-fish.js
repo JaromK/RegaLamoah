@@ -60,9 +60,10 @@
     { n: 8, k: 5, ms: 14000, speed: 0.22, wander: 1.9, uturn: 0.1, murk: 2, dim: 0.2 }, // 49
     { n: 8, k: 5, ms: 15000, speed: 0.22, wander: 2.0, uturn: 0.1, murk: 2, dim: 0.2 } // 50
   ];
-  // 51–100: a fuller pond (9, then 10 fish), six to follow from 76, longer and darker swims
-  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push(L5 <= 75 ? { n: 9, k: 5, ms: 16000, speed: 0.23, wander: 2.0, uturn: 0.11, murk: 3, dim: 0.18 }
-    : { n: 10, k: 6, ms: 17000, speed: 0.24, wander: 2.1, uturn: 0.12, murk: 3, dim: 0.15 });
+  /* 51–100 (user: a bigger aquarium rather than more fish to follow): still 5 to follow, among 9 then 10 fish, in a
+     pond that takes all the free room of the screen (big), with longer and darker swims */
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push(L5 <= 75 ? { n: 9, k: 5, ms: 16000, speed: 0.23, wander: 2.0, uturn: 0.11, murk: 3, dim: 0.18, big: true }
+    : { n: 10, k: 5, ms: 17000, speed: 0.24, wander: 2.1, uturn: 0.12, murk: 3, dim: 0.15, big: true });
 
   var STEP_MS = 550; // reduced motion: show a new position only this often
 
@@ -161,6 +162,16 @@
         root.appendChild(pond);
         root.appendChild(countLine);
         root.appendChild(actions);
+        // 51–100: the pond grows to fill the screen (wider on a computer, all the free height on a phone)
+        if (spec.big && !ctx.tutorial) {
+          var h0 = pond.clientHeight;
+          pond.style.maxWidth = window.innerWidth >= 900 ? '50rem' : 'none';
+          pond.style.maxHeight = 'none'; pond.style.aspectRatio = 'auto'; pond.style.height = h0 + 'px';
+          var st = getComputedStyle(root), app = document.querySelector('.app');
+          var below = parseFloat(st.paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + 30; // (+ a two-line count)
+          var free = Math.floor(window.innerHeight - (actions.getBoundingClientRect().bottom + window.scrollY) - below);
+          if (free > 0) pond.style.height = (h0 + free) + 'px';
+        }
 
         var W = pond.clientWidth || 300;
         var H = pond.clientHeight || Math.round(W * 0.75);
