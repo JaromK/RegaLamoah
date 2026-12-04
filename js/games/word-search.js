@@ -42,12 +42,12 @@
      (a word with its last letter changed) hidden in the grid. */
   function spec(level) {
     var n = Math.min(10, 5 + Math.floor((level - 1) / 6));
-    var words = Math.min(11, 3 + Math.floor(level / 4));
+    var words = level > 50 ? (level <= 75 ? 12 : 13) : Math.min(11, 3 + Math.floor(level / 4)); // 51–100: 12, then 13 words
     // every direction from the start; the easy levels just lean towards right-to-left and top-down
     var dirs = ['rtl', 'down', 'diag', 'diag2', 'ltr', 'up', 'diagUp', 'diagUp2'];
     if (level <= 10) dirs = dirs.concat(['rtl', 'rtl', 'rtl', 'down', 'down']);
     else if (level <= 25) dirs = dirs.concat(['rtl', 'down']);
-    return { n: n, words: words, dirs: dirs, decoys: level >= 36 ? Math.min(4, Math.floor((level - 32) / 4)) : 0,
+    return { n: n, words: words, dirs: dirs, decoys: level > 50 ? (level <= 75 ? 5 : 6) : level >= 36 ? Math.min(4, Math.floor((level - 32) / 4)) : 0,
       // long words first make the higher boards denser
       longFirst: level >= 20 };
   }
@@ -150,6 +150,7 @@
 
   BrainGames.register({
     id: 'word-search',
+    maxLevel: 100,
     name: 'תפזורת',
     skill: 'language',
     isNew: true,
@@ -170,7 +171,7 @@
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = 2;
       var round = 0, good = 0;

@@ -136,6 +136,7 @@
 
   BrainGames.register({
     id: 'word-scramble',
+    maxLevel: 100,
     name: 'מילה מבולגנת',
     skill: 'language',
     tagline: 'סדרו את האותיות למילה הנכונה',
@@ -153,9 +154,11 @@
         wait: function (b) { return !(b.__tutNext && b.__tutNext()); }, why: 'נכון! טיפ: אם נתקעים, "רמז" מגלה את האות הבאה.' }
     ] },
     start: function (root, ctx) {
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level) || 1)));
-      var range = LEN[level - 1];
-      var nDecoy = DECOY_N[level - 1];
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level) || 1)));
+      var lv = Math.min(50, level);
+      var range = LEN[lv - 1];
+      var nDecoy = DECOY_N[lv - 1];
+      if (level > 50) { range = [8, 9]; nDecoy = level <= 75 ? 5 : 6; } // 51–100: the longest words, more extra letters
       var round = 0;
       var correct = 0;
       var hintRounds = 0;

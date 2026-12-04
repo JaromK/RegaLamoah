@@ -177,6 +177,8 @@
     { r: 8, pts: 1, must: 2, move: true, hard: true }, { r: 8, pts: 1, must: 2, move: true, hard: true },   // 48–49
     { r: 8, pts: 1, must: 2, move: true, hard: true }                                                       // 50
   ];
+  // 51–100: three ⭐ letters that the word must use
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ r: 8, pts: 1, must: 3, move: true, hard: true });
   var HARD_FILL = 'בדכעקסגזחטפצבדכעקסגזחטפצאהוילמנרשת';
 
   // does the word use all the ⭐ letters (as many times as they are marked)?
@@ -274,6 +276,7 @@
 
   BrainGames.register({
     id: 'word-points',
+    maxLevel: 100,
     name: 'מילים בנקודות',
     skill: 'language',
     tagline: 'בנו מילה מהאותיות וצברו נקודות',

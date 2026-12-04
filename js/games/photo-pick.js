@@ -63,6 +63,8 @@
     { n: 6, t: [2, 3], d: 'sim', find: 3, zoom: 1.6 },   // 49
     { n: 6, t: [2, 3], d: 'sim', find: 3, zoom: 1.9 }    // 50
   ];
+  // 51–100: closer and closer photos (2.1 → 2.6) of look-alikes, three to find
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ n: 6, t: [2, 3], d: 'sim', find: 3, zoom: Math.round(210 + (L5 - 51) * 50 / 49) / 100 });
 
   var simOf = {};
   (BANK.groups || []).forEach(function (g) { g.forEach(function (id) { simOf[id] = g; }); });
@@ -130,7 +132,7 @@
     skill: 'language',
     tagline: 'קראו את המילה ובחרו את התמונה המתאימה',
     benefit: 'קריאה, אוצר מילים וזיהוי חזותי',
-    maxLevel: 50,
+    maxLevel: 100,
     instructions: [
       'למעלה כתובה מילה, ולמטה יש כמה תמונות אמיתיות.',
       'לחצו על התמונה שמתאימה למילה.',

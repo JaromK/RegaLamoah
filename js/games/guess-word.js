@@ -178,7 +178,9 @@
      1–20: the photo is shown (words that have one). 21–40: only the subject; the photo may come as a clue.
      41–50: no subject, and some two-word phrases. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
+    // 51–100: no subject shown, longer words and more phrases, and fewer wrong letters allowed from 76
+    if (L > 50) return { allowed: L <= 75 ? 4 : 3, photo: false, cat: false, phrases: L <= 75 ? 3 : 4, tiers: [2, 3], len: [6, 9] };
     var s = { allowed: Math.max(4, 7 - Math.floor((L - 1) / 12)), photo: L <= 20, cat: L <= 40, phrases: 0 };
     if (L <= 5) { s.tiers = [1]; s.len = [3, 5]; }
     else if (L <= 10) { s.tiers = [1, 2]; s.len = [3, 6]; }
@@ -251,6 +253,7 @@
 
   BrainGames.register({
     id: 'guess-word',
+    maxLevel: 100,
     name: 'נחשו את המילה',
     skill: 'language',
     isNew: true,
@@ -275,7 +278,7 @@
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : 6;
       var list = pickWords(sp, ROUNDS, ctx.freshAll, ctx.shuffle); // no word comes back before all of the level's were shown

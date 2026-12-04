@@ -227,7 +227,8 @@
   var ALL = GROUPS.map(function (g) { return BY_ID[g[0]]; });
 
   /* Difficulty by level (index = level - 1), 50 levels. */
-  function upTo50(list) { while (list.length < 50) list.push(list[list.length - 1]); return list; }
+  // (levels 51–100 repeat level 50's row; BOTH becomes 1 there: both words are of the harder kinds)
+  function upTo50(list) { while (list.length < 100) list.push(list[list.length - 1]); return list; }
   var MAX_T = upTo50([1, 1, 1, 2, 2, 2, 2, 2, 2, 3]);
   // Chance a round must include at least a tier-2 word / a tier-3 word.
   var P2 = upTo50([0, 0, 0, 0.25, 0.5, 0.7, 0.85, 1]);
@@ -267,6 +268,7 @@
 
   BrainGames.register({
     id: 'synonyms',
+    maxLevel: 100,
     name: 'מילים נרדפות',
     skill: 'language',
     tagline: 'מצאו מילה עם משמעות דומה',
@@ -281,7 +283,7 @@
       'איזו מילה אומרת אותו דבר? המסומנת: לחצו עליה.',
       function (a) { return 'נכון! "' + a + '" אומרת אותו דבר.'; }),
     start: function (root, ctx) {
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level) || 1)));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level) || 1)));
       var maxT = MAX_T[level - 1];
       var round = 0;
       var correct = 0;
@@ -311,7 +313,7 @@
 
       function pickQuestion(kind) {
         var need = Math.random() < P3[level - 1] ? 3 : (Math.random() < P2[level - 1] ? 2 : 1);
-        var both = Math.random() < BOTH[level - 1];
+        var both = level > 50 || Math.random() < BOTH[level - 1];
         for (; need >= 1; need--) {
           var cands = [];
           ALL.forEach(function (g) {

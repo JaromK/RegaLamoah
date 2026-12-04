@@ -123,6 +123,7 @@
     var L = level;
     var open = L <= 5 ? 4 : L <= 10 ? 6 : L <= 15 ? 7 : L <= 20 ? 8 : L <= 25 ? 9 : L <= 30 ? 10 : L <= 35 ? 11 : L <= 40 ? 13 : 14;
     var per = L <= 5 ? 3 : L <= 15 ? 4 : L <= 30 ? 5 : 6;
+    if (L > 50) open = L <= 75 ? 15 : 16; // 51–100: more categories in play (six a round still fit a phone)
     return { open: open, per: per, letters: 2, newest: L > 5 };
   }
 
@@ -148,6 +149,7 @@
 
   BrainGames.register({
     id: 'eretz-ir',
+    maxLevel: 100,
     name: 'ארץ עיר',
     skill: 'language',
     isNew: true,
@@ -169,7 +171,7 @@
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var open = CATS.slice(0, sp.open);
       // letters with an answer in enough of the open categories

@@ -45,13 +45,14 @@
 
   /* Level 1–50: pairs on the board, which tiers, how many look-alike tiles, how many same-letter pairs. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
     var s = { pairs: Math.min(8, 3 + Math.floor((L - 1) / 6)), decoys: L >= 36 ? 2 : L >= 26 ? 1 : 0, same: 0 };
     if (L <= 10) s.tiers = [1];
     else if (L <= 20) s.tiers = [1, 2];
     else if (L <= 30) s.tiers = [1, 2, 3];
     else s.tiers = [2, 3];
     if (L >= 41) s.same = L >= 46 ? 4 : 3;
+    if (L > 50) { s.tiers = [3]; if (L > 75) s.boards = 3; } // 51–100: only the hardest pairs; three boards from 76 (more decoys do not fit a phone)
     s.boards = L <= 15 ? 3 : 2;
     s.allowed = s.pairs >= 6 ? 2 : 1;
     return s;
@@ -108,6 +109,7 @@
 
   BrainGames.register({
     id: 'opposites',
+    maxLevel: 100,
     name: 'הפכים',
     skill: 'language',
     isNew: true,
@@ -128,7 +130,7 @@
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = sp.boards;
       var round = 0, good = 0;

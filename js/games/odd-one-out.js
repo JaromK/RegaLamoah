@@ -194,6 +194,7 @@
 
   BrainGames.register({
     id: 'odd-one-out',
+    maxLevel: 100,
     name: 'מי לא שייך?',
     skill: 'language',
     tagline: 'מצאו את המילה שלא שייכת לקבוצה',
@@ -212,9 +213,10 @@
       'איזו מילה לא שייכת? המסומנת: לחצו עליה.',
       function (a) { return 'נכון! "' + a + '" לא שייכת לקבוצה של שאר המילים.'; }),
     start: function (root, ctx) {
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level) || 1)));
-      var nWords = N_WORDS[level - 1];
-      var pHard = P_HARD[level - 1];
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level) || 1)));
+      var lv = Math.min(50, level); // 51–100: level 50's row, with more of the finest differences (below)
+      var nWords = N_WORDS[lv - 1];
+      var pHard = P_HARD[lv - 1];
       var round = 0;
       var correct = 0;
       var hardTotal = 0;
@@ -225,9 +227,10 @@
 
       // Which rounds use the letter rule / an abstract base group (never round 1 for the letter rule).
       var kinds = [];
-      var nLetter = LETTER_ROUNDS[level - 1];
-      var nAbs = ABS_ROUNDS[level - 1];
-      var nFine = FINE_ROUNDS[level - 1];
+      var nLetter = LETTER_ROUNDS[lv - 1];
+      var nAbs = ABS_ROUNDS[lv - 1];
+      var nFine = FINE_ROUNDS[lv - 1];
+      if (level > 50) { nFine = level <= 75 ? 6 : 7; nLetter = 1; nAbs = level <= 75 ? 1 : 0; }
       var usedFine = [];
       for (var k = 0; k < ROUNDS - 1; k++) {
         kinds.push(k < nLetter ? 'letter' : k < nLetter + nAbs ? 'abs' : k < nLetter + nAbs + nFine ? 'fine' : 'cat');

@@ -143,18 +143,18 @@
   /* Level 1–50: n = largest grid side, target = number of words, free = share of squares shown at the start,
      hardClue = chance of the harder clue, rare = less common words allowed. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
     // harder sooner (the user found it too easy): bigger grids and more words every 8 levels, the free letters
     // gone by level 21, the harder clues fully in by level 20, less common words from 10, fewer hints allowed later
     return {
       n: Math.min(8, 5 + Math.floor((L - 1) / 8)),
       rows: Math.min(7, 5 + Math.floor((L - 1) / 8)), // at most 7 rows, so the squares stay big above the keyboard
-      target: Math.min(12, 4 + Math.floor((L - 1) / 5)),
+      target: L > 50 ? (L <= 75 ? 13 : 14) : Math.min(12, 4 + Math.floor((L - 1) / 5)), // 51–100: more words in the grid
       free: Math.max(0, 0.3 - 0.015 * (L - 1)),
       hardClue: L <= 4 ? 0 : Math.min(1, (L - 4) / 16),
       rare: L >= 10,
       boards: L <= 30 ? 2 : 1,
-      maxHints: L <= 15 ? 3 : L <= 30 ? 2 : 1
+      maxHints: L <= 15 ? 3 : L <= 30 ? 2 : L <= 75 ? 1 : 0 // 76–100: solved with no hint
     };
   }
 
@@ -330,6 +330,7 @@
 
   BrainGames.register({
     id: 'crossword',
+    maxLevel: 100,
     name: 'תשבץ',
     skill: 'language',
     isNew: true,
@@ -350,7 +351,7 @@
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = sp.boards;
       var round = 0, good = 0;

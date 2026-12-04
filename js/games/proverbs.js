@@ -297,6 +297,7 @@
 
   BrainGames.register({
     id: 'proverbs',
+    maxLevel: 100,
     name: 'השלם את הפתגם',
     skill: 'language',
     tagline: 'השלימו את המילה החסרה בפתגם מוכר',
@@ -315,20 +316,23 @@
       'איזו מילה חסרה? המסומנת: לחצו עליה.',
       function (a) { return 'נכון! "' + a + '" משלימה את הפתגם.'; }),
     start: function (root, ctx) {
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level) || 1)));
-      var weights = W[level - 1].concat([0, 0, 0, 0]).slice(0, 4);
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level) || 1)));
+      var lv = Math.min(50, level); // the tables end at 50; 51–100 change the round kinds below
+      var weights = W[lv - 1].concat([0, 0, 0, 0]).slice(0, 4);
       var tiers = [T1, T2, T3, T4];
       var used = [{}, {}, {}, {}];
-      var pHardIdiom = level > 30 ? P_HARD_IDIOM[level - 31] : 0;
+      var pHardIdiom = level > 30 ? P_HARD_IDIOM[lv - 31] : 0;
       var usedIdioms = {};
       var round = 0;
       var correct = 0;
       var idiomTotal = 0;
       var idiomCorrect = 0;
 
-      var nIdiom = IDIOM_ROUNDS[level - 1];
-      var nRev = REV_ROUNDS[level - 1];
-      var nSwap = SWAP_ROUNDS[level - 1];
+      var nIdiom = IDIOM_ROUNDS[lv - 1];
+      var nRev = REV_ROUNDS[lv - 1];
+      var nSwap = SWAP_ROUNDS[lv - 1];
+      // 51–100: mostly "which word is wrong?" (4, then 5 a session), the rarest sayings and the hard idioms
+      if (level > 50) { nIdiom = level <= 75 ? 3 : 2; nRev = level <= 75 ? 2 : 1; nSwap = level <= 75 ? 4 : 5; }
       var kinds = [];
       for (var k = 0; k < ROUNDS - 1; k++) kinds.push(k < nRev ? 'rev' : k < nIdiom ? 'idiom' : k < nIdiom + nSwap ? 'swap' : 'fill');
       kinds = ['fill'].concat(ctx.shuffle(kinds));
