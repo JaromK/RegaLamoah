@@ -115,6 +115,7 @@
     '.sm-kb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.2rem;width:100%;max-width:23rem;direction:rtl;}',
     '.sm-main{display:contents;}@media (min-width:900px){.g-split .sm-main{display:flex;flex-direction:column;align-items:center;gap:1rem;}}',
     '.sm-kb .g-choice{min-height:2.1rem;font-size:1.2rem;min-width:0;padding:0;font-family:var(--font-display);}',
+    '.sm-c1 .sm-k .c{font-size:1.05rem;}.sm-c1 .sm-k .l{font-size:1.1rem;}.sm-c1 .sm-key{gap:3px;}',
     '.sm-c1{gap:.35rem;}.sm-c1 .sm-kb .g-choice{min-height:1.9rem;}.sm-c1 .g-actions .btn{min-height:2.5rem;padding-block:.2rem;}'
   ].join('');
 
@@ -345,12 +346,12 @@
           var count = function (x) { return letters.filter(function (y) { return y === x; }).length; };
           var l = sel && todo.indexOf(sel) !== -1 ? sel : todo.slice().sort(function (a, b) { return count(b) - count(a); })[0];
           tip = { l: l, step: 1 }; sel = l;
-          say('רמז: ' + codeHow(l) + '. (לחיצה נוספת על "רמז" תראה מילה שבה הוא מופיע)');
+          say('רמז: ' + codeHow(l) + '. עוד "רמז": מילה עם הסימן');
           render();
         }
         function check() {
           if (!used.every(function (l) { return guess[l]; })) return;
-          if (!used.every(function (l) { return guess[l] === l; })) { say('יש אותיות שלא מתאימות. האדומות צריכות תיקון'); return; }
+          if (!used.every(function (l) { return guess[l] === l; })) { say('תקנו את האותיות האדומות'); return; }
           done = true;
           var ok = hints <= Math.max(2, Math.floor(used.length / 6) + 1);
           if (ok) good++;

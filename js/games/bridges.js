@@ -6,7 +6,9 @@
 
   /* Level 1–50: n = board side, k = islands. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
+    // 51–100: more islands and a fourth loop (9 × 9 stays the largest board: islands must stay big on a phone)
+    if (L > 50) return { n: 9, k: L <= 75 ? 17 : 18, loops: 4, hard: 1 };
     // harder than before (user request): more islands on bigger boards, and from level 13 extra bridges that close
     // loops, so fewer moves are forced; still exactly one solution
     // hard = share of boards that the obvious rules alone cannot finish (they need looking ahead: "if I join these,
@@ -166,6 +168,7 @@
 
   BrainGames.register({
     id: 'bridges',
+    maxLevel: 100,
     name: 'גשרים',
     skill: 'executive',
     isNew: true,
@@ -194,7 +197,7 @@
     _model: { spec: spec, makePuzzle: makePuzzle, count: count, edgesOf: edgesOf, obvious: obvious },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : 3, round = 0, good = 0; // three boards at every level (user request)
       var NS = 'http://www.w3.org/2000/svg';

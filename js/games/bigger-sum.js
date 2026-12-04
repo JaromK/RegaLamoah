@@ -67,6 +67,11 @@
     { kinds: ['addMul', 'subMul', 'paren', 'parenSub', 'divAdd'], min: 20, max: 300, diff: 1, mulMax: 12, cMax: 120, same: 0.85, eqRate: 0.25, trap: 0.8 },               // 49
     { kinds: ['addMul', 'subMul', 'paren', 'parenSub', 'divAdd'], min: 20, max: 300, diff: 1, mulMax: 12, cMax: 120, same: 0.9, eqRate: 0.25, trap: 0.9 }                 // 50
   ];
+  // 51–100: the same hard kinds and two products, with bigger numbers (up to 1000) and multiplications up to 20 ×
+  for (var L5 = 51; L5 <= 100; L5++) {
+    LEVELS.push({ kinds: ['addMul', 'subMul', 'paren', 'parenSub', 'divAdd', 'mulMul', 'mulPlus'], min: 40, max: 300 + (L5 - 50) * 14, diff: 1,
+      mulMax: 12 + Math.floor((L5 - 50) / 6), cMax: 120 + (L5 - 50) * 6, same: 0.9, eqRate: 0.25, trap: 0.9 });
+  }
 
   function ri(rng, a, b) { return a + Math.floor(rng() * (b - a + 1)); }
   function pk(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }
@@ -239,6 +244,7 @@
 
   BrainGames.register({
     id: 'bigger-sum',
+    maxLevel: 100,
     name: 'מה גדול יותר?',
     skill: 'math',
     tagline: 'השוו בין שני תרגילים ובחרו את הגדול',
@@ -252,7 +258,7 @@
     ],
     css: css,
     _makeTrial: makeTrial,
-    _levels: LEVELS.length,
+    _levels: LEVELS.length, _model: { makeTrial: makeTrial },
     tutorial: BrainGames.answerTutorial('משווים את שני הצדדים: מה גדול יותר? ואם הם שווים, לוחצים "שווים". ברמות הבאות יש בצדדים תרגילים, ואז מחשבים כל צד לפני שמשווים.',
       'מה גדול יותר? המסומן: לחצו עליו.', // the round puts its own reasoning on the answer
       'נכון!'),

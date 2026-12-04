@@ -10,7 +10,7 @@
   /* Isolate a math snippet as LTR inside Hebrew text (LRI ... PDI). */
   function ltr(s) { return '⁦' + s + '⁩'; }
 
-  var MAX_L = 50;
+  var MAX_L = 100;
 
   /* Per level: pattern pool, difficulty of the numbers (d, the old 1–10 scale),
      sequence length n, and how often the gap is in the middle instead of the end.
@@ -70,6 +70,12 @@
     49: { pool: ['pron', 'intermul', 'x3m1', 'fibp1', 'diffx3', 'tri', 'cubes', 'sqplus', 'mulinc', 'dblm1', 'diffmul', 'incdiff2'], d: 12, n: 6, mid: 0.85, two: 0.7 },
     50: { pool: ['pron', 'intermul', 'x3m1', 'fibp1', 'diffx3', 'tri', 'cubes', 'sqplus', 'mulinc', 'dblm1', 'diffmul', 'incdiff2'], d: 12, n: 6, mid: 0.85, two: 0.8 }
   };
+
+  // 51–100: the hardest rules, and (almost) always two missing numbers, mostly in the middle
+  for (var L5 = 51; L5 <= 100; L5++) {
+    LEVELS[L5] = { pool: LEVELS[50].pool.concat(['fib', 'inter', 'altops']), d: 12, n: 6,
+      mid: Math.min(1, 0.9 + (L5 - 51) * 0.1 / 49), two: Math.min(1, 0.88 + (L5 - 51) * 0.12 / 49) };
+  }
 
   var PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];
 
@@ -318,6 +324,7 @@
 
   BrainGames.register({
     id: 'number-series',
+    maxLevel: 100,
     name: 'השלם את הסדרה',
     skill: 'math',
     tagline: 'גלו את החוקיות ומצאו את המספר החסר',

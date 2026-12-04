@@ -63,6 +63,9 @@
     { r: 6, c: 5, fill: 0.4, passes: 8, free: 2, noDim: true, tries: 15000 }, // 49
     { r: 6, c: 5, fill: 0.4, passes: 8, free: 2, noDim: true, tries: 15000 } // 50
   ];
+  // 51–100: bigger pictures (7 × 6, then 8 × 7) with fewer free squares
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push(L5 <= 75 ? { r: 7, c: 6, fill: 0.42, passes: 8, free: 2, noDim: true, tries: 15000 }
+    : { r: 8, c: 7, fill: 0.45, passes: 8, free: 1, noDim: true, tries: 15000 });
 
   /* ---------- pure model ---------- */
   function runs(line) {
@@ -213,6 +216,7 @@
 
   BrainGames.register({
     id: 'nonogram',
+    maxLevel: 100,
     name: 'ציור נסתר',
     skill: 'logic',
     tagline: 'צבעו משבצות לפי המספרים וגלו ציור',
@@ -229,7 +233,7 @@
     tutorial: BrainGames.followTutorial('המספרים ליד כל שורה ומעל כל טור אומרים כמה משבצות צבועות ברצף יש בה. למשל "3" = שלוש צבועות צמודות, ו"1 1" = שתי צבועות עם רווח ביניהן.', 'צבעו את המשבצת המסומנת (לחיצה = צבע, לחיצה שנייה = ✗ "ריקה"). ממשיכים עם המסומנות.', 'הציור התגלה! טיפ: מתחילים מהשורה עם המספר הגדול ביותר.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = LEVELS[level - 1];
       var ROUNDS = level <= 9 ? 4 : 3;
       var round = 0, solved = 0;

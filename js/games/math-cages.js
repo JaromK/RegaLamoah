@@ -62,6 +62,9 @@
     { n: 5, ops: '-x/', max: 5, given: 0, big: true, hide: 0.95 }, // 49
     { n: 5, ops: '-x/', max: 5, given: 0, big: true, hide: 1 } // 50
   ];
+  /* 51–100: a 6 × 6 board, numbers 1 to 6; the hidden signs come back slowly (none at 51, 60% at 100). Bigger
+     cages or more hidden signs on 6 × 6 take a phone too long to make with one solution. */
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ n: 6, ops: '-x/', max: 4, given: 0, big: true, hide: Math.round((L5 - 51) * 60 / 49) / 100 });
 
   /* ---------- pure model ---------- */
   function latin(n, rnd) {
@@ -253,6 +256,7 @@
 
   BrainGames.register({
     id: 'math-cages',
+    maxLevel: 100,
     name: 'כלובי חשבון',
     skill: 'math',
     tagline: 'מלאו את הלוח לפי החשבון בכל כלוב',
@@ -280,7 +284,7 @@
     _model: { makePuzzle: makePuzzle, countSolutions: countSolutions, calc: calc, cageOk: cageOk, LEVELS: LEVELS },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = LEVELS[level - 1];
       var ROUNDS = ctx.tutorial ? 1 : spec.n <= 3 ? 4 : 3;
       var move = null; // the arrow keys, for the board on show

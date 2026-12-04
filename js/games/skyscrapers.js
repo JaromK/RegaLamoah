@@ -6,7 +6,9 @@
 
   /* Level 1–50: n = board side, keep = share of the edge numbers shown, givens = buildings shown at the start. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
+    // 51–100: no number given, and fewer and fewer edge clues (45% → 25%): each clue has to do more work
+    if (L > 50) return { n: 5, keep: Math.round((45 - (L - 51) * 20 / 49)) / 100, givens: 0 };
     if (L <= 6) return { n: 3, keep: 0.75, givens: 1 };
     if (L <= 15) return { n: 4, keep: 0.7, givens: 2 };
     if (L <= 25) return { n: 4, keep: 0.5, givens: 0 };
@@ -119,6 +121,7 @@
 
   BrainGames.register({
     id: 'skyscrapers',
+    maxLevel: 100,
     name: 'בניינים',
     skill: 'logic',
     isNew: true,
@@ -149,7 +152,7 @@
     _model: { spec: spec, makePuzzle: makePuzzle, count: count, seen: seen, lineOf: lineOf },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : sp.n <= 4 ? 3 : 2, round = 0, good = 0;
       var move = null; // the arrow keys, for the board on show

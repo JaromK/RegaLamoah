@@ -346,11 +346,11 @@
     }
   }
 
-  var TOP = 50;
+  var TOP = 100;
   function clampL(level) { return Math.max(1, Math.min(TOP, Math.round(Number(level)) || 1)); }
 
   /* The 30 steps of single exercises are spread over the 50 levels. */
-  function regLevel(level) { return Math.max(1, Math.min(MAX_L, Math.round(1 + (clampL(level) - 1) * (MAX_L - 1) / (TOP - 1)))); }
+  function regLevel(level) { return Math.max(1, Math.min(MAX_L, Math.round(1 + (Math.min(50, clampL(level)) - 1) * (MAX_L - 1) / 49))); }
 
   function makeQuestion(level, R) {
     var ex = makeExercise(regLevel(level), R);
@@ -373,7 +373,7 @@
     var L = clampL(level), mode, steps;
     if (L <= 12) { mode = 'each'; steps = L <= 4 ? 2 : L <= 8 ? 3 : 4; }
     else if (L <= 30) { mode = 'show'; steps = L <= 15 ? 2 : L <= 20 ? 3 : L <= 25 ? 4 : 5; }
-    else { mode = 'hide'; steps = L <= 33 ? 2 : L <= 38 ? 3 : L <= 43 ? 4 : L <= 47 ? 5 : 6; }
+    else { mode = 'hide'; steps = L <= 33 ? 2 : L <= 38 ? 3 : L <= 43 ? 4 : L <= 47 ? 5 : L <= 60 ? 6 : L <= 80 ? 7 : 8; } // 51–100: longer hidden chains
     var ops = L < 3 ? [PLUS, MINUS] : L < 7 ? [PLUS, MINUS, TIMES] : [PLUS, MINUS, TIMES, DIV];
     var sp = {
       level: L, mode: mode, steps: steps, ops: ops,
@@ -459,6 +459,7 @@
 
   BrainGames.register({
     id: 'mental-math',
+    maxLevel: 100,
     name: 'חשבון בראש',
     skill: 'math',
     tagline: 'תרגילים קצרים ושרשראות חשבון, בלי דף ועט',

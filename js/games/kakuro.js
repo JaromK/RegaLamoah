@@ -8,6 +8,8 @@
      black = share of extra dark cells inside, givens = share of white cells filled in at the start. */
   function spec(level) {
     var L = level;
+    // 51–75: longer runs (fewer black squares); 76–100: an 8 × 8 board
+    if (L > 50) return { h: L > 75 ? 8 : 7, w: L > 75 ? 8 : 7, dmax: 9, black: L > 75 ? 0.28 : 0.24, givens: 0 };
     var size = L <= 6 ? 3 : L <= 14 ? 4 : L <= 24 ? 5 : L <= 36 ? 6 : 7;
     var dmax = L <= 4 ? 5 : L <= 10 ? 6 : L <= 18 ? 8 : 9;
     var givens = Math.max(0, 0.34 - L * 0.012);
@@ -193,7 +195,7 @@
 
   var css = [
     /* the grid is a size container: cell text scales with the real cell size (100cqw / columns) */
-    '.kk-grid{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:2px;width:min(100%,30rem,max(calc(100svh - 22.3rem), min(82vw, 22rem)));',
+    '.kk-grid{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:2px;width:var(--kw, min(100%,30rem,max(calc(100svh - 22.3rem), min(82vw, 22rem))));',
     'direction:rtl;background:var(--ink);border:3px solid var(--ink);border-radius:var(--radius-sm);overflow:hidden;container-type:inline-size;}',
     '.kk-cell{aspect-ratio:1;min-width:0;padding:0;border:0;background:var(--surface);color:var(--c-blue);font-family:var(--font-display);font-weight:900;',
     'font-size:calc(100cqw / var(--c) * .58);line-height:1;cursor:pointer;display:grid;place-items:center;}',
@@ -218,7 +220,7 @@
     '.kk-pad.is-notes .g-choice{font-size:1rem;color:var(--ink-soft);border-style:dashed;}',
     '.kk-note-btn[aria-pressed="true"]{background:var(--c-purple-soft);border-color:var(--c-purple);color:var(--ink);}',
     '.kk-actions{gap:.3rem;flex-wrap:nowrap;}.kk-actions .btn{padding-inline:.55rem;white-space:nowrap;font-size:.9rem;min-width:0;}',
-    '.kk-tip{margin:0;max-width:30rem;font-size:1.05rem;font-weight:700;line-height:1.35;text-align:center;background:var(--c-purple-soft);',
+    '.kk-tip{margin:0;max-width:30rem;font-size:1rem;font-weight:700;line-height:1.35;text-align:center;background:var(--c-purple-soft);',
     'border:2px solid var(--c-purple);border-radius:var(--radius-sm);padding:.4rem .7rem;}',
     '.kk-pad{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:.35rem;width:100%;max-width:30rem;}',
     '.kk-pad .g-choice{min-height:2.75rem;font-size:1.45rem;padding:0;}'
@@ -226,6 +228,7 @@
 
   BrainGames.register({
     id: 'kakuro',
+    maxLevel: 100,
     name: 'קאקורו',
     skill: 'fun',
     isNew: true,
@@ -253,7 +256,7 @@
     _model: { spec: spec, makePuzzle: makePuzzle, search: search },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : sp.h <= 4 ? 3 : sp.h <= 5 ? 2 : 1;
       var move = null; // the arrow keys, for the board on show
@@ -313,6 +316,9 @@
         var actions = el('div', { class: 'g-actions kk-actions' }, [undoBtn, clearBtn, noteBtn, hintBtn, showBtn]);
         var tip = el('p', { class: 'kk-tip', 'aria-live': 'polite', hidden: true });
         root.appendChild(grid); root.appendChild(tip); root.appendChild(pad); root.appendChild(actions);
+        // the board as big as the screen allows (on a computer the board's own rule beside the pad decides)
+        function fitBoard() { if (window.innerWidth < 900) ctx.fitSize(grid, '--kw', 'min(calc(100vw - 1.6rem), 30rem)', 250); }
+        setTimeout(fitBoard, 0);
         ctx.setStatus('בחרו משבצת, ואז מספר');
         sel = -1; // the player picks where to start
         render();
@@ -375,7 +381,7 @@
             else { notes[sel] = notes[sel] || {}; notes[sel][v] = !notes[sel][v]; }
             render(); return;
           }
-          if (focus && focus.k === sel) { focus = null; tip.hidden = true; }
+          if (!tip.hidden) { focus = null; hideTip(); } // a number written: the hint goes and the buttons come back
           if (v) val[sel] = v; else delete val[sel];
           if (v) { // the number is now used in this row and column: drop it from their small numbers
             P.map[sel].forEach(function (ri) { P.runs[ri].cells.forEach(function (x) { if (notes[x]) notes[x][v] = false; }); });
@@ -389,7 +395,7 @@
           ctx.sound('tap');
           undoStack.push({ val: Object.assign({}, val), notes: JSON.parse(JSON.stringify(notes)), sel: sel });
           val = Object.assign({}, P.fixed); notes = {};
-          focus = null; tip.hidden = true;
+          focus = null; hideTip();
           ctx.setStatus('הלוח נוקה. אפשר להתחיל מחדש (או "בטלו")');
           render();
         }
@@ -398,7 +404,7 @@
           ctx.sound('tap');
           var u = undoStack.pop();
           val = u.val; notes = u.notes; sel = u.sel;
-          if (focus && val[focus.k] && !focus.bad) { focus = null; tip.hidden = true; }
+          if (focus && val[focus.k] && !focus.bad) { focus = null; hideTip(); }
           render();
         }
         /* ---------- hints that teach: point at one cell and explain how to work it out, never fill it in ---------- */
@@ -497,15 +503,18 @@
           showTip(text);
           render();
         }
-        function showTip(t) { tip.textContent = t; tip.hidden = false; ctx.setStatus('רמז'); }
-        function reveal() { if (done) return; val = Object.assign({}, P.sol); hints = 99; focus = null; tip.hidden = true; render(); check(); }
+        // a hint under the board: the board gives up just the room the hint needs, so the page does not grow
+        // while a hint shows, it takes the place of the button row (the row comes back with the next tap on the board)
+        function showTip(t) { tip.textContent = t; tip.hidden = false; actions.hidden = true; ctx.setStatus('רמז'); fitBoard(); }
+        function hideTip() { if (tip.hidden) return; tip.hidden = true; actions.hidden = false; fitBoard(); }
+        function reveal() { if (done) return; val = Object.assign({}, P.sol); hints = 99; focus = null; hideTip(); render(); check(); }
         function check() {
           if (P.cells.some(function (k) { return !val[k]; })) return;
           // any filling that meets every sum is right, even if it differs from ours
           var good = P.cells.every(function (k) { return !clash(k); });
           if (!good) { ctx.setStatus('הלוח מלא, אבל יש סכום שלא מסתדר. המספרים האדומים צריכים תיקון'); return; }
           done = true;
-          tip.hidden = true; focus = null;
+          hideTip(); focus = null;
           var ok = hints <= (P.cells.length > 20 ? 3 : 2);
           if (ok) solved++;
           grid.classList.add('kk-done');

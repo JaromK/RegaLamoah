@@ -11,7 +11,11 @@
   var FAMOUS = { 'חי': 'לכן נותנים מתנות בכפולות של 18', 'אהבה': '', 'אחד': '', 'יין': 'כמו "סוד" (70)', 'סוד': 'כמו "יין" (70)' };
   var WORDS = ('חי אב אם בן בת יד גן דג שן לב עץ אור אש מים ים שיר בית ספר עיר אחד אהבה שלום שבת חלב לחם יין סוד גשם ' +
     'שמש ירח כוכב פרח ילד אמא אבא סבא סבתא משפחה חבר מזל טוב חג ברכה תודה שמחה בריאות כסף זהב עט דלת חלון כיסא שולחן ' +
-    'כלב חתול סוס פרה דבש תפוח רימון גפן זית תמר חטה אדם ארץ שמים לילה בוקר ערב יום שנה חודש שעה').split(' ');
+    'כלב חתול סוס פרה דבש תפוח רימון גפן זית תמר חטה אדם ארץ שמים לילה בוקר ערב יום שנה חודש שעה ' +
+    // longer words for levels 51–100
+    'תלמיד גלידה תפוחים ענבים פרחים ציפור ירושלים חלומות מטבח בננה עוגיות חנוכה סוכות פורים תקווה חכמה נשיקה חיבוק ' +
+    'נכדים ילדים חברות אמונה תפילה מתנה משחק מוזיקה שקיעה זריחה מכתבים ספרייה גינה מעיין שולחנות אבטיח תרנגולת ' +
+    'פרפרים מטריה כנרת').split(' ');
 
   function value(w) { return w.split('').reduce(function (s, ch) { return s + (VAL[ch] || 0); }, 0); }
 
@@ -27,14 +31,16 @@
     if (L <= 26) return { kinds: ['word', 'compare'], len: [3, 5], table: true };
     if (L <= 32) return { kinds: ['letter', 'pair', 'word'], len: [2, 3], table: false, pool: 22 };
     if (L <= 40) return { kinds: ['word', 'which', 'compare'], len: [3, 4], table: false };
-    return { kinds: ['word', 'which', 'compare'], len: [4, 6], table: false, close: true };
+    if (L <= 50) return { kinds: ['word', 'which', 'compare'], len: [4, 6], table: false, close: true };
+    // 51–100: longer words (5 to 8 letters) and answers only a little apart
+    return { kinds: ['word', 'which', 'compare'], len: L <= 75 ? [4, 6] : [5, 8], table: false, close: true, closer: L > 75 };
   }
 
   function wordsOfLen(len) { return WORDS.filter(function (w) { return w.length >= len[0] && w.length <= len[1]; }); }
 
   // 4 different numbers near the answer
   function near(ans, rnd, close) {
-    var set = [ans], steps = close ? [1, 2, 9, 10, 11, 20, 30] : [1, 5, 10, 20, 30, 50, 100];
+    var set = [ans], steps = close === 2 ? [1, 2, 3, 9, 10, 11] : close ? [1, 2, 9, 10, 11, 20, 30] : [1, 5, 10, 20, 30, 50, 100];
     while (set.length < 4) {
       var d = rnd.pick(steps) * (rnd.randInt(0, 1) ? 1 : -1), v = ans + d;
       if (v > 0 && set.indexOf(v) === -1) set.push(v);
@@ -54,7 +60,7 @@
     }
     if (kind === 'word') {
       var w = rnd.pick(wordsOfLen(sp.len)), wv = value(w);
-      return { show: w, ask: 'כמה שווה המילה בגימטריה?', answer: String(wv), options: near(wv, rnd, sp.close),
+      return { show: w, ask: 'כמה שווה המילה בגימטריה?', answer: String(wv), options: near(wv, rnd, sp.closer ? 2 : sp.close),
         explain: w.split('').map(function (ch) { return VAL[ch]; }).join(' + ') + ' = ' + wv + (FAMOUS[w] ? ' (' + FAMOUS[w] + ')' : '') };
     }
     if (kind === 'which') {
@@ -91,6 +97,7 @@
 
   BrainGames.register({
     id: 'gematria',
+    maxLevel: 100,
     name: 'גימטריה',
     skill: 'math',
     isNew: true,
@@ -109,7 +116,7 @@
       'נכון! ככה משתמשים בטבלה: מוצאים את האות, וקוראים את המספר שמתחתיה.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var Q = 8, q = 0, good = 0, seen = {};
 

@@ -6,8 +6,8 @@
 
   /* Level 1–50: n = board side. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
-    return { n: L <= 8 ? 4 : L <= 22 ? 5 : L <= 38 ? 6 : 7 };
+    var L = Math.max(1, Math.min(100, level));
+    return { n: L <= 8 ? 4 : L <= 22 ? 5 : L <= 38 ? 6 : L <= 50 ? 7 : 8 }; // 51–100: 8 × 8
   }
 
   function joined(n, shade) {
@@ -109,6 +109,7 @@
 
   BrainGames.register({
     id: 'hitori',
+    maxLevel: 100,
     name: 'מחיקת כפולים',
     skill: 'attention',
     isNew: true,
@@ -144,7 +145,7 @@
     _model: { spec: spec, makePuzzle: makePuzzle, count: count, joined: joined },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : sp.n <= 5 ? 3 : 2, round = 0, good = 0;
 
@@ -153,7 +154,7 @@
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'פתרתם ' + good + ' מתוך ' + ROUNDS + ' לוחות' }); return; }
         ctx.setProgress(round, ROUNDS);
         var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own board
-        for (var t = 0; t < 5 && !P; t++) P = makePuzzle(sp, ctx);
+        for (var t = 0; t < 15 && !P; t++) P = makePuzzle(sp, ctx);
         play(P);
       }
 

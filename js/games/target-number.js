@@ -10,6 +10,9 @@
      largest target, and (high levels) one big tile such as 25 or 50. */
   function spec(level) {
     var L = level;
+    /* 51–100: six numbers and a target that cannot be reached in fewer than 4 (then 5) steps, up to 500 (then 999) */
+    if (L > 75) return { n: 6, lo: 1, hi: 10, ops: ['+', '-', '*', '/'], minS: 5, maxS: 5, maxT: 999, big: [25, 50, 75, 100], minT: 200 };
+    if (L > 50) return { n: 6, lo: 1, hi: 10, ops: ['+', '-', '*', '/'], minS: 4, maxS: 5, maxT: 500, big: [25, 50, 75, 100], minT: 100 };
     if (L <= 2) return { n: 3, lo: 1, hi: 5 + L, ops: ['+'], minS: 1, maxS: 1, maxT: 20 };
     if (L <= 4) return { n: 3, lo: 1, hi: 9, ops: ['+'], minS: 2, maxS: 2, maxT: 25 };
     if (L <= 9) return { n: 3, lo: 1, hi: 10, ops: ['+', '-'], minS: L <= 6 ? 1 : 2, maxS: 2, maxT: 25, needSub: L >= 7 };
@@ -129,6 +132,7 @@
 
   BrainGames.register({
     id: 'target-number',
+    maxLevel: 100,
     name: 'תרגיל המטרה',
     skill: 'math',
     isNew: true,
@@ -146,7 +150,7 @@
     tutorial: BrainGames.followTutorial('צריך להגיע למספר המטרה מהמספרים שלמטה: בוחרים מספר, פעולה (+ − × ÷) ועוד מספר. התוצאה הופכת למספר חדש שאפשר להמשיך איתו.', 'לחצו על המסומן: מספר, ואז פעולה, ואז עוד מספר.', 'הגעתם למטרה! טיפ: חושבים קודם איזה מספר קרוב למטרה.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = 4, round = 0, solved = 0;
 

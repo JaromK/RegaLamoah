@@ -26,7 +26,9 @@
     if (L <= 30) return { kinds: ['mul', 'of'], maxD: 6 + (L - 25) };
     if (L <= 35) return { kinds: ['div', 'mul'], maxD: 6 + (L - 30) };
     if (L <= 42) return { kinds: ['mixed', 'any', 'of'], maxD: 6 + Math.floor((L - 35) / 2), sub: true };
-    return { kinds: ['any', 'mul', 'div', 'mixed', 'of', 'compare'], maxD: 8 + Math.floor((L - 42) / 2), sub: true };
+    if (L <= 50) return { kinds: ['any', 'mul', 'div', 'mixed', 'of', 'compare'], maxD: 8 + Math.floor((L - 42) / 2), sub: true };
+    // 51–100: the same kinds with bigger denominators (12 → 20), so finding a common one takes more steps
+    return { kinds: ['any', 'mixed', 'div', 'mul', 'of', 'any', 'mixed'], maxD: 12 + Math.floor((L - 50) / 6), sub: true };
   }
 
   function properFrac(rnd, maxD, minD) {
@@ -224,11 +226,16 @@
     'display:flex;flex-direction:column;gap:.3rem;font-size:1rem;font-weight:700;line-height:1.3;}',
     '.fr-steps h3{margin:0;font-size:1.1rem;}',
     '.fr-step .m{display:flex;align-items:center;justify-content:center;gap:.35rem;direction:ltr;flex-wrap:wrap;font-size:1.25rem;font-weight:900;margin-top:.15rem;}',
-    '.fr-step .m .fr{font-size:1.25rem;}'
+    '.fr-step .m .fr{font-size:1.25rem;}',
+    /* the guide opened before answering: the answers get lower; a long explanation gets smaller type */
+    '.fr-opts.fr-guided .g-choice{min-height:3.3rem;font-size:1.45rem;}',
+    '.fr-steps.is-small{font-size:.92rem;gap:.15rem;padding:.35rem .6rem;}.fr-steps.is-small h3{font-size:1rem;}',
+    '.fr-steps.is-small .fr-step .m,.fr-steps.is-small .fr-step .m .fr{font-size:1.08rem;}'
   ].join('');
 
   BrainGames.register({
     id: 'fractions',
+    maxLevel: 100,
     name: 'שברים',
     skill: 'math',
     isNew: true,
@@ -247,7 +254,7 @@
       'נכון! סופרים כמה חלקים מתוך כמה חלקים שווים: המספר העליון הוא החלקים שבחרנו, והתחתון הוא כמה חלקים יש בשלם.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var Q = 8, q = 0, good = 0;
 
@@ -267,6 +274,15 @@
         var cells = [];
         for (var i = 0; i < f.d; i++) cells.push(el('i', { class: i < f.n ? 'on' : '' }));
         return el('div', { class: 'fr-bar ' + (cls || ''), 'aria-hidden': 'true' }, cells);
+      }
+      // a long explanation that would push the page past the screen gets smaller type
+      // (reserve: room for the button that comes under it after a mistake; still too tall: the answers give way,
+      // the solution itself says which answer is right)
+      function fitSteps(boxEl, reserve) {
+        var room = window.innerHeight + 1 - (reserve || 0);
+        if (document.documentElement.scrollHeight > room) boxEl.classList.add('is-small');
+        if (reserve && document.documentElement.scrollHeight > room) root.querySelector('.fr-opts').classList.add('fr-hide');
+        return boxEl;
       }
       function stepsBox(it, title) {
         return el('div', { class: 'fr-steps', role: 'note' }, [el('h3', null, title)].concat(it.steps.map(function (s) {
@@ -297,7 +313,8 @@
         });
         root.appendChild(box);
         var help = el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () {
-          help.remove(); root.insertBefore(stepsBox({ steps: GUIDE[it.kind] }, 'איך פותרים שאלה כזאת?'), actions);
+          help.remove(); box.classList.add('fr-guided');
+          fitSteps(root.insertBefore(stepsBox({ steps: GUIDE[it.kind] }, 'איך פותרים שאלה כזאת?'), actions));
         } }, 'איך פותרים?');
         var actions = el('div', { class: 'g-actions' }, help);
         root.appendChild(actions);
@@ -322,7 +339,7 @@
           if (!ok) {
             var guideBox = root.querySelector('.fr-steps');
             if (guideBox) guideBox.remove();
-            root.insertBefore(stepsBox(it, 'כך פותרים את השאלה הזאת:'), actions);
+            fitSteps(root.insertBefore(stepsBox(it, 'כך פותרים את השאלה הזאת:'), actions), 60);
           }
           var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextQ(); } },
             q >= Q ? 'לסיכום' : 'לשאלה הבאה');

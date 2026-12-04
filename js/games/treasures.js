@@ -6,7 +6,10 @@
 
   /* Level 1–50: n = board side, dens = share of squares with a treasure, open = share of the other squares shown. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
+    // 51–100: more treasures and fewer open squares, then an 8 × 8 field
+    if (L > 75) return { n: 8, dens: 0.25, open: 0.3 };
+    if (L > 50) return { n: 7, dens: 0.28, open: 0.28 };
     if (L <= 6) return { n: 5, dens: 0.2, open: 0.75 };
     if (L <= 12) return { n: 5, dens: 0.24, open: 0.55 };
     if (L <= 22) return { n: 6, dens: 0.22, open: 0.55 };
@@ -90,6 +93,7 @@
 
   BrainGames.register({
     id: 'treasures',
+    maxLevel: 100,
     name: 'אוצרות',
     skill: 'fun',
     isNew: true,
@@ -122,7 +126,7 @@
     _model: { spec: spec, makePuzzle: makePuzzle, count: count },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : sp.n === 5 ? 3 : 2, round = 0, good = 0;
 

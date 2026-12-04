@@ -5,7 +5,9 @@
 
   /* Level 1–50: n = grid side, keep = share of squares given at the start. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
+    // 51–100: the same 8 × 8 board with fewer squares given (16% → 11%); a 10 × 10 board is too small on a phone
+    if (L > 50) return { n: 8, keep: Math.round(16 - (L - 51) * 5 / 49) / 100, hard: 1 };
     if (L <= 6) return { n: 4, keep: 0.5 - (L - 1) * 0.03 };
     if (L <= 12) return { n: 6, keep: 0.55 - (L - 7) * 0.03 };
     if (L <= 25) return { n: 6, keep: 0.4 - (L - 13) * 0.012 };
@@ -118,6 +120,7 @@
 
   BrainGames.register({
     id: 'two-colors',
+    maxLevel: 100,
     name: 'שני צבעים',
     skill: 'logic',
     isNew: true,
@@ -158,7 +161,7 @@
     _model: { spec: spec, makePuzzle: makePuzzle, count: count, fits: fits, obvious: obvious },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : sp.n === 4 ? 3 : 2, round = 0, good = 0;
 

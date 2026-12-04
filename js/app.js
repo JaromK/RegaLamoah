@@ -840,7 +840,14 @@
       queued = false;
       var grids = Array.prototype.slice.call(board.querySelectorAll('.g-grid'));
       grids.forEach(function (g) { g.style.maxWidth = ''; });
+      board.classList.remove('is-tight', 'is-tighter');
       var over = document.documentElement.scrollHeight - window.innerHeight;
+      // a little too tall (a long saying with its explanation): first less room between things, then lower buttons
+      if (over > 0 && over < 160) {
+        board.classList.add('is-tight');
+        if (document.documentElement.scrollHeight > window.innerHeight) board.classList.add('is-tighter');
+        over = document.documentElement.scrollHeight - window.innerHeight;
+      }
       if (over > 0) {
         grids.forEach(function (g) {
           var cols = parseInt(window.getComputedStyle(g).getPropertyValue('--cols'), 10) || 4;
@@ -862,7 +869,8 @@
       window.requestAnimationFrame(fit);
     }
     var observer = new MutationObserver(queue);
-    observer.observe(board, { childList: true, subtree: true });
+    // the whole round (the status line too: a long message can push the board down)
+    observer.observe(board.parentNode || board, { childList: true, subtree: true, characterData: true });
     window.addEventListener('resize', queue);
     queue();
     return function () { observer.disconnect(); window.removeEventListener('resize', queue); };

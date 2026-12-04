@@ -72,6 +72,11 @@
     { min: 20, max: 24, pMin: 3, pMax: 6, kinds: ['mix3', 'mix3', 'mixneed'] },    // 49
     { min: 20, max: 24, pMin: 4, pMax: 6, kinds: ['mix3', 'mixneed', 'mix3'] }     // 50
   ];
+  // 51–100: more baskets (up to 7), and from 76 four kinds of fruit (mix4); the pile stays up to 28 so it fits a phone
+  for (var L5 = 51; L5 <= 100; L5++) {
+    LEVELS.push(L5 <= 75 ? { min: 20, max: 26, pMin: 4, pMax: 7, kinds: ['mix3', 'mixneed', 'mix3'] }
+      : { min: 22, max: 28, pMin: 4, pMax: 7, kinds: ['mix4', 'mixneed', 'mix3', 'mix4'] });
+  }
 
   function uniqChoices(answer, cands, min) {
     var u = [];
@@ -105,11 +110,11 @@
       }
     }
     // mix, mixneed, mix3: several kinds of fruit; each kind is shared on its own
-    var nk = kind === 'mix3' ? 3 : 2;
+    var nk = kind === 'mix4' ? 4 : kind === 'mix3' ? 3 : 2;
     for (t = 0; t < 500; t++) {
-      plates = ri(rng, s.pMin, kind === 'mix3' ? Math.min(5, s.pMax) : s.pMax);
+      plates = ri(rng, s.pMin, kind === 'mix3' || kind === 'mix4' ? Math.min(nk === 4 ? 4 : 5, s.pMax) : s.pMax);
       var groups = [];
-      for (var g = 0; g < nk; g++) groups.push(nk === 3 ? ri(rng, 5, 9) : ri(rng, 7, 14));
+      for (var g = 0; g < nk; g++) groups.push(nk === 4 ? ri(rng, 4, 7) : nk === 3 ? ri(rng, 5, 9) : ri(rng, 7, 14));
       var total = groups.reduce(function (a, b) { return a + b; }, 0);
       if (total < s.min || total > s.max) continue;
       var rests = groups.map(function (x) { return x % plates; });
@@ -139,7 +144,7 @@
   function makeRound(level, rng, kind) {
     var s = LEVELS[level - 1];
     kind = kind || pk(rng, s.kinds);
-    if (/^(plus|which|mix|mixneed|mix3)$/.test(kind)) return makeHardRound(level, rng, kind);
+    if (/^(plus|which|mix|mixneed|mix3|mix4)$/.test(kind)) return makeHardRound(level, rng, kind);
     var plates, items, i, t;
     var wantYes = rng() < 0.5;
     for (t = 0; t < 300; t++) {
@@ -223,7 +228,7 @@
     if (r.kind === 'which') {
       return r.items + ' חלקי ' + r.answer + ' הם ' + r.each + ' בלי שארית. עם המספרים האחרים נשארת שארית';
     }
-    if (r.kind === 'mix' || r.kind === 'mix3') {
+    if (r.kind === 'mix' || r.kind === 'mix3' || r.kind === 'mix4') {
       return r.groups.map(function (g, i) { return r.icons[i] + ' ' + g + ': נשארים ' + r.rests[i]; }).join(' · ') +
         '. בסך הכול נשארים ' + r.answer;
     }
@@ -266,6 +271,7 @@
 
   BrainGames.register({
     id: 'split-evenly',
+    maxLevel: 100,
     name: 'חלוקה שווה',
     skill: 'math',
     tagline: 'חלקו את הפירות שווה בשווה בין הסלסלות',
@@ -310,13 +316,14 @@
       function playRound(r) {
         root.innerHTML = '';
         var icon = ctx.pick(ITEMS);
-        r.icons = ctx.shuffle(ITEMS).slice(0, 3);
+        r.icons = ctx.shuffle(ITEMS).slice(0, 4);
         if (r.groups) icon = r.icons[0];
         ctx.setStatus({
           plus: 'אם תגיע עוד סלסלה אחת, כמה פירות יהיו בכל סלסלה?',
           which: 'לכמה סלסלות אפשר לחלק את כל הפירות שווה בשווה, בלי שארית?',
           mix: 'כל סלסלה מקבלת אותו מספר מכל סוג. כמה פירות יישארו בחוץ?',
           mix3: 'כל סלסלה מקבלת אותו מספר מכל סוג. כמה פירות יישארו בחוץ?',
+          mix4: 'כל סלסלה מקבלת אותו מספר מכל סוג. כמה פירות יישארו בחוץ?',
           mixneed: 'כל סוג צריך להתחלק שווה. כמה פירות צריך להוסיף, לכל הפחות?',
           share: 'כמה יהיו בכל סלסלה?',
           can: 'אפשר לחלק שווה בלי שארית?',
@@ -398,13 +405,13 @@
               el('span', { class: 'se-basket-ic', 'aria-hidden': 'true' }, BASKET), cn]));
           }
           counts.forEach(function (n) {
-            n.textContent = r.kind === 'mix' || r.kind === 'mix3' ? r.groups.map(function (g) { return Math.floor(g / r.plates); }).join('+')
+            n.textContent = r.kind === 'mix' || r.kind === 'mix3' || r.kind === 'mix4' ? r.groups.map(function (g) { return Math.floor(g / r.plates); }).join('+')
               : r.kind === 'mixneed' ? r.groups.map(function (g, i) { return (g + r.adds[i]) / r.plates; }).join('+')
               : String(adding ? r.goal : r.each);
           });
           qLine.innerHTML = '';
           qLine.classList.add('se-done');
-          if (r.kind === 'mix' || r.kind === 'mix3') {
+          if (r.kind === 'mix' || r.kind === 'mix3' || r.kind === 'mix4') {
             qLine.appendChild(document.createTextNode('נשארים '));
             qLine.appendChild(el('span', { class: 'se-eq' }, r.rests.join(' + ') + ' = ' + r.answer));
           } else if (r.kind === 'mixneed') {

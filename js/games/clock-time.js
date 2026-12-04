@@ -9,7 +9,7 @@
   function clampLevel(l) {
     l = Math.round(Number(l));
     if (!isFinite(l)) l = 3;
-    return Math.max(1, Math.min(50, l));
+    return Math.max(1, Math.min(100, l));
   }
 
   /* Isolate a time / math snippet as LTR inside Hebrew text (LRI ... PDI). */
@@ -56,6 +56,9 @@
     49: ['chain24', 'chainBack24', 'elapsed24Read', 'overnightAny'],
     50: ['chain24', 'chainBack24', 'elapsed24Read', 'overnightAny', 'chainBack']
   };
+  /* 51–100: the hardest questions, read from clocks with fewer numbers: only 12, 3, 6, 9 (51–75), then none (76–100) */
+  for (var L5 = 51; L5 <= 100; L5++) POOLS[L5] = ['chain24', 'chainBack24', 'elapsed24Read', 'overnightAny', 'later24Read', 'earlier24Read'];
+  var FACE = 'all'; // which numbers the clock face shows (set per game from its level)
 
   var HOURS = ['', 'אחת', 'שתיים', 'שלוש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע', 'עשר', 'אחת־עשרה', 'שתים־עשרה'];
 
@@ -574,6 +577,7 @@
         '" x2="' + (Math.sin(a) * r2).toFixed(2) + '" y2="' + (-Math.cos(a) * r2).toFixed(2) + '"/>');
     }
     for (var n = 1; n <= 12; n++) {
+      if (FACE === 'none' || (FACE === 'quarter' && n % 3)) continue;
       var b = n * Math.PI / 6;
       s.push('<text class="ct-num" x="' + (Math.sin(b) * 69).toFixed(2) + '" y="' + (-Math.cos(b) * 69).toFixed(2) + '">' + n + '</text>');
     }
@@ -587,6 +591,7 @@
 
   BrainGames.register({
     id: 'clock-time',
+    maxLevel: 100,
     name: 'מה השעה?',
     skill: 'math',
     tagline: 'קראו את השעון וחשבו כמה זמן עבר',
@@ -596,6 +601,7 @@
       'קראו את השאלה שמעל השעון.',
       'בחרו את התשובה הנכונה מבין ארבע האפשרויות.',
       'ברמות הגבוהות קוראים את השעון בעצמכם ועונים בשעון של 24 שעות, ויש שאלות של שני שלבים.',
+      'מרמה 51 על השעון כתובים רק 12, 3, 6 ו־9, ומרמה 76 אין עליו מספרים בכלל: רק קווים, כמו בשעוני יד רבים.',
       'אחרי כל תשובה יופיע הסבר. לחצו "לשאלה הבאה" כשתהיו מוכנים.'
     ],
     css: [
@@ -642,6 +648,8 @@
       var round = 0;
       var correct = 0;
       var prevKind = null;
+      var lv = clampLevel(ctx.level);
+      FACE = lv > 75 ? 'none' : lv > 50 ? 'quarter' : 'all';
 
       function nextRound() {
         round++;

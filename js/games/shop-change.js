@@ -41,7 +41,7 @@
   }
   function moneyText(ag) { return ltr(money(ag)); }
 
-  var MAX_L = 50;
+  var MAX_L = 100;
 
   /* Per level: item count [min,max], price type, most expensive item allowed, cap on the total (agorot),
      chance of paying with a bigger note than needed, special offer, and how the player pays. */
@@ -102,6 +102,11 @@
     49: { count: [5, 5], price: 'odd', maxPrice: 99, cap: 19000, up: 0.5, offers: [4, 4], pool: ['deal', 'discount', 'weight', 'half'], coupon: 0.9, pay: 'any', noHint: true },
     50: { count: [5, 5], price: 'odd', maxPrice: 99, cap: 19000, up: 0.5, offers: [4, 4], pool: ['deal', 'discount', 'weight', 'half'], coupon: 1, pay: 'any', noHint: true }
   };
+  // 51–100: more items (6), more offers on them, bigger totals, a coupon every time, paying with several notes more often
+  for (var L5 = 51; L5 <= 100; L5++) {
+    LEVELS[L5] = { count: L5 <= 75 ? [5, 6] : [6, 6], price: 'odd', maxPrice: 99, cap: L5 <= 75 ? 22000 : 25000, up: 0.5,
+      offers: L5 <= 75 ? [4, 4] : [4, 5], pool: ['deal', 'discount', 'weight', 'half'], coupon: 1, pay: L5 % 2 ? 'multi' : 'any', noHint: true };
+  }
 
   // items sold by weight (price per kilo)
   var BY_WEIGHT = ['עגבניות', 'תפוחים', 'בננות', 'מלפפונים'];
@@ -349,6 +354,7 @@
 
   BrainGames.register({
     id: 'shop-change',
+    maxLevel: 100,
     name: 'עודף בקופה',
     skill: 'math',
     tagline: 'חשבו כמה עולה הקנייה וכמה עודף מגיע',

@@ -5,7 +5,9 @@
 
   /* Level 1–50: n = board side, keepSigns = share of the signs left, givens = numbers shown at the start. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
+    // 51–100: fewer signs (about 22 → 17 on the 6 × 6 board); 7 × 7 takes a phone far too long to make with one solution
+    if (L > 50) return { n: 6, keepSigns: Math.round(36 - (L - 51) * 8 / 49) / 100, givens: 1 };
     // a beginner starts small, with most numbers and signs given; the help goes away slowly
     if (L <= 2) return { n: 3, keepSigns: 0.8, givens: 3 };
     if (L <= 5) return { n: 4, keepSigns: 0.9, givens: 6 };
@@ -106,6 +108,7 @@
 
   BrainGames.register({
     id: 'greater-less',
+    maxLevel: 100,
     name: 'גדול או קטן',
     skill: 'logic',
     isNew: true,
@@ -134,7 +137,7 @@
     _model: { spec: spec, makePuzzle: makePuzzle, count: count },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : sp.n === 4 ? 3 : 2, round = 0, good = 0;
       var move = null; // the arrow keys, for the board on show

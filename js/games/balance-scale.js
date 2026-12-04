@@ -74,6 +74,11 @@
     { kinds: ['diff', 'share'], j: [3, 4], k: [3, 8], n: [2, 4], mix: 0.9, extra: 0.9, three: 1, mixMax: 3 },                     // 49
     { kinds: ['diff', 'share'], j: [3, 4], k: [3, 8], n: [2, 4], mix: 1, extra: 1, three: 1, mixMax: 3 }                          // 50
   ];
+  // 51–100: bigger multipliers and more fruit asked about, the three-scale chains back in the mix
+  for (var L5 = 51; L5 <= 100; L5++) {
+    LEVELS.push(L5 <= 75 ? { kinds: ['combo', 'diff', 'share'], j: [3, 4], k: [4, 9], n: [2, 4], mix: 1, extra: 1, three: 1, k3: [3, 6], mixMax: 3 }
+      : { kinds: ['combo', 'diff', 'share', 'diff'], j: [3, 5], k: [4, 10], n: [3, 4], mix: 1, extra: 1, three: 1, k3: [4, 6], mixMax: 3 });
+  }
 
   /* ---------- text helpers ---------- */
   function qty(n, f) { return n === 1 ? f.e : n + ' ' + f.e; }
@@ -347,6 +352,11 @@
     '.bs-pan{grid-row:2;min-height:3.2rem;margin-top:.4rem;padding:.3rem .2rem .45rem;border:3px solid var(--line);',
     'border-top-width:4px;border-top-color:var(--ink-soft);border-radius:.4rem .4rem 2rem 2rem;background:var(--surface);',
     'display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 .1rem;transition:transform .6s ease}',
+    /* a short phone with three scales shown (the general .is-tighter of the board): lower pans */
+    '.is-tighter .bs-pan{min-height:2.5rem;margin-top:.2rem;padding:.15rem .2rem .25rem;}.is-tighter .bs-known{gap:.2rem;}',
+    '.play-board.is-tighter .bs-explain{font-size:.95rem;line-height:1.3;padding:.35rem .6rem;}',
+    '.play-board.is-tighter .bs-known .bs-pan{min-height:2.1rem;padding-block:0 .15rem;}',
+    '.play-board.is-tighter .bs-known .bs-fruit{font-size:clamp(.8rem,3.4vw,1.2rem);}.play-board.is-tighter .bs-qlabel{padding-top:.2rem;font-size:1.1rem;}',
     '.bs-known .bs-scale{padding:0;grid-template-columns:minmax(0,1fr) 2.1rem minmax(0,1fr)}',
     '.bs-known .bs-beam{height:.3rem}',
     '.bs-known .bs-pan{min-height:2.5rem;margin-top:.2rem;padding:.1rem .2rem .3rem;border-width:2px;border-top-width:3px;',
@@ -384,6 +394,7 @@
 
   BrainGames.register({
     id: 'balance-scale',
+    maxLevel: 100,
     name: 'מאזניים',
     skill: 'math',
     tagline: 'כמה פירות צריך כדי לאזן?',

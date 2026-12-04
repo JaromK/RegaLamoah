@@ -10,8 +10,8 @@
 
   /* Level 1–50: n = board side (and number of crowns). */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
-    return { n: L <= 8 ? 5 : L <= 20 ? 6 : L <= 35 ? 7 : 8 };
+    var L = Math.max(1, Math.min(100, level));
+    return { n: L <= 8 ? 5 : L <= 20 ? 6 : L <= 35 ? 7 : L <= 50 ? 8 : 9 }; // 51–100: 9 × 9
   }
 
   // all ways to put n crowns, one per row and column, none touching, each area once (stop at `limit`)
@@ -78,6 +78,7 @@
 
   BrainGames.register({
     id: 'crowns',
+    maxLevel: 100,
     name: 'כתרים',
     skill: 'logic',
     isNew: true,
@@ -116,7 +117,7 @@
     _model: { spec: spec, makePuzzle: makePuzzle, solve: solve },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : sp.n <= 6 ? 3 : 2, round = 0, good = 0;
 
@@ -125,7 +126,7 @@
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'פתרתם ' + good + ' מתוך ' + ROUNDS + ' לוחות' }); return; }
         ctx.setProgress(round, ROUNDS);
         var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own board
-        for (var t = 0; t < 12 && !P; t++) P = makePuzzle(sp, ctx);
+        for (var t = 0; t < (sp.n >= 9 ? 40 : 12) && !P; t++) P = makePuzzle(sp, ctx);
         if (!P) P = makePuzzle({ n: sp.n - 1 }, ctx) || makePuzzle({ n: 5 }, ctx); // very rare: a smaller board
         play(P);
       }
