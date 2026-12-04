@@ -9,7 +9,7 @@
      shown in the small picture; lo…hi = fewest moves needed (for the random modes); slack = extra moves that
      still count as success (share of the fewest). */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
     var s;
     if (L <= 3) s = { n: 2, mode: 'tower' };
     else if (L <= 8) s = { n: 3, mode: 'tower' };
@@ -19,7 +19,8 @@
     else if (L <= 28) s = { n: 5, mode: 'start', lo: 9, hi: 15 };
     else if (L <= 34) s = { n: 5, mode: 'both', lo: 10, hi: 17 };
     else if (L <= 40) s = { n: 5, mode: L % 2 ? 'both' : 'start', lo: 13, hi: 20 };
-    else s = { n: 6, mode: 'both', lo: Math.min(22, 12 + (L - 41)), hi: Math.min(28, 18 + (L - 41)) };
+    else if (L <= 50) s = { n: 6, mode: 'both', lo: Math.min(22, 12 + (L - 41)), hi: Math.min(28, 18 + (L - 41)) };
+    else s = { n: 7, mode: 'both', lo: L <= 75 ? 22 : 28, hi: L <= 75 ? 30 : 38 }; // 51–100: seven discs
     s.slackShare = L <= 8 ? 1 : L <= 16 ? 0.6 : L <= 28 ? 0.4 : L <= 40 ? 0.3 : 0.25;
     return s;
   }
@@ -130,6 +131,7 @@
     '.hn-d.is-up{transform:translateY(calc(-1 * var(--up)));box-shadow:0 0 0 4px var(--sun);}',
     '.hn-c0{background:var(--c-red);}.hn-c1{background:var(--c-blue);}.hn-c2{background:var(--c-yellow);color:var(--c-on-yellow);}',
     '.hn-c3{background:var(--c-green);}.hn-c4{background:var(--c-purple);}.hn-c5{background:var(--c-black);color:var(--surface);}',
+    '.hn-c6{background:#b45309;color:#fff;}', // the seventh disc (levels 51–100): a strong orange-brown
     '.hn-count{font-weight:700;color:var(--ink-soft);font-size:1.05rem;}',
     '.hn-row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;width:100%;}',
     '.hn-row .btn{min-height:3.2rem;padding-inline:.7rem;font-size:1.1rem;flex:0 1 auto;white-space:nowrap;}',
@@ -139,6 +141,7 @@
 
   BrainGames.register({
     id: 'hanoi',
+    maxLevel: 100,
     name: 'מגדלי האנוי',
     skill: 'fun',
     isNew: true,
@@ -155,7 +158,7 @@
     tutorial: BrainGames.followTutorial('מעבירים את הדיסקים לעמוד שבתמונה. בכל פעם מעבירים דיסק אחד, העליון, ואף פעם לא שמים דיסק גדול על קטן.', 'לחצו על העמוד המסומן כדי להרים את הדיסק העליון, ואז על העמוד המסומן שאליו הוא עובר.', 'הצלחתם! טיפ: הדיסק הקטן זז הרבה, והגדול רק כשהדרך פנויה לו.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = sp.n <= 3 ? 3 : 2, round = 0, good = 0;
 
@@ -184,9 +187,9 @@
         // the small target picture
         var mini = el('div', { class: 'hn-mini', 'aria-label': 'כך זה צריך להיראות' });
         for (var g = 0; g < 3; g++) {
-          var mp = el('div', { class: 'hn-mpeg', style: { height: (n * 13 + 14) + 'px' } });
+          var mp = el('div', { class: 'hn-mpeg', style: { height: (n * (n >= 6 ? 10 : 13) + 14) + 'px' } });
           for (var d = n - 1; d >= 0; d--) if (P.goal[d] === g) {
-            mp.appendChild(el('div', { class: 'hn-md hn-c' + d, style: { width: (30 + 66 * (n === 1 ? 1 : d / (n - 1))) + '%' } }));
+            mp.appendChild(el('div', { class: 'hn-md hn-c' + d, style: { width: (30 + 66 * (n === 1 ? 1 : d / (n - 1))) + '%', height: n >= 6 ? '9px' : null } }));
           }
           mini.appendChild(mp);
         }
@@ -213,8 +216,8 @@
         try {
           var free = window.innerHeight - wrap.getBoundingClientRect().bottom - 2.4 * parseFloat(getComputedStyle(document.documentElement).fontSize);
           var grow = Math.floor(free / (n + 1));
-          if (grow > 0) {
-            dh = Math.min(n <= 3 ? 64 : 54, dh + grow);
+          if (grow !== 0) { // more room: bigger discs; too little (6–7 discs on a short phone): thinner, not below 20px
+            dh = Math.max(20, Math.min(n <= 3 ? 64 : 54, dh + grow));
             pegH = n * (dh + 2) + up + dh + 14;
             pegs.forEach(function (b) { b.style.height = pegH + 'px'; b.style.setProperty('--lift', (up + dh) + 'px'); });
             draw();

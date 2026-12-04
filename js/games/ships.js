@@ -6,12 +6,13 @@
 
   /* Level 1–50: n = sea size, fleet = ship lengths, extra = squares shown beyond what makes the answer unique. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
     if (L <= 8) return { n: 6, fleet: [3, 2, 2, 1, 1], extra: 3 };
     if (L <= 18) return { n: 6, fleet: [3, 2, 2, 1, 1, 1], extra: 1 };
     if (L <= 30) return { n: 7, fleet: [4, 3, 2, 2, 1, 1], extra: 1 };
     if (L <= 40) return { n: 7, fleet: [4, 3, 2, 2, 1, 1], extra: 0 };
-    return { n: 7, fleet: [4, 3, 3, 2, 1, 1], extra: 0 }; // 7 × 7 at most: the squares stay big on a phone
+    if (L <= 50) return { n: 7, fleet: [4, 3, 3, 2, 1, 1], extra: 0 }; // 7 × 7 at most: the squares stay big on a phone
+    return { n: 7, fleet: L <= 75 ? [4, 3, 3, 2, 2, 1, 1] : [4, 3, 3, 2, 2, 1, 1, 1], extra: 0 }; // 51–100: a bigger fleet
   }
 
   // the squares of a ship of length len at r, c (down = vertical), or null if it leaves the sea
@@ -144,6 +145,7 @@
 
   BrainGames.register({
     id: 'ships',
+    maxLevel: 100,
     name: 'צוללות',
     skill: 'fun',
     isNew: true,
@@ -172,7 +174,7 @@
     _model: { spec: spec, makePuzzle: makePuzzle, count: count },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : sp.n === 6 ? 3 : 2, round = 0, good = 0;
 

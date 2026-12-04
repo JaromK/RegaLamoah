@@ -7,7 +7,7 @@
   /* Level 1–50: R × C board, k = random moves used to mix it, photo = a real photo on the tiles,
      numbers = numbers shown on the tiles, mark = tiles in their place get a green frame. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
     var s;
     if (L <= 12) s = { R: 3, C: 3, k: 4 + Math.round((L - 1) * 1.4) };
     else if (L <= 24) s = { R: 4, C: 3, k: 12 + Math.round((L - 13) * 1.3) };
@@ -15,7 +15,8 @@
     s.photo = L >= 16;
     s.numbers = L < 31;
     s.mark = L < 21;
-    s.slackShare = L <= 12 ? 1 : L <= 24 ? 0.75 : 0.5;
+    s.slackShare = L <= 12 ? 1 : L <= 24 ? 0.75 : L <= 50 ? 0.5 : 0.35;
+    if (L > 50) s.k = 46 + Math.round((L - 51) * 10 / 49); // 51–100: more mixed up (46 → 56) and fewer spare moves
     return s;
   }
   function budgetOf(sp, opt) { return opt + Math.max(6, Math.ceil(opt * sp.slackShare)); }
@@ -186,6 +187,7 @@
 
   BrainGames.register({
     id: 'sliding-puzzle',
+    maxLevel: 100,
     name: 'פאזל הזזה',
     skill: 'fun',
     isNew: true,
@@ -202,7 +204,7 @@
     tutorial: BrainGames.followTutorial('יש משבצת ריקה אחת. לוחצים על משבצת שליד הריקה, והיא מחליקה אליה. מסדרים את הכול כמו בתמונה הקטנה.', 'לחצו על המשבצת המסומנת, וראו איך היא מחליקה. ממשיכים עם המסומנות עד שהכול במקום.', 'מסודר! טיפ: מסדרים קודם את השורה העליונה, ורק אחר כך את השאר.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = sp.R * sp.C <= 9 ? 3 : 2, round = 0, good = 0;
       var photos = ctx.shuffle(((window.PhotoBank && window.PhotoBank.items) || []).filter(function (p) { return p.tier <= 2; }));

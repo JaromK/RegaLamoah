@@ -8,7 +8,7 @@
   /* Level 1–50: R × C lamps, lo…hi = fewest presses needed, shape 'plus' (up, down, right, left) or 'x'
      (the four diagonals), on = the goal is all lamps on (no longer used: always off), slack = extra presses still counted as success. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
     var s;
     if (L <= 4) s = { R: 3, C: 3, lo: 1, hi: 2 };
     else if (L <= 8) s = { R: 3, C: 3, lo: 2, hi: 4 };
@@ -18,8 +18,9 @@
     else if (L <= 32) s = { R: 5, C: 5, lo: 5, hi: 7 };
     else if (L <= 40) s = { R: 5, C: 5, lo: 5, hi: 8 };
     else if (L <= 44) s = { R: 4, C: 4, lo: 3, hi: 6 };
-    else s = { R: 5, C: 5, lo: 4, hi: 8 };
-    s.shape = L >= 41 ? 'x' : 'plus';
+    else if (L <= 50) s = { R: 5, C: 5, lo: 4, hi: 8 };
+    else s = { R: 5, C: 5, lo: L <= 75 ? 6 : 8, hi: L <= 75 ? 10 : 12 }; // 51–100: more presses to find (6 × 6 does not fit a phone)
+    s.shape = L >= 41 && (L <= 50 || L % 2) ? 'x' : 'plus';
     s.on = false; // the goal is always the same: all lamps off
     s.slack = L <= 10 ? 3 : 2;
     return s;
@@ -111,7 +112,7 @@
     '.lo-mini span{width:1rem;height:1rem;border-radius:3px;background:var(--line);}',
     '.lo-mini span.on{background:var(--c-yellow);}',
     '.lo-mini span.me{background:var(--c-yellow);box-shadow:0 0 0 2px var(--ink);}',
-    '.lo-grid{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:.4rem;width:min(100%,max(calc((100svh - 24.5rem) * var(--c) / var(--r)), min(82vw, 18rem)),24rem);direction:ltr;}',
+    '.lo-grid{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:.4rem;width:var(--lw,min(100%,max(calc((100svh - 24.5rem) * var(--c) / var(--r)), min(82vw, 18rem)),24rem));direction:ltr;}',
     '.lo-lamp{aspect-ratio:1;min-width:0;border-radius:50%;border:3px solid var(--line);background:var(--surface-2);cursor:pointer;padding:0;transition:background .15s,box-shadow .15s;}',
     '.lo-lamp.is-on{background:var(--c-yellow);border-color:var(--c-yellow);box-shadow:0 0 14px var(--c-yellow);}',
     '.lo-lamp.is-hint{outline:5px solid var(--c-green);outline-offset:2px;}',
@@ -124,6 +125,7 @@
 
   BrainGames.register({
     id: 'lights-out',
+    maxLevel: 100,
     name: 'כבו את האורות',
     skill: 'fun',
     isNew: true,
@@ -140,7 +142,7 @@
     tutorial: BrainGames.followTutorial('לחיצה על מנורה מחליפה אותה, וגם את השכנות שלה (למעלה, למטה, ימין ושמאל): דולקת נכבית, וכבויה נדלקת. המטרה: לכבות את כולן.', 'לחצו על המנורה המסומנת, וראו מה קורה לשכנות. אחר כך עוד אחת, עד שהכול כבוי.', 'כל האורות כבויים! ככה זה עובד: כל לחיצה משנה גם את השכנות.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = 3, round = 0, good = 0;
 
@@ -177,6 +179,8 @@
         var hintBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: hint }, 'רמז');
         var actions = el('div', { class: 'lo-row lo-actions' }, [undoBtn, resetBtn, hintBtn]);
         root.appendChild(el('div', { class: 'lo-wrap' }, [rule, countEl, grid, actions]));
+        // the board as big as the screen allows (it follows the status line when a hint is long)
+        setTimeout(function () { ctx.fitSize(grid, '--lw', 'min(calc(100vw - 2.4rem), 24rem)', 200); }, 0);
         var baseStatus = P.goal ? 'הפעם הפוך: הדליקו את כל המנורות' : 'כבו את כל המנורות';
         ctx.setStatus(baseStatus);
         draw();

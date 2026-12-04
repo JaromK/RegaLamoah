@@ -52,7 +52,7 @@
   /* Level 1–50: seeds = seeds in each pit at the start, depth = how far the computer looks ahead (0 = it plays at random),
      slip = how often it plays a careless move instead */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
     if (L <= 8) return { seeds: 3, depth: 0, slip: 0 };
     if (L <= 14) return { seeds: 3, depth: 1, slip: 0.3 };
     if (L <= 20) return { seeds: 3, depth: 2, slip: 0.3 };
@@ -60,7 +60,8 @@
     if (L <= 32) return { seeds: 4, depth: 3, slip: 0.2 };
     if (L <= 38) return { seeds: 4, depth: 4, slip: 0.15 };
     if (L <= 44) return { seeds: 4, depth: 5, slip: 0.05 };
-    return { seeds: 4, depth: 8, slip: 0 };
+    if (L <= 50) return { seeds: 4, depth: 8, slip: 0 };
+    return { seeds: 5, depth: L <= 75 ? 10 : 12, slip: 0 }; // 51–100: more seeds, the computer looks further ahead
   }
   function computerMove(s, sp, rnd) {
     var ms = legal(s, 1);
@@ -83,7 +84,7 @@
 
   var css = [
     '.mn-board{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(6,var(--ph)) auto;gap:4px;direction:ltr;',
-    '--ph:max(2.7rem,min(calc((100svh - 31rem) / 6), 4.2rem));width:min(100%,22rem);padding:6px;background:#b07a45;border-radius:22px;',
+    '--ph:max(2.35rem,min(calc((100svh - 31rem) / 6), 4.2rem));width:min(100%,22rem);padding:6px;background:#b07a45;border-radius:22px;',
     'box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 3px 8px rgba(0,0,0,.2);}',
     '.mn-pit{grid-row:var(--r);grid-column:var(--c);position:relative;border-radius:16px;border:0;padding:.2rem .4rem;font:inherit;color:var(--ink);',
     'background:#f3e2c7;box-shadow:inset 0 3px 6px rgba(0,0,0,.28);display:flex;align-items:center;gap:.35rem;direction:rtl;min-width:0;}',
@@ -112,6 +113,7 @@
 
   BrainGames.register({
     id: 'mancala',
+    maxLevel: 100,
     name: 'מנקלה',
     skill: 'fun',
     isNew: true,
@@ -151,7 +153,7 @@
     _model: { spec: spec, sow: sow, legal: legal, search: search, computerMove: computerMove },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var s = [], hints = 0, busy = false, over = false, tip = -1, turn = 0, took = 0;
       var cpuMoves = ctx.tutorial ? ctx.tutorial.puzzle.cpu.slice() : null; // the guided round: the computer's moves are fixed

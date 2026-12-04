@@ -12,14 +12,15 @@
   /* Level 1–50: k = places in the code, n = colours to choose from, rep = a colour may come twice,
      tries = guesses allowed. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
     if (L <= 5) return { k: 3, n: 4, rep: false, tries: 7 };
     if (L <= 10) return { k: 3, n: 5, rep: false, tries: 7 };
     if (L <= 15) return { k: 4, n: 5, rep: false, tries: 8 };
     if (L <= 22) return { k: 4, n: 6, rep: false, tries: 8 };
     if (L <= 30) return { k: 4, n: 6, rep: true, tries: 8 };
     if (L <= 40) return { k: 5, n: 6, rep: false, tries: 9 };
-    return { k: 5, n: 6, rep: true, tries: 9 };
+    if (L <= 50) return { k: 5, n: 6, rep: true, tries: 9 };
+    return { k: 5, n: 6, rep: true, tries: L <= 75 ? 8 : 7 }; // 51–100: fewer tries (six colours are all the strong ones)
   }
 
   // ✓ = right colour, right place; ◐ = right colour, other place
@@ -105,6 +106,7 @@
 
   BrainGames.register({
     id: 'code-breaker',
+    maxLevel: 100,
     name: 'פצחו את הקוד',
     skill: 'fun',
     isNew: true,
@@ -127,7 +129,7 @@
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = sp.k === 3 ? 3 : 2, round = 0, good = 0;
       var ALL = allCodes(sp);

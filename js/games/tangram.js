@@ -80,6 +80,8 @@
     { pieces: 6, pre: 0, turn: true, max: 5, spare: 1, nogrid: true, compact: 9 },    // 49
     { pieces: 6, pre: 0, turn: true, max: 5, spare: 1, nogrid: true, compact: 10 }    // 50
   ];
+  // 51–100: all seven pieces, packed tighter
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ pieces: 7, pre: 0, turn: true, max: 5, spare: 1, nogrid: true, compact: L5 <= 75 ? 10 : 12 });
 
   /* ---------- geometry (pure) ---------- */
   function normalize(pts) {
@@ -268,6 +270,7 @@
 
   BrainGames.register({
     id: 'tangram',
+    maxLevel: 100,
     name: 'טנגרם',
     skill: 'fun',
     tagline: 'מלאו את הצללית בחלקי הטנגרם',
@@ -291,7 +294,7 @@
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = LEVELS[level - 1];
       var tiltLevel = level >= 15; // from 15 about half the figures are turned 45° as a whole
       var round = 0, solved = 0, hintRounds = 0;

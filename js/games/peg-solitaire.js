@@ -87,7 +87,7 @@
 
   /* Level 1–50: shape, n = balls, minLuck = random jumping must still win this often (keeps the first levels gentle) */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
     if (L <= 3) return { shape: 'sq4', n: 3, minLuck: 0.5 };
     if (L <= 7) return { shape: 'sq4', n: 4, minLuck: 0.3 };
     if (L <= 12) return { shape: 'sq5', n: 5, minLuck: 0.1 };
@@ -97,7 +97,8 @@
     if (L <= 36) return { shape: 'cross7', n: 10, minLuck: 0 };
     if (L <= 42) return { shape: 'cross7', n: 12, minLuck: 0 };
     if (L <= 47) return { shape: 'cross7', n: 14, minLuck: 0 };
-    return { shape: 'cross7', n: 16, minLuck: 0 };
+    if (L <= 50) return { shape: 'cross7', n: 16, minLuck: 0 };
+    return { shape: 'cross7', n: L <= 65 ? 18 : L <= 80 ? 20 : 22, minLuck: 0 }; // 51–100: more balls
   }
   function makePuzzle(sp, rnd) {
     var B = board(sp.shape), best = null;
@@ -129,6 +130,7 @@
 
   BrainGames.register({
     id: 'peg-solitaire',
+    maxLevel: 100,
     name: 'סוליטר',
     skill: 'fun',
     isNew: true,
@@ -160,7 +162,7 @@
     _model: { spec: spec, makePuzzle: makePuzzle, board: board, moves: moves, apply: apply, solve: solve, count: count, luck: luck },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : sp.n <= 6 ? 3 : 2, round = 0, good = 0;
 
