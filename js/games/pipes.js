@@ -82,41 +82,41 @@
   var SVGNS = 'http://www.w3.org/2000/svg';
   function pipeSvg(mask) {
     var svg = document.createElementNS(SVGNS, 'svg');
-    svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('class', 'pp-svg'); svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('class', 'pip-svg'); svg.setAttribute('aria-hidden', 'true');
     var ends = { 1: [50, 0], 2: [100, 50], 4: [50, 100], 8: [0, 50] };
     [1, 2, 4, 8].forEach(function (b) {
       if (!(mask & b)) return;
       var ln = document.createElementNS(SVGNS, 'line');
       ln.setAttribute('x1', 50); ln.setAttribute('y1', 50); ln.setAttribute('x2', ends[b][0]); ln.setAttribute('y2', ends[b][1]);
-      ln.setAttribute('class', 'pp-pipe');
+      ln.setAttribute('class', 'pip-pipe');
       svg.appendChild(ln);
     });
     var hub = document.createElementNS(SVGNS, 'circle');
-    hub.setAttribute('cx', 50); hub.setAttribute('cy', 50); hub.setAttribute('r', bits(mask) === 1 ? 0 : 11); hub.setAttribute('class', 'pp-hub');
+    hub.setAttribute('cx', 50); hub.setAttribute('cy', 50); hub.setAttribute('r', bits(mask) === 1 ? 0 : 11); hub.setAttribute('class', 'pip-hub');
     svg.appendChild(hub);
     return svg;
   }
 
   var css = [
-    '.pp-grid{--n:4;--cell:min(calc((100vw - 2.2rem - 14px) / var(--n)), calc((100svh - 17.5rem) / var(--n)), 5.4rem);display:grid;',
+    '.pip-grid{--n:4;--cell:min(calc((100vw - 2.2rem - 14px) / var(--n)), calc((100svh - 17.5rem) / var(--n)), 5.4rem);display:grid;',
     'grid-template-columns:repeat(var(--n),var(--cell));gap:0;padding:4px;flex:none;width:max-content;max-width:none;box-sizing:content-box;background:#e8dcc8;border:3px solid #c9b48f;border-radius:16px;direction:ltr;}',
-    '.pp-cell{position:relative;width:var(--cell);height:var(--cell);padding:0;margin:0;border:1px dashed #d2c2a4;background:#f6efe2;cursor:pointer;display:grid;place-items:center;font:inherit;}',
-    '.pp-cell:focus-visible{outline:4px solid var(--focus);outline-offset:-4px;z-index:1;}',
-    '.pp-spin{position:absolute;inset:0;transition:transform .18s ease-out;}',
-    '.pp-svg{width:100%;height:100%;display:block;}',
-    '.pp-pipe{stroke:#8d9196;stroke-width:22;stroke-linecap:butt;}',
-    '.pp-hub{fill:#8d9196;}',
-    '.pp-cell.is-wet .pp-pipe{stroke:var(--c-blue);}.pp-cell.is-wet .pp-hub{fill:var(--c-blue);}',
-    '.pp-ico{position:relative;z-index:1;font-size:calc(var(--cell) * .5);line-height:1;filter:grayscale(1) opacity(.55);pointer-events:none;}',
-    '.pp-cell.is-wet .pp-ico{filter:none;}',
-    '.pp-cell.is-src .pp-ico{filter:none;}',
-    '.pp-cell.is-src{background:var(--c-blue-soft);}',
-    '.pp-cell.is-tip{box-shadow:inset 0 0 0 4px var(--c-purple);z-index:1;}',
-    '.pp-done .pp-cell{cursor:default;}',
-    '.pp-count{flex:none;align-self:center;padding:.3rem .6rem;border-radius:999px;background:var(--c-blue-soft);font-weight:800;font-size:1.05rem;white-space:nowrap;direction:ltr;}',
-    '.pp-count.is-over{background:var(--c-red-soft);color:var(--c-red);}',
-    '.pp-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:26rem;}.pp-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
-    '@media (prefers-reduced-motion: reduce){.pp-spin{transition:none;}}'
+    '.pip-cell{position:relative;width:var(--cell);height:var(--cell);padding:0;margin:0;border:1px dashed #d2c2a4;background:#f6efe2;cursor:pointer;display:grid;place-items:center;font:inherit;}',
+    '.pip-cell:focus-visible{outline:4px solid var(--focus);outline-offset:-4px;z-index:1;}',
+    '.pip-spin{position:absolute;inset:0;transition:transform .18s ease-out;}',
+    '.pip-svg{width:100%;height:100%;display:block;}',
+    '.pip-pipe{stroke:#8d9196;stroke-width:22;stroke-linecap:butt;}',
+    '.pip-hub{fill:#8d9196;}',
+    '.pip-cell.is-wet .pip-pipe{stroke:var(--c-blue);}.pip-cell.is-wet .pip-hub{fill:var(--c-blue);}',
+    '.pip-ico{position:relative;z-index:1;font-size:calc(var(--cell) * .5);line-height:1;filter:grayscale(1) opacity(.55);pointer-events:none;}',
+    '.pip-cell.is-wet .pip-ico{filter:none;}',
+    '.pip-cell.is-src .pip-ico{filter:none;}',
+    '.pip-cell.is-src{background:var(--c-blue-soft);}',
+    '.pip-cell.is-tip{box-shadow:inset 0 0 0 4px var(--c-purple);z-index:1;}',
+    '.pip-done .pip-cell{cursor:default;}',
+    '.pip-count{flex:none;align-self:center;padding:.3rem .6rem;border-radius:999px;background:var(--c-blue-soft);font-weight:800;font-size:1.05rem;white-space:nowrap;direction:ltr;}',
+    '.pip-count.is-over{background:var(--c-red-soft);color:var(--c-red);}',
+    '.pip-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:26rem;}.pip-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
+    '@media (prefers-reduced-motion: reduce){.pip-spin{transition:none;}}'
   ].join('');
 
   BrainGames.register({
@@ -139,14 +139,14 @@
       // 3×3, the tap in the middle; two pieces start turned the wrong way
       puzzle: { n: 3, src: 4, sol: [2, 14, 8, 2, 15, 8, 2, 11, 8], turn: [0, 1, 0, 0, 0, 0, 2, 0, 0] },
       steps: [
-        { say: 'באמצע יש ברז 💧. המים זורמים בצינורות, וכל צינור שהמים מגיעים אליו נצבע כחול. המטרה: מים לכל הבתים 🏠.', show: '.pp-grid' },
+        { say: 'באמצע יש ברז 💧. המים זורמים בצינורות, וכל צינור שהמים מגיעים אליו נצבע כחול. המטרה: מים לכל הבתים 🏠.', show: '.pip-grid' },
         { say: 'הצינור במשבצת המסומנת פונה לכיוון הלא נכון. לחצו עליה כדי לסובב אותה, עד שהיא מתחברת לצינור הכחול.',
-          tap: function (b) { return b.querySelectorAll('.pp-cell')[1]; },
-          wait: function (b) { return b.querySelectorAll('.pp-cell')[1].classList.contains('is-right'); },
+          tap: function (b) { return b.querySelectorAll('.pip-cell')[1]; },
+          wait: function (b) { return b.querySelectorAll('.pip-cell')[1].classList.contains('is-right'); },
           why: 'נכון! הצינור מתחבר, והמים זורמים הלאה.' },
         { say: 'ועוד אחת: סובבו את המשבצת המסומנת עד שגם היא כחולה.',
-          tap: function (b) { return b.querySelectorAll('.pp-cell')[6]; },
-          wait: function (b) { return b.querySelectorAll('.pp-cell')[6].classList.contains('is-right'); },
+          tap: function (b) { return b.querySelectorAll('.pip-cell')[6]; },
+          wait: function (b) { return b.querySelectorAll('.pip-cell')[6].classList.contains('is-right'); },
           why: 'כל הכבוד! המים הגיעו לכל הבתים, ואין צינור פתוח.' }
       ]
     },
@@ -180,20 +180,20 @@
         function cur(i) { return rot(P.sol[i], -r[i]); }
         var cells = [], spins = [];
         for (var i = 0; i < N; i++) (function (i) {
-          var s = el('span', { class: 'pp-spin' });
+          var s = el('span', { class: 'pip-spin' });
           s.appendChild(pipeSvg(P.sol[i]));
           spins.push(s);
           var leaf = bits(P.sol[i]) === 1;
           var kids = [s];
-          if (i === P.src) kids.push(el('span', { class: 'pp-ico' }, '💧'));
-          else if (leaf) kids.push(el('span', { class: 'pp-ico' }, '🏠'));
-          cells.push(el('button', { class: 'pp-cell' + (i === P.src ? ' is-src' : ''), type: 'button', 'aria-label': i === P.src ? 'ברז' : leaf ? 'בית' : 'צינור', onclick: function () { turn(i); } }, kids));
+          if (i === P.src) kids.push(el('span', { class: 'pip-ico' }, '💧'));
+          else if (leaf) kids.push(el('span', { class: 'pip-ico' }, '🏠'));
+          cells.push(el('button', { class: 'pip-cell' + (i === P.src ? ' is-src' : ''), type: 'button', 'aria-label': i === P.src ? 'ברז' : leaf ? 'בית' : 'צינור', onclick: function () { turn(i); } }, kids));
         })(i);
-        var grid = el('div', { class: 'pp-grid', style: { '--n': n } }, cells);
-        var countEl = el('span', { class: 'pp-count' }); // beside the buttons, so the board keeps the height
+        var grid = el('div', { class: 'pip-grid', style: { '--n': n } }, cells);
+        var countEl = el('span', { class: 'pip-count' }); // beside the buttons, so the board keeps the height
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
-        var acts = el('div', { class: 'g-actions pp-acts' }, [countEl, hintBtn, undoBtn]);
+        var acts = el('div', { class: 'g-actions pip-acts' }, [countEl, hintBtn, undoBtn]);
         root.classList.add('g-split');
         root.appendChild(grid);
         root.appendChild(el('div', { class: 'g-side' }, [acts]));
@@ -243,7 +243,7 @@
         }
         function solved() {
           done = true; draw();
-          grid.classList.add('pp-done');
+          grid.classList.add('pip-done');
           var over = limit && taps > limit;
           var ok = hints <= 2 && !over;
           if (ok) good++;

@@ -128,31 +128,31 @@
   }
 
   var css = [
-    '.wp-wrap{display:flex;flex-direction:column;align-items:center;gap:.7rem;width:100%;}',
-    '.wp-goal{background:var(--c-blue-soft);border-radius:var(--radius);padding:.35rem .7rem;text-align:center;font-weight:800;font-size:1.2rem;line-height:1.35;width:100%;}',
-    '.wp-goal b{font-family:var(--font-display);font-size:1.6rem;color:var(--c-blue);}',
-    '.wp-count{font-weight:700;color:var(--ink-soft);font-size:1.05rem;}',
-    '.wp-jugs{display:flex;justify-content:center;align-items:flex-end;gap:.9rem;width:100%;direction:rtl;}',
-    '.wp-jugbtn{display:flex;flex-direction:column;align-items:center;gap:.25rem;background:none;border:0;padding:.35rem .3rem;border-radius:var(--radius);cursor:pointer;color:var(--ink);font:inherit;min-width:5.6rem;touch-action:none;}',
-    '.wp-jug{position:relative;width:5rem;border:4px solid var(--ink);border-top:0;border-radius:0 0 14px 14px;background:var(--surface);overflow:hidden;',
+    '.wtp-wrap{display:flex;flex-direction:column;align-items:center;gap:.7rem;width:100%;}',
+    '.wtp-goal{background:var(--c-blue-soft);border-radius:var(--radius);padding:.35rem .7rem;text-align:center;font-weight:800;font-size:1.2rem;line-height:1.35;width:100%;}',
+    '.wtp-goal b{font-family:var(--font-display);font-size:1.6rem;color:var(--c-blue);}',
+    '.wtp-count{font-weight:700;color:var(--ink-soft);font-size:1.05rem;}',
+    '.wtp-jugs{display:flex;justify-content:center;align-items:flex-end;gap:.9rem;width:100%;direction:rtl;}',
+    '.wtp-jugbtn{display:flex;flex-direction:column;align-items:center;gap:.25rem;background:none;border:0;padding:.35rem .3rem;border-radius:var(--radius);cursor:pointer;color:var(--ink);font:inherit;min-width:5.6rem;touch-action:none;}',
+    '.wtp-jug{position:relative;width:5rem;border:4px solid var(--ink);border-top:0;border-radius:0 0 14px 14px;background:var(--surface);overflow:hidden;',
     'background-image:repeating-linear-gradient(to top,transparent 0,transparent calc(var(--u) - 2px),var(--line) calc(var(--u) - 2px),var(--line) var(--u));}',
-    '.wp-water{position:absolute;left:0;right:0;bottom:0;background:var(--c-blue);transition:height .35s;',
+    '.wtp-water{position:absolute;left:0;right:0;bottom:0;background:var(--c-blue);transition:height .35s;',
     'background-image:repeating-linear-gradient(to top,transparent 0,transparent calc(var(--u) - 2px),var(--c-blue-soft) calc(var(--u) - 2px),var(--c-blue-soft) var(--u));opacity:.9;}',
-    '.wp-amt{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:var(--font-display);font-weight:900;font-size:2rem;color:var(--ink);',
+    '.wtp-amt{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:var(--font-display);font-weight:900;font-size:2rem;color:var(--ink);',
     'text-shadow:0 0 4px var(--surface),0 0 4px var(--surface);}',
-    '.wp-cap{font-weight:800;font-size:1.1rem;}',
-    '.wp-jugbtn.is-sel{background:var(--sun-soft);box-shadow:0 0 0 4px var(--sun);}',
-    '.wp-jugbtn.is-sel .wp-jug{transform:translateY(-6px);}',
-    '.wp-jugbtn.is-hint{box-shadow:0 0 0 4px var(--c-green);}',
-    '.wp-jugbtn.is-goal .wp-cap{background:var(--c-yellow);color:var(--c-on-yellow);border-radius:999px;padding:0 .55rem;}',
-    '.wp-jugbtn.is-done .wp-jug{border-color:var(--c-green);}',
-    '.wp-jugbtn.is-lifted{opacity:.35;}',
-    '.wp-jugbtn.is-over,.wp-row .btn.is-over{background:var(--sun-soft);box-shadow:0 0 0 4px var(--sun);}',
-    '.wp-ghost{position:fixed;z-index:60;pointer-events:none;opacity:.9;margin:0;}',
-    '.wp-row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;width:100%;}',
-    '.wp-row .btn{min-height:3.2rem;padding-inline:.7rem;font-size:1.1rem;flex:0 1 auto;white-space:nowrap;}',
-    '.wp-actions{flex-wrap:nowrap;gap:.4rem;}',
-    '.wp-row .btn.is-hint{box-shadow:0 0 0 4px var(--c-green);}'
+    '.wtp-cap{font-weight:800;font-size:1.1rem;}',
+    '.wtp-jugbtn.is-sel{background:var(--sun-soft);box-shadow:0 0 0 4px var(--sun);}',
+    '.wtp-jugbtn.is-sel .wtp-jug{transform:translateY(-6px);}',
+    '.wtp-jugbtn.is-hint{box-shadow:0 0 0 4px var(--c-green);}',
+    '.wtp-jugbtn.is-goal .wtp-cap{background:var(--c-yellow);color:var(--c-on-yellow);border-radius:999px;padding:0 .55rem;}',
+    '.wtp-jugbtn.is-done .wtp-jug{border-color:var(--c-green);}',
+    '.wtp-jugbtn.is-lifted{opacity:.35;}',
+    '.wtp-jugbtn.is-over,.wtp-row .btn.is-over{background:var(--sun-soft);box-shadow:0 0 0 4px var(--sun);}',
+    '.wtp-ghost{position:fixed;z-index:60;pointer-events:none;opacity:.9;margin:0;}',
+    '.wtp-row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;width:100%;}',
+    '.wtp-row .btn{min-height:3.2rem;padding-inline:.7rem;font-size:1.1rem;flex:0 1 auto;white-space:nowrap;}',
+    '.wtp-actions{flex-wrap:nowrap;gap:.4rem;}',
+    '.wtp-row .btn.is-hint{box-shadow:0 0 0 4px var(--c-green);}'
   ].join('');
 
   BrainGames.register({
@@ -209,32 +209,41 @@
         var goalText = P.target.jug >= 0
           ? ['המטרה: בדיוק ', el('b', null, String(T)), ' ליטר בכד של ' + caps[P.target.jug] + ' ליטר']
           : ['המטרה: בדיוק ', el('b', null, String(T)), ' ליטר בכד כלשהו'];
-        var countEl = el('div', { class: 'wp-count' });
-        var goal = el('div', { class: 'wp-goal' }, [el('div', null, goalText), countEl]);
-        var jugBtns = [], waters = [], amts = [];
+        var countEl = el('div', { class: 'wtp-count' });
+        var goal = el('div', { class: 'wtp-goal' }, [el('div', null, goalText), countEl]);
+        var jugBtns = [], waters = [], amts = [], jugEls = [];
         var dragged = false; // a drag just ended: ignore the click that follows it
         for (var i = 0; i < n; i++) (function (i) {
-          waters[i] = el('div', { class: 'wp-water', style: { '--u': unit + 'px' } });
-          amts[i] = el('div', { class: 'wp-amt' });
-          var jug = el('div', { class: 'wp-jug', style: { height: caps[i] * unit + 'px', '--u': unit + 'px' } }, [waters[i], amts[i]]);
-          jugBtns[i] = el('button', { class: 'wp-jugbtn' + (P.target.jug === i ? ' is-goal' : ''), type: 'button',
+          waters[i] = el('div', { class: 'wtp-water', style: { '--u': unit + 'px' } });
+          amts[i] = el('div', { class: 'wtp-amt' });
+          var jug = el('div', { class: 'wtp-jug', style: { height: caps[i] * unit + 'px', '--u': unit + 'px' } }, [waters[i], amts[i]]);
+          jugEls[i] = jug;
+          jugBtns[i] = el('button', { class: 'wtp-jugbtn' + (P.target.jug === i ? ' is-goal' : ''), type: 'button',
             onclick: function () { if (dragged) { dragged = false; return; } tapJug(i); } },
-            [jug, el('div', { class: 'wp-cap' }, 'כד ' + caps[i] + ' ל׳')]);
+            [jug, el('div', { class: 'wtp-cap' }, 'כד ' + caps[i] + ' ל׳')]);
           jugBtns[i].addEventListener('pointerdown', function (e) { startDrag(e, i); });
         })(i);
-        var jugs = el('div', { class: 'wp-jugs' }, jugBtns);
+        var jugs = el('div', { class: 'wtp-jugs' }, jugBtns);
         var fillBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () { tapTap('fill'); } }, 'מלאו מהברז');
         var emptyBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () { tapTap('empty'); } }, 'רוקנו לכיור');
-        var tapRow = P.tap ? el('div', { class: 'wp-row' }, [fillBtn, emptyBtn]) : null;
+        var tapRow = P.tap ? el('div', { class: 'wtp-row' }, [fillBtn, emptyBtn]) : null;
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, 'בטלו');
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'התחלה מחדש');
         var hintBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: hint }, 'רמז');
-        var actions = el('div', { class: 'wp-row wp-actions' }, [undoBtn, resetBtn, hintBtn]);
-        var wrap = el('div', { class: 'wp-wrap' }, [goal, jugs, tapRow, actions]);
+        var actions = el('div', { class: 'wtp-row wtp-actions' }, [undoBtn, resetBtn, hintBtn]);
+        var wrap = el('div', { class: 'wtp-wrap' }, [goal, jugs, tapRow, actions]);
         root.appendChild(wrap);
         var baseStatus = P.tap ? 'גררו כד אל כד אחר, או בחרו כד ואז לאן למזוג' : 'אין ברז: רק מוזגים מכד לכד (גררו או בחרו)';
         ctx.setStatus(baseStatus);
         draw();
+        // a short phone: the jugs get lower (by just as much as the page is too tall), never below 14px a litre
+        setTimeout(function () {
+          var over = document.documentElement.scrollHeight - window.innerHeight;
+          if (over <= 0 || !wrap.isConnected) return;
+          var u2 = Math.max(14, unit - Math.ceil(over / big));
+          jugEls.forEach(function (j, k) { j.style.height = caps[k] * u2 + 'px'; j.style.setProperty('--u', u2 + 'px'); });
+          waters.forEach(function (w) { w.style.setProperty('--u', u2 + 'px'); });
+        }, 0);
 
         var hintTurn = 0;
         function clearHint() { wrap.querySelectorAll('.is-hint').forEach(function (b) { b.classList.remove('is-hint'); }); }
@@ -282,7 +291,7 @@
           function targetAt(x, y) {
             var under = document.elementFromPoint(x, y);
             if (!under) return null;
-            var b = under.closest('.wp-jugbtn');
+            var b = under.closest('.wtp-jugbtn');
             if (b && b !== src && jugBtns.indexOf(b) >= 0) return b;
             if (P.tap && (under === emptyBtn || emptyBtn.contains(under))) return emptyBtn;
             return null;
@@ -297,7 +306,7 @@
             if (!ghost) {
               if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 10) return;
               ghost = src.cloneNode(true);
-              ghost.className = 'wp-jugbtn wp-ghost';
+              ghost.className = 'wtp-jugbtn wtp-ghost';
               ghost.style.width = r.width + 'px';
               document.body.appendChild(ghost);
               src.classList.add('is-lifted');

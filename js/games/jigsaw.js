@@ -7,13 +7,13 @@
      mark = pieces in the right place get a green frame. */
   function spec(level) {
     var L = level;
-    var g = L <= 3 ? 2 : L <= 12 ? 3 : L <= 24 ? 4 : L <= 36 ? 5 : 6;
-    return { g: g, turn: L < 18 ? 0 : Math.min(0.6, (L - 17) * 0.03), preview: L < 30, mark: L < 22 };
+    var g = L <= 3 ? 2 : L <= 12 ? 3 : L <= 24 ? 4 : L <= 36 ? 5 : L <= 50 ? 6 : 7; // 51–100: 7 × 7
+    return { g: g, turn: L < 18 ? 0 : L <= 50 ? Math.min(0.6, (L - 17) * 0.03) : Math.min(0.8, 0.6 + (L - 50) * 0.004), preview: L < 30, mark: L < 22 };
   }
 
   var css = [
     '.jg-wrap{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:100%;}',
-    '.jg-board{display:grid;grid-template-columns:repeat(var(--g),minmax(0,1fr));gap:2px;width:min(100%,max(calc(100svh - 19rem), 82vw),28rem);aspect-ratio:1;',
+    '.jg-board{display:grid;grid-template-columns:repeat(var(--g),minmax(0,1fr));gap:2px;width:var(--jw,min(100%,max(calc(100svh - 19rem), 82vw),28rem));aspect-ratio:1;position:relative;',
     'background:var(--ink);border:3px solid var(--ink);border-radius:var(--radius-sm);overflow:hidden;direction:ltr;}',
     '.jg-p{aspect-ratio:1;min-width:0;padding:0;border:0;cursor:pointer;background-repeat:no-repeat;background-size:calc(var(--g) * 100%) calc(var(--g) * 100%);',
     'transition:transform .2s;position:relative;}',
@@ -32,6 +32,9 @@
     '.jg-top p{margin:0;font-weight:700;max-width:14rem;}',
     '.jg-top{order:-1;}', // on a phone the picture stays above the board
     '.jg-peek-now{width:9rem;height:9rem;}',
+    /* a phone: the peek covers the board for a moment instead of pushing it down */
+    '.jg-over{position:absolute;inset:0;z-index:5;background-size:cover;background-position:center;pointer-events:none;animation:jg-fade 2.5s ease forwards;}',
+    '@keyframes jg-fade{0%,80%{opacity:1;}100%{opacity:0;}}',
     /* a computer: the picture, big, right beside the puzzle */
     '@media (min-width:900px){',
     '.app:has(.jg-wrap){max-width:72rem;}',
@@ -47,6 +50,7 @@
 
   BrainGames.register({
     id: 'jigsaw',
+    maxLevel: 100,
     name: 'פאזל תמונה',
     skill: 'perception',
     isNew: true,
@@ -68,7 +72,7 @@
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = sp.g <= 3 ? 3 : 2;
       var photos = ctx.shuffle((window.PhotoBank && window.PhotoBank.items) || []);
@@ -183,6 +187,8 @@
         root.appendChild(wrap);
         ctx.setStatus('גררו חלק למקומו, או לחצו על שני חלקים כדי להחליף');
         draw();
+        // a phone: the board as big as the room allows (it follows the status line when a hint is long)
+        if (window.innerWidth < 900) setTimeout(function () { ctx.fitSize(board, '--jw', 'min(calc(100vw - 2rem), 28rem)', 220); }, 0);
 
         function draw() {
           cells.forEach(function (b, c) {
@@ -271,7 +277,13 @@
         function peek() {
           if (done) return;
           helps++;
-          // shown in the side part: beside the puzzle on a computer, above it on a phone
+          if (window.innerWidth < 900) { // a phone: over the board, so nothing moves
+            var over = el('div', { class: 'jg-over', 'aria-hidden': 'true', style: { backgroundImage: 'url(' + photo.src + ')' } });
+            board.appendChild(over);
+            ctx.wait(2500).then(function () { over.remove(); });
+            return;
+          }
+          // a computer: shown in the side part, beside the puzzle
           var img = el('div', { class: 'jg-peek jg-peek-now', style: { backgroundImage: 'url(' + photo.src + ')', order: '-1' } });
           var side = wrap.querySelector('.jg-side');
           side.insertBefore(img, side.firstChild);

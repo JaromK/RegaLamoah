@@ -63,6 +63,8 @@
     { size: 5, count: 19, options: 4, colors: 3, near: true, hard: 3, ud: 0.5, nearSwap: true }, // 49
     { size: 5, count: 19, options: 4, colors: 3, near: true, hard: 3, ud: 0.5, nearSwap: true } // 50
   ];
+  // 51–100: the 5 × 5 picture almost full (a 6 × 6 one makes the answer squares too small), a fourth colour from 76
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ size: 5, count: L5 <= 75 ? 20 : 21, options: 4, colors: L5 <= 75 ? 3 : 4, near: true, hard: 3, ud: 0.5, nearSwap: true });
 
   var css = [
     '.mi-stage{display:flex;direction:ltr;align-items:stretch;justify-content:center;gap:.6rem;width:100%;max-width:22rem;}',
@@ -77,6 +79,7 @@
     '.mi-cell.mi-a{background:var(--c-blue);}',
     '.mi-cell.mi-b{background:var(--c-yellow);}',
     '.mi-cell.mi-c{background:var(--c-red);}',
+    '.mi-cell.mi-d{background:var(--c-green);}',
     /* mirror below the picture (top ↔ bottom) */
     '.mi-stage.mi-ud{flex-direction:column;align-items:center;gap:.3rem;}',
     '.mi-ud .mi-mirror{width:min(8rem,17svh);height:.55rem;background:repeating-linear-gradient(to right,var(--accent) 0 .7rem,var(--accent-soft) .7rem 1.1rem);}',
@@ -111,6 +114,12 @@
     var cells = ctx.shuffle(idx).slice(0, count);
     var p = [];
     for (i = 0; i < n * n; i++) p.push(0);
+    if (colors > 3) {
+      // four colours, about a quarter each (76–100)
+      var q4 = Math.floor(count / 4);
+      cells.forEach(function (cell, k) { p[cell] = k < q4 ? 4 : k < 2 * q4 ? 3 : k < 3 * q4 ? 2 : 1; });
+      return p;
+    }
     if (colors > 2) {
       // three colours, about a third each (each at least 2)
       var third = Math.floor(count / 3);
@@ -219,6 +228,7 @@
 
   BrainGames.register({
     id: 'mirror-image',
+    maxLevel: 100,
     name: 'תמונת מראה',
     skill: 'perception',
     tagline: 'מצאו איך הציור נראה במראה',
@@ -237,7 +247,7 @@
       'נכון! במראה הצדדים מתחלפים, ולמעלה ולמטה נשארים במקום.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = LEVELS[level - 1];
       var n = spec.size;
       var round = 0;
@@ -245,7 +255,7 @@
 
       function gridNode(p) {
         var cells = p.map(function (v) {
-          return el('div', { class: 'mi-cell' + (v === 1 ? ' mi-a' : v === 2 ? ' mi-b' : v === 3 ? ' mi-c' : '') });
+          return el('div', { class: 'mi-cell' + (v === 1 ? ' mi-a' : v === 2 ? ' mi-b' : v === 3 ? ' mi-c' : v === 4 ? ' mi-d' : '') });
         });
         return el('div', { class: 'mi-grid', style: { '--n': String(n) }, 'aria-hidden': 'true' }, cells);
       }

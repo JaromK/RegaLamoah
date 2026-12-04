@@ -60,6 +60,8 @@
     { n: 5, hole: 13, options: 6, rot: true, same: true, box: true, turned: true }, // 49
     { n: 5, hole: 13, options: 6, rot: true, same: true, box: true, turned: true }  // 50
   ];
+  // 51–100: a 6 × 6 board with the 13-square hole somewhere in it (more to compare; a bigger hole cannot be made)
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ n: 6, hole: 13, options: 6, rot: true, same: true, box: true, turned: true });
   var MAX_EXTENT = 4; // pieces stay within a 4 × 4 box so the option cards stay readable
 
   /* ---------- shape helpers (shape = array of [row, col]) ---------- */
@@ -208,7 +210,7 @@
 
   var css = [
     '.fp-board{--n:4;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;direction:ltr;',
-    'width:100%;max-width:min(17rem,calc(100svh - 26.5rem));min-width:10rem;padding:5px;border-radius:var(--radius-sm);',
+    'width:var(--fw,100%);max-width:min(17rem,calc(100svh - 26.5rem));min-width:10rem;padding:5px;border-radius:var(--radius-sm);',
     'background:var(--surface);border:2px solid var(--line);}',
     '.fp-cell{aspect-ratio:1;border-radius:4px;background:var(--perception);}',
     '.fp-cell.fp-hole{background:var(--surface);border:2px dashed var(--ink-soft);}',
@@ -227,6 +229,7 @@
 
   BrainGames.register({
     id: 'fit-piece',
+    maxLevel: 100,
     name: 'החלק החסר',
     skill: 'perception',
     tagline: 'מצאו את החלק שממלא את החור',
@@ -245,7 +248,7 @@
       'נכון! החלק הזה ממלא בדיוק את המקום החסר.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, LEVELS.length, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = LEVELS[level - 1];
       var round = 0, score = 0;
 
@@ -302,6 +305,9 @@
 
         root.appendChild(board);
         root.appendChild(opts);
+        // the board as big as the room allows, so the answers always stay on the screen
+        board.style.maxWidth = 'none';
+        setTimeout(function () { ctx.fitSize(board, '--fw', 'min(calc(100vw - 3rem), 20rem)', 150); }, 0);
         ctx.setStatus(spec.rot ? 'איזה חלק מתאים? אפשר לסובב' : 'איזה חלק ממלא את החור?');
 
         var done = false;

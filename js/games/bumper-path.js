@@ -63,6 +63,8 @@
     { n: 5, bumpers: 14, hits: 11, hide: true, b4: 8, h4: 9, blind: true, two: true },  // 49
     { n: 5, bumpers: 14, hits: 12, hide: true, b4: 8, h4: 9, blind: true, two: true }   // 50
   ];
+  // 51–100: more bumpers on the board and more hits along the way
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ n: 5, bumpers: L5 <= 75 ? 15 : 16, hits: L5 <= 75 ? 13 : 14, hide: true, b4: 8, h4: 9, blind: true, two: true });
 
   // Edge slots: T (top, by column), B (bottom), L (left, by row), R (right). Grid is always drawn LTR.
   var EDGES = ['T', 'R', 'B', 'L'];
@@ -212,6 +214,7 @@
 
   BrainGames.register({
     id: 'bumper-path',
+    maxLevel: 100,
     name: 'לאן יגיע הכדור?',
     skill: 'perception',
     startLevel: 1,

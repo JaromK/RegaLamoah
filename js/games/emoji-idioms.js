@@ -153,34 +153,34 @@
     var P = pics(e), n = Math.max(3, P.length);
     // a long row gets smaller pictures, so it always fits the width of a phone
     var size = big ? 'min(3.4rem, calc((100vw - 6rem) / ' + (n * 1.65) + '))' : 'min(1.8rem, calc((100vw - 7rem) / ' + (n * 1.6) + '))';
-    return el('span', { class: 'ei-row', style: { fontSize: size } }, P.map(function (g, i, a) {
-      return el('span', { class: 'ei-g' }, [el('span', { class: 'ei-e' }, g), a.length > 1 ? el('small', { class: 'ei-n' }, String(i + 1)) : null]);
+    return el('span', { class: 'emj-row', style: { fontSize: size } }, P.map(function (g, i, a) {
+      return el('span', { class: 'emj-g' }, [el('span', { class: 'emj-e' }, g), a.length > 1 ? el('small', { class: 'emj-n' }, String(i + 1)) : null]);
     }));
   }
 
   var css = [
-    '.ei-card{margin:0;padding:.7rem 1rem;border-radius:var(--radius);background:var(--surface-2);border:2px solid var(--line);text-align:center;',
+    '.emj-card{margin:0;padding:.7rem 1rem;border-radius:var(--radius);background:var(--surface-2);border:2px solid var(--line);text-align:center;',
     'font-size:clamp(2.6rem,12vw,3.6rem);line-height:1.15;letter-spacing:.12em;direction:rtl;max-width:100%;overflow-wrap:anywhere;}',
-    '.ei-row{display:inline-flex;direction:rtl;gap:.35em;align-items:flex-start;}',
-    '.ei-g{display:inline-flex;flex-direction:column;align-items:center;letter-spacing:0;}',
-    '.ei-n{font-family:var(--font-body);font-size:.95rem;font-weight:800;color:var(--ink-soft);line-height:1;margin-top:.15rem;',
+    '.emj-row{display:inline-flex;direction:rtl;gap:.35em;align-items:flex-start;}',
+    '.emj-g{display:inline-flex;flex-direction:column;align-items:center;letter-spacing:0;}',
+    '.emj-n{font-family:var(--font-body);font-size:.95rem;font-weight:800;color:var(--ink-soft);line-height:1;margin-top:.15rem;',
     'min-width:1.4rem;padding:.1rem .3rem;border-radius:999px;background:var(--surface);}',
-    '.ei-way{margin:.2rem 0 0;font-size:1rem;font-weight:700;color:var(--ink-soft);letter-spacing:0;line-height:1.2;}',
-    '.ei-choices.is-rev .ei-row{font-size:min(1.6rem, calc((50vw - 3rem) / 5)) !important;}',
-    '.ei-choice .ei-n{font-size:.72rem;margin-top:.05rem;padding-block:0;}',
-    '.ei-card.is-text{font-size:1.5rem;font-weight:800;letter-spacing:0;direction:rtl;line-height:1.3;}',
-    '.ei-choices{display:grid;grid-template-columns:1fr;gap:.5rem;width:100%;max-width:28rem;}',
-    '.ei-choice{min-height:3.2rem;font-size:1.2rem;font-weight:700;line-height:1.25;padding:.45rem .8rem;}',
-    '.ei-choice.is-emoji{min-height:0;padding-block:.3rem;font-size:1.8rem;letter-spacing:.1em;direction:rtl;font-weight:400;}',
-    '.ei-choices.is-rev{grid-template-columns:repeat(2,minmax(0,1fr));}.ei-choices.is-rev .ei-choice:last-child:nth-child(odd){grid-column:1 / -1;}',
-    '.ei-choice.is-out{opacity:.35;text-decoration:line-through;}',
-    '.ei-explain{margin:0;max-width:28rem;padding:.6rem .9rem;border-radius:12px;font-size:1.1rem;line-height:1.4;text-align:center;}',
-    '.ei-explain.is-good{background:var(--good-soft);}.ei-explain.is-bad{background:var(--bad-soft);}',
-    '.ei-acts{gap:.5rem;}',
-    '.ei-c1 .ei-card{padding:.4rem .8rem;}.ei-c1 .ei-card:not(.is-text){font-size:2.6rem;}.ei-c1 .ei-choice{min-height:2.8rem;font-size:1.1rem;}.ei-c1 .ei-choice.is-emoji{font-size:1.7rem;}',
-    '.ei-c2 .ei-explain{font-size:1rem;padding:.4rem .7rem;}.ei-c2 .ei-choices{gap:.35rem;}.ei-c2 .ei-choice:not(.is-emoji){min-height:2.6rem;padding-block:.3rem;}',
-    '.ei-c3 .ei-card:not(.is-text) .ei-row{font-size:2.2rem !important;}.ei-c3 .ei-card:not(.is-text){padding-block:.25rem;}.ei-c3 .ei-way{font-size:.9rem;}.ei-c3 .ei-choice.is-emoji{font-size:1.5rem;}',
-    '.ei-c3 .ei-card.is-text{font-size:1.3rem;padding-block:.3rem;}'
+    '.emj-way{margin:.2rem 0 0;font-size:1rem;font-weight:700;color:var(--ink-soft);letter-spacing:0;line-height:1.2;}',
+    '.emj-choices.is-rev .emj-row{font-size:min(1.6rem, calc((50vw - 3rem) / 5)) !important;}',
+    '.emj-choice .emj-n{font-size:.72rem;margin-top:.05rem;padding-block:0;}',
+    '.emj-card.is-text{font-size:1.5rem;font-weight:800;letter-spacing:0;direction:rtl;line-height:1.3;}',
+    '.emj-choices{display:grid;grid-template-columns:1fr;gap:.5rem;width:100%;max-width:28rem;}',
+    '.emj-choice{min-height:3.2rem;font-size:1.2rem;font-weight:700;line-height:1.25;padding:.45rem .8rem;}',
+    '.emj-choice.is-emoji{min-height:0;padding-block:.3rem;font-size:1.8rem;letter-spacing:.1em;direction:rtl;font-weight:400;}',
+    '.emj-choices.is-rev{grid-template-columns:repeat(2,minmax(0,1fr));}.emj-choices.is-rev .emj-choice:last-child:nth-child(odd){grid-column:1 / -1;}',
+    '.emj-choice.is-out{opacity:.35;text-decoration:line-through;}',
+    '.emj-explain{margin:0;max-width:28rem;padding:.6rem .9rem;border-radius:12px;font-size:1.1rem;line-height:1.4;text-align:center;}',
+    '.emj-explain.is-good{background:var(--good-soft);}.emj-explain.is-bad{background:var(--bad-soft);}',
+    '.emj-acts{gap:.5rem;}',
+    '.emj-c1 .emj-card{padding:.4rem .8rem;}.emj-c1 .emj-card:not(.is-text){font-size:2.6rem;}.emj-c1 .emj-choice{min-height:2.8rem;font-size:1.1rem;}.emj-c1 .emj-choice.is-emoji{font-size:1.7rem;}',
+    '.emj-c2 .emj-explain{font-size:1rem;padding:.4rem .7rem;}.emj-c2 .emj-choices{gap:.35rem;}.emj-c2 .emj-choice:not(.is-emoji){min-height:2.6rem;padding-block:.3rem;}',
+    '.emj-c3 .emj-card:not(.is-text) .emj-row{font-size:2.2rem !important;}.emj-c3 .emj-card:not(.is-text){padding-block:.25rem;}.emj-c3 .emj-way{font-size:.9rem;}.emj-c3 .emj-choice.is-emoji{font-size:1.5rem;}',
+    '.emj-c3 .emj-card.is-text{font-size:1.3rem;padding-block:.3rem;}'
   ].join('');
 
   BrainGames.register({
@@ -228,26 +228,26 @@
         var rev = kind === 'rev';
         var wrong = ctx.tutorial ? [byX('ישן כמו תינוק'), byX('זיכרון של פיל')] : wrongFor(item, sp, ctx);
         var all = ctx.shuffle([item].concat(wrong));
-        var card = el('div', { class: 'ei-card' + (rev ? ' is-text' : ''), 'aria-label': rev ? item.x : 'אימוג׳י: ' + item.e },
-          rev ? '"' + item.x + '"' : [rowEl(el, item.e, true), el('p', { class: 'ei-way' }, '⬅ קוראים מימין לשמאל')]);
+        var card = el('div', { class: 'emj-card' + (rev ? ' is-text' : ''), 'aria-label': rev ? item.x : 'אימוג׳י: ' + item.e },
+          rev ? '"' + item.x + '"' : [rowEl(el, item.e, true), el('p', { class: 'emj-way' }, '⬅ קוראים מימין לשמאל')]);
         // emoji rows of up to four pictures fit two in a line; a longer one keeps them one under the other
         var two = rev && all.every(function (o) { return pics(o.e).length <= 4; });
-        var box = el('div', { class: 'ei-choices' + (two ? ' is-rev' : '') });
+        var box = el('div', { class: 'emj-choices' + (two ? ' is-rev' : '') });
         var answered = false, hints = 0, btns = [];
         all.forEach(function (o) {
-          var b = el('button', { class: 'g-choice ei-choice' + (rev ? ' is-emoji' : ''), type: 'button',
+          var b = el('button', { class: 'g-choice emj-choice' + (rev ? ' is-emoji' : ''), type: 'button',
             'data-tut': ctx.tutorial && o === item ? 'answer' : null,
             'data-tut-say': ctx.tutorial && o === item ? 'מימין לשמאל: 1 פיל 🐘, 2 חנות 🏪, 3 צלחות 🍽️. איזה ביטוי מדבר על פיל בחנות? "פיל בחנות חרסינה". לחצו עליו.' : null,
             onclick: function () { answer(o, b); } }, rev ? rowEl(el, o.e) : o.x);
           b._o = o; btns.push(b); box.appendChild(b);
         });
-        var explain = el('p', { class: 'ei-explain', hidden: true });
+        var explain = el('p', { class: 'emj-explain', hidden: true });
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var acts = el('div', { class: 'g-actions ei-acts' }, [hintBtn]);
+        var acts = el('div', { class: 'g-actions emj-acts' }, [hintBtn]);
         [card, box, explain, acts].forEach(function (x) { root.appendChild(x); });
         root.__tutKeep = function () { return card; }; // "לימוד הכללים": the bubble never covers the emoji row
         ctx.setStatus(rev ? 'איזו שורת אימוג׳י מספרת את הביטוי?' : 'איזה ביטוי מספרים האימוג׳י?');
-        setTimeout(function () { ctx.fitSteps(root, ['ei-c1', 'ei-c2', 'ei-c3']); }, 0);
+        setTimeout(function () { ctx.fitSteps(root, ['emj-c1', 'emj-c2', 'emj-c3']); }, 0);
 
         // a hint takes out one wrong choice (at most all but two)
         function hint() {
@@ -274,14 +274,14 @@
           if (!ok) b.classList.add('is-wrong');
           hintBtn.remove();
           if (rev) { card.innerHTML = ''; card.appendChild(document.createTextNode('"' + item.x + '"')); }
-          explain.className = 'ei-explain ' + (ok ? 'is-good' : 'is-bad');
+          explain.className = 'emj-explain ' + (ok ? 'is-good' : 'is-bad');
           explain.textContent = (ok ? 'נכון! ' : 'הביטוי: "' + item.x + '". ') + 'פירושו: ' + item.m + '.';
           explain.hidden = false;
-          ctx.fitSteps(root, ['ei-c1', 'ei-c2', 'ei-c3']);
+          ctx.fitSteps(root, ['emj-c1', 'emj-c2', 'emj-c3']);
           ctx.feedback(ok, ok ? undefined : 'התשובה הנכונה מסומנת בירוק').then(function () {
             if (ok) return ctx.wait(ctx.readMs(explain.textContent)).then(next); // right: on by itself
             var go = ctx.next(round >= ROUNDS ? 'לסיכום' : 'הבנתי, ממשיכים', acts);
-            ctx.fitSteps(root, ['ei-c1', 'ei-c2', 'ei-c3']); // the button is in: fit once more
+            ctx.fitSteps(root, ['emj-c1', 'emj-c2', 'emj-c3']); // the button is in: fit once more
             return go.then(next);
           });
         }

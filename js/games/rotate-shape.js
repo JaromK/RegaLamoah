@@ -66,6 +66,8 @@
     { cells: 14, box: 5, options: 4, turn270: true, mirrors: 2, near: true, nearAll: true, sym: 1, odd: 4, oddNear: true }, // 49
     { cells: 14, box: 5, options: 4, turn270: true, mirrors: 3, near: true, nearAll: true, sym: 1, odd: 4, oddNear: true }  // 50
   ];
+  // 51–100: bigger shapes on the same 5 × 5 grid (a 6 × 6 grid makes the answer squares too small for older eyes)
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ cells: L5 <= 75 ? 15 : 16, box: 5, options: 4, turn270: true, mirrors: 3, near: true, nearAll: true, sym: 1, odd: 4, oddNear: true });
 
   var css = [
     '.rs-target{display:flex;flex-direction:column;align-items:center;gap:.25rem;}',
@@ -267,6 +269,7 @@
 
   BrainGames.register({
     id: 'rotate-shape',
+    maxLevel: 100,
     name: 'סיבוב צורות',
     skill: 'perception',
     tagline: 'מצאו את אותה צורה, רק מסובבת',

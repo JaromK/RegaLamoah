@@ -29,6 +29,8 @@
     { w: 4, d: 4, h: 4, ask: 'mix', gaps: true }, { w: 5, d: 4, h: 4, ask: 'mix', gaps: true }, { w: 5, d: 5, h: 4, ask: 'mix' },
     { w: 5, d: 5, h: 4, ask: 'mix', gaps: true }, { w: 5, d: 5, h: 5, ask: 'mix', gaps: true }
   ];
+  // 51–100: always gaps (hidden cubes), and from 76 a tower 6 high
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ w: 5, d: 5, h: L5 <= 75 ? 5 : 6, ask: 'mix', gaps: true });
 
   /* heights[y][x]: x to the right, y going back. Back rows and left columns are never lower. */
   function makeStack(spec, rnd) {
@@ -182,6 +184,7 @@
 
   BrainGames.register({
     id: 'cube-count',
+    maxLevel: 100,
     name: 'כמה קוביות?',
     skill: 'perception',
     tagline: 'ספרו את הקוביות, גם את אלה שמוסתרות',

@@ -41,6 +41,8 @@
     { n: 8, folds: 'WW', holes: 1, near2: true, rev: 3 }, { n: 8, folds: 'WT', holes: 2, near2: true, rev: 4 }, // 47–48
     { n: 8, folds: 'WY', holes: 2, near2: true, rev: 4 }, { n: 8, folds: 'WT', holes: 2, near2: true, rev: 4 }  // 49–50
   ];
+  // 51–100: three holes, from 76 in every round
+  for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ n: 8, folds: ['WT', 'WY', 'WW'][L5 % 3], holes: L5 <= 75 && L5 % 2 ? 2 : 3, near2: true, rev: 4 });
 
   /* ---------- model: a region is { x, y, w, h } in cells (x from the left, y from the top) ---------- */
   function foldOnce(reg, f) {
@@ -255,6 +257,7 @@
 
   BrainGames.register({
     id: 'paper-fold',
+    maxLevel: 100,
     name: 'קיפול ונקב',
     skill: 'perception',
     tagline: 'מקפלים דף, מנקבים, ופותחים',

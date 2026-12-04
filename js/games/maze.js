@@ -19,6 +19,7 @@
     else if (L >= 41) items = ['key'];
     var fog = L >= 41 ? (L >= 46 ? 2 : 3) : 0;
     if (L >= 41) size = 12 + Math.floor((L - 41) / 5); // 12, then 13 with a smaller window
+    if (L > 50) { size = L <= 75 ? 14 : 15; fog = 2; items = L % 2 ? ['key', 'star'] : ['key']; } // 51–100: bigger mazes in the fog
     return { size: size, items: items, fog: fog, remember: L >= 41 && L <= 45 ? true : L >= 46 ? false : true, slack: fog ? 3 : 2 };
   }
 
@@ -147,6 +148,7 @@
 
   BrainGames.register({
     id: 'maze',
+    maxLevel: 100,
     name: 'מבוך',
     skill: 'perception',
     isNew: true,
@@ -163,7 +165,7 @@
     tutorial: BrainGames.followTutorial('מובילים את העיגול הכחול הביתה 🏠 בחצים. העיגול ממשיך לנוע עד פנייה או קיר. אפשר גם ללחוץ על המבוך עצמו.', 'לחצו על החץ המסומן. ממשיכים עם החצים המסומנים עד הבית.', 'הגעתם הביתה! טיפ: מסתכלים קדימה לאן כל דרך מובילה. "עזרה" מראה את הדרך אם נתקעים.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = sp.size <= 8 ? 3 : 2, round = 0, solved = 0;
       var NS = 'http://www.w3.org/2000/svg';

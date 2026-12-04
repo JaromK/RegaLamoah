@@ -132,18 +132,18 @@
   ];
 
   var css = [
-    '.fp-board{position:relative;width:100%;max-width:56rem;height:22rem;border-radius:var(--radius);border:2px solid var(--line);overflow:hidden;',
+    '.fip-board{position:relative;width:100%;max-width:56rem;height:22rem;border-radius:var(--radius);border:2px solid var(--line);overflow:hidden;',
     'touch-action:manipulation;-webkit-user-select:none;user-select:none;}',
-    '.fp-item{position:absolute;display:grid;place-items:center;padding:0;margin:0;border:0;background:transparent;cursor:pointer;line-height:1;',
+    '.fip-item{position:absolute;display:grid;place-items:center;padding:0;margin:0;border:0;background:transparent;cursor:pointer;line-height:1;',
     'border-radius:50%;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;}',
-    '.fp-item.is-found{box-shadow:0 0 0 4px var(--c-green),0 0 0 7px rgba(255,255,255,.85);background:rgba(255,255,255,.55);cursor:default;}',
-    '.fp-item.is-miss{animation:fp-miss .5s ease-in-out;box-shadow:0 0 0 4px var(--c-red);}',
-    '.fp-item.is-shown{box-shadow:0 0 0 4px var(--c-yellow),0 0 0 7px rgba(0,0,0,.35);background:rgba(255,255,255,.6);}',
-    '@keyframes fp-miss{0%,100%{translate:0 0;}25%{translate:-4px 0;}75%{translate:4px 0;}}',
-    '.fp-zone{position:absolute;border-radius:50%;border:4px dashed var(--c-purple);background:rgba(160,110,255,.12);pointer-events:none;}',
-    '.fp-acts{gap:.5rem;flex-wrap:nowrap;width:100%;max-width:30rem;}',
-    '.fp-count{flex:none;align-self:center;padding:.35rem .8rem;border-radius:999px;background:var(--c-green-soft);font-weight:800;font-size:1.05rem;white-space:nowrap;}',
-    '.fp-acts .btn{flex:1 1 auto;min-width:0;}'
+    '.fip-item.is-found{box-shadow:0 0 0 4px var(--c-green),0 0 0 7px rgba(255,255,255,.85);background:rgba(255,255,255,.55);cursor:default;}',
+    '.fip-item.is-miss{animation:fip-miss .5s ease-in-out;box-shadow:0 0 0 4px var(--c-red);}',
+    '.fip-item.is-shown{box-shadow:0 0 0 4px var(--c-yellow),0 0 0 7px rgba(0,0,0,.35);background:rgba(255,255,255,.6);}',
+    '@keyframes fip-miss{0%,100%{translate:0 0;}25%{translate:-4px 0;}75%{translate:4px 0;}}',
+    '.fip-zone{position:absolute;border-radius:50%;border:4px dashed var(--c-purple);background:rgba(160,110,255,.12);pointer-events:none;}',
+    '.fip-acts{gap:.5rem;flex-wrap:nowrap;width:100%;max-width:30rem;}',
+    '.fip-count{flex:none;align-self:center;padding:.35rem .8rem;border-radius:999px;background:var(--c-green-soft);font-weight:800;font-size:1.05rem;white-space:nowrap;}',
+    '.fip-acts .btn{flex:1 1 auto;min-width:0;}'
   ].join('');
 
   BrainGames.register({
@@ -192,12 +192,12 @@
         root.innerHTML = '';
         var things = ctx.shuffle(Q.targets.map(function (it) { return { it: it, t: true }; }).concat(Q.others.map(function (it) { return { it: it, t: false }; })));
         var total = Q.targets.length, found = 0, misses = 0, hints = 0, done = false, zone = null;
-        var board = el('div', { class: 'fp-board', role: 'group', 'aria-label': 'התמונה', style: { background: scenes[(round - 1) % scenes.length] } });
+        var board = el('div', { class: 'fip-board', role: 'group', 'aria-label': 'התמונה', style: { background: scenes[(round - 1) % scenes.length] } });
         var hide = sp.hideCount && !ctx.tutorial;
-        var countEl = el('span', { class: 'fp-count' });
+        var countEl = el('span', { class: 'fip-count' });
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var doneBtn = hide ? el('button', { class: 'btn btn-primary', type: 'button', onclick: function () { end(true); } }, 'סיימתי') : null;
-        var acts = el('div', { class: 'g-actions fp-acts' }, [countEl, hintBtn, doneBtn]);
+        var acts = el('div', { class: 'g-actions fip-acts' }, [countEl, hintBtn, doneBtn]);
         root.appendChild(board); root.appendChild(acts);
         ctx.setStatus(hide ? 'מצאו את ' + Q.ask + '. כמה יש? כשמצאתם את כולם, לחצו "סיימתי"' : 'מצאו את ' + Q.ask + ' (' + (total === 1 ? 'יש אחד' : 'יש ' + total) + ')');
         updateCount();
@@ -214,7 +214,7 @@
         var spots = place(things.length, W, H, s, sp.overlap, ctx);
         var btns = things.map(function (th, i) {
           var size = s * (1 + (Math.random() * 2 - 1) * sp.vary), turn = sp.turn ? Math.round((Math.random() * 2 - 1) * sp.turn) : 0;
-          var b = el('button', { class: 'fp-item', type: 'button', 'aria-label': th.it.name, style: {
+          var b = el('button', { class: 'fip-item', type: 'button', 'aria-label': th.it.name, style: {
             left: (spots[i].x - size / 2) + 'px', top: (spots[i].y - size / 2) + 'px', width: size + 'px', height: size + 'px',
             fontSize: (size * 0.78) + 'px', transform: turn ? 'rotate(' + turn + 'deg)' : null, zIndex: String(1 + i) } }, th.it.e);
           b._th = th;
@@ -253,7 +253,7 @@
           var b = ctx.pick(left), r = s * 1.8;
           var cx = parseFloat(b.style.left) + parseFloat(b.style.width) / 2 + (Math.random() - 0.5) * s, cy = parseFloat(b.style.top) + parseFloat(b.style.height) / 2 + (Math.random() - 0.5) * s;
           if (zone) zone.remove();
-          zone = el('div', { class: 'fp-zone', style: { left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', zIndex: '999' } });
+          zone = el('div', { class: 'fip-zone', style: { left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', zIndex: '999' } });
           board.appendChild(zone);
           ctx.setStatus('רמז: באזור המסומן יש עוד אחד. הסתכלו טוב, גם על הקטנים');
         }
