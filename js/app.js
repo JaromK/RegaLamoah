@@ -1149,6 +1149,22 @@
       toast
     ]));
     session.unfit = fitToScreen(board);
+    /* the screen changed height (a phone's address bar shows or hides, the phone turns, a browser bar opens):
+       a board sized to the screen is sized again, bigger or smaller, after the change settles */
+    (function () {
+      var t = 0, lastH = window.innerHeight, lastW = window.innerWidth;
+      function onResize() {
+        clearTimeout(t);
+        t = setTimeout(function () {
+          if (!session.active || (window.innerHeight === lastH && window.innerWidth === lastW)) return;
+          lastH = window.innerHeight; lastW = window.innerWidth;
+          if (session.refit) session.refit();
+        }, 200);
+      }
+      window.addEventListener('resize', onResize);
+      var unfit = session.unfit;
+      session.unfit = function () { clearTimeout(t); window.removeEventListener('resize', onResize); if (unfit) unfit(); };
+    })();
 
     function guard(fn) {
       return function () { if (session.active) return fn.apply(null, arguments); };
