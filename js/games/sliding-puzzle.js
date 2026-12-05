@@ -13,7 +13,7 @@
     else if (L <= 24) s = { R: 4, C: 3, k: 12 + Math.round((L - 13) * 1.3) };
     else s = { R: 4, C: 4, k: 16 + Math.round((L - 25) * 1.1) };
     s.photo = L >= 16;
-    s.numbers = L < 31;
+    s.numbers = !s.photo; // a photo shows only the picture: no numbers on its pieces (user: they hide the picture)
     s.mark = L < 21;
     s.slackShare = L <= 12 ? 1 : L <= 24 ? 0.75 : L <= 50 ? 0.5 : 0.35;
     if (L > 50) s.k = 46 + Math.round((L - 51) * 10 / 49); // 51–100: more mixed up (46 → 56) and fewer spare moves
