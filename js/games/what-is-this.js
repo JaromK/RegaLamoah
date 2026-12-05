@@ -365,7 +365,7 @@
           pic, wtRow, slotsEl, tilesEl
         ]));
         /* the picture grows into the height that is left on this screen (phone or computer), up to a cap */
-        setTimeout(function () {
+        function fitPic() {
           if (!pic.isConnected) return;
           var app = document.querySelector('.app');
           var below = parseFloat(getComputedStyle(root).paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0);
@@ -374,7 +374,9 @@
           var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
           var cap = cfg.photo ? 17 * rem : Math.min(15 * rem, pic.parentNode.getBoundingClientRect().width);
           pic.style.setProperty('--p', Math.round(Math.max(5.5 * rem, Math.min(cap, h))) + 'px');
-        }, 0);
+        }
+        setTimeout(fitPic, 0);
+        ctx.onScreenChange(pic, fitPic, 'wt-pic');
         render();
 
         function letterAt(j) { return slots[j] ? tiles[slots[j].ti] : ''; }

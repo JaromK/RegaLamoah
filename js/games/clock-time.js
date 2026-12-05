@@ -706,9 +706,10 @@
         });
         root.appendChild(grid);
         /* the clock grows into the height left on this screen (phone or computer), so its numbers are easy to read */
-        setTimeout(function () {
+        function fitClock() {
           var cl = root.querySelector('.ct-clocks:not(.ct-small)'), svgs = cl ? cl.querySelectorAll('.ct-svg') : [];
           if (!svgs.length || !grid.isConnected) return;
+          cl.style.removeProperty('--ct-w'); // measured again from the first size (the screen may have changed)
           var app = document.querySelector('.app');
           var below = parseFloat(getComputedStyle(root).paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + 36;
           var free = Math.floor(window.innerHeight - (grid.getBoundingClientRect().bottom + window.scrollY + below));
@@ -716,7 +717,9 @@
           var w = svgs[0].getBoundingClientRect().width;
           var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
           cl.style.setProperty('--ct-w', Math.round(Math.min(w + free, 20 * rem)) + 'px');
-        }, 0);
+        }
+        setTimeout(fitClock, 0);
+        ctx.onScreenChange(grid, fitClock, 'ct-clock');
 
         function choose(key, btn) {
           if (answered) return;

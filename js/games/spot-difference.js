@@ -322,6 +322,8 @@
           if (grow ? t > cur : t < cur) wrap.querySelectorAll('.sd-grid').forEach(function (g) { g.style.setProperty('--sd-t', t + 'px'); });
         }
         setTimeout(function () { fitTiles(true, 8); }, 0);
+        // the screen changed: grow into new room, or give back what is now missing
+        ctx.onScreenChange(wrap, function () { fitTiles(true, 8); fitTiles(false, 8); }, 'sd-tiles');
 
         function choose(i) {
           if (answered) return;

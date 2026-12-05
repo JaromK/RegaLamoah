@@ -267,6 +267,7 @@
           if (!fits) root.classList.add('my-snug'); // last: the cards and the story lose their padding (not their size)
         }
         setTimeout(fitClues, 0); // once the round is on the screen
+        ctx.onScreenChange(clueList, fitClues, 'my-clues');
         // what happened is the line above the board; the yellow box keeps the big clue
         ctx.setStatus(cs.e + ' ' + (cs.what || ''));
         draw();

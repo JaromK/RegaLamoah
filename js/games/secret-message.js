@@ -247,6 +247,7 @@
         sel = used.filter(function (l) { return !given[l]; })[0];
         render();
         fitBoxes();
+        ctx.onScreenChange(msg, fitBoxes, 'sm-boxes');
         // a hint or a message in the status line can take two lines: the boxes fit again
         function say(t) { ctx.setStatus(t); fitBoxes(); }
 

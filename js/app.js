@@ -1158,7 +1158,11 @@
         t = setTimeout(function () {
           if (!session.active || (window.innerHeight === lastH && window.innerWidth === lastW)) return;
           lastH = window.innerHeight; lastW = window.innerWidth;
-          if (session.refit) session.refit();
+          // every sizing the board on show registered (ctx.fitSize, ctx.fitSteps, ctx.onScreenChange), in order
+          (session.sizers || []).slice().forEach(function (z) {
+            if (!z.el.isConnected) { session.sizers.splice(session.sizers.indexOf(z), 1); return; }
+            try { z.fn(); } catch (e) { console.error(e); }
+          });
         }, 200);
       }
       window.addEventListener('resize', onResize);
@@ -1297,9 +1301,19 @@
          page on one screen with `reserve` px to spare (room for a hint line). Call it once the round's board and
          buttons are on the page (and again when something is added under it). On a computer a stylesheet rule
          with !important may set the size instead; this then changes nothing. Returns the size in px. */
+      /* A game's own sizing of the board on show, run again when the screen changes height (a phone's address bar
+         shows or hides, the phone turns): el = the element it sizes (the entry goes when el leaves the page),
+         key = one entry per key (a new board replaces the last one's). fitSize and fitSteps register themselves. */
+      onScreenChange: function (el, fn, key) {
+        if (!el || typeof fn !== 'function') return;
+        var list = session.sizers || (session.sizers = []);
+        for (var i = list.length - 1; i >= 0; i--) if (!list[i].el.isConnected || (key && list[i].key === key)) list.splice(i, 1);
+        list.push({ el: el, fn: fn, key: key || null });
+      },
       fitSize: function (target, name, maxExpr, minPx, reserve) {
         if (!target || !target.isConnected) return 0;
         session.refit = function () { ctx.fitSize(target, name, maxExpr, minPx, reserve); };
+        ctx.onScreenChange(target, session.refit, 'fitSize ' + name);
         var probe = el('div', { 'aria-hidden': 'true', style: { position: 'absolute', visibility: 'hidden', height: '0', width: 'var(' + name + ')' } });
         target.style.setProperty(name, maxExpr);
         target.appendChild(probe);
@@ -1322,6 +1336,7 @@
       },
       fitSteps: function (host, classes) {
         if (!host) return;
+        ctx.onScreenChange(host, function () { ctx.fitSteps(host, classes); }, 'fitSteps ' + classes.join(' '));
         classes.forEach(function (c) { host.classList.remove(c); });
         classes.some(function (c) {
           if (document.documentElement.scrollHeight <= window.innerHeight + 1) return true;

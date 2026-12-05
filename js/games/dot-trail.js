@@ -313,6 +313,7 @@
     '.dt-board{position:relative;width:100%;max-width:44rem;height:min(46rem,calc(100svh - 13.5rem));min-height:16rem;',
     'background:var(--surface-2);border:2px solid var(--line);border-radius:var(--radius);touch-action:manipulation;}',
     '.dt-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}',
+    '.dt-svg *{vector-effect:non-scaling-stroke;}', // lines keep their width when the board follows a screen change
     '.dt-svg .dt-ln{stroke:var(--c-blue);stroke-width:3;stroke-linecap:round;fill:none;}',
     '.dt-scatter .dt-svg .dt-ln{stroke-width:2.5;opacity:.75;}',
     '.dt-svg .dt-final{stroke:var(--c-blue);stroke-width:6;stroke-linejoin:round;stroke-linecap:round;fill:var(--c-blue-soft);}',
@@ -376,14 +377,19 @@
         root.innerHTML = '';
         var board = el('div', { class: 'dt-board' + (sp.mode === 'scatter' ? ' dt-scatter' : '') });
         root.appendChild(board);
-        // the board takes the free height of the screen (a short phone: less, a computer: more), before the dots
-        try {
-          var st = getComputedStyle(root), app = document.querySelector('.app');
-          var below = parseFloat(st.paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + 4;
-          var free = Math.floor(window.innerHeight - (board.getBoundingClientRect().bottom + window.scrollY) - below);
-          var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-          board.style.height = Math.max(200, Math.min(46 * rem, board.clientHeight + free)) + 'px';
-        } catch (e) { /* keep the size from the style */ }
+        // the board takes the free height of the screen (a short phone: less, a computer: more), before the dots;
+        // when the screen changes later the board follows (the dots stand in %, the lines stretch with them)
+        function fitBoard() {
+          try {
+            var st = getComputedStyle(root), app = document.querySelector('.app');
+            var below = parseFloat(st.paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + 4;
+            var free = Math.floor(window.innerHeight - (board.getBoundingClientRect().bottom + window.scrollY) - below);
+            var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+            board.style.height = Math.max(200, Math.min(46 * rem, board.clientHeight + free)) + 'px';
+          } catch (e) { /* keep the size from the style */ }
+        }
+        fitBoard();
+        ctx.onScreenChange(board, fitBoard, 'dt-board');
         var W = board.clientWidth || 300, H = board.clientHeight || 420;
         var drawing = null, pl;
         if (sp.mode === 'pic') {
@@ -398,7 +404,7 @@
         }
         var order = labels(pl.dots.length);
 
-        var svg = svgEl('svg', { class: 'dt-svg', viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true' });
+        var svg = svgEl('svg', { class: 'dt-svg', viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
         board.appendChild(svg);
         // dots: index = place in the order; random DOM order
         var all = pl.dots.map(function (d, i) { return { x: d.x, y: d.y, lab: order[i], i: i }; });

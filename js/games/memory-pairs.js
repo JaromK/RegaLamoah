@@ -291,6 +291,14 @@
       });
       grid.style.setProperty('--cols', String(cols)); // custom props need setProperty
       if (size) { grid.style.setProperty('--s', size + 'px'); grid.style.maxWidth = (cols * size + (cols - 1) * gapPx) + 'px'; }
+      // the screen changed height: the cards get a new size, in the same columns (the cards stay where they are)
+      if (size) ctx.onScreenChange(grid, function () {
+        var H2 = 0; try { H2 = window.innerHeight - root.getBoundingClientRect().top - 4.6 * remPx(); } catch (e) { return; }
+        var rows = Math.ceil(deck.length / cols), W2 = contentWidth(root);
+        var s2 = Math.floor(Math.min((W2 - (cols - 1) * gapPx) / cols, (H2 - (rows - 1) * gapPx) / rows, 150));
+        if (s2 < MIN_TAP || Math.abs(s2 - size) < 2) return;
+        size = s2; grid.style.setProperty('--s', size + 'px'); grid.style.maxWidth = (cols * size + (cols - 1) * gapPx) + 'px';
+      }, 'mp-cards');
 
       var cards = deck.map(function (item, i) {
         var btn = el('button', {

@@ -342,6 +342,7 @@
         ctx.setStatus('לחצו על אותיות כדי לגלות את המילה');
         updateCount();
         setTimeout(fit, 0);
+        ctx.onScreenChange(root, fit, 'gw-fit');
 
         /* the photo as big as the room allows: beside the board on a computer, above it on a phone */
         function fit() {

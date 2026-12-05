@@ -209,11 +209,14 @@
         ctx.setStatus(goals.length > 1 ? 'מלאו שורות לפי המטרות שלמעלה' : 'המטרה: ' + goalText(goals[0], sp.free));
         draw();
         function fitBoard() { // a two-line goal (or two rows of goals): the board gives up that room, so the tray stays on screen
-          if (!board.isConnected || window.innerWidth >= 900) return; // a computer: the board stands beside the goals
+          if (!board.isConnected) return;
+          board.style.width = ''; board.style.minWidth = ''; // measured again from the full size (the screen may have changed)
+          if (window.innerWidth >= 900) return; // a computer: the board stands beside the goals
           var over = document.documentElement.scrollHeight - window.innerHeight;
           if (over > 0) { board.style.minWidth = '0'; board.style.width = Math.max(220, Math.floor(board.getBoundingClientRect().width - over - 2)) + 'px'; }
         }
         setTimeout(fitBoard, 0); setTimeout(fitBoard, 300);
+        ctx.onScreenChange(board, fitBoard, 'br-board');
 
         function swatch(c, s) { return el('span', { class: 'sw br-' + c }, s); }
         function example(t) {

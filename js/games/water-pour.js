@@ -239,13 +239,18 @@
         ctx.setStatus(baseStatus);
         draw();
         // a short phone: the jugs get lower (by just as much as the page is too tall), never below 14px a litre
-        setTimeout(function () {
-          var over = document.documentElement.scrollHeight - window.innerHeight;
-          if (over <= 0 || !wrap.isConnected) return;
-          var u2 = Math.max(14, unit - Math.ceil(over / big));
+        function setUnit(u2) {
           jugEls.forEach(function (j, k) { j.style.height = caps[k] * u2 + 'px'; j.style.setProperty('--u', u2 + 'px'); });
           waters.forEach(function (w) { w.style.setProperty('--u', u2 + 'px'); });
-        }, 0);
+        }
+        function fitJugs() {
+          if (!wrap.isConnected) return;
+          setUnit(unit); // from the full height again (the screen may have changed)
+          var over = document.documentElement.scrollHeight - window.innerHeight;
+          if (over > 0) setUnit(Math.max(14, unit - Math.ceil(over / big)));
+        }
+        setTimeout(fitJugs, 0);
+        ctx.onScreenChange(wrap, fitJugs, 'wtp-jugs');
 
         var hintTurn = 0;
         function clearHint() { wrap.querySelectorAll('.is-hint').forEach(function (b) { b.classList.remove('is-hint'); }); }

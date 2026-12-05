@@ -272,6 +272,11 @@
           else box.style.setProperty('--cc-h', Math.floor(sideW * ratio) + 'px');
         }
         setTimeout(fitFigures, 0);
+        // the screen changed: from the first size again, grown into the room, then what an explanation needs given back
+        ctx.onScreenChange(R.ask === 'diff' ? two : fig, function () {
+          [fig, two].forEach(function (b) { if (b) { b.classList.remove('is-fit', 'is-stack'); b.style.removeProperty('--cc-h'); } });
+          fitFigures(); giveBack();
+        }, 'cc-fig');
         function giveBack() {
           var box = R.ask === 'diff' ? two : fig, over = document.documentElement.scrollHeight - window.innerHeight;
           if (!box || over <= 0) return;

@@ -174,15 +174,19 @@
         var acts = el('div', { class: 'g-actions ut-acts' }, [countEl, hintBtn, undoBtn]);
         root.appendChild(board);
         root.appendChild(acts);
-        // the board takes the free height of the screen
-        try {
-          var st = getComputedStyle(root), app = document.querySelector('.app');
-          // (+ room for a hint that takes two lines)
-          var below = parseFloat(st.paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + 38;
-          var free = Math.floor(window.innerHeight - (acts.getBoundingClientRect().bottom + window.scrollY) - below);
-          var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-          board.style.height = Math.max(240, Math.min(40 * rem, board.clientHeight + free)) + 'px';
-        } catch (e) { /* keep the size from the style */ }
+        // the board takes the free height of the screen (again when it changes: the dots stand in fractions of the board)
+        function fitBoard() {
+          try {
+            var st = getComputedStyle(root), app = document.querySelector('.app');
+            // (+ room for a hint that takes two lines)
+            var below = parseFloat(st.paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + 38;
+            var free = Math.floor(window.innerHeight - (acts.getBoundingClientRect().bottom + window.scrollY) - below);
+            var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+            board.style.height = Math.max(240, Math.min(40 * rem, board.clientHeight + free)) + 'px';
+          } catch (e) { /* keep the size from the style */ }
+        }
+        fitBoard();
+        ctx.onScreenChange(board, function () { fitBoard(); draw(); }, 'ut-board');
         ctx.setStatus('הזיזו נקודות עד שלא נשאר קו אדום');
         draw();
 

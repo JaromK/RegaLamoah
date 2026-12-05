@@ -514,6 +514,10 @@
         }
         function showTip(t) {
           tip.textContent = t; tip.hidden = false; ctx.setStatus('רמז');
+          tipRoom();
+        }
+        ctx.onScreenChange(grid, function () { grid.style.width = ''; if (!tip.hidden) tipRoom(); }, 'mc-tip');
+        function tipRoom() {
           var over = document.documentElement.scrollHeight - window.innerHeight; // the hint line stays on the screen
           if (over > 0) grid.style.width = Math.max(200, Math.floor(grid.getBoundingClientRect().width - over - 2)) + 'px';
         }

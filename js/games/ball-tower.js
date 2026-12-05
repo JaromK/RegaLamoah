@@ -277,13 +277,16 @@
         ctx.setStatus('סדרו את הכדורים כמו בתמונה הקטנה');
         render();
         // a short phone screen (browser bars): the balls get smaller until the whole round fits (3 balls stand on a peg)
-        setTimeout(function () {
+        function fitBalls() {
           if (!play.isConnected) return;
+          play.style.removeProperty('--bt-ball'); // measured again from the full size (the screen may have changed)
           var over = document.documentElement.scrollHeight - window.innerHeight;
           var b0 = play.querySelector('.bt-ball');
           if (over <= 0 || !b0) return;
           play.style.setProperty('--bt-ball', Math.max(32, Math.floor(b0.getBoundingClientRect().width - over / 3 - 1)) + 'px');
-        }, 0);
+        }
+        setTimeout(fitBalls, 0);
+        ctx.onScreenChange(play, fitBalls, 'bt-balls');
 
         function render() {
           drawPegs(null, state, pegs, held);

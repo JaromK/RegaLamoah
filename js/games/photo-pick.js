@@ -182,6 +182,12 @@
         }
         var side = Math.max(110, Math.floor(best.size));
         var grid = el('div', { class: 'pp-grid', style: { gridTemplateColumns: 'repeat(' + best.cols + ', ' + side + 'px)', width: 'auto', justifyContent: 'center' } });
+        // the screen changed height: the photos get a new size, in the same columns
+        ctx.onScreenChange(grid, function () {
+          var h2 = window.innerHeight - (find > 2 ? 340 : find > 1 ? 300 : 290), rows2 = Math.ceil(nP / best.cols);
+          var s2 = Math.max(110, Math.floor(Math.min((availW - gap * (best.cols - 1)) / best.cols, (h2 - gap * (rows2 - 1)) / rows2)));
+          grid.style.gridTemplateColumns = 'repeat(' + best.cols + ', ' + s2 + 'px)';
+        }, 'pp-grid');
         var btns = r.photos.map(function (o) {
           var b = el('button', { class: 'pp-photo', type: 'button', 'aria-label': 'תמונה', 'data-tut': ctx.tutorial && r.targets[0] === o ? 'answer' : null,
             // "לימוד הכללים": what each photo shows, so the one that matches the word stands out

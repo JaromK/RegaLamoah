@@ -305,6 +305,8 @@
           if (grow ? t > cell : t < cell) wrap.style.setProperty('--ng', Math.max(28, t) + 'px');
         }
         setTimeout(function () { fitCells(true); }, 0);
+        // the screen changed: from the first size again, grown into the room (or smaller when it is short)
+        ctx.onScreenChange(wrap, function () { wrap.style.setProperty('--ng', cellPx); fitCells(true); fitCells(false); }, 'ng-cells');
 
         // the grid buttons are in DOM order r, c (c = 0 rightmost in rtl): grid[r][c] uses the same c
         function lineOk(arr, clue) { return runs(arr).join() === clue.join(); }

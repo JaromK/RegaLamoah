@@ -210,6 +210,7 @@
           if (grow ? t > w + 1 : t < w - 1) { t = Math.max(180, t); grid.style.width = t + 'px'; grid.style.setProperty('--tc-w', t + 'px'); }
         }
         setTimeout(function () { fitGrid(true); fitGrid(false); }, 0);
+        ctx.onScreenChange(grid, function () { fitGrid(true); fitGrid(false); }, 'tc-grid');
 
         function given(i) { return !!P.given[Math.floor(i / n)][i % n]; }
         // squares that break a rule now: three in a row, or more than half of one colour in a line

@@ -339,6 +339,7 @@
           if (!fits) root.classList.add('wl-snug'); // last: the gaps go (the houses and the clue lines keep their size)
         }
         setTimeout(fitClues, 0); // once the round is on the screen
+        ctx.onScreenChange(clueList, fitClues, 'wl-clues');
         var baseStatus = 'לחצו על בית ובחרו מי גר שם';
         ctx.setStatus(baseStatus);
         render();

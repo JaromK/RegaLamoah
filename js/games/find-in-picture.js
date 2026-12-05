@@ -212,6 +212,17 @@
         var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
         var s = Math.max(2.3 * rem, Math.min(4.4 * rem, Math.sqrt(W * H / things.length) * (sp.overlap ? 0.72 : 0.6)));
         var spots = place(things.length, W, H, s, sp.overlap, ctx);
+        // the screen changed height (a phone's address bar): the picture follows, the things keep their places in it
+        ctx.onScreenChange(board, function () {
+          var f2 = Math.floor(window.innerHeight - (acts.getBoundingClientRect().bottom + window.scrollY) - below);
+          var H2 = Math.max(260, Math.min(620, board.clientHeight + f2)), H1 = board.clientHeight;
+          if (Math.abs(H2 - H1) < 2) return;
+          board.style.height = H2 + 'px';
+          [].forEach.call(board.querySelectorAll('.fip-item, .fip-zone'), function (b) {
+            var hh = parseFloat(b.style.height) || 0, cy = parseFloat(b.style.top) + hh / 2;
+            b.style.top = (cy * H2 / H1 - hh / 2) + 'px';
+          });
+        }, 'fip-board');
         var btns = things.map(function (th, i) {
           var size = s * (1 + (Math.random() * 2 - 1) * sp.vary), turn = sp.turn ? Math.round((Math.random() * 2 - 1) * sp.turn) : 0;
           var b = el('button', { class: 'fip-item', type: 'button', 'aria-label': th.it.name, style: {

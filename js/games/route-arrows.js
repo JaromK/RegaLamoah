@@ -343,6 +343,7 @@
           map.style.setProperty('--ra-t', 'min(' + t + 'px, calc((100vw - 4rem - ' + (N - 1) * 4 + 'px) / ' + N + '))');
         }
         setTimeout(function () { fitMap(q.hide ? 90 : 40); }, 0);
+        ctx.onScreenChange(map, function () { fitMap(q.hide ? 90 : 40); }, 'ra-map');
 
         function cellOf(lm) {
           for (var k in q.cells) if (q.cells[k] === lm) return Number(k);

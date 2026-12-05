@@ -657,6 +657,7 @@
         select(P.words[0]);
         ctx.wait(50).then(fit);
         ctx.wait(400).then(fit);
+        ctx.onScreenChange(gridEl, fit, 'cw-fit');
       }
 
       nextRound();

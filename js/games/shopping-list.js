@@ -214,10 +214,15 @@
         ctx.studyTimer(readyBtn, 3000 + 1500 * data.note.length);
         // a list with long names (two lines) tightens until it fits the screen
         var noteList = note.querySelector('.sl2-list');
-        [function () { noteList.classList.add('sl2-dense'); }, function () { noteList.classList.add('sl2-small'); }].some(function (step) {
-          if (document.documentElement.scrollHeight <= window.innerHeight + 1) return true;
-          step(); return false;
-        });
+        function fitNote() {
+          noteList.classList.remove('sl2-dense', 'sl2-small'); // from the full size again (the screen may have changed)
+          [function () { noteList.classList.add('sl2-dense'); }, function () { noteList.classList.add('sl2-small'); }].some(function (step) {
+            if (document.documentElement.scrollHeight <= window.innerHeight + 1) return true;
+            step(); return false;
+          });
+        }
+        fitNote();
+        ctx.onScreenChange(noteList, fitNote, 'sl2-note');
 
         var started = false;
         function startPick() {
@@ -278,6 +283,7 @@
             checkBtn.textContent = pickedCount ? 'בדיקה (' + pickedCount + ' בסל)' : 'בדיקה';
             checkBtn.disabled = pickedCount === 0;
             fitBag();
+            ctx.onScreenChange(bag, fitBag, 'sl2-bag');
           }
 
           /* a full bag must not push "בדיקה" past the screen: first the chips get smaller (the shelf already shows

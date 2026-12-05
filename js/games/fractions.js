@@ -279,9 +279,17 @@
       // (reserve: room for the button that comes under it after a mistake; still too tall: the answers give way,
       // the solution itself says which answer is right)
       function fitSteps(boxEl, reserve) {
+        // the screen changed: the full size first, then smaller again only if still needed
+        ctx.onScreenChange(boxEl, function () {
+          boxEl.classList.remove('is-small'); var o = root.querySelector('.fr-opts'); if (o) o.classList.remove('fr-hide');
+          measure(boxEl, reserve);
+        }, 'fr-steps');
+        return measure(boxEl, reserve);
+      }
+      function measure(boxEl, reserve) {
         var room = window.innerHeight + 1 - (reserve || 0);
         if (document.documentElement.scrollHeight > room) boxEl.classList.add('is-small');
-        if (reserve && document.documentElement.scrollHeight > room) root.querySelector('.fr-opts').classList.add('fr-hide');
+        if (reserve && document.documentElement.scrollHeight > room && root.querySelector('.fr-opts')) root.querySelector('.fr-opts').classList.add('fr-hide');
         return boxEl;
       }
       function stepsBox(it, title) {

@@ -212,8 +212,9 @@
         var baseStatus = 'לחצו על עמוד כדי להרים דיסק';
         ctx.setStatus(baseStatus);
         draw();
-        /* the discs as big as the screen allows: the room left under the board goes to the discs */
-        try {
+        /* the discs as big as the screen allows: the room left under the board goes to the discs
+           (again when the screen changes height: a phone's address bar, the phone turned) */
+        function fitDiscs() { try {
           var free = window.innerHeight - wrap.getBoundingClientRect().bottom - 2.4 * parseFloat(getComputedStyle(document.documentElement).fontSize);
           var grow = Math.floor(free / (n + 1));
           if (grow !== 0) { // more room: bigger discs; too little (6–7 discs on a short phone): thinner, not below 20px
@@ -222,7 +223,9 @@
             pegs.forEach(function (b) { b.style.height = pegH + 'px'; b.style.setProperty('--lift', (up + dh) + 'px'); });
             draw();
           }
-        } catch (e) { /* keep the first size */ }
+        } catch (e) { /* keep the first size */ } }
+        fitDiscs();
+        ctx.onScreenChange(wrap, fitDiscs, 'hn-discs');
 
         function topOf(peg) { for (var d = 0; d < n; d++) if (cur[d] === peg) return d; return -1; }
         function clearHint() { hintDisc = -1; hintDepth = 0; pegs.forEach(function (b) { b.classList.remove('is-hint', 'is-park'); }); }
