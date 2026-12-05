@@ -1,6 +1,7 @@
 /* נחשו את המילה — a hidden everyday word with its subject (and a real photo at the low levels). Tap letters on a
    big Hebrew keyboard: right letters appear in all their places, wrong letters are marked. "💡 רמז" gives one clue
-   at a time, picked at random: a letter, a short description, or the photo (at the levels that hide it).
+   at a time: first the photo (at the levels that hide it, when the word has one), then at random a letter or a
+   short description.
    Words are not repeated until most of the level's words were played (ctx.fresh). Language. Untimed. */
 (function () {
   'use strict';
@@ -263,7 +264,7 @@
       'מסתתרת כאן מילה. ברמות הראשונות רואים תמונה שלה, ומעליה כתוב מאיזה נושא היא.',
       'לחצו על אותיות במקלדת. אות נכונה תופיע בכל המקומות שלה במילה.',
       'אות שאינה במילה תסומן באדום. נסו לגלות את המילה עם מעט טעויות.',
-      'תקועים? לחצו "💡 רמז" ותקבלו אות, הסבר קצר על המילה, או תמונה.',
+      'תקועים? לחצו "💡 רמז". כשלא רואים תמונה, הרמז הראשון מראה אותה. אחר כך תקבלו אות או הסבר קצר על המילה.',
       'אין שעון. אין צורך ללחוץ על אותיות סופיות: ם, ן, ץ, ף, ך מתגלות לבד.'
     ],
     css: css,
@@ -387,8 +388,9 @@
           });
         }
 
-        /* A clue at random among the kinds still left: a letter (never the last ones: the player finishes the word),
-           the description, or the photo when this level does not show it. A clue is not a mistake. */
+        /* The first clue is the photo when the word has one and this level does not show it; after that a clue at
+           random among the kinds still left: a letter (never the last ones: the player finishes the word) or the
+           description. A clue is not a mistake. */
         function clueKinds() {
           var missing = need.filter(function (x) { return !got[x]; });
           var maxGiven = Math.max(1, Math.ceil(need.length / 3));
@@ -402,7 +404,8 @@
           if (done) return;
           var kinds = clueKinds();
           if (!kinds.length) return;
-          var k = ctx.pick(kinds);
+          // the photo first, when the word has one and it is not shown yet; then the other kinds at random
+          var k = kinds.indexOf('pic') >= 0 ? 'pic' : ctx.pick(kinds);
           root.__gwClues++;
           if (k === 'letter') {
             var missing = need.filter(function (x) { return !got[x]; });
