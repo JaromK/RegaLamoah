@@ -11,19 +11,19 @@
     '🎁', '⚽', '🚗', '🚲', '⏰', '🔑', '📚', '☂️', '🎩', '👓', '🏠', '🐔', '🍄', '🔔'];
 
   /* layers: [cols, rows] of each layer from the table up, each centred on the one below.
-     dim: the tiles that are not free look pale. quads: how many pictures come on 4 tiles (two pairs). */
+     dim: the tiles that are not free look grey and faded (every level: players must see what they may take). quads: how many pictures come on 4 tiles (two pairs). */
   function spec(level) {
     var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
     if (L > 50) {
-      return L <= 75 ? { level: L, layers: [[6, 5], [4, 3], [2, 1]], dim: false, quads: 99, rounds: 1 }
-        : { level: L, layers: [[6, 6], [4, 4], [2, 2]], dim: false, quads: 99, rounds: 1 };
+      return L <= 75 ? { level: L, layers: [[6, 5], [4, 3], [2, 1]], dim: true, quads: 99, rounds: 1 }
+        : { level: L, layers: [[6, 6], [4, 4], [2, 2]], dim: true, quads: 99, rounds: 1 };
     }
     if (L <= 5) return { level: L, layers: [[4, 3]], dim: true, quads: 0, rounds: 2 };
     if (L <= 12) return { level: L, layers: [[5, 4]], dim: true, quads: 0, rounds: 2 };
     if (L <= 20) return { level: L, layers: [[4, 4], [2, 2]], dim: true, quads: 0, rounds: 2 };
-    if (L <= 30) return { level: L, layers: [[6, 4], [4, 2]], dim: L <= 25, quads: 2, rounds: 1 };
-    if (L <= 40) return { level: L, layers: [[6, 4], [4, 2], [2, 1]], dim: false, quads: 4, rounds: 1 };
-    return { level: L, layers: [[6, 5], [4, 3], [2, 1]], dim: false, quads: 8, rounds: 1 };
+    if (L <= 30) return { level: L, layers: [[6, 4], [4, 2]], dim: true, quads: 2, rounds: 1 };
+    if (L <= 40) return { level: L, layers: [[6, 4], [4, 2], [2, 1]], dim: true, quads: 4, rounds: 1 };
+    return { level: L, layers: [[6, 5], [4, 3], [2, 1]], dim: true, quads: 8, rounds: 1 };
   }
 
   function key(c, r, z) { return c + ',' + r + ',' + z; }
@@ -105,8 +105,9 @@
     '.tp-tile.tp-z2{background:#ffe7b5;box-shadow:3px 4px 0 #9a8158, 9px 13px 13px rgba(60,40,10,.4);}',
     '.tp-tile.tp-z3{background:#ffdd9a;box-shadow:3px 4px 0 #8c7350, 11px 16px 16px rgba(60,40,10,.45);}',
     '.tp-tile:focus-visible{outline:4px solid var(--focus);outline-offset:1px;}',
-    '.tp-tile.is-pale{background:#e6dccb;filter:saturate(.55);}',
-    '.tp-tile.is-pale > span{opacity:.6;}',
+    // a tile that is not free: grey, flat (no lift) and its picture faded, plain at a glance at every level
+    '.tp-tile.is-pale{background:#d3cec6;border-color:#a39c91;box-shadow:2px 2px 0 #a39c91;}',
+    '.tp-tile.is-pale > span{opacity:.4;filter:grayscale(1);}',
     '.tp-tile.is-sel{background:var(--c-yellow-soft);border-color:var(--c-yellow);border-width:4px;transform:translate(-2px,-4px);}',
     '.tp-tile.is-tip{border-color:var(--c-purple);border-width:4px;box-shadow:0 0 0 4px var(--c-purple), 4px 6px 6px rgba(60,40,10,.25);}',
     '.tp-tile.is-no{animation:tp-shake .35s;border-color:var(--c-red);}',
@@ -129,7 +130,7 @@
       'על השולחן ערימה של אריחים עם תמונות. לחצו על שני אריחים עם אותה תמונה, והם יורדים מהשולחן.',
       'אפשר לקחת רק אריח פנוי: אין עליו אריח אחר, והצד הימני או השמאלי שלו פתוח.',
       'כשיש כמה אריחים עם אותה תמונה, חשבו איזה זוג לקחת קודם: אריח שמסתיר אחרים כדאי לפנות מוקדם.',
-      'ברמות הראשונות אריח שאינו פנוי נראה חיוור. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
+      'אריח שאינו פנוי נראה אפור וחיוור. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
     ],
     css: css,
     tutorial: {
