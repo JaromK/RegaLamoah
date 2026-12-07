@@ -140,7 +140,8 @@
   var COLORS = ['#1a5fd6', '#13893a', '#e0a800', '#8a2fd0', '#e8710a', '#0f8a9d', '#8d6e63', '#5f6f7a', '#c2185b', '#2e7d32', '#3949ab', '#6d4c41', '#00897b'];
 
   var css = [
-    '.pk-wrap{--cell:3.2rem;position:relative;flex:none;direction:ltr;padding-left:calc(var(--cell) * .55);}',
+    // clipped: the red car driving out must not widen the page (a phone zooms out when the page grows wider)
+    '.pk-wrap{--cell:3.2rem;position:relative;flex:none;direction:ltr;padding-left:calc(var(--cell) * .55);overflow:hidden;overflow:clip;}',
     '.pk-board{position:relative;width:calc(6 * var(--cell));height:calc(6 * var(--cell));padding:5px;box-sizing:content-box;',
     'background-color:#d9d6cf;background-image:linear-gradient(#c6c2b8 1px,transparent 1px),linear-gradient(90deg,#c6c2b8 1px,transparent 1px);',
     'background-size:var(--cell) var(--cell);background-position:5px 5px;border:5px solid #6b655b;border-radius:12px;touch-action:none;',
@@ -150,7 +151,7 @@
     '.pk-sign{position:absolute;left:0;width:calc(var(--cell) * .55);display:grid;place-items:center;font-size:calc(var(--cell) * .55);',
     'font-weight:900;color:var(--c-green);line-height:1;}',
     '.pk-car{position:absolute;box-sizing:border-box;display:flex;border-radius:12px;border:3px solid rgba(0,0,0,.35);',
-    'box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:grab;transition:left .16s ease-out,top .16s ease-out,transform .5s ease-in;touch-action:none;}',
+    'box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:grab;transition:left .16s ease-out,top .16s ease-out,transform .5s ease-in,opacity .5s ease-in;touch-action:none;}',
     '.pk-car.is-drag{transition:none;cursor:grabbing;z-index:3;}',
     '.pk-car.is-v{flex-direction:column;}',
     '.pk-seg{flex:1 1 0;display:grid;place-items:center;color:rgba(255,255,255,.75);font-weight:900;font-size:calc(var(--cell) * .38);line-height:1;padding:0;margin:0;border:0;background:transparent;cursor:inherit;font-family:inherit;}',
@@ -249,7 +250,10 @@
         root.appendChild(el('div', { class: 'g-side' }, [acts]));
         ctx.setStatus('גררו רכב, או לחצו על קצה שלו. אפשר לפתור ב-' + P.t + ' צעדים' + (limit ? ' (עד ' + limit + ' נחשב)' : ''));
         draw();
-        setTimeout(function () { ctx.fitSize(wrap, '--cell', 'min(calc((100vw - 2.6rem - 20px) / 6.55), 5.6rem)', 34); }, 0);
+        // sized at once (the board is on the page already): drawn first at the default size, a new board would stand
+        // wider than a phone for a moment, and the phone would zoom out; sized again after the status line settles
+        function fit() { ctx.fitSize(wrap, '--cell', 'min(calc((100vw - 2.6rem - 20px) / 6.55), 5.6rem)', 34); }
+        fit(); setTimeout(fit, 0);
 
         function cellPx() { return (board.clientWidth - 10) / n; }
         function place(id, x) {
