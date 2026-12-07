@@ -150,6 +150,29 @@
     return out;
   }
 
+  /* Would rule r read badly beside the rules already on its card? Either one of the card's rules (about the same
+     thing: the day and time, or the same other appointment) says nothing the others do not already say ("לא ביום ה׳,
+     ביום א׳"), or a day ruled out is also offered ("לא ביום ג׳, ביום א׳ או ג׳"). Checked on the whole diary. */
+  function clashes(P, r) {
+    var un = !!UNARY[r.kind];
+    var rs = P.rules.filter(function (q) { return q.a === r.a && (un ? UNARY[q.kind] : q.b === r.b); });
+    if (!rs.length) return false;
+    rs = rs.concat([r]);
+    if (un && rs.some(function (x) { return x.kind === 'notDay' && rs.some(function (y) { return y.kind === 'days2' && y.days.indexOf(x.d) !== -1; }); })) return true;
+    var cells = [];
+    for (var d = 0; d < P.days; d++) P.times.forEach(function (t) { cells.push({ d: d, t: t }); });
+    var cases = [];
+    cells.forEach(function (x) { if (un) cases.push([x]); else cells.forEach(function (y) { cases.push([x, y]); }); });
+    function allowed(set) {
+      return cases.filter(function (c) {
+        var pos = []; pos[r.a] = c[0]; if (!un) pos[r.b] = c[1];
+        return set.every(function (q) { return holds(q, pos); });
+      }).length;
+    }
+    var all = allowed(rs);
+    return rs.some(function (q, i) { return allowed(rs.filter(function (x, j) { return j !== i; })) === all; });
+  }
+
   /* A diary puzzle: { days, times, appts, busy: {"d,t": true}, oneADay, rules: [{kind, a, b?, ...}], solution } */
   function makePuzzle(sp, rnd) {
     var best = null;
@@ -215,7 +238,7 @@
       var extra = 0, maxExtra = nA;
       while (count > sp.target && extra < maxExtra) {
         var pickR = null, pickC = count, strong = null;
-        rnd.shuffle(cand).filter(function (r) { return per[r.a] < 2 && fits(r.a, r); }).slice(0, 60).forEach(function (r) {
+        rnd.shuffle(cand).filter(function (r) { return per[r.a] < 2 && fits(r.a, r) && !clashes(P, r); }).slice(0, 60).forEach(function (r) {
           if (P.rules.some(function (q) { return sameRule(q, r) || (q.a === r.a && UNARY[q.kind] && UNARY[r.kind] && q.kind === r.kind); })) return;
           if (r.b !== undefined && P.rules.some(function (q) { return q.a === r.b && q.b === r.a; })) return;
           if (!strong && STRONG[r.kind]) strong = r;
@@ -301,7 +324,7 @@
       'כל סידור ששומר על כל הכללים נכון. ברמות הגבוהות יש כללים כמו "יום אחרי הקניות". אין שעון.'
     ],
     css: css,
-    _model: { spec: spec, makePuzzle: makePuzzle, countSolutions: countSolutions, check: check, holds: holds, ruleText: ruleText, whyText: whyText },
+    _model: { spec: spec, makePuzzle: makePuzzle, clashes: clashes, countSolutions: countSolutions, check: check, holds: holds, ruleText: ruleText, whyText: whyText },
     tutorial: BrainGames.followTutorial('יש פגישות, ולכל אחת כלל (למשל "ביום ב׳" או "אחרי הבנק"). שמים כל פגישה ביומן כך שכל הכללים מתקיימים.', 'לחצו על הפגישה המסומנת, ואז על המשבצת המסומנת ביומן. בסוף "בדיקה".', 'היומן מסודר! מתחילים מפגישה עם יום קבוע, ואחריה אלה שתלויות בה.'),
     start: function (root, ctx) {
       var el = ctx.el;
