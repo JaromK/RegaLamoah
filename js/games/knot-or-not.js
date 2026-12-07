@@ -2,8 +2,9 @@
    real knot, or does it come loose? Look at every crossing along the rope: when it goes over, under, over, under…
    all the way, it is a knot; when somewhere it goes over twice in a row (or under twice), this drawing comes loose.
    The answer is not guessed from that rule: it is computed (the Kauffman bracket of the drawing, which is 1 exactly
-   for a rope that comes loose at these sizes); the boards are chosen so the rule holds. After each answer the
-   crossings are marked: green = over, orange = under. Spatial perception and attention. Untimed. */
+   for a rope that comes loose at these sizes); the boards are chosen so the rule holds. A hint, and every answer,
+   number the places the rope passes a crossing, from the left hand on (1 over, 2 under, …: no colour key to learn).
+   Spatial perception and attention. Untimed. */
 (function () {
   'use strict';
 
@@ -165,18 +166,20 @@
 
   var css = [
     '.ko-wrap{--ko-w:21rem;width:var(--ko-w);max-width:100%;margin-inline:auto;}',
-    '.ko-svg{display:block;width:100%;height:auto;overflow:visible;}',
+    '.ko-svg{display:block;width:100%;height:auto;overflow:visible;direction:ltr;}',
     '.ko-svg path{fill:none;stroke-linecap:round;stroke-linejoin:round;}',
     '.ko-halo{stroke:var(--surface);stroke-width:7.5;}',
     '.ko-out{stroke:#5a3612;stroke-width:4.2;}',
     '.ko-in{stroke:#d49a5a;stroke-width:2.2;}',
     '.ko-hand{font-size:9px;}',
-    '.ko-dot{stroke:#fff;stroke-width:.6;}',
-    '.ko-ring{fill:none;stroke:var(--c-purple);stroke-width:1.4;}',
+    // a number on the rope just before it passes a crossing (1, 2, 3… from the left hand)
+    '.ko-num circle{fill:#fff;stroke:var(--c-purple);stroke-width:.7;}',
+    '.ko-num text{font-size:4.6px;font-weight:900;fill:var(--ink);text-anchor:middle;dominant-baseline:central;font-family:inherit;}',
+    '.ko-num.is-ring circle{fill:var(--c-yellow-soft);stroke-width:1.2;}',
+    '.ko-ring{fill:none;stroke:var(--c-purple);stroke-width:1.2;}',
+    '.ko-hit{fill:transparent;pointer-events:none;}',
     '.ko-choices{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;width:100%;max-width:26rem;margin-inline:auto;}',
-    '.ko-choices .g-choice{min-height:3.4rem;font-size:1.25rem;font-weight:800;}',
-    '.ko-key{font-size:.95rem;color:var(--ink-soft);text-align:center;margin:0;}',
-    '.ko-key b{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:middle;margin-inline:.2em;}'
+    '.ko-choices .g-choice{min-height:3.4rem;font-size:1.25rem;font-weight:800;}'
   ].join('');
 
   BrainGames.register({
@@ -191,12 +194,19 @@
       'בציור חבל מסובך, ויד בכל קצה. אם מושכים את שתי הידיים, האם נוצר קשר אמיתי, או שהחבל נפתח לקו ישר?',
       'עקבו אחרי החבל מקצה לקצה, ובדקו בכל הצלבה אם הוא עובר מעל או מתחת.',
       'אם לאורך כל החבל הוא עובר לסירוגין, מעל, מתחת, מעל, מתחת: יש קשר. אם במקום כלשהו הוא עובר פעמיים ברצף מעל (או פעמיים מתחת): בציורים שלנו החבל נפתח.',
-      'אחרי כל תשובה ההצלבות מסומנות: ירוק = מעל, כתום = מתחת. יש "רמז". אין שעון.'
+      'הרמז ממספר את ההצלבות לאורך החבל מהיד השמאלית, ואומר בכל אחת אם החבל עובר מעל או מתחת. אין שעון.'
     ],
     css: css,
-    tutorial: BrainGames.answerTutorial('מושכים את שני קצות החבל: האם נוצר קשר? עוקבים אחרי החבל מקצה לקצה ובודקים בכל הצלבה: מעל או מתחת.',
-      'סימנו את ההצלבות: ירוק = החבל עובר מעל, כתום = מתחת. עקבו מהיד השמאלית: הצבעים מתחלפים כל הזמן, ירוק, כתום, ירוק… אז יש קשר. לחצו "יש קשר".',
-      'נכון! מעל ומתחת לסירוגין לאורך כל החבל: כשמושכים, הלולאות ננעלות זו בזו, ונוצר קשר.'),
+    /* short steps, so the bubble stays under the rope and never covers it */
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'מושכים את שתי הידיים ✋: האם החבל נקשר, או נפתח לקו ישר? כדי לדעת, בודקים כל הצלבה.', show: '.ko-svg' },
+      { say: 'בהצלבה המסומנת: החבל השלם עובר מעל, והחבל שנקטע (יש בו רווח) עובר מתחת.',
+        show: function (b) { return b.querySelector('.ko-hit.is-first'); } },
+      { say: function (b) { return 'עוברים לאורך החבל מהיד השמאלית, לפי המספרים: ' + (b.__koSeq || '') + '.'; }, show: '.ko-svg' },
+      { say: 'מעל ומתחת לסירוגין, כל הדרך: זה קשר. לחצו "יש קשר".', tap: '[data-tut="answer"]',
+        why: 'נכון! כשמושכים, הלולאות ננעלות זו בזו, ונוצר קשר.' },
+      { say: 'ואם במקום כלשהו החבל עובר פעמיים ברצף מעל, או פעמיים מתחת? שם הלולאה מחליקה החוצה, והחבל נפתח.' }
+    ] },
     _model: { spec: spec, makePuzzle: makePuzzle, knotted: knotted, crossings: crossings, passages: passages, braidRope: braidRope },
     start: function (root, ctx) {
       var el = ctx.el;
@@ -229,33 +239,40 @@
           var p = L[e[0]], t = svgEl('text', { class: 'ko-hand', x: e[1] === 'l' ? p[0] - 9 : p[0] + 1, y: p[1] + 3.2 });
           t.textContent = '✋'; svg.appendChild(t);
         });
+        // a mark on each crossing (unseen) that the tutorial can point at; is-first: the first one from the left hand
+        X.forEach(function (x, k) { svg.appendChild(svgEl('circle', { class: 'ko-hit' + (PS[0] && PS[0].k === k ? ' is-first' : ''), cx: x.x, cy: x.y, r: 9 })); });
         var marks = svgEl('g', {}); svg.appendChild(marks);
         var yes = el('button', { class: 'g-choice', type: 'button', onclick: function () { answer(true, yes); } }, '🪢 יש קשר');
         var no = el('button', { class: 'g-choice', type: 'button', onclick: function () { answer(false, no); } }, '〰️ נפתח');
         if (ctx.tutorial) { (P.knot ? yes : no).setAttribute('data-tut', 'answer'); }
         var row = el('div', { class: 'ko-choices' }, [yes, no]);
-        var key = el('p', { class: 'ko-key', hidden: !ctx.tutorial }, [el('b', { style: { background: 'var(--c-green)' } }), 'מעל', el('b', { style: { background: '#e8710a' } }), 'מתחת']);
         var wrap = el('div', { class: 'ko-wrap' }, [svg]);
         root.appendChild(wrap);
-        root.appendChild(key);
         root.appendChild(row);
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var acts = el('div', { class: 'g-actions' }, [hintBtn]);
         root.appendChild(acts);
         ctx.setStatus('מושכים את שתי הידיים: האם נוצר קשר?');
-        if (ctx.tutorial) dots(PS.length);
+        root.__koSeq = seq(PS.length);
+        if (ctx.tutorial) nums(PS.length);
         setTimeout(function () { ctx.fitSize(wrap, '--ko-w', 'min(100%, 40rem)', 200); }, 0);
 
-        // a dot on the rope just before each of the first n crossings it meets: green = it goes over, orange = under
-        function dots(n, ring) {
+        // a number on the rope a little before each of the first n crossings it passes (1, 2, 3… from the left hand),
+        // away from the gap so the gap stays in sight; ring: the numbers to circle
+        function nums(n, ring) {
           marks.innerHTML = '';
           PS.slice(0, n).forEach(function (p, i) {
-            var isOver = P.over[p.k] === p.first, at = L[Math.max(0, Math.round(p.s - 2.2))];
-            marks.appendChild(svgEl('circle', { class: 'ko-dot', cx: at[0], cy: at[1], r: 2.1, fill: isOver ? 'var(--c-green)' : '#e8710a' }));
-            if (ring && ring.indexOf(i) !== -1) marks.appendChild(svgEl('circle', { class: 'ko-ring', cx: at[0], cy: at[1], r: 4 }));
+            var at = L[Math.max(0, Math.round(p.s - 5))], on = ring && ring.indexOf(i) !== -1;
+            var g = svgEl('g', { class: 'ko-num' + (on ? ' is-ring' : '') });
+            if (on) g.appendChild(svgEl('circle', { class: 'ko-ring', cx: at[0], cy: at[1], r: 5.4 }));
+            g.appendChild(svgEl('circle', { cx: at[0], cy: at[1], r: 3.5 }));
+            var t = svgEl('text', { x: at[0], y: at[1] }); t.textContent = String(i + 1); g.appendChild(t);
+            marks.appendChild(g);
           });
-          key.hidden = false;
         }
+        function isOver(i) { return P.over[PS[i].k] === PS[i].first; }
+        // "1 מעל, 2 מתחת, 3 מעל…" for the first n numbers
+        function seq(n) { return PS.slice(0, n).map(function (p, i) { return (i + 1) + ' ' + (isOver(i) ? 'מעל' : 'מתחת'); }).join(', '); }
         // where the rope goes over twice in a row (or under twice): the first such pair along it
         function sameTwice() {
           for (var i = 0; i + 1 < PS.length; i++) {
@@ -268,8 +285,10 @@
           if (done) return;
           hints++;
           var n = Math.min(PS.length, 2 + 2 * hints);
-          dots(n);
-          ctx.setStatus('רמז: סימנו את ' + n + ' ההצלבות הראשונות מהיד השמאלית: ירוק = מעל, כתום = מתחת. המשיכו לבדוק: האם הצבעים מתחלפים כל הזמן?');
+          nums(n);
+          // the newest numbers only (the earlier ones were said by the earlier hints): a short line above the rope
+          var said = PS.slice(0, n).map(function (p, i) { return (i + 1) + ' ' + (isOver(i) ? 'מעל' : 'מתחת'); });
+          ctx.setStatus('רמז: מהיד השמאלית, לפי המספרים: ' + (n > 4 ? '… ' + said.slice(-4).join(', ') : said.join(', ')) + '. המשיכו לבדוק בעצמכם: מעל ומתחת לסירוגין כל הדרך?');
           if (n >= PS.length) hintBtn.disabled = true;
         }
         function answer(said, b) {
@@ -280,10 +299,10 @@
           b.classList.add(ok ? 'is-correct' : 'is-wrong');
           if (!ok) (P.knot ? yes : no).classList.add('is-correct');
           var tw = P.knot ? null : sameTwice();
-          dots(PS.length, tw ? [tw.i, tw.i + 1] : null);
+          nums(PS.length, tw ? [tw.i, tw.i + 1] : null);
           if (ok && hints <= 1) good++;
-          var why = P.knot ? 'יש קשר: לאורך כל החבל הוא עובר לסירוגין, מעל ומתחת (ירוק, כתום, ירוק…). כשמושכים, הלולאות ננעלות זו בזו.'
-            : 'החבל נפתח: בעיגולים הסגולים הוא עובר פעמיים ברצף ' + (tw && tw.over ? 'מעל' : 'מתחת') + '. שם הלולאה יכולה להחליק החוצה, וכשמושכים הכול נפתח.';
+          var why = P.knot ? 'יש קשר: לפי המספרים, החבל עובר מעל ומתחת לסירוגין כל הדרך. כשמושכים, הלולאות ננעלות זו בזו.'
+            : 'החבל נפתח: ב-' + (tw.i + 1) + ' וב-' + (tw.i + 2) + ' (בעיגולים) הוא עובר פעמיים ברצף ' + (tw.over ? 'מעל' : 'מתחת') + '. שם הלולאה מחליקה החוצה, וכשמושכים הכול נפתח.';
           ctx.setStatus((ok ? 'נכון! ' : '') + why);
           ctx.feedback(ok).then(function () { return ok ? ctx.wait(ctx.readMs(why)) : ctx.next('הבנתי, ממשיכים', acts); }).then(nextRound);
         }
