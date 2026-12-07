@@ -41,12 +41,22 @@
 
 
   /* ---------- helpers ---------- */
+  var screenNo = 0; // goes up with every new screen: a screen that waits for the games knows it is still on show
   function clear() {
+    screenNo++;
     U.stopSpeaking();
     screenGame = null;
     document.body.classList.remove('is-playing', 'on-home', 'on-intro', 'on-games', 'on-result');
     app.innerHTML = '';
     window.scrollTo(0, 0);
+  }
+
+  /* The games' files load after the home page (BG.loadGames): a screen that needs a game that has not arrived yet
+     shows "loading" until it has. Returns the screen's number. */
+  function showLoading(text) {
+    app.appendChild(el('section', { class: 'loading', role: 'status' }, [
+      el('span', { class: 'loading-spin', 'aria-hidden': 'true' }), el('p', null, text || 'רגע, המשחק נטען…')]));
+    return screenNo;
   }
 
   // id: clamp to that game's own top level (a game may stop before BG.MAX_LEVEL, see GAME_API.md)
@@ -306,6 +316,15 @@
   function openSettings(opts) {
     opts = opts || {};
     if (document.querySelector('dialog.settings')) return;
+    // the settings list every game: wait for them all (a small note meanwhile), unless the player moves on
+    if (!BG.gameLoaded()) {
+      if (document.querySelector('.loading-note')) return;
+      var note = el('div', { class: 'loading-note', role: 'status' }, [el('span', { class: 'loading-spin', 'aria-hidden': 'true' }), 'רגע, נטען…']);
+      document.body.appendChild(note);
+      var mine = screenNo;
+      BG.whenLoaded(null, function () { note.remove(); if (screenNo === mine) openSettings(opts); });
+      return;
+    }
     var p = BG.state.prefs;
     var games = BG.all();
     var gameId = opts.gameId || (screenGame && screenGame.id) || (games[0] && games[0].id);
@@ -650,6 +669,11 @@
     setDepth(skill ? 2 : 1);
     origin = { depth: skill ? 2 : 1, back: function () { renderGames(skill); } };
     screenBack = skill ? function () { renderGames(); } : function () { renderHome(); };
+    if (!BG.gameLoaded()) { // the list shows every game: wait for them all
+      var mine = showLoading('רגע, המשחקים נטענים…');
+      BG.whenLoaded(null, function () { if (screenNo === mine) renderGames(skill); });
+      return;
+    }
     refreshScreen = function () { renderGames(skill); };
     var backBtn = el('button', { class: 'btn btn-quiet btn-sm games-back', type: 'button', onclick: function () { history.back(); } },
       skill ? '→ לכל הנושאים' : '→ לדף הבית');
@@ -740,6 +764,7 @@
 
   /* ---------- instructions ---------- */
   function renderIntro(game, daily) {
+    game = BG.getGame(game.id) || game; // the real game once it has loaded, not the home page's stand-in from the list
     screenBack = origin.back;
     endCurrent();
     clear();
@@ -747,6 +772,11 @@
     screenGame = game;
     setDepth(origin.depth + 1);
     refreshScreen = function () { renderIntro(game, daily); };
+    if (!BG.gameLoaded(game.id)) { // its file is still on the way (today's games load first, so this is rare)
+      var mine = showLoading();
+      BG.whenLoaded(game.id, function () { if (screenNo === mine) { if (BG.getGame(game.id)) renderIntro(BG.getGame(game.id), daily); else renderHome(); } });
+      return;
+    }
     var level = getLevel(game.id);
     var speakText = game.name + '. ' + game.instructions.join(' ');
 
@@ -1633,4 +1663,6 @@
 
   applyPrefs();
   renderHome();
+  // then the games' own files: today's games first
+  BG.loadGames(BG.dailyGames().map(function (g) { return g.id; }));
 })();

@@ -23,6 +23,7 @@ Open `index.html` in a browser. That's it.
 - `css/style.css` – design tokens (light + dark) and shared game styles
 - `js/core.js` – registry, daily rotation, levels, storage, sound, speech
 - `js/app.js` – screens: welcome, home, instructions, game, results
+- `js/games-list.js` – every game (id, name, topic) in its fixed order: the home page shows at once, and the game files load after it, today's games first
 - `js/games/*.js` – one file per game; see `GAME_API.md` to add a game
 - `js/photo-bank.js` + `img/photos/` – real photos for the photo games and the jigsaw; sources and licences in `img/photos/CREDITS.md`
 - `js/eretz-ir-words.js` – big word lists that "ארץ עיר" accepts (built from Wikidata and public answer tables)

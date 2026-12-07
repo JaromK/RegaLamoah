@@ -757,3 +757,13 @@ details.tips[open] .tips-summary { margin-bottom: .6rem; }
 @keyframes tut-shake { 25% { transform: translateX(calc(-50% - 6px)); } 75% { transform: translateX(calc(-50% + 6px)); } }
 .tut-pill { background: var(--c-purple-soft); color: var(--c-purple); }
 .intro-start .tut-start + .btn { margin-top: .4rem; }
+
+/* ---------- the games' files are still loading (they come after the home page) ---------- */
+.loading { display: grid; justify-items: center; gap: 1rem; padding: 3rem 1rem; text-align: center; font-size: 1.3rem; font-weight: 800; color: var(--ink-soft); }
+.loading p { margin: 0; }
+.loading-spin { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: .35rem solid var(--line); border-top-color: var(--accent); animation: loading-turn 1s linear infinite; }
+.loading-note { position: fixed; z-index: 50; left: 50%; bottom: 1.2rem; transform: translateX(-50%); display: flex; align-items: center; gap: .6rem;
+  padding: .7rem 1.2rem; border-radius: 999px; background: var(--surface); box-shadow: 0 4px 14px rgba(0,0,0,.2); font-size: 1.15rem; font-weight: 800; }
+.loading-note .loading-spin { width: 1.5rem; height: 1.5rem; border-width: .25rem; }
+@keyframes loading-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loading-spin { animation-duration: 3s; } }

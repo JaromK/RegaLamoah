@@ -3,6 +3,11 @@
 Plain static site, no build step. Opens straight from `index.html` (also via `file://`),
 so game files are **classic scripts** (no ES modules, no imports, no fetch).
 Each game lives in `js/games/<id>.js`, wraps itself in an IIFE and calls `BrainGames.register`.
+**Adding a game:** add one line at the END of `js/games-list.js`: `['<id>', '<name>', '<skill>']` (the same name and
+skill as in register(); add the helper files it needs as a 4th item, e.g. `['photo-bank']`). The home page is drawn
+from that list at once and the game files load after it (today's games first), so a game's file must not count on
+anything but core.js, the files it lists, and the files above it in the list. The list order picks "today's games":
+never reorder it.
 
 ## Audience & tone (important)
 - Players are adults, often older adults, rebuilding focus and memory. Everything is in **Hebrew** (RTL).

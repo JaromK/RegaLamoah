@@ -395,7 +395,84 @@
       injectedCss[game.id] = true;
       document.head.appendChild(el('style', { 'data-game': game.id, text: game.css }));
     }
-    registry.push(game);
+    // the game's place in the list (js/games-list.js) was kept for it: today's games stay the same before and after
+    for (var k = 0; k < registry.length; k++) if (registry[k].id === game.id) break;
+    if (k < registry.length) {
+      var was = registry[k];
+      if (!was.listed) { console.error('Game registered twice', game.id); return; }
+      if (was.name !== game.name || was.skill !== game.skill) console.error('games-list.js does not match the game', game.id, was.name, game.name);
+      registry[k] = game;
+    } else {
+      if (listed) console.error('Game missing from games-list.js', game.id);
+      registry.push(game);
+    }
+    gamesChanged();
+  }
+
+  /* ---------- the games' files load after the home page ----------
+     js/games-list.js lists every game (id, name, topic), so the home page is drawn at once; each listed game is a
+     stand-in ({listed: true}) until its own file runs and register() puts the real game in its place. loadGames()
+     then fetches the files: today's games first (and the files they need), and when those are in, all the rest. */
+  var listed = null, waiters = [], allLoaded = false, depsOf = {};
+  function listGames(list) {
+    listed = list;
+    list.forEach(function (x) {
+      if (x.length < 2) return;
+      depsOf[x[0]] = x[3] || [];
+      registry.push({ id: x[0], name: x[1], skill: x[2], listed: true });
+    });
+  }
+  function fileOf(x) { return x.length < 2 ? x[0] : 'games/' + x[0]; }
+  // has this game's own code arrived? (no id: all the games)
+  function gameLoaded(id) {
+    if (!listed) return true; // no list: every game came in with the page
+    if (!id) return allLoaded;
+    var g = getGame(id);
+    return allLoaded || !!(g && !g.listed);
+  }
+  // fn() once the game (or, with no id, every game) has loaded; at once when it has
+  function whenLoaded(id, fn) {
+    if (gameLoaded(id)) { fn(); return; }
+    waiters.push({ id: id, fn: fn });
+  }
+  function gamesChanged() {
+    var ready = waiters.filter(function (w) { return gameLoaded(w.id); });
+    waiters = waiters.filter(function (w) { return ready.indexOf(w) === -1; });
+    ready.forEach(function (w) { try { w.fn(); } catch (e) { console.error(e); } });
+  }
+  function loadGames(firstIds) {
+    if (!listed || loadGames.started) return;
+    loadGames.started = true;
+    var order = [], seen = {};
+    function want(f) { if (!seen[f]) { seen[f] = true; order.push(f); } }
+    // first: the small helper files and today's games, each after the files it needs
+    listed.forEach(function (x) { if (x.length < 2 && x[0] === 'photo-bank') want(x[0]); });
+    (firstIds || []).forEach(function (id) { if (depsOf[id]) { depsOf[id].forEach(want); want('games/' + id); } });
+    var first = order.length;
+    listed.forEach(function (x) { want(fileOf(x)); });
+    add(order.slice(0, first), function () {
+      add(order.slice(first), function () {
+        // a file that could not load: its game is taken off the list (opening it would fail)
+        for (var k = registry.length - 1; k >= 0; k--) if (registry[k].listed) { console.error('Game did not load', registry[k].id); registry.splice(k, 1); }
+        allLoaded = true;
+        gamesChanged();
+      });
+    });
+    // the files of one batch download together and run in their order (async = false)
+    function add(files, done) {
+      var left = files.length;
+      if (!left) { done(); return; }
+      files.forEach(function (f) {
+        var tag = document.createElement('script');
+        tag.src = 'js/' + f + '.js';
+        tag.async = false;
+        tag.onload = tag.onerror = function (e) {
+          if (e.type === 'error') console.error('Could not load', tag.src);
+          if (--left === 0) done();
+        };
+        document.body.appendChild(tag);
+      });
+    }
   }
 
   function getGame(id) {
@@ -439,6 +516,10 @@
     STAGES: STAGES,
     stageOf: stageOf,
     register: register,
+    listGames: listGames,
+    loadGames: loadGames,
+    gameLoaded: gameLoaded,
+    whenLoaded: whenLoaded,
     getGame: getGame,
     maxLevelOf: maxLevelOf,
     all: function () { return registry.slice(); },
