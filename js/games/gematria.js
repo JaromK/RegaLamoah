@@ -100,7 +100,6 @@
     maxLevel: 100,
     name: 'גימטריה',
     skill: 'math',
-    isNew: true,
     tagline: 'כמה שווה המילה? חשבון עם אותיות',
     benefit: 'חשבון בראש, זיכרון ושפה',
     instructions: [

@@ -148,7 +148,6 @@
     maxLevel: 100,
     name: 'צוללות',
     skill: 'fun',
-    isNew: true,
     tagline: 'מצאו את הצוללות שמסתתרות בים, לפי המספרים בשוליים',
     benefit: 'הסקת מסקנות ותכנון',
     instructions: [

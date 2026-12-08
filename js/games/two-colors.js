@@ -123,7 +123,6 @@
     maxLevel: 100,
     name: 'שני צבעים',
     skill: 'logic',
-    isNew: true,
     tagline: 'מלאו את הלוח באדום ובכחול לפי שני כללים',
     benefit: 'חשיבה לוגית וקשב לפרטים',
     instructions: [

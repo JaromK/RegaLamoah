@@ -161,7 +161,6 @@
     id: 'where-is-it',
     name: 'איפה שמתי?',
     skill: 'memory',
-    isNew: true,
     maxLevel: 100,
     tagline: 'זכרו איפה בבית נמצא כל חפץ',
     benefit: 'זיכרון של מקומות וחפצים יומיומיים',

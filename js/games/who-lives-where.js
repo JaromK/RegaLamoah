@@ -261,7 +261,6 @@
     maxLevel: 100,
     name: 'מי גר איפה?',
     skill: 'logic',
-    isNew: true,
     tagline: 'קראו את הרמזים וגלו מי גר בכל בית',
     benefit: 'חשיבה לוגית והסקת מסקנות',
     instructions: [

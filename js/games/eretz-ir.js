@@ -152,7 +152,6 @@
     maxLevel: 100,
     name: 'ארץ עיר',
     skill: 'language',
-    isNew: true,
     tagline: 'אות אחת: כתבו ארץ, עיר, חי, צומח…',
     benefit: 'שליפת מילים, ידע כללי וגמישות',
     instructions: [

@@ -81,7 +81,6 @@
     maxLevel: 100,
     name: 'כתרים',
     skill: 'logic',
-    isNew: true,
     tagline: 'כתר אחד בכל שורה, טור ואזור צבע',
     benefit: 'חשיבה לוגית ותכנון',
     instructions: [

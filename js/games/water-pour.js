@@ -161,7 +161,6 @@
     maxLevel: 100,
     name: 'מזיגת מים',
     skill: 'executive',
-    isNew: true,
     tagline: 'מזגו בין הכדים עד שתגיעו בדיוק לכמות הנכונה',
     benefit: 'תכנון כמה צעדים קדימה וגמישות מחשבתית',
     instructions: [

@@ -144,7 +144,6 @@
     maxLevel: 100,
     name: 'מגדלי האנוי',
     skill: 'fun',
-    isNew: true,
     tagline: 'העבירו את הדיסקים, אף פעם לא גדול על קטן',
     benefit: 'תכנון, סבלנות וחשיבה כמה צעדים קדימה',
     instructions: [

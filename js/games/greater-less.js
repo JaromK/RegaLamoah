@@ -111,7 +111,6 @@
     maxLevel: 100,
     name: 'גדול או קטן',
     skill: 'logic',
-    isNew: true,
     tagline: 'מספרים בשורות ובטורים, לפי סימני גדול וקטן',
     benefit: 'חשיבה לוגית וחשבון',
     instructions: [

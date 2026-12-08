@@ -124,7 +124,6 @@
     id: 'phone-number',
     name: 'מספר טלפון',
     skill: 'memory',
-    isNew: true,
     maxLevel: 100,
     tagline: 'זכרו מספר טלפון והקלידו אותו',
     benefit: 'זיכרון עבודה למספרים',

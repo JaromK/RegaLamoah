@@ -245,7 +245,6 @@
     id: 'shadow-match',
     name: 'איזה צל?',
     skill: 'perception',
-    isNew: true,
     maxLevel: 100,
     tagline: 'הסתכלו על הציור, זכרו אותו, ובחרו את הצל שלו',
     benefit: 'תפיסה חזותית, זיהוי צורות וזיכרון',

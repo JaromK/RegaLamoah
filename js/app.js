@@ -684,7 +684,11 @@
         el('h2', { class: 'section-title' }, 'או בחרו נושא'),
         el('ul', { class: 'cat-tiles' }, Object.keys(BG.SKILLS).map(function (sk) {
           var n = BG.all().filter(function (g) { return g.skill === sk; }).length + LINKED_GAMES.filter(function (g) { return g.skill === sk; }).length;
-          return el('li', null, el('button', { class: 'cat-tile skill-' + sk, type: 'button', onclick: function () { renderGames(sk); } }, [
+          // a small sign when the topic has new games (isNew: only games added in the last month, user 2026-12-08)
+          var fresh = BG.all().filter(function (g) { return g.skill === sk && g.isNew; }).length;
+          return el('li', null, el('button', { class: 'cat-tile skill-' + sk, type: 'button', onclick: function () { renderGames(sk); },
+            'aria-label': BG.SKILLS[sk].label + ', ' + n + ' משחקים' + (fresh ? ', ' + (fresh === 1 ? 'משחק חדש אחד' : fresh + ' משחקים חדשים') : '') }, [
+            fresh ? el('span', { class: 'cat-new', 'aria-hidden': 'true' }, fresh === 1 ? 'חדש' : fresh + ' חדשים') : null,
             el('span', { class: 'cat-emoji', 'aria-hidden': 'true' }, SKILL_EMOJI[sk]),
             el('span', { class: 'cat-name' }, BG.SKILLS[sk].label),
             el('span', { class: 'cat-count' }, n + ' משחקים')

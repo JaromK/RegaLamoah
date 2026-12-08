@@ -124,7 +124,6 @@
     maxLevel: 100,
     name: 'בניינים',
     skill: 'logic',
-    isNew: true,
     tagline: 'בנו את העיר לפי כמה בניינים רואים מכל צד',
     benefit: 'חשיבה לוגית ודמיון מרחבי',
     instructions: [

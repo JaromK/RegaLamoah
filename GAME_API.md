@@ -36,7 +36,7 @@ never reorder it.
     benefit: 'זיכרון עבודה חזותי',  // optional, "מה זה מאמן"
     startLevel: 1,                 // optional, level for new players (default 3)
     maxLevel: 20,                  // optional, the game's top level (default 50, BrainGames.MAX_LEVEL)
-    isNew: true,                   // optional, the game card shows a "חדש" label and comes first in its skill group
+    isNew: true,                   // optional, the game card shows a "חדש" label and comes first in its skill group; the topic tile counts it. Only for games added in the last month (user): remove it from older ones
     levelPicker: true,             // optional, the intro screen shows the level path so the player picks a level there
     instructions: ['...', '...', '...'],
     css: '.mp-card{...}',          // optional, injected once; prefix classes with a game-specific prefix

@@ -133,7 +133,6 @@
     maxLevel: 100,
     name: 'סוליטר',
     skill: 'fun',
-    isNew: true,
     tagline: 'קופצים מעל הכדורים עד שנשאר אחד',
     benefit: 'תכנון כמה צעדים קדימה',
     instructions: [

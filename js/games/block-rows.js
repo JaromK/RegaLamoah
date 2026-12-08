@@ -121,7 +121,6 @@
     maxLevel: 100,
     name: 'מלאו שורות',
     skill: 'executive',
-    isNew: true,
     tagline: 'הניחו חלקים צבעוניים ומלאו שורות לפי המטרה',
     benefit: 'תכנון, גמישות מחשבתית וראייה מרחבית',
     instructions: [

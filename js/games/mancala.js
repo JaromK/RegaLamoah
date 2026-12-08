@@ -116,7 +116,6 @@
     maxLevel: 100,
     name: 'מנקלה',
     skill: 'fun',
-    isNew: true,
     tagline: 'משחק הזריעה העתיק, מול המחשב',
     benefit: 'תכנון, ספירה וחשיבה קדימה',
     instructions: [

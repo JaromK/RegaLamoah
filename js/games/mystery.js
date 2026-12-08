@@ -222,7 +222,6 @@
     id: 'mystery',
     name: 'תעלומה בשכונה',
     skill: 'logic',
-    isNew: true,
     maxLevel: 100,
     tagline: 'קראו את הרמזים וגלו מי עשה את זה',
     benefit: 'חשיבה לוגית והסקת מסקנות',

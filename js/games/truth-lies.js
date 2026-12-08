@@ -212,7 +212,6 @@
     maxLevel: 100,
     name: 'אמת ושקר',
     skill: 'logic',
-    isNew: true,
     tagline: 'מי דובר אמת ומי משקר? לפי מה שהם אומרים',
     benefit: 'חשיבה לוגית והסקת מסקנות',
     instructions: [

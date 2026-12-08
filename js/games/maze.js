@@ -151,7 +151,6 @@
     maxLevel: 100,
     name: 'מבוך',
     skill: 'perception',
-    isNew: true,
     tagline: 'מצאו את הדרך במבוך אל הבית',
     benefit: 'תפיסה מרחבית ותכנון דרך',
     instructions: [

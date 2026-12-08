@@ -128,7 +128,6 @@
     maxLevel: 100,
     name: 'כבו את האורות',
     skill: 'fun',
-    isNew: true,
     tagline: 'כל לחיצה מחליפה מנורה ואת השכנות שלה',
     benefit: 'חשיבה לוגית ותכנון',
     instructions: [

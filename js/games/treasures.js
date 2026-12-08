@@ -96,7 +96,6 @@
     maxLevel: 100,
     name: 'אוצרות',
     skill: 'fun',
-    isNew: true,
     tagline: 'מספרים מגלים כמה אוצרות מסביב. מצאו את כולם',
     benefit: 'הסקת מסקנות וריכוז',
     instructions: [

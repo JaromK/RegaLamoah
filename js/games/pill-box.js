@@ -112,7 +112,6 @@
     maxLevel: 100,
     name: 'קופסת תרופות',
     skill: 'executive',
-    isNew: true,
     tagline: 'מלאו את קופסת התרופות השבועית לפי הרופא',
     benefit: 'תכנון, הקפדה על פרטים וזיכרון עבודה',
     instructions: [

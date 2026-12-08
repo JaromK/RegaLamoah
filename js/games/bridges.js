@@ -171,7 +171,6 @@
     maxLevel: 100,
     name: 'גשרים',
     skill: 'executive',
-    isNew: true,
     tagline: 'חברו את האיים בגשרים לפי המספרים',
     benefit: 'תכנון וחשיבה לוגית',
     instructions: [

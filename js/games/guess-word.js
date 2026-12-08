@@ -257,7 +257,6 @@
     maxLevel: 100,
     name: 'נחשו את המילה',
     skill: 'language',
-    isNew: true,
     tagline: 'נחשו מילה נסתרת, אות אחרי אות',
     benefit: 'אוצר מילים, איות והסקת מסקנות',
     instructions: [

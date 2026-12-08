@@ -135,7 +135,6 @@
     maxLevel: 100,
     name: 'תרגיל המטרה',
     skill: 'math',
-    isNew: true,
     tagline: 'חברו, חסרו, כפלו וחלקו מספרים עד שמגיעים למטרה',
     benefit: 'חשבון בראש, תכנון וחשיבה גמישה',
     instructions: [

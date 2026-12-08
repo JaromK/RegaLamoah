@@ -100,7 +100,6 @@
     maxLevel: 100,
     name: '7 בום',
     skill: 'attention',
-    isNew: true,
     tagline: 'סופרים יחד, ובמקום 7 אומרים "בום!"',
     benefit: 'קשב, עצירת תגובה אוטומטית וחשבון',
     instructions: [

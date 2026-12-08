@@ -109,7 +109,6 @@
     maxLevel: 100,
     name: 'פצחו את הקוד',
     skill: 'fun',
-    isNew: true,
     tagline: 'נחשו את קוד הצבעים הסודי לפי הרמזים',
     benefit: 'הסקת מסקנות וזיכרון עבודה',
     instructions: [

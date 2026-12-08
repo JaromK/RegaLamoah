@@ -238,7 +238,6 @@
     maxLevel: 100,
     name: 'שברים',
     skill: 'math',
-    isNew: true,
     tagline: 'חיבור, חיסור, כפל וחילוק של שברים, עם הסבר',
     benefit: 'חשבון, הבנת חלקים ושלם',
     instructions: [

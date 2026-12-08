@@ -231,7 +231,6 @@
     maxLevel: 100,
     name: 'קאקורו',
     skill: 'fun',
-    isNew: true,
     tagline: 'תשבץ של מספרים: כל שורה וטור מגיעים לסכום',
     benefit: 'חשבון, חשיבה לוגית ותכנון',
     instructions: [

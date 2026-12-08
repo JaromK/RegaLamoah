@@ -153,7 +153,6 @@
     maxLevel: 100,
     name: 'תפזורת',
     skill: 'language',
-    isNew: true,
     tagline: 'מצאו את המילים שמסתתרות בין האותיות',
     benefit: 'סריקה חזותית, ריכוז ואוצר מילים',
     instructions: [

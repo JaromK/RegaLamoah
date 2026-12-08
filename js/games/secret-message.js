@@ -127,7 +127,6 @@
     maxLevel: 100,
     name: 'פענוח מסר',
     skill: 'executive',
-    isNew: true,
     tagline: 'הגיעה הודעה מוצפנת: עזרו לפענח אותה',
     benefit: 'קשב, זיכרון עבודה וחשיבה',
     instructions: [

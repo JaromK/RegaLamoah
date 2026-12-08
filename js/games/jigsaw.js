@@ -53,7 +53,6 @@
     maxLevel: 100,
     name: 'פאזל תמונה',
     skill: 'perception',
-    isNew: true,
     tagline: 'החזירו את חלקי התמונה למקום',
     benefit: 'תפיסה חזותית ותכנון',
     instructions: [

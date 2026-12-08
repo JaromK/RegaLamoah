@@ -112,7 +112,6 @@
     maxLevel: 100,
     name: 'הפכים',
     skill: 'language',
-    isNew: true,
     tagline: 'מצאו את זוגות המילים ההפוכות',
     benefit: 'אוצר מילים, הבנת משמעות וחשיבה גמישה',
     instructions: [
