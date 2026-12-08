@@ -108,5 +108,6 @@ BrainGames.listGames([
     ['parking', "פנו את הדרך", 'executive'],
     ['rope-follow', "לאן מגיע החבל?", 'attention'],
     ['knot-or-not', "קשר או לא?", 'perception'],
-    ['hangman', "איש תלוי", 'language']
+    ['hangman', "איש תלוי", 'language'],
+    ['map-colors', "צביעת מפה", 'logic']
 ]);
