@@ -26,7 +26,16 @@
     { n: 6, intr: 2, near: true, rev: true, noTitle: true }, { n: 6, intr: 2, near: true, rev: true, noTitle: true }, // 48–49
     { n: 6, intr: 2, near: true, rev: true, noTitle: true }                                                       // 50
   ];
-  var MAX_LEVEL = LEVELS.length + EXTRA.length;
+  /* 51–100: two tasks mixed in one list. The player numbers all the steps of the first task, then those of the
+     second (1–4, then 5–8): two orders kept apart at once, still no more than 8 lines. near = both tasks from the same
+     group (two kitchen tasks); intr = one more step that belongs to neither. */
+  function twoSpec(L) {
+    if (L <= 60) return { two: true, a: 4, b: 4, intr: 0, near: false };
+    if (L <= 75) return { two: true, a: 4, b: 4, intr: 0, near: true };
+    if (L <= 90) return { two: true, a: 4, b: 3, intr: 1, near: false };
+    return { two: true, a: 4, b: 3, intr: 1, near: true };
+  }
+  var MAX_LEVEL = 100;
 
   // Intruder steps come from a task in another group, so they cannot fit the current task.
   var GROUP = {
@@ -303,6 +312,7 @@
     id: 'daily-order',
     name: 'סדר הפעולות',
     skill: 'executive',
+    maxLevel: 100,
     tagline: 'סדרו את שלבי המשימה לפי הסדר',
     benefit: 'תכנון ורצף פעולות',
     instructions: [
@@ -310,15 +320,16 @@
       'לחצו על השלבים לפי הסדר: קודם הראשון, אחר כך השני, וכן הלאה. כל שלב מקבל מספר.',
       'טעיתם? לחצו שוב על שלב ממוספר כדי לבטל את המספר שלו.',
       'כשכל השלבים במקום, לחצו "בדיקה". ברמות הגבוהות יש שלב שלא שייך למשימה: השאירו אותו בלי מספר.',
-      'ברמות הגבוהות מאוד מסדרים מהסוף להתחלה: מספר 1 הוא השלב האחרון.'
+      'ברמות הגבוהות מאוד מסדרים מהסוף להתחלה: מספר 1 הוא השלב האחרון. ואחר כך שתי משימות מתערבבות: ממספרים קודם את כל השלבים של הראשונה, ואז של השנייה.'
     ],
     css: css,
     tutorial: BrainGames.followTutorial('לכל משימה יש שלבים, והם התערבבו. מסדרים אותם: לוחצים על השלב הראשון, אחר כך על השני, וכך הלאה.', 'לחצו על השלבים המסומנים לפי הסדר, ובסוף על "בדיקה".', 'נכון! כל שלב תלוי בזה שלפניו. ממשיכים כך לבד.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(MAX_LEVEL, Math.round(Number(ctx.level)) || 1));
-      var extra = level > LEVELS.length ? EXTRA[level - LEVELS.length - 1] : null;
-      var count = extra ? extra.n : LEVELS[level - 1];
+      var extra = level > 50 ? twoSpec(level) : level > LEVELS.length ? EXTRA[level - LEVELS.length - 1] : null;
+      var two = !!(extra && extra.two);
+      var count = two ? extra.a : extra ? extra.n : LEVELS[level - 1];
       var nIntr = extra ? extra.intr || 0 : 0;
       var rev = !!(extra && extra.rev);
 
@@ -334,7 +345,8 @@
           ctx.finish({
             correct: score,
             total: ROUNDS,
-            note: 'סידרתם נכון ' + score + ' מתוך ' + ROUNDS + ' משימות של ' + count + ' שלבים' +
+            note: two ? 'סידרתם נכון ' + score + ' מתוך ' + ROUNDS + ' זוגות של משימות'
+              : 'סידרתם נכון ' + score + ' מתוך ' + ROUNDS + ' משימות של ' + count + ' שלבים' +
               (nIntr ? ' (ומצאתם את מה שלא שייך)' : '')
           });
           return;
@@ -353,13 +365,13 @@
         return [steps[0]].concat(keep.map(function (i) { return steps[i]; }), [steps[steps.length - 1]]);
       }
 
-      // Steps from other-group tasks that share no word with the current task.
-      function intruders(task, k) {
+      // Steps from other-group tasks that share no word with the current task (nor with the second task: also).
+      function intruders(task, k, also) {
         var g = GROUP[task.title] || 'o';
-        var all = task.title + ' ' + task.steps.join(' ');
+        var all = task.title + ' ' + task.steps.join(' ') + (also ? ' ' + also.title + ' ' + also.steps.join(' ') : '');
         var pool = [];
         TASKS.forEach(function (t) {
-          if (t.title === task.title) return;
+          if (t.title === task.title || (also && t.title === also.title)) return;
           // usually from another group; at 31+ ('near') from a similar task of the same group
           if (((GROUP[t.title] || 'o') === g) !== !!(extra && extra.near)) return;
           t.steps.forEach(function (s) { if (!sharesWord(s, all)) pool.push({ s: s, from: t.title }); });
@@ -371,11 +383,26 @@
         return out;
       }
 
+      /* 51–100: the second task (from the same group when near, else another) and the steps of both, with no word
+         shared between the two (each step must clearly belong to one task) */
+      function pairUp(task) {
+        var g = GROUP[task.title] || 'o', a = chooseSteps(task.steps, extra.a);
+        var cands = ctx.shuffle(TASKS.filter(function (t) {
+          return t.title !== task.title && ((GROUP[t.title] || 'o') === g) === extra.near && t.steps.length >= extra.b;
+        }));
+        for (var c = 0; c < cands.length; c++) for (var tries = 0; tries < 6; tries++) {
+          var b = chooseSteps(cands[c].steps, extra.b);
+          if (b.every(function (x) { return a.every(function (y) { return !sharesWord(x, y); }); })) return { task: cands[c], a: a, b: b };
+        }
+        return null;
+      }
+
       function playRound(task) {
         root.innerHTML = '';
-        var steps = chooseSteps(task.steps, count);
-        var n = steps.length;          // real steps, indexes 0..n-1 in the right order
-        var extraSteps = nIntr ? intruders(task, nIntr) : [];
+        var pair = two ? pairUp(task) : null;
+        var steps = pair ? pair.a.concat(pair.b) : chooseSteps(task.steps, count);
+        var n = steps.length;          // real steps, indexes 0..n-1 in the right order (two tasks: the first, then the second)
+        var extraSteps = nIntr ? intruders(task, nIntr, pair && pair.task) : [];
         extraSteps.forEach(function (p) { steps.push(p.s); }); // intruders: indexes n, n+1
         var total = steps.length;
         var order = [];
@@ -416,7 +443,8 @@
 
         var actions = el('div', { class: 'g-actions' }, checkBtn);
 
-        var titleEl = el('p', { class: 'do-title' }, extra && extra.noTitle ? 'איזו משימה זו? ❓' : task.title);
+        var bothTitle = pair ? '1️⃣ ' + task.title + '   2️⃣ ' + pair.task.title : '';
+        var titleEl = el('p', { class: 'do-title' }, pair ? bothTitle : extra && extra.noTitle ? 'איזו משימה זו? ❓' : task.title);
         var wrap = el('div', { class: 'do-wrap' }, [
           titleEl,
           list,
@@ -424,7 +452,9 @@
         ]);
         root.appendChild(wrap);
 
-        ctx.setStatus(rev ? (extraSteps.length ? 'מהסוף להתחלה, ' + (extraSteps.length === 1 ? 'ושלב אחד מיותר' : 'ו-2 שלבים מיותרים') : 'מהסוף להתחלה: קודם השלב האחרון')
+        // the two tasks are named in the title (1️⃣, 2️⃣): the line above stays short
+        ctx.setStatus(pair ? 'שתי משימות התערבבו: קודם כל השלבים של 1️⃣, ואז של 2️⃣' + (extraSteps.length ? '. שלב אחד לא שייך' : '')
+          : rev ? (extraSteps.length ? 'מהסוף להתחלה, ' + (extraSteps.length === 1 ? 'ושלב אחד מיותר' : 'ו-2 שלבים מיותרים') : 'מהסוף להתחלה: קודם השלב האחרון')
           : !extraSteps.length ? 'לחצו על השלבים לפי הסדר הנכון'
           : extraSteps.length === 1 ? 'יש שלב אחד מיותר, דלגו עליו'
             : 'יש 2 שלבים מיותרים, דלגו עליהם');
@@ -450,7 +480,8 @@
             placed.push(idx);
           } else placed.splice(pos, 1);
           render();
-          if (placed.length === n) ctx.setStatus(extraSteps.length ? 'השאר לא שייך. לחצו "בדיקה"' : 'הכול ממוספר? לחצו "בדיקה"');
+          if (pair && pos === -1 && placed.length === pair.a.length) ctx.setStatus('ועכשיו 2️⃣ ' + pair.task.title + ': מה השלב הראשון שלה?');
+          else if (placed.length === n) ctx.setStatus(extraSteps.length ? 'השאר לא שייך. לחצו "בדיקה"' : 'הכול ממוספר? לחצו "בדיקה"');
           else if (pos === -1) ctx.setStatus('ומה השלב הבא?');
           else ctx.setStatus('בוטל. בחרו את שלב ' + (placed.length + 1));
         }
@@ -487,7 +518,7 @@
             ix.btn.appendChild(el('span', { class: 'do-from' }, 'לא שייך')); // short, so the row stays one line
             list.appendChild(ix.li);
           }
-          titleEl.textContent = task.title;
+          titleEl.textContent = pair ? bothTitle : task.title;
           if (ok) score++;
           ctx.setStatus(ok ? 'מצוין! זה הסדר הנכון' : rev ? 'כמעט. כך הסדר מהסוף להתחלה' : 'כמעט. כך הסדר הנכון');
           checkBtn.hidden = true;
