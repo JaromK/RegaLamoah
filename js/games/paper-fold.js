@@ -235,8 +235,9 @@
   }
 
   var css = [
-    '.pf-steps{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;direction:rtl;width:100%;max-width:26rem;}',
-    '.pf-step{width:min(5.4rem,calc((100vw - 5rem) / 4));display:flex;flex-direction:column;align-items:center;gap:.1rem;}',
+    // all the steps in one row, sharing the width (--k of them; 5 used to wrap to a second row and push the answers off a phone)
+    '.pf-steps{display:grid;grid-template-columns:repeat(var(--k),minmax(0,5.4rem));justify-content:center;gap:.4rem;direction:rtl;width:100%;max-width:26rem;}',
+    '.pf-step{min-width:0;display:flex;flex-direction:column;align-items:center;gap:.1rem;}',
     '.pf-step span{font-size:.95rem;font-weight:700;color:var(--ink-soft);direction:rtl;}',
     '.pf-svg{width:100%;height:auto;display:block;}',
     '.pf-ghost{fill:none;stroke:var(--line);stroke-width:.06;stroke-dasharray:.2 .15;}',
@@ -245,8 +246,8 @@
     '.pf-fold{stroke:var(--perception);stroke-width:.1;stroke-dasharray:.3 .2;}',
     '.pf-arrow{fill:none;stroke:var(--perception);stroke-width:.12;}',
     '.pf-head{fill:var(--perception);}',
-    '.pf-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;width:100%;max-width:min(20rem,max(calc(100svh - 21rem), 82vw));}',
-    '.pf-opts.is-tall{max-width:min(20rem,max(calc(100svh - 25.5rem), 82vw));}',
+    // as wide as the screen leaves room for (ctx.fitSize sets --pf-w)
+    '.pf-opts{--pf-w:20rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;width:100%;max-width:var(--pf-w);}',
     '.pf-opt{padding:.3rem;border-radius:var(--radius-sm);border:3px solid var(--line);background:var(--surface);cursor:pointer;}',
     '.pf-opt.is-correct{border-color:var(--good);background:var(--good-soft);}',
     '.pf-opt.is-wrong{border-color:var(--bad);background:var(--bad-soft);}'
@@ -296,7 +297,7 @@
         var R = makeRound(spec, ctx, revPlan[round - 1]);
         root.innerHTML = '';
         ctx.setStatus(R.rev ? 'איפה ניקבו את הדף המקופל?' : 'איך ייראה הדף כשנפתח אותו?');
-        var steps = el('div', { class: 'pf-steps' });
+        var steps = el('div', { class: 'pf-steps', style: { '--k': R.folds.length + 1 } });
         R.folds.forEach(function (f, i) {
           var st = el('div', { class: 'pf-step' }, [el('span', null, 'קיפול ' + (i + 1))]);
           st.insertBefore(sheet(R.n, { reg: R.regs[i], next: f }), st.firstChild);
@@ -318,7 +319,10 @@
         });
         root.appendChild(steps);
         // more than three steps wrap to a second row; the answers give up that row's height
-        root.appendChild(el('div', { class: 'pf-opts' + (steps.children.length > 3 ? ' is-tall' : '') }, buttons));
+        var opts = el('div', { class: 'pf-opts' }, buttons);
+        root.appendChild(opts);
+        function fit() { ctx.fitSize(opts, '--pf-w', 'min(20rem, 100%)', 200); }
+        fit(); setTimeout(fit, 0);
 
         function choose(o, btn) {
           if (answered) return;
