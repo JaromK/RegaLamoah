@@ -204,7 +204,9 @@
           why: 'יפה! ה-ו מופיעה בכמה מקומות, והיא נכנסה לכולם.' },
         { say: 'ועכשיו האות ש, שאינה בפתגם. לחצו עליה ותראו מה קורה.',
           tap: function (b) { return b.querySelector('.hm-key[data-l="ש"]'); },
-          why: 'ש לא בפתגם, אז נוסף קו לציור (באדום). כשהציור שלם, הסיבוב נגמר: לכן כדאי לחשוב לפני שלוחצים.' },
+          why: 'ש לא בפתגם. ראו מה קרה בציור: לחצו "המשך".' },
+        // a look at the drawing, so the bubble moves down off it (while a key is the target it sits at the top)
+        { say: 'נוסף קו אדום לציור, והמונה מראה טעות אחת. כשהציור שלם, הסיבוב נגמר: לכן כדאי לחשוב לפני שלוחצים.', show: '.hm-top' },
         { say: '"סוף טוב, הכול…": השלימו את הפתגם. לחצו על האותיות המסומנות.',
           tap: function (b) { return b.__hmNext ? b.__hmNext() : null; },
           wait: function (b) { return !!b.__hmDone; },
