@@ -171,12 +171,14 @@
     '.hm-key.is-good{background:var(--c-green);border-color:var(--c-green);color:#fff;}',
     '.hm-key.is-bad{background:var(--c-red-soft);border-color:var(--c-red);color:var(--c-red);text-decoration:line-through;}',
     '.hm-key:disabled{cursor:default;}',
-    '.hm-acts{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;}',
+    '.hm-acts{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;}.hm-acts:empty{display:none;}',
+    '.hm-hint{min-height:2.8rem;padding:.2rem 1.1rem;font-size:1.1rem;}',
     // short screens: step by step smaller
     '.hm-c1 .hm-main{gap:.4rem;}.hm-c1 .hm-mean{font-size:1rem;padding:.3rem .6rem;}',
     '.hm-c2 .hm-key{min-height:2.6rem;font-size:1.35rem;}.hm-c2 .hm-kbd{gap:4px;}',
-    '.hm-c3 .hm-draw{--hm-d:6rem;}.hm-c3 .hm-acts .btn{min-height:2.6rem;padding-block:.2rem;}',
-    '.hm-c4 .hm-key{min-height:2.3rem;}.hm-c4 .hm-draw{--hm-d:5rem;}.hm-c4 .hm-left{font-size:1.05rem;}'
+    '.hm-c3 .hm-draw{--hm-d:6rem;}.hm-c3 .hm-hint{min-height:2.5rem;}',
+    '.hm-c4 .hm-key{min-height:2.3rem;}.hm-c4 .hm-draw{--hm-d:5rem;}.hm-c4 .hm-left{font-size:1.05rem;}',
+    '.hm-c5 .hm-mean{font-size:.95rem;line-height:1.25;padding:.2rem .5rem;}.hm-c5 .hm-info{gap:.25rem;}.hm-c5 .hm-hint{min-height:2.3rem;}'
   ].join('');
 
   BrainGames.register({
@@ -257,10 +259,11 @@
           if (got[l]) { keys[l].disabled = true; keys[l].classList.add('is-good'); }
           return keys[l];
         }));
-        var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, '💡 רמז');
-        var showBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: function () { end(false, true); } }, 'הראו את הפתגם');
-        var acts = el('div', { class: 'g-actions hm-acts' }, [hintBtn, showBtn]);
-        var main = el('div', { class: 'hm-main' }, [el('div', { class: 'hm-top' }, [draw, el('div', { class: 'hm-info' }, [leftEl, meanEl])]), phrase, kbd, acts]);
+        // the hint sits beside the drawing (a row of buttons under the keyboard took too much of a phone screen);
+        // the row under the keyboard is only for "לפתגם הבא" after a round
+        var hintBtn = el('button', { class: 'btn btn-secondary hm-hint', type: 'button', onclick: hint }, '💡 רמז');
+        var acts = el('div', { class: 'g-actions hm-acts' });
+        var main = el('div', { class: 'hm-main' }, [el('div', { class: 'hm-top' }, [draw, el('div', { class: 'hm-info' }, [leftEl, hintBtn, meanEl])]), phrase, kbd, acts]);
         root.appendChild(main);
         root.__hmNext = function () { // the guided round: a letter still missing
           if (done) return null;
@@ -275,16 +278,18 @@
            while the page is taller than the screen */
         function sizePhrase() {
           var rows = function () { var tops = {}; [].forEach.call(phrase.children, function (w) { tops[w.offsetTop] = 1; }); return Object.keys(tops).length; };
+          // 3 rows at most; a 4th row rather than letters smaller than 30px (a long saying on a phone)
           for (var px = 42; px >= 18; px -= 2) {
             phrase.style.setProperty('--s', 'min(' + px + 'px, calc((min(100vw, 34rem) - 2.6rem) / ' + longest + ' - 4px))');
-            if (rows() <= 3) break;
+            var n = rows();
+            if (n <= 3 || (n <= 4 && px <= 30)) break;
           }
         }
         function fit() {
           if (!root.isConnected) return;
-          root.classList.remove('hm-c1', 'hm-c2', 'hm-c3', 'hm-c4');
+          root.classList.remove('hm-c1', 'hm-c2', 'hm-c3', 'hm-c4', 'hm-c5');
           sizePhrase();
-          ctx.fitSteps(root, ['hm-c1', 'hm-c2', 'hm-c3', 'hm-c4']);
+          ctx.fitSteps(root, ['hm-c1', 'hm-c2', 'hm-c3', 'hm-c4', 'hm-c5']);
         }
         ctx.onScreenChange(main, fit, 'hangman');
         function paint(newest) {
@@ -347,7 +352,7 @@
           if (ok) good++;
           meanEl.hidden = false;
           kbd.remove();
-          acts.innerHTML = '';
+          hintBtn.remove();
           ctx.setStatus(won ? 'נכון! "' + s + '"' : wrong >= sp.allowed ? 'הציור שלם. הפתגם הוא: "' + s + '"' : 'הפתגם הוא: "' + s + '"');
           setTimeout(fit, 0);
           ctx.feedback(won, won ? undefined : 'הפתגם: ' + s).then(function () {
