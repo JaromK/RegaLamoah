@@ -874,8 +874,9 @@
       board.classList.remove('is-tight', 'is-tighter');
       [].forEach.call(board.querySelectorAll('[data-lowered]'), function (b) { b.style.minHeight = ''; b.removeAttribute('data-lowered'); });
       var over = document.documentElement.scrollHeight - window.innerHeight;
-      // a little too tall (a long saying with its explanation): first less room between things, then lower buttons
-      if (over > 0 && over < 160) {
+      // too tall (a long saying with its explanation, a short screen): first less room between things, then lower
+      // buttons; also when that cannot be enough (it used to give up past 160px, and the board then grew)
+      if (over > 0) {
         board.classList.add('is-tight');
         if (document.documentElement.scrollHeight > window.innerHeight) {
           board.classList.add('is-tighter');
