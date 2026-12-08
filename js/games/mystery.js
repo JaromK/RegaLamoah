@@ -30,14 +30,17 @@
     { e: '🐈', what: 'השער נפתח והחתול ברח!', who: 'מי שפתח אותו' }, { e: '🌷', what: 'הפרחים בגינה נקטפו!', who: 'מי שקטף אותם' }
   ];
 
-  /* Level 1–50: n = suspects (and places, and things), items = things too, types = kinds of clue,
-     noDirect = no clue that names the answer straight away. */
+  /* Level 1–100: n = suspects (and places, and things), items = things too, types = kinds of clue,
+     noDirect = no clue that names the answer straight away. 51–100: gender (two men and two women, clues like "בגינה
+     הייתה אישה"); minHard = how many times at least the player must put several clues together (no one clue, with
+     the cards known so far, settles any empty card): 2 at 51–75, 3 at 76–100. */
   function spec(level) {
-    var L = Math.max(1, Math.min(50, level));
+    var L = Math.max(1, Math.min(100, level));
     // the clues always settle everything (who was where, with what): the player fills in every suspect's card
     var s = spec0(L); s.full = true; return s;
   }
   function spec0(L) {
+    if (L > 50) return { n: 4, items: true, types: ['spN', 'siN', 'spOr', 'piY', 'piN', 'gpY', 'giY'], noDirect: true, gender: true, minHard: L > 75 ? 3 : 2 };
     if (L <= 5) return { n: 3, items: false, types: ['spY', 'spN'], noDirect: false };
     if (L <= 10) return { n: 3, items: false, types: ['spY', 'spN', 'spOr'], noDirect: true };
     if (L <= 15) return { n: 4, items: false, types: ['spY', 'spN', 'spOr'], noDirect: true };
@@ -67,6 +70,8 @@
       case 'siN': return w.it[c.s] !== c.i;
       case 'piY': return w.it[w.pl.indexOf(c.p)] === c.i;
       case 'piN': return w.it[w.pl.indexOf(c.p)] !== c.i;
+      case 'gpY': return c.g[w.pl.indexOf(c.p)] === c.f; // "בגינה הייתה אישה"
+      case 'giY': return c.g[w.it.indexOf(c.i)] === c.f; // "את הפנס החזיק גבר"
     }
     return true;
   }
@@ -86,6 +91,9 @@
     var q = 'who'; // the question is always who did it (the clearest one)
     var fact = q === 'place' ? { t: 'item', v: sol.it[c] } : q === 'item' ? { t: 'place', v: sol.pl[c] } : rnd.pick([{ t: 'place', v: sol.pl[c] }].concat(sp.items ? [{ t: 'item', v: sol.it[c] }] : []));
     var ans = answerIn(sol, q, fact);
+    // 51–100: who is a woman (true) and who a man; half and half, so a clue about it always helps
+    var g = null;
+    if (sp.gender) { g = []; for (var gi = 0; gi < n; gi++) g.push(gi < Math.floor(n / 2)); g = rnd.shuffle(g); }
     // every true clue of the allowed kinds
     var pool = [];
     for (var s = 0; s < n; s++) for (var j = 0; j < n; j++) {
@@ -99,6 +107,10 @@
       var holder = sol.pl.indexOf(p);
       if (sp.items && sp.types.indexOf('piY') >= 0 && sol.it[holder] === i) pool.push({ t: 'piY', p: p, i: i });
       if (sp.items && sp.types.indexOf('piN') >= 0 && sol.it[holder] !== i) pool.push({ t: 'piN', p: p, i: i });
+    }
+    if (g) for (var x = 0; x < n; x++) {
+      if (sp.types.indexOf('gpY') >= 0) pool.push({ t: 'gpY', p: x, f: g[sol.pl.indexOf(x)], g: g });
+      if (sp.items && sp.types.indexOf('giY') >= 0) pool.push({ t: 'giY', i: x, f: g[sol.it.indexOf(x)], g: g });
     }
     // no clue that gives the answer away in one step
     if (sp.noDirect) pool = pool.filter(function (cl) {
@@ -131,7 +143,35 @@
       if (unique(rest)) clues = rest;
     });
     if (clues.length < 2 || clues.length > (n === 3 ? 6 : 7)) return null; // 7 clues at most: they must fit a phone
-    return { n: n, items: sp.items, sol: sol, culprit: c, q: q, fact: fact, answer: ans, clues: rnd.shuffle(clues), worlds: worlds };
+    return { n: n, items: sp.items, sol: sol, culprit: c, q: q, fact: fact, answer: ans, clues: rnd.shuffle(clues), worlds: worlds, g: g };
+  }
+
+  /* Solve as a player (and the hint) would: a card that one clue settles, with the cards known so far, or the only
+     one left, is an easy step; when there is none, all the clues together settle one: a hard step. Returns how many
+     hard steps the case takes. */
+  function hardSteps(C) {
+    var n = C.n, pl = [], it = [], hard = 0, q;
+    for (q = 0; q < n; q++) { pl.push(-1); it.push(-1); }
+    function fit(cl) {
+      return C.worlds.filter(function (w) {
+        for (var k = 0; k < n; k++) { if (pl[k] >= 0 && w.pl[k] !== pl[k]) return false; if (C.items && it[k] >= 0 && w.it[k] !== it[k]) return false; }
+        return cl.every(function (c) { return holds(c, w); });
+      });
+    }
+    function settle(ws) {
+      if (!ws.length) return false;
+      for (var k = 0; k < n; k++) {
+        if (pl[k] < 0 && ws.every(function (w) { return w.pl[k] === ws[0].pl[k]; })) { pl[k] = ws[0].pl[k]; return true; }
+        if (C.items && it[k] < 0 && ws.every(function (w) { return w.it[k] === ws[0].it[k]; })) { it[k] = ws[0].it[k]; return true; }
+      }
+      return false;
+    }
+    for (var guard = 0; guard < 2 * n + 2; guard++) {
+      if (pl.every(function (x) { return x >= 0; }) && (!C.items || it.every(function (x) { return x >= 0; }))) break;
+      if (C.clues.some(function (c) { return settle(fit([c])); }) || settle(fit([]))) continue;
+      if (settle(fit(C.clues))) hard++; else break;
+    }
+    return hard;
   }
 
   var css = [
@@ -183,20 +223,21 @@
     name: 'תעלומה בשכונה',
     skill: 'logic',
     isNew: true,
+    maxLevel: 100,
     tagline: 'קראו את הרמזים וגלו מי עשה את זה',
     benefit: 'חשיבה לוגית והסקת מסקנות',
     instructions: [
       'משהו קרה בשכונה, ויש כמה חשודים. כל חשוד היה במקום אחר (ובהמשך גם החזיק חפץ אחר).',
       'הרמז הגדול אומר איפה היה מי שעשה את זה. הרמזים הקטנים מספרים על החשודים.',
       'לחצו על "איפה?" בכרטיס של כל חשוד ובחרו מקום. כשכולם במקום, לחצו "בדיקה".',
-      'מי שנמצא במקום של הרמז הגדול, הוא עשה את זה! יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
+      'מי שנמצא במקום של הרמז הגדול, הוא עשה את זה! ברמות הגבוהות יש גם רמזים כמו "בגינה הייתה אישה". יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
     ],
     css: css,
-    _model: { spec: spec, makeCase: makeCase, holds: holds, answerIn: answerIn },
+    _model: { spec: spec, makeCase: makeCase, holds: holds, answerIn: answerIn, hardSteps: hardSteps },
     tutorial: BrainGames.followTutorial('כל חשוד היה במקום אחר. מהרמזים הקטנים מגלים איפה היה כל אחד, ומהרמז הגדול מגלים מי עשה את זה.', 'לחצו על "איפה?" המסומן, ובחרו את המקום המסומן. בסוף לחצו "בדיקה".', 'פתרתם את התעלומה! טיפ: מסמנים ✓ ליד רמז שכבר השתמשתם בו.'),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = level <= 20 ? 3 : 2, round = 0, good = 0;
 
@@ -204,8 +245,15 @@
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'פתרתם ' + good + ' מתוך ' + ROUNDS + ' תעלומות' }); return; }
         ctx.setProgress(round, ROUNDS);
-        var C = null;
-        for (var t = 0; t < 40 && !C; t++) C = makeCase(sp, ctx);
+        // 51–100: a case that takes enough hard steps (else the hardest one found)
+        var C = null, best = null, bestH = -1;
+        for (var t = 0; t < 120 && !C; t++) {
+          var c0 = makeCase(sp, ctx);
+          if (!c0) continue;
+          var h = sp.minHard ? hardSteps(c0) : 0;
+          if (h >= (sp.minHard || 0)) C = c0; else if (h > bestH) { best = c0; bestH = h; }
+        }
+        C = C || best;
         play(C);
       }
 
@@ -215,6 +263,12 @@
         var n = C.n;
         // people, places, things and the story: not the ones of the last rounds and games
         var ppl = ctx.fresh('people', PEOPLE, n, function (x) { return x.name; });
+        if (C.g) { // 51–100: grown-ups, the women and the men where the case put them
+          var grown = PEOPLE.filter(function (x) { return x.e !== '👧' && x.e !== '👦'; });
+          var wom = ctx.fresh('people-f', grown.filter(function (x) { return x.f; }), n, function (x) { return x.name; });
+          var men = ctx.fresh('people-m', grown.filter(function (x) { return !x.f; }), n, function (x) { return x.name; });
+          ppl = C.g.map(function (f) { return f ? wom.shift() : men.shift(); });
+        }
         var plc = ctx.fresh('places', PLACES, n, function (x) { return x.name; });
         var its = ctx.fresh('items', ITEMS, n, function (x) { return x.name; });
         var cs = ctx.fresh('case', CASES, 1, function (x) { return x.e; })[0];
@@ -231,6 +285,8 @@
             case 'siN': return S(c.s) + ' לא ' + held(c.s) + ' את ' + IT(c.i);
             case 'piY': return 'מי שהיה ' + plc[c.p].in + ' החזיק את ' + IT(c.i);
             case 'piN': return 'מי שהיה ' + plc[c.p].in + ' לא החזיק את ' + IT(c.i);
+            case 'gpY': return plc[c.p].in + ' ' + (c.f ? 'הייתה אישה' : 'היה גבר');
+            case 'giY': return 'את ' + IT(c.i) + ' ' + (c.f ? 'החזיקה אישה' : 'החזיק גבר');
           }
           return '';
         }
