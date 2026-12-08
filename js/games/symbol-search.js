@@ -136,6 +136,8 @@
     '.ss-top:has(.is-three){gap:.6rem;}',
     '.ss-top:has(.is-three) .ss-count{white-space:pre;}',
     '.ss-targets.is-three .ss-letter{font-size:2.4rem;}',
+    // a short phone (the board's .is-tighter): the three samples a little lower, so the 4 × 5 board fits (level 45–50)
+    '.play-board.is-tighter .ss-targets.is-three .ss-target{width:3rem;height:3rem;}.play-board.is-tighter .ss-targets.is-three .ss-letter{font-size:2rem;}',
     '.ss-svg{display:block;width:60%;height:auto;fill:currentColor;}',
     '.ss-letter{font-family:var(--font-body);font-weight:800;line-height:1;font-size:clamp(1.5rem,7vw,2.3rem);}',
     '.ss-grid{max-width:15.5rem;}',
