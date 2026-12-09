@@ -1,0 +1,625 @@
+/* חציית הנהר — riddles of crossing a river (and one of crossing a bridge at night): bring everyone to the other bank
+   without breaking the stage's rule. Five kinds of riddle, one stage after another: the farmer with animals and food
+   that must not be left together, a family whose boat carries only so much weight, cats and mice, dogs and their
+   owners, and a night bridge with one torch. The fewest crossings (minutes on the bridge) is found with a full search
+   and shown all the time. Planning and thinking ahead (executive). Untimed. */
+(function () {
+  'use strict';
+
+  /* the stages: the kind of riddle and its size for each level (1–50) */
+  function spec(level) {
+    var L = Math.max(1, Math.min(100, level)), s;
+    if (L > 50) return spec2(L);
+    if (L <= 3) s = { fam: 'farm', n: 3, cap: 2 };
+    else if (L <= 6) s = { fam: 'weight', people: 3, lo: 5, hi: 5 };
+    else if (L <= 9) s = { fam: 'cats', c: 2, m: L === 9 ? 3 : 2, cap: 2 };
+    else if (L <= 12) s = { fam: 'bridge', people: 4 };
+    else if (L <= 15) s = { fam: 'weight', people: 4, lo: 7, hi: 7 };
+    else if (L <= 18) s = { fam: 'farm', n: 5, cap: 3 };
+    else if (L <= 21) s = L <= 19 ? { fam: 'dogs', pairs: 2, cap: 2 } : { fam: 'dogs', pairs: 3, cap: 3, dogsRow: false };
+    else if (L <= 24) s = { fam: 'cats', c: 3, m: 3, cap: 2 };
+    else if (L <= 27) s = { fam: 'bridge', people: 5 };
+    else if (L <= 30) s = { fam: 'weight', people: 4, lo: 9, hi: 9 };
+    else if (L <= 33) s = { fam: 'dogs', pairs: 3, cap: 2 };
+    else if (L <= 36) s = L <= 34 ? { fam: 'cats', c: 3, m: 4, cap: 2 } : { fam: 'cats', c: 4, m: 4, cap: 3 };
+    else if (L <= 39) s = { fam: 'farm', n: 6, cap: 3 };
+    else if (L <= 42) s = { fam: 'bridge', people: 6 };
+    else if (L <= 45) s = { fam: 'dogs', pairs: 4, cap: 3 };
+    else if (L <= 48) s = { fam: 'cats', c: 5, m: 5, cap: 3 };
+    else s = L === 49 ? { fam: 'weight', people: 5, lo: 11, hi: 11 } : { fam: 'dogs', pairs: 5, cap: 3 };
+    s.rounds = L <= 21 || (L >= 37 && L <= 39) ? 2 : 1; // the short riddles (7 crossings or fewer) come two to a level
+    s.slack = L <= 12 ? 4 : L <= 30 ? 2 : 0; // extra crossings (minutes) that still count as a success
+    return s;
+  }
+
+  /* 51–100: new kinds of riddle, not only a shorter way: rowers that are marked, a family with pets, a bridge for
+     three, bigger groups; 96–100 mix two different riddles in each level */
+  function spec2(L) {
+    var s;
+    if (L <= 55) s = { fam: 'cats', c: 3, m: 3, cap: 2, rc: 1, rm: 1 };
+    else if (L <= 60) s = { fam: 'weight', adults: 2, kids: 1, pets: ['dog', 'cat'], lo: 7, hi: 7 };
+    else if (L <= 65) s = { fam: 'bridge', people: 6, cap: 3 };
+    else if (L <= 70) s = { fam: 'dogs', pairs: 5, cap: 4, dogsRow: false };
+    else if (L <= 75) s = { fam: 'weight', adults: 2, kids: 2, pets: ['dog', 'cat', 'fish'], lo: 9, hi: 9 };
+    else if (L <= 80) s = { fam: 'bridge', people: 7 };
+    else if (L <= 85) s = { fam: 'cats', c: 5, m: 5, cap: 3, rc: 1, rm: 1 };
+    else if (L <= 90) s = { fam: 'weight', adults: 2, kids: 2, pets: ['dog', 'cat', 'fish'], lo: 11, hi: 11 };
+    else if (L <= 95) s = { fam: 'dogs', pairs: 6, cap: 4 };
+    else s = { mix: [53, 58, 63, 68, 73, 78, 83, 88, 93].map(spec2) };
+    s.rounds = s.mix || (L > 55 && L <= 70) ? 2 : 1;
+    s.slack = 0;
+    return s;
+  }
+
+  /* ---------- the riddles' characters ---------- */
+  var FARMER = { e: '👨‍🌾', n: 'האיכר' };
+  // f = feminine (for the verb); what each one harms when the farmer is away: hunt / eat / chase
+  var ANIMALS = {
+    wolf: { e: '🐺', n: 'הזאב' }, fox: { e: '🦊', n: 'השועל' }, goat: { e: '🐐', n: 'הגדי' }, sheep: { e: '🐑', n: 'הכבשה', f: 1 },
+    hen: { e: '🐔', n: 'התרנגולת', f: 1 }, cat: { e: '🐈', n: 'החתול' }, mouse: { e: '🐁', n: 'העכבר' }, dog: { e: '🐕', n: 'הכלב' },
+    rabbit: { e: '🐇', n: 'הארנב' }, cabbage: { e: '🥬', n: 'הכרוב' }, corn: { e: '🌽', n: 'התירס' }, cheese: { e: '🧀', n: 'הגבינה' },
+    fish: { e: '🐟', n: 'הדג' }, carrot: { e: '🥕', n: 'הגזר' }
+  };
+  var HARMS = {
+    wolf: [['goat', 'hunt'], ['sheep', 'hunt'], ['hen', 'hunt'], ['rabbit', 'hunt']], fox: [['hen', 'hunt'], ['rabbit', 'hunt'], ['mouse', 'hunt']],
+    goat: [['cabbage', 'eat'], ['carrot', 'eat']], sheep: [['cabbage', 'eat']], hen: [['corn', 'eat']], cat: [['mouse', 'hunt'], ['fish', 'eat']],
+    mouse: [['cheese', 'eat'], ['corn', 'eat']], dog: [['cat', 'chase']], rabbit: [['carrot', 'eat'], ['cabbage', 'eat']]
+  };
+  var VERB = { hunt: ['יטרוף את', 'תטרוף את'], eat: ['יאכל את', 'תאכל את'], chase: ['ירדוף אחרי', 'תרדוף אחרי'] };
+  var FARM3 = [['wolf', 'goat', 'cabbage'], ['fox', 'hen', 'corn'], ['cat', 'mouse', 'cheese'], ['dog', 'cat', 'fish'], ['fox', 'rabbit', 'carrot']];
+  var COLOURS = [['red', 'האדום'], ['blue', 'הכחול'], ['yellow', 'הצהוב'], ['green', 'הירוק'], ['purple', 'הסגול'], ['black', 'השחור']];
+  var OWNERS = ['👨', '👩', '🧔', '👵', '👴', '👱'];
+  // a family's pets: they do not row, and without a person the dog chases the cat and the cat eats the fish
+  var PETS = { dog: { e: '🐕', n: 'הכלב', w: [10, 20] }, cat: { e: '🐈', n: 'החתול', w: [10] }, fish: { e: '🐟', n: 'הדג', w: [10] } };
+  var PET_HARMS = [['dog', 'cat', 'chase'], ['cat', 'fish', 'eat']];
+  var FAMILY = { adults: [{ e: '👨', n: 'אבא' }, { e: '👩', n: 'אמא' }, { e: '👴', n: 'סבא' }, { e: '👵', n: 'סבתא' }],
+    kids: [{ e: '👦', n: 'הילד' }, { e: '👧', n: 'הילדה' }], dog: { e: '🐕', n: 'הכלב' } };
+  // the bridge: the faster walkers first (children), the slowest last (grandparents)
+  var WALKERS = { 4: [['👦', 'הילד'], ['👩', 'אמא'], ['👨', 'אבא'], ['👴', 'סבא']],
+    5: [['👦', 'הילד'], ['👧', 'הילדה'], ['👩', 'אמא'], ['👨', 'אבא'], ['👴', 'סבא']],
+    6: [['👦', 'הילד'], ['👧', 'הילדה'], ['👩', 'אמא'], ['👨', 'אבא'], ['👵', 'סבתא'], ['👴', 'סבא']],
+    7: [['👦', 'הילד'], ['👧', 'הילדה'], ['🧑', 'הדוד'], ['👩', 'אמא'], ['👨', 'אבא'], ['👵', 'סבתא'], ['👴', 'סבא']] };
+
+  /* ---------- the model: side[i] = 0 (start, the top bank) or 1 (the goal, the bottom bank); b = the boat's bank ---------- */
+  // what goes wrong on a bank, or null: { s: bank, who: [items], …details }
+  function bad(P, side) {
+    for (var s = 0; s < 2; s++) {
+      var on = [];
+      for (var i = 0; i < P.items.length; i++) if (side[i] === s) on.push(i);
+      // pairs that must not be left together with nobody to watch them (the farmer, or any person of the family)
+      if (P.eats && P.eats.length && !on.some(function (i) { return P.items[i].watch; })) {
+        for (var k = 0; k < P.eats.length; k++) { var a = P.eats[k][0], b = P.eats[k][1]; if (side[a] === s && side[b] === s) return { s: s, who: [a, b], verb: P.eats[k][2] }; }
+      }
+      if (P.fam === 'cats') {
+        var cats = on.filter(function (i) { return P.items[i].role === 'cat'; }), mice = on.filter(function (i) { return P.items[i].role === 'mouse'; });
+        if (mice.length && cats.length > mice.length) return { s: s, who: cats.concat(mice), c: cats.length, m: mice.length };
+      } else if (P.fam === 'dogs') {
+        for (var d = 0; d < on.length; d++) {
+          var it = P.items[on[d]];
+          if (it.role !== 'dog' || side[it.owner] === s) continue;
+          for (var o = 0; o < on.length; o++) if (P.items[on[o]].role === 'owner') return { s: s, who: [on[d], on[o]], dog: on[d], other: on[o] };
+        }
+      }
+    }
+    return null;
+  }
+  // every legal crossing from a position: groups of up to cap from the boat's bank, one of them rows, light enough, safe
+  function moves(P, side, b) {
+    var here = [], out = [];
+    for (var i = 0; i < P.items.length; i++) if (side[i] === b) here.push(i);
+    (function pick(from, S, w) {
+      if (S.length && S.some(function (x) { return P.items[x].row; })) {
+        var ns = side.slice();
+        S.forEach(function (x) { ns[x] = 1 - b; });
+        if (!bad(P, ns)) out.push({ S: S.slice(), side: ns, b: 1 - b, cost: P.fam === 'bridge' ? Math.max.apply(null, S.map(function (x) { return P.items[x].t; })) : 1 });
+      }
+      if (S.length >= P.cap) return;
+      for (var k = from; k < here.length; k++) {
+        var nw = w + (P.items[here[k]].w || 0);
+        if (P.maxW && nw > P.maxW) continue;
+        S.push(here[k]); pick(k + 1, S, nw); S.pop();
+      }
+    })(0, [], 0);
+    return out;
+  }
+  function key(side, b) { return side.join('') + b; }
+  /* the fewest crossings (on the bridge: the fewest minutes) from a position to everyone across, with the way */
+  function solve(P, side0, b0) {
+    var k0 = key(side0, b0), dist = {}, prev = {}, open = [{ side: side0, b: b0, d: 0 }];
+    dist[k0] = 0; prev[k0] = null;
+    while (open.length) {
+      var bi = 0;
+      for (var q = 1; q < open.length; q++) if (open[q].d < open[bi].d) bi = q; // few positions: a plain search for the nearest is enough
+      var cur = open.splice(bi, 1)[0], kc = key(cur.side, cur.b);
+      if (cur.d > dist[kc]) continue;
+      if (cur.side.every(function (x) { return x === 1; })) {
+        var path = [], kk = kc;
+        while (prev[kk]) { path.unshift(prev[kk].m); kk = prev[kk].k; }
+        return { cost: cur.d, cross: path.length, path: path };
+      }
+      var ms = moves(P, cur.side, cur.b);
+      for (var i = 0; i < ms.length; i++) {
+        var kn = key(ms[i].side, ms[i].b), nd = cur.d + ms[i].cost;
+        if (dist[kn] === undefined || nd < dist[kn]) { dist[kn] = nd; prev[kn] = { k: kc, m: ms[i] }; open.push({ side: ms[i].side, b: ms[i].b, d: nd }); }
+      }
+    }
+    return null;
+  }
+
+  /* ---------- building a riddle ---------- */
+  function farmPuzzle(names, rnd) {
+    var items = [{ e: FARMER.e, n: FARMER.n, row: true, watch: true, farmer: true }], eats = [];
+    names.forEach(function (k) { items.push({ e: ANIMALS[k].e, n: ANIMALS[k].n, f: ANIMALS[k].f, row: false, kind: k }); });
+    names.forEach(function (a, i) {
+      (HARMS[a] || []).forEach(function (h) { var j = names.indexOf(h[0]); if (j >= 0) eats.push([i + 1, j + 1, h[1]]); });
+    });
+    return { items: items, eats: eats };
+  }
+  function makePuzzle(sp, rnd) {
+    var P = null, i;
+    if (sp.fam === 'farm') {
+      if (sp.n === 3) {
+        var f3 = farmPuzzle(rnd.pick(FARM3), rnd);
+        P = { fam: 'farm', cap: sp.cap, items: f3.items, eats: f3.eats };
+      } else {
+        var all = Object.keys(ANIMALS);
+        for (var t = 0; t < 600 && !P; t++) {
+          var names = rnd.shuffle(all).slice(0, sp.n), fp = farmPuzzle(names, rnd);
+          // everyone is part of a danger, and the rule card stays short (at most 5 pairs)
+          if (fp.eats.length > 5 || !fp.items.every(function (it, k) { return !k || fp.eats.some(function (p) { return p[0] === k || p[1] === k; }); })) continue;
+          var tryP = { fam: 'farm', cap: sp.cap, items: fp.items, eats: fp.eats }, r = solve(tryP, tryP.items.map(function () { return 0; }), 0);
+          if (r && r.cross >= 7) P = tryP;
+        }
+      }
+    } else if (sp.fam === 'cats') {
+      P = { fam: 'cats', cap: sp.cap, items: [] };
+      P.oars = sp.rc !== undefined; // only the marked ones row
+      for (i = 0; i < sp.c; i++) P.items.push({ e: '🐈', n: 'חתול', role: 'cat', row: !P.oars || i < sp.rc, oar: P.oars && i < sp.rc });
+      for (i = 0; i < sp.m; i++) P.items.push({ e: '🐁', n: 'עכבר', role: 'mouse', row: !P.oars || i < sp.rm, oar: P.oars && i < sp.rm });
+    } else if (sp.fam === 'dogs') {
+      P = { fam: 'dogs', cap: sp.cap, items: [], dogsRow: sp.dogsRow !== false };
+      var owners = rnd.shuffle(OWNERS.slice());
+      for (i = 0; i < sp.pairs; i++) {
+        P.items.push({ e: owners[i], n: 'האדם ' + COLOURS[i][1], role: 'owner', pair: i, row: true });
+        P.items.push({ e: '🐕', n: 'הכלב ' + COLOURS[i][1], role: 'dog', pair: i, owner: P.items.length - 1, row: P.dogsRow });
+      }
+    } else if (sp.fam === 'weight') {
+      for (var tw = 0; tw < 1500 && !P; tw++) {
+        if (sp.pets) { P = petFamily(sp, rnd); continue; }
+        var nA = sp.people === 3 ? 1 : sp.people === 4 ? rnd.randInt(1, 2) : rnd.randInt(2, 3);
+        var nK = Math.min(2, sp.people - nA), dog = sp.people - nA - nK > 0 || (sp.people >= 4 && nA === 1 && rnd.randInt(0, 1) === 1);
+        if (nA + nK + (dog ? 1 : 0) !== sp.people) { if (nA + nK + 1 === sp.people) dog = true; else continue; }
+        var items = [];
+        rnd.shuffle(FAMILY.adults.slice()).slice(0, nA).forEach(function (a) { items.push({ e: a.e, n: a.n, w: rnd.pick([60, 70, 80, 90]), row: true, watch: true }); });
+        FAMILY.kids.slice(0, nK).forEach(function (k) { items.push({ e: k.e, n: k.n, w: rnd.pick([20, 30, 40]), row: true, watch: true }); });
+        if (dog) items.push({ e: FAMILY.dog.e, n: FAMILY.dog.n, w: rnd.pick([10, 20]), row: false, dog: true });
+        var maxW = rnd.pick([80, 90, 100, 110, 120]);
+        if (items.some(function (x) { return x.w > maxW; })) continue;
+        var tw2 = { fam: 'weight', cap: 9, maxW: maxW, items: items }, rw = solve(tw2, items.map(function () { return 0; }), 0);
+        if (rw && rw.cross >= sp.lo && rw.cross <= sp.hi) P = tw2;
+      }
+    } else if (sp.fam === 'bridge') {
+      var pool = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15], bcap = sp.cap || 2;
+      for (var tb = 0; tb < 400 && !P; tb++) {
+        var ts = rnd.shuffle(pool).slice(0, sp.people).sort(function (a, b) { return a - b; });
+        if (ts[0] > 2) continue;
+        var walk = WALKERS[sp.people];
+        var tp = { fam: 'bridge', cap: bcap, items: ts.map(function (x, k) { return { e: walk[k][0], n: walk[k][1], t: x, row: true }; }) };
+        var rb = solve(tp, tp.items.map(function () { return 0; }), 0);
+        // the clever way must beat "the fastest walks everyone across", so there is something to find
+        var naive = ts.slice(1).reduce(function (a, x) { return a + x; }, 0) + (sp.people - 2) * ts[0];
+        if (rb && (bcap > 2 || rb.cost < naive) && rb.cost <= (sp.people > 6 ? 55 : 45)) P = tp;
+      }
+    }
+    if (!P) return null;
+    var r0 = solve(P, P.items.map(function () { return 0; }), 0);
+    if (!r0) return null;
+    P.opt = P.fam === 'bridge' ? r0.cost : r0.cross;
+    return P;
+  }
+  // a family with pets: people (who row and watch), and pets that must not be left together with no person there
+  function petFamily(sp, rnd) {
+    var items = [], eats = [], at = {};
+    rnd.shuffle(FAMILY.adults.slice()).slice(0, sp.adults).forEach(function (a) { items.push({ e: a.e, n: a.n, w: rnd.pick([60, 70, 80, 90]), row: true, watch: true }); });
+    FAMILY.kids.slice(0, sp.kids).forEach(function (k) { items.push({ e: k.e, n: k.n, w: rnd.pick([20, 30, 40]), row: true, watch: true }); });
+    sp.pets.forEach(function (k) { at[k] = items.length; items.push({ e: PETS[k].e, n: PETS[k].n, w: rnd.pick(PETS[k].w), row: false, pet: true }); });
+    PET_HARMS.forEach(function (h) { if (at[h[0]] !== undefined && at[h[1]] !== undefined) eats.push([at[h[0]], at[h[1]], h[2]]); });
+    var maxW = rnd.pick([80, 90, 100, 110, 120]);
+    if (items.some(function (x) { return x.w > maxW; })) return null;
+    var P = { fam: 'weight', cap: 9, maxW: maxW, items: items, eats: eats }, r = solve(P, items.map(function () { return 0; }), 0);
+    return r && r.cross >= sp.lo && r.cross <= sp.hi ? P : null;
+  }
+  // the guided first riddle: the classic farmer, wolf, goat and cabbage
+  function tutorialPuzzle() {
+    var f = farmPuzzle(['wolf', 'goat', 'cabbage']);
+    var P = { fam: 'farm', cap: 2, items: f.items, eats: f.eats };
+    P.opt = 7;
+    return P;
+  }
+  var TUT_WAY = [[2], [], [1], [2], [3], [], [2]]; // goat over, back alone, wolf over, goat back, cabbage over, back alone, goat over
+  var TUT_SAY = ['קודם 🐐: את 🐺 ואת 🥬 מותר להשאיר יחד.', '👨‍🌾 חוזר לבד. 🐐 לבד, ואף אחד לא יפגע בו.', 'עכשיו 🐺 עובר.',
+    'אסור להשאיר 🐺 עם 🐐! לכן 👨‍🌾 מחזיר את 🐐 איתו.', '🐐 נשאר, ו-🥬 עובר. 🐺 לא אוכל כרוב.', '👨‍🌾 חוזר לבד, להביא את 🐐.', 'ועכשיו 🐐, וכולם עברו!'];
+
+  var css = [
+    '.rv-wrap{display:flex;flex-direction:column;align-items:center;gap:.45rem;width:100%;max-width:40rem;margin:0 auto;',
+    '--th:var(--tk);}',
+    '.rv-wrap.rv-badges{--th:calc(var(--tk) * 1.25);}',
+    '.rv-rule{width:100%;margin:0;padding:.25rem .5rem;border-radius:var(--radius-sm);background:var(--surface-2);border:2px solid var(--line);',
+    'font-weight:700;font-size:.98rem;line-height:1.35;text-align:center;}',
+    '.rv-rule b{font-weight:900;}',
+    '.rv-pairs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.2rem .4rem;}',
+    '.rv-pair{display:inline-flex;align-items:center;gap:0;padding:0 .25rem;border-radius:999px;background:var(--c-red-soft);border:2px solid var(--c-red);',
+    'font-size:1.1rem;line-height:1.3;direction:rtl;}',
+    '.rv-pair i{font-style:normal;font-size:.85rem;font-weight:900;color:var(--c-red);}',
+    /* the scene, side by side: the start bank on the right, the river (or the bridge) down the middle, the goal on the left */
+    '.rv-scene{width:100%;display:flex;border-radius:var(--radius-sm);overflow:hidden;border:2px solid var(--line);}',
+    '.rv-bank{flex:1 1 0;min-width:0;display:grid;grid-template-columns:repeat(var(--per),var(--tk));grid-auto-rows:var(--th);gap:.35rem;',
+    'justify-content:center;align-content:center;padding:.4rem .3rem;background:var(--c-green-soft);position:relative;',
+    'min-height:calc(var(--rows) * var(--th) + (var(--rows) - 1) * .35rem + .8rem);}',
+    '.rv-bank.is-goal{background:var(--c-yellow-soft);}',
+    '.rv-bank .rv-empty{position:absolute;inset:0;display:grid;place-items:center;padding:.4rem;text-align:center;font-weight:800;color:var(--ink-soft);',
+    'font-size:1rem;line-height:1.3;pointer-events:none;}',
+    '.rv-river{position:relative;flex:none;width:calc(var(--tk) * 1.6 + 1.6rem);min-height:calc(min(var(--cap), 3) * (var(--th) + .3rem) + 5.4rem);',
+    'background:var(--c-blue-soft);background-image:repeating-linear-gradient(100deg,transparent 0 18px,rgba(26,95,214,.13) 18px 21px);}',
+    '.rv-bridge .rv-river{background:var(--surface-2);background-image:repeating-linear-gradient(0deg,transparent 0 22px,rgba(120,72,30,.35) 22px 25px);}',
+    /* the boat holds its crew one under the other and sails across: from the right bank to the left one */
+    /* (more than 3 aboard: a second column) */
+    '.rv-boat{position:absolute;top:.4rem;inset-inline-start:.2rem;min-width:calc(var(--tk) + .7rem);min-height:calc(var(--th) * 1.3);display:grid;',
+    'grid-auto-flow:column;grid-template-rows:repeat(min(var(--cap), 3),auto);align-content:start;justify-content:center;gap:.3rem;padding:.35rem;',
+    'transform:translateX(0);transition:transform .7s ease-in-out;',
+    'background:#8b5a2b;border-radius:1.4rem;box-shadow:0 2px 0 rgba(0,0,0,.25);}',
+    '.rv-boat.is-b1{transform:translateX(calc(var(--tk) * -.6 - .5rem));}',
+    '[dir=ltr] .rv-boat.is-b1{transform:translateX(calc(var(--tk) * .6 + .5rem));}',
+    '.rv-bridge .rv-boat{background:transparent;box-shadow:none;border:3px dashed var(--c-yellow);border-radius:var(--radius-sm);}',
+    '.rv-torch{position:absolute;bottom:-.9rem;left:50%;transform:translateX(-50%);font-size:1.4rem;line-height:1;}',
+    /* the count: under the boat, in the river */
+    '.rv-count{position:absolute;bottom:.4rem;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - .3rem);text-align:center;',
+    'font-weight:800;color:var(--ink);font-size:.9rem;line-height:1.25;background:var(--surface);border:2px solid var(--line);border-radius:var(--radius-sm);padding:.15rem .35rem;}',
+    '.rv-count span{display:block;}.rv-count b{font-size:1.1rem;}.rv-count .rv-opt{color:var(--ink-soft);font-size:.8rem;}',
+    '.rv-tok{width:var(--tk);height:var(--th);padding:0;border:3px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;',
+    'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;color:var(--ink);position:relative;}',
+    '.rv-tok .rv-e{font-size:calc(var(--tk) * .6);line-height:1.05;}',
+    '.rv-tok .rv-b{font-size:max(.85rem,calc(var(--tk) * .3));font-weight:900;white-space:nowrap;}',
+    '.rv-tok .rv-oar{position:absolute;top:-.45rem;inset-inline-end:-.45rem;font-size:1rem;line-height:1;background:var(--surface);border-radius:50%;padding:.1rem;}',
+    '.rv-tok.is-farmer{cursor:default;}',
+    '.rv-tok.is-bad{box-shadow:0 0 0 4px var(--c-red);background:var(--c-red-soft);}',
+    '.rv-tok.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
+    '.rv-tok.rv-c-red{border-color:var(--c-red);background:var(--c-red-soft);}.rv-tok.rv-c-blue{border-color:var(--c-blue);background:var(--c-blue-soft);}',
+    '.rv-tok.rv-c-yellow{border-color:var(--c-yellow);background:var(--c-yellow-soft);}.rv-tok.rv-c-green{border-color:var(--c-green);background:var(--c-green-soft);}',
+    '.rv-tok.rv-c-purple{border-color:var(--c-purple);background:var(--c-purple-soft);}.rv-tok.rv-c-black{border-color:var(--c-black);background:var(--c-black-soft);}',
+    '.rv-slot{width:var(--tk);height:var(--th);}',
+    '.rv-acts{display:flex;gap:.35rem;width:100%;flex-wrap:nowrap;}',
+    '.rv-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;white-space:nowrap;font-size:.95rem;}',
+    '.rv-acts .rv-go{flex:1.6 1 auto;font-size:1.1rem;}',
+    '.rv-wait{display:flex;justify-content:center;width:100%;}',
+    '.rv-done .rv-bank.is-goal{background:var(--good-soft);}'
+  ].join('');
+
+  BrainGames.register({
+    id: 'river-cross',
+    maxLevel: 100,
+    name: 'חציית הנהר',
+    skill: 'executive',
+    isNew: true,
+    tagline: 'העבירו את כולם לגדה השנייה, בלי לשבור את הכלל',
+    benefit: 'תכנון כמה צעדים קדימה וחשיבה יצירתית',
+    instructions: [
+      'צריך להעביר את כולם מהגדה הימנית לגדה השמאלית. בכל שלב יש כלל אחר, והוא כתוב למעלה.',
+      'לחצו על מי שעולה לסירה (לחיצה נוספת מורידה), ואז על "שוטו". הסירה לא שטה לבד, ומותר גם להחזיר מישהו.',
+      'השלבים: איכר עם חיות ואוכל, משפחה וסירה שנושאת משקל מוגבל, חתולים ועכברים, כלבים ובעליהם, וגשר בלילה עם פנס אחד.',
+      'כתוב בכמה שיטים (על הגשר: בכמה דקות) אפשר לעבור. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
+    ],
+    css: css,
+    tutorial: BrainGames.followTutorial('צריך להעביר את כולם לגדה השמאלית. רק 👨‍🌾 חותר, ובסירה יש מקום לו ועוד אחד. בלי 👨‍🌾: 🐺 טורף את 🐐, ו-🐐 אוכל את 🥬.',
+      'לחצו על המסומן.', 'כל הכבוד! הטריק: מותר להחזיר מישהו בסירה. בשלבים הבאים יש חידות אחרות, ותמיד כתוב בכמה שיטים אפשר.', { level: 1 }),
+    _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, moves: moves, bad: bad, tutorialPuzzle: tutorialPuzzle },
+    start: function (root, ctx) {
+      var el = ctx.el;
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
+      var sp = spec(level);
+      var ROUNDS = ctx.tutorial ? 1 : sp.rounds, round = 0, good = 0, lastFarm = null;
+      var mix = sp.mix ? ctx.shuffle(sp.mix.slice()) : null; // the final levels: a different kind of riddle in each round
+
+      function nextRound() {
+        round++;
+        if (round > ROUNDS) {
+          ctx.finish({ correct: good, total: ROUNDS, note: 'פתרתם ' + good + ' מתוך ' + ROUNDS + (ROUNDS === 1 ? ' חידה' : ' חידות') + ' בדרך קצרה' });
+          return;
+        }
+        ctx.setProgress(round, ROUNDS);
+        var P = ctx.tutorial ? tutorialPuzzle() : null;
+        for (var t = 0; t < 6 && !P; t++) {
+          P = makePuzzle(mix ? mix[round - 1] : sp, ctx);
+          // two barnyard riddles in a level: not the same animals twice
+          if (P && P.fam === 'farm' && sp.n === 3 && P.items[1].kind === lastFarm && t < 5) P = null;
+        }
+        if (P.fam === 'farm') lastFarm = P.items[1].kind;
+        play(P);
+      }
+
+      function play(P) {
+        root.innerHTML = '';
+        root.classList.remove('g-split');
+        var N = P.items.length, farm = P.fam === 'farm', bridge = P.fam === 'bridge';
+        var side = P.items.map(function () { return 0; }), b = 0, boat = [], hist = [], used = 0;
+        var hints = 0, mistakes = 0, done = false, busy = false, tipStep = 0;
+        root.__rv = P; // read by the automated tests (with the tokens, in the riddle's order)
+        var unit = bridge ? 'דקות' : 'שיטים';
+        var rowers = P.items.filter(function (x) { return x.row; });
+
+        // the rule card: what must not happen, and what the boat takes
+        var rule = el('div', { class: 'rv-rule' });
+        if (farm) {
+          rule.appendChild(el('div', { class: 'rv-pairs' }, ['בלי ' + FARMER.e + ' אסור להשאיר יחד:'].concat(P.eats.map(function (p) {
+            return el('span', { class: 'rv-pair', 'aria-label': P.items[p[0]].n + ' ו' + P.items[p[1]].n }, [P.items[p[0]].e, el('i', null, '✗'), P.items[p[1]].e]);
+          }))));
+          rule.appendChild(el('div', null, 'רק ' + FARMER.e + ' חותר. בסירה: ' + FARMER.e + ' ועוד ' + (P.cap - 1 === 1 ? 'אחד' : P.cap - 1)));
+        } else if (P.fam === 'cats') {
+          rule.appendChild(el('div', null, ['אסור שבגדה יהיו ', el('b', null, 'יותר 🐈 מ-🐁'), ' (אם יש שם 🐁)']));
+          rule.appendChild(el('div', null, 'בסירה עד ' + P.cap + (P.oars ? '. רק מי שמסומן ב-🚣 חותר' : '. כולם חותרים')));
+        } else if (P.fam === 'dogs') {
+          rule.appendChild(el('div', null, ['🐕 לא נשאר ליד אדם אחר ', el('b', null, 'בלי הבעלים שלו'), ' (באותו צבע)']));
+          rule.appendChild(el('div', null, 'בסירה עד ' + P.cap + (P.dogsRow ? '. כולם חותרים' : '. 🐕 לא חותרים')));
+        } else if (P.fam === 'weight') {
+          var pets = P.eats && P.eats.length, nonRow = P.items.filter(function (x) { return !x.row; }).map(function (x) { return x.e; });
+          rule.appendChild(el('div', null, ['בסירה ', el('b', null, 'עד ' + P.maxW + ' ק״ג'),
+            pets ? '. חיות לא חותרות' : nonRow.length ? '. ' + nonRow.join(' ') + ' לא חותר' : ' (המספר: משקל)']));
+          if (pets) {
+            rule.appendChild(el('div', { class: 'rv-pairs' }, ['בלי אדם אסור:'].concat(P.eats.map(function (p) {
+              return el('span', { class: 'rv-pair', 'aria-label': P.items[p[0]].n + ' ו' + P.items[p[1]].n }, [P.items[p[0]].e, el('i', null, '✗'), P.items[p[1]].e]);
+            }))));
+          }
+        } else {
+          rule.appendChild(el('div', null, ['לילה. על הגשר ', el('b', null, 'עד ' + P.cap), ', ותמיד עם הפנס 🔦']));
+          rule.appendChild(el('div', null, 'המספר: דקות לחצות. הולכים יחד בקצב של האיטי'));
+        }
+        var count = el('div', { class: 'rv-count', 'aria-live': 'polite' });
+
+        // the scene: the start bank on top, the river (or the bridge), the goal bank under it; everyone keeps their own place on a bank
+        var per = 2, rows = Math.ceil(N / 2); // columns in each bank (fit() picks them)
+        var banks = [0, 1].map(function (s) {
+          return el('div', { class: 'rv-bank' + (s ? ' is-goal' : ''), style: { '--per': per, '--rows': rows }, 'aria-label': s ? 'הגדה השמאלית (לכאן)' : 'הגדה הימנית' });
+        });
+        var boatEl = el('div', { class: 'rv-boat', 'aria-label': bridge ? 'על הגשר' : 'הסירה' });
+        var river = el('div', { class: 'rv-river' }, [boatEl, count]);
+        var scene = el('div', { class: 'rv-scene' }, [banks[0], river, banks[1]]);
+        var tokens = P.items.map(function (it, i) {
+          var badge = it.w ? String(it.w) : it.t ? String(it.t) : null;
+          var t = el(it.farmer ? 'div' : 'button', { class: 'rv-tok' + (it.farmer ? ' is-farmer' : '') + (it.pair !== undefined ? ' rv-c-' + COLOURS[it.pair][0] : ''),
+            type: it.farmer ? null : 'button', 'aria-label': it.n + (it.w ? ', ' + it.w + ' ק״ג' : it.t ? ', ' + it.t + ' דקות' : '') + (it.oar ? ', חותר' : ''),
+            onclick: it.farmer ? null : function () { tap(i); } },
+            [el('span', { class: 'rv-e', 'aria-hidden': 'true' }, it.e), badge ? el('span', { class: 'rv-b' }, badge) : null,
+              it.oar ? el('span', { class: 'rv-oar', 'aria-hidden': 'true' }, '🚣') : null]);
+          return t;
+        });
+        root.__rvT = tokens;
+        var goBtn = el('button', { class: 'btn btn-primary rv-go', type: 'button', onclick: sail }, bridge ? '🔦 עברו' : '⛵ שוטו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'מההתחלה');
+        var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
+        var acts = el('div', { class: 'rv-acts' }, [goBtn, undoBtn, resetBtn, hintBtn]);
+        var waitRow = el('div', { class: 'rv-wait', hidden: true });
+        var wrap = el('div', { class: 'rv-wrap' + (bridge ? ' rv-bridge' : '') + (P.items.some(function (x) { return x.w || x.t; }) ? ' rv-badges' : ''),
+          style: { '--cap': seats() } }, [rule, scene, acts, waitRow]);
+        root.appendChild(wrap);
+        var baseStatus = bridge ? 'בחרו מי עולה על הגשר, ואז "עברו"' : 'בחרו מי עולה לסירה, ואז "שוטו"';
+        ctx.setStatus(baseStatus);
+        draw();
+        /* the characters as big as the screen allows: each bank takes 1, 2 or 3 columns, whichever gives the bigger size
+           (the width: two banks and the river side by side; the height: fitSize) */
+        function useCols(k) {
+          per = k; rows = Math.ceil(N / k);
+          banks.forEach(function (bk) { bk.style.setProperty('--per', per); bk.style.setProperty('--rows', rows); });
+          var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+          var w = scene.clientWidth - 4 - 2 * (0.6 * rem + (k - 1) * 0.35 * rem) - 1.6 * rem;
+          return Math.max(30, Math.min(4.6 * rem, Math.floor(w / (2 * k + 1.6)))) + 'px';
+        }
+        function fit() {
+          var best = null;
+          // dogs and owners: an even number of columns, so each dog stands beside its owner
+          (P.fam === 'dogs' ? [2, 4] : [1, 2, 3]).filter(function (k) { return k <= N; }).forEach(function (k) {
+            var v = ctx.fitSize(wrap, '--tk', useCols(k), 34), ok = document.documentElement.scrollHeight <= window.innerHeight + 1;
+            if (!best || (ok && !best.ok) || (ok === best.ok && v > best.v + 1)) best = { k: k, v: v, ok: ok };
+          });
+          if (best.k !== per) ctx.fitSize(wrap, '--tk', useCols(best.k), 34);
+        }
+        fit(); setTimeout(fit, 0);
+        ctx.onScreenChange(wrap, fit, 'rv-fit');
+
+        // the most that can sit in the boat at once (a weight limit: the lightest ones that fit)
+        function seats() {
+          if (!P.maxW) return P.cap;
+          var ws = P.items.map(function (x) { return x.w; }).sort(function (x, y) { return x - y; }), sum = 0, k = 0;
+          while (k < ws.length && sum + ws[k] <= P.maxW) sum += ws[k++];
+          return Math.min(P.cap, k);
+        }
+        function inBoat(i) { return boat.indexOf(i) !== -1 || (farm && i === 0); }
+        function draw() {
+          [0, 1].forEach(function (s) {
+            var bank = banks[s];
+            bank.innerHTML = '';
+            var any = false;
+            P.items.forEach(function (_, i) {
+              if (side[i] === s && !inBoat(i)) { bank.appendChild(tokens[i]); any = true; }
+              else bank.appendChild(el('span', { class: 'rv-slot', 'aria-hidden': 'true' }));
+            });
+            if (s === 1 && !any) bank.appendChild(el('span', { class: 'rv-empty' }, 'לכאן מעבירים את כולם'));
+          });
+          boatEl.innerHTML = '';
+          if (farm) boatEl.appendChild(tokens[0]);
+          boat.forEach(function (i) { boatEl.appendChild(tokens[i]); });
+          if (bridge) boatEl.appendChild(el('span', { class: 'rv-torch', 'aria-hidden': 'true' }, '🔦'));
+          boatEl.classList.toggle('is-b1', b === 1);
+          tokens.forEach(function (t) { if (t.tagName === 'BUTTON') t.disabled = done || busy; });
+          count.innerHTML = '';
+          count.appendChild(el('span', null, [unit + ': ', el('b', null, String(used))]));
+          count.appendChild(el('span', { class: 'rv-opt' }, 'אפשר ב-' + P.opt));
+          goBtn.disabled = hintBtn.disabled = done || busy;
+          undoBtn.disabled = resetBtn.disabled = done || busy || !hist.length;
+        }
+        function clearMarks() { tokens.forEach(function (t) { t.classList.remove('is-bad', 'is-tip'); }); }
+
+        function tap(i) {
+          if (done || busy) return;
+          clearMarks();
+          var k = boat.indexOf(i);
+          if (k !== -1) { boat.splice(k, 1); ctx.sound('tap'); ctx.setStatus(baseStatus); draw(); return; }
+          if (side[i] !== b) { ctx.setStatus(bridge ? 'הפנס בצד השני. רק מי שליד הפנס יכול לעלות על הגשר' : 'הסירה בגדה השנייה. רק מי שבגדה של הסירה יכול לעלות'); return; }
+          var room = farm ? P.cap - 1 : P.cap;
+          if (boat.length >= room) {
+            ctx.setStatus(farm ? 'בסירה יש מקום ל-' + FARMER.e + ' ועוד ' + (room === 1 ? 'אחד' : room) + ' בלבד. לחצו על מי שבסירה כדי להוריד'
+              : bridge ? 'על הגשר עולים עד ' + P.cap + ' בכל פעם' : 'בסירה יש מקום ל-' + room + ' בלבד. לחצו על מי שבסירה כדי להוריד');
+            return;
+          }
+          if (P.maxW) {
+            var w = boat.reduce(function (a, x) { return a + P.items[x].w; }, 0) + P.items[i].w;
+            if (w > P.maxW) { ctx.setStatus('הסירה תשקע! היא נושאת עד ' + P.maxW + ' ק״ג, ועם ' + P.items[i].e + ' יהיו בה ' + w + ' ק״ג'); return; }
+          }
+          boat.push(i); ctx.sound('tap'); ctx.setStatus(baseStatus); draw();
+        }
+        function crew() { return farm ? [0].concat(boat) : boat.slice(); }
+        function sail() {
+          if (done || busy) return;
+          clearMarks();
+          var S = crew();
+          if (!S.length) { ctx.setStatus(bridge ? 'מישהו צריך לקחת את הפנס. לחצו על מי שעובר' : 'הסירה לא שטה לבד. לחצו על מי שעולה'); return; }
+          if (!S.some(function (i) { return P.items[i].row; })) {
+            ctx.setStatus('מישהו צריך לחתור: ' + rowers.map(function (x) { return x.e; }).filter(function (e, k, a) { return a.indexOf(e) === k; }).join(' ') + ' יודעים לחתור');
+            return;
+          }
+          var ns = side.slice();
+          S.forEach(function (i) { ns[i] = 1 - b; });
+          var wrong = bad(P, ns);
+          if (wrong) { mistake(wrong); return; }
+          var cost = bridge ? Math.max.apply(null, S.map(function (i) { return P.items[i].t; })) : 1;
+          hist.push({ side: side.slice(), b: b, cost: cost });
+          busy = true; ctx.sound('tap');
+          b = 1 - b; tipStep = 0;
+          draw(); // the boat moves across with its crew
+          setTimeout(function () {
+            if (!root.isConnected) return;
+            side = ns; boat = []; used += cost; busy = false;
+            ctx.setStatus(baseStatus);
+            draw(); check();
+          }, 750);
+        }
+        // what would go wrong, said plainly; the crossing does not happen, and the game waits
+        function mistake(w) {
+          mistakes++;
+          ctx.sound('bad');
+          w.who.forEach(function (i) { tokens[i].classList.add('is-bad'); });
+          var where = w.s === 0 ? 'בגדה הימנית' : 'בגדה השמאלית', msg;
+          if (w.verb) {
+            var a = P.items[w.who[0]], v = P.items[w.who[1]];
+            msg = 'אם תשוטו עכשיו, ' + where + ' ' + a.e + ' ' + a.n + ' ' + VERB[w.verb][a.f ? 1 : 0] + ' ' + v.e + ' ' + v.n + ', כי ' + (farm ? FARMER.e + ' לא שם.' : 'אין שם אף אדם.');
+          } else if (P.fam === 'cats') {
+            msg = 'אם תשוטו עכשיו, ' + where + ' יהיו ' + w.c + ' 🐈 ורק ' + w.m + ' 🐁, והחתולים ירדפו אחרי העכברים.';
+          } else {
+            var d = P.items[w.dog], o = P.items[w.other];
+            msg = 'אם תשוטו עכשיו, ' + where + ' ' + d.n + ' יישאר ליד ' + o.e + ' ' + o.n + ' בלי הבעלים שלו.';
+          }
+          ctx.setStatus(msg);
+          acts.hidden = true;
+          ctx.next('הבנתי, ננסה אחרת', waitRow).then(function () {
+            waitRow.hidden = true; acts.hidden = false; clearMarks(); ctx.setStatus(baseStatus); draw();
+          });
+        }
+        function undo() {
+          if (done || busy || !hist.length) return;
+          var h = hist.pop(); side = h.side; b = h.b; used -= h.cost; boat = []; tipStep = 0;
+          ctx.sound('tap'); clearMarks(); ctx.setStatus(baseStatus); draw();
+        }
+        function reset() {
+          if (done || busy || !hist.length) return;
+          side = P.items.map(function () { return 0; }); b = 0; used = 0; hist = []; boat = []; tipStep = 0;
+          ctx.sound('tap'); clearMarks(); ctx.setStatus(baseStatus); draw();
+        }
+
+        /* hints that teach: first the idea that fits this moment, then (pressed again) who crosses now */
+        function nextMove() { var r = solve(P, side, b); return r && r.path.length ? r.path[0] : null; }
+        function hint() {
+          if (done || busy) return;
+          var m = nextMove();
+          if (!m) return;
+          hints++;
+          clearMarks();
+          var back = b === 1; // the boat is at the goal: someone has to bring it back
+          if (tipStep === 0) {
+            tipStep = 1;
+            var t;
+            if (P.fam === 'farm') {
+              t = back && m.S.length > 1 ? 'מותר להחזיר מישהו בסירה! לפעמים רק כך מפרידים בין שניים שאסור להשאיר יחד.'
+                : 'לפני ששטים, בדקו מי יישאר בכל גדה בלי ' + FARMER.e + '. אסור שיישארו שם יחד שניים מהרשימה למעלה.';
+            } else if (P.fam === 'cats') {
+              t = P.oars ? 'רק המסומנים ב-🚣 יכולים להחזיר את הסירה. תכננו כך שבכל פעם יהיה חותר בצד של הסירה, ובכל גדה ה-🐁 לא פחות מה-🐈.'
+                : 'לפני ששטים, ספרו בכל גדה כמה 🐈 וכמה 🐁 יישארו. גדה בלי 🐁 בטוחה, וגם גדה שבה ה-🐁 לא פחות מה-🐈.' + (back ? ' מי שחוזר יכול לשנות את החשבון.' : '');
+            } else if (P.fam === 'dogs') {
+              t = '🐕 בטוח כשהבעלים שלו איתו, או כשאין לידו אף אדם אחר. לפעמים כדאי להעביר כלבים יחד, ואחר כך את הבעלים.';
+            } else if (P.fam === 'weight') {
+              t = back ? 'מישהו צריך להחזיר את הסירה. כדאי שזה יהיה מישהו קל, כדי שבדרך הבאה יהיה מקום לכבד.'
+                : 'מי יחזיר את הסירה? כדאי שקל יחכה בצד השני, כדי שיוכל לחזור. הכבדים עוברים כשיש מי שיחזיר את הסירה.';
+              if (P.eats && P.eats.length) t += ' וגם: בדקו שאף זוג מהרשימה לא נשאר בלי אדם.';
+            } else {
+              t = back ? 'מי שמחזיר את הפנס צריך להיות מהיר: כל חזרה מוסיפה את הזמן שלו.'
+                : 'כדאי ששני האיטיים ביותר ילכו יחד, כך שהזמן הארוך נספר רק פעם אחת. והמהירים מחזירים את הפנס.';
+            }
+            ctx.setStatus('רמז: ' + t + ' (לחיצה נוספת על "רמז" תסמן מי עובר עכשיו)');
+            return;
+          }
+          // the second press: mark who crosses now (the farmer always does), and ask to think why
+          var who = m.S.filter(function (i) { return !P.items[i].farmer; });
+          who.forEach(function (i) { tokens[i].classList.add('is-tip'); });
+          ctx.setStatus(!who.length ? 'רמז: עכשיו ' + FARMER.e + ' שט לבד. חשבו למה: מי נשאר בכל גדה?'
+            : 'רמז: המסומנים בסגול ' + (bridge ? 'עוברים' : 'שטים') + ' עכשיו. חשבו למה: מה יישאר בכל גדה?');
+        }
+        function check() {
+          if (!side.every(function (x) { return x === 1; })) return;
+          done = true;
+          wrap.classList.add('rv-done');
+          draw();
+          var ok = hints <= 1 && used <= P.opt + sp.slack;
+          if (ok) good++;
+          var best = used <= P.opt;
+          ctx.setStatus(ok ? (best ? 'מצוין! כולם עברו, בדרך הכי קצרה' : 'מצוין! כולם עברו') : 'כולם עברו' + (hints > 1 ? ', בעזרת רמזים' : '') + '. ' + unit + ': ' + used + ', ואפשר ב-' + P.opt);
+          ctx.feedback(ok, ok ? (best ? 'בכמה שפחות ' + unit + '!' : 'כל הכבוד!') : 'אפשר ב-' + P.opt + ' ' + unit).then(function () {
+            if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a success moves on by itself
+            acts.hidden = true;
+            ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound); // after a long way: the numbers stay on screen until the player is ready
+          });
+        }
+
+        /* "לימוד הכללים": the next thing to tap (a passenger, one to take off, or the sail button) and why */
+        function tutMove() {
+          var k = hist.length;
+          if (k < TUT_WAY.length) {
+            var expect = P.items.map(function () { return 0; }), eb = 0;
+            for (var j = 0; j < k; j++) { [0].concat(TUT_WAY[j]).forEach(function (x) { expect[x] = 1 - eb; }); eb = 1 - eb; }
+            if (key(expect, eb) === key(side, b)) return { S: TUT_WAY[k], say: TUT_SAY[k] };
+          }
+          var m = nextMove();
+          return m ? { S: m.S.filter(function (i) { return i !== 0; }), say: null } : null;
+        }
+        root.__tutNext = function () {
+          if (done) return null;
+          if (busy) return boatEl;
+          var m = tutMove();
+          if (!m) return null;
+          var extra = boat.filter(function (i) { return m.S.indexOf(i) === -1; })[0];
+          if (extra !== undefined) return tokens[extra];
+          var miss = m.S.filter(function (i) { return boat.indexOf(i) === -1; })[0];
+          return miss !== undefined ? tokens[miss] : goBtn;
+        };
+        root.__tutSay = function () {
+          if (busy) return 'הסירה שטה…';
+          if (done) return null;
+          var m = tutMove();
+          if (!m) return null;
+          var ready = boat.length === m.S.length && m.S.every(function (i) { return boat.indexOf(i) !== -1; });
+          return (m.say ? m.say + ' ' : '') + (ready ? 'לחצו "שוטו".' : 'לחצו על המסומן.');
+        };
+      }
+
+      nextRound();
+    }
+  });
+})();

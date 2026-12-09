@@ -110,5 +110,6 @@ BrainGames.listGames([
     ['knot-or-not', "קשר או לא?", 'perception'],
     ['hangman', "איש תלוי", 'language'],
     ['map-colors', "צביעת מפה", 'logic'],
-    ['old-israel', "ישראל של פעם", 'memory']
+    ['old-israel', "ישראל של פעם", 'memory'],
+    ['river-cross', "חציית הנהר", 'executive']
 ]);
