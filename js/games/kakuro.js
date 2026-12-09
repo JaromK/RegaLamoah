@@ -220,6 +220,8 @@
     '.kk-pad.is-notes .g-choice{font-size:1rem;color:var(--ink-soft);border-style:dashed;}',
     '.kk-note-btn[aria-pressed="true"]{background:var(--c-purple-soft);border-color:var(--c-purple);color:var(--ink);}',
     '.kk-actions{gap:.3rem;flex-wrap:nowrap;}.kk-actions .btn{padding-inline:.55rem;white-space:nowrap;font-size:.9rem;min-width:0;}',
+    '.kk-tipbox{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:100%;max-width:30rem;}.kk-tipbox[hidden]{display:none;}',
+    '.kk-tipbox .btn{min-width:9rem;}',
     '.kk-tip{margin:0;max-width:30rem;font-size:1rem;font-weight:700;line-height:1.35;text-align:center;background:var(--c-purple-soft);',
     'border:2px solid var(--c-purple);border-radius:var(--radius-sm);padding:.4rem .7rem;}',
     '.kk-pad{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:.35rem;width:100%;max-width:30rem;}',
@@ -313,8 +315,10 @@
         var undoBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: undo }, '↶ בטלו');
         var clearBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', 'aria-label': 'נקו הכול', onclick: clearAll }, 'נקו');
         var actions = el('div', { class: 'g-actions kk-actions' }, [undoBtn, clearBtn, noteBtn, hintBtn, showBtn]);
-        var tip = el('p', { class: 'kk-tip', 'aria-live': 'polite', hidden: true });
-        root.appendChild(grid); root.appendChild(tip); root.appendChild(pad); root.appendChild(actions);
+        var tip = el('p', { class: 'kk-tip', 'aria-live': 'polite' });
+        var gotIt = el('button', { class: 'btn btn-primary', type: 'button', onclick: function () { ctx.sound('tap'); hideTip(); } }, 'הבנתי');
+        var tipBox = el('div', { class: 'kk-tipbox', hidden: true }, [tip, gotIt]);
+        root.appendChild(grid); root.appendChild(tipBox); root.appendChild(pad); root.appendChild(actions);
         // the board as big as the screen allows (on a computer the board's own rule beside the pad decides)
         function fitBoard() { if (window.innerWidth < 900) ctx.fitSize(grid, '--kw', 'min(calc(100vw - 1.6rem), 30rem)', 250); }
         setTimeout(fitBoard, 0);
@@ -370,7 +374,7 @@
           var to = stepTo(Math.floor(sel / P.C), sel % P.C, dy, -dx, P.R, P.C, isCell); // the board reads right to left
           if (to >= 0) { sel = to; render(); }
         };
-        function pick(k) { if (done || P.fixed[k]) return; ctx.sound('tap'); sel = k; render(); }
+        function pick(k) { if (done || P.fixed[k]) return; ctx.sound('tap'); sel = k; hideTip(); render(); }
         function put(v) {
           if (done || sel < 0) return;
           ctx.sound('tap');
@@ -380,7 +384,7 @@
             else { notes[sel] = notes[sel] || {}; notes[sel][v] = !notes[sel][v]; }
             render(); return;
           }
-          if (!tip.hidden) { focus = null; hideTip(); } // a number written: the hint goes and the buttons come back
+          if (!tipBox.hidden) { focus = null; hideTip(); } // a number written: the hint goes
           if (v) val[sel] = v; else delete val[sel];
           if (v) { // the number is now used in this row and column: drop it from their small numbers
             P.map[sel].forEach(function (ri) { P.runs[ri].cells.forEach(function (x) { if (notes[x]) notes[x][v] = false; }); });
@@ -502,10 +506,10 @@
           showTip(text);
           render();
         }
-        // a hint under the board: the board gives up just the room the hint needs, so the page does not grow
-        // while a hint shows, it takes the place of the button row (the row comes back with the next tap on the board)
-        function showTip(t) { tip.textContent = t; tip.hidden = false; actions.hidden = true; ctx.setStatus('רמז'); fitBoard(); }
-        function hideTip() { if (tip.hidden) return; tip.hidden = true; actions.hidden = false; fitBoard(); }
+        // a hint under the board takes the place of the number pad and the buttons (no room for all on a phone);
+        // "הבנתי" or a tap on a square brings them back, and the hinted square stays marked
+        function showTip(t) { tip.textContent = t; tipBox.hidden = false; pad.hidden = actions.hidden = true; ctx.setStatus('רמז'); fitBoard(); }
+        function hideTip() { if (tipBox.hidden) return; tipBox.hidden = true; pad.hidden = actions.hidden = false; fitBoard(); }
         function reveal() { if (done) return; val = Object.assign({}, P.sol); hints = 99; focus = null; hideTip(); render(); check(); }
         function check() {
           if (P.cells.some(function (k) { return !val[k]; })) return;
