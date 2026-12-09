@@ -116,6 +116,10 @@
     '.sk-clue.is-ok{color:var(--c-green);}',
     '.sk-pad{display:grid;grid-template-columns:repeat(calc(var(--n) + 1),minmax(0,1fr));gap:.4rem;width:100%;max-width:22rem;}',
     '.sk-pad .g-choice{min-height:3.2rem;font-size:1.5rem;padding:.2rem;}',
+    /* a height already standing in every row and column: crossed out, so the player knows it is done (still tappable) */
+    '.sk-pad .g-choice.is-full{background-color:var(--surface-2);background-image:',
+    'linear-gradient(to top right,transparent calc(50% - 1.5px),var(--c-red) calc(50% - 1.5px),var(--c-red) calc(50% + 1.5px),transparent calc(50% + 1.5px)),',
+    'linear-gradient(to top left,transparent calc(50% - 1.5px),var(--c-red) calc(50% - 1.5px),var(--c-red) calc(50% + 1.5px),transparent calc(50% + 1.5px));}',
     '.sk-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:22rem;}.sk-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}'
   ].join('');
 
@@ -129,7 +133,7 @@
     instructions: [
       'בכל משבצת יש בניין בגובה 1 עד המספר הגדול. בכל שורה ובכל טור יש כל גובה פעם אחת.',
       'המספר בשוליים אומר כמה בניינים רואים משם, כשמסתכלים פנימה. בניין גבוה מסתיר את הנמוכים שמאחוריו.',
-      'לחצו על משבצת ואז על מספר (אפשר גם במקלדת). מספר בשוליים נצבע ירוק כשהשורה שלו נכונה.',
+      'לחצו על משבצת ואז על מספר (אפשר גם במקלדת). מספר בשוליים נצבע ירוק כשהשורה שלו נכונה. גובה שכבר עומד בכל השורות מסומן ב-X.',
       'יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
     ],
     css: css,
@@ -233,6 +237,14 @@
             }
           });
           [].forEach.call(pad.children, function (b) { b.disabled = done || sel < 0; });
+          // a height placed N times with no clash is done: cross it out on the pad
+          for (var v = 1; v <= n; v++) {
+            var uses = 0, clash = false;
+            g.forEach(function (x, i) { if (x === v) { uses++; if (dup(i)) clash = true; } });
+            var full = uses === n && !clash, key = pad.children[v - 1];
+            key.classList.toggle('is-full', full);
+            key.setAttribute('aria-label', full ? v + ', כבר בכל השורות' : String(v));
+          }
           undoBtn.disabled = done || !past.length;
           clearBtn.disabled = done || !g.some(function (v, i) { return v && !P.fixed[i]; });
           hintBtn.disabled = done;
