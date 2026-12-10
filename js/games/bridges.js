@@ -184,7 +184,7 @@
       level: 1,
       puzzle: { n: 4, islands: [{ r: 0, c: 0, need: 1 }, { r: 0, c: 3, need: 3 }, { r: 3, c: 3, need: 2 }] },
       steps: [
-        { say: 'כל עיגול הוא אי, והמספר בו = כמה גשרים יוצאים ממנו. גשר הולך ישר, לרוחב או לאורך, ובין שני איים אפשר גשר אחד או שניים. בסוף כל האיים מחוברים.', show: '.br2-svg' },
+        { say: 'כל עיגול הוא אי, והמספר בו = כמה גשרים יוצאים ממנו. גשר הולך ישר, לרוחב או לאורך, ובין שני איים אפשר גשר אחד או שניים. בסוף כל האיים מחוברים. וגשרים לא חוצים זה את זה.', show: '.br2-svg' },
         { say: 'לאי 2 יש רק שכן אחד: האי 3. אז שני הגשרים שלו הולכים אליו. לחצו פעמיים על הקו המקווקו ביניהם (פעם אחת = גשר, פעמיים = גשר כפול).',
           tap: function (b) { return [].find.call(b.querySelectorAll('.br2-hit'), function (l) { var t = l.getAttribute('aria-label') || ''; return t.indexOf('בין 3 ל-2') !== -1 || t.indexOf('בין 2 ל-3') !== -1; }); }, wait: function (b) { var l = (function (b) { return [].find.call(b.querySelectorAll('.br2-hit'), function (l) { var t = l.getAttribute('aria-label') || ''; return t.indexOf('בין 3 ל-2') !== -1 || t.indexOf('בין 2 ל-3') !== -1; }); })(b); return !!l && /\(2\)/.test(l.getAttribute('aria-label')); },
           why: 'נכון! לאי 2 יש עכשיו שני גשרים.' },

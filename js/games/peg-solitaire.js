@@ -145,7 +145,7 @@
     tutorial: {
       level: 1,
       steps: [
-        { say: 'כדור קופץ מעל כדור שצמוד אליו, אל חור ריק שמיד אחריו. הכדור שקפצו מעליו יוצא מהלוח. המטרה: שיישאר כדור אחד.', show: '.ps-board' },
+        { say: 'כדור קופץ מעל כדור שצמוד אליו, אל חור ריק שמיד אחריו (בשורה או בטור, לא באלכסון). הכדור שקפצו מעליו יוצא מהלוח. המטרה: שיישאר כדור אחד.', show: '.ps-board' },
         { say: 'לחצו על הכדור המסומן.', tap: function (b) { return b.querySelectorAll('.ps-cell')[4]; },
           wait: function (b) { return b.querySelectorAll('.ps-cell')[4].classList.contains('is-sel'); },
           why: 'החור הירוק מראה לאן הכדור יכול לקפוץ.' },

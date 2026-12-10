@@ -222,7 +222,7 @@
     ],
     css: css,
     _model: { LEVELS: LEVELS, makeMap: makeMap, bestTour: bestTour },
-    tutorial: BrainGames.followTutorial('מובילים את האופניים מהמחסן לכל הבתים המסומנים, ובחזרה, בדרך הכי קצרה. לוחצים על משבצת דרך שליד האופניים.', 'לחצו על המשבצת המסומנת, וממשיכים עם המסומנות.', 'כל המשלוחים הגיעו! טיפ: מתכננים את הסדר לפני שיוצאים לדרך.'),
+    tutorial: BrainGames.followTutorial('מובילים את האופניים מהמחסן לכל הבתים המסומנים, ובחזרה, בדרך הכי קצרה. לוחצים על משבצת דרך שליד האופניים. אי אפשר לעבור דרך עצים.', 'לחצו על המשבצת המסומנת, וממשיכים עם המסומנות.', 'כל המשלוחים הגיעו! טיפ: מתכננים את הסדר לפני שיוצאים לדרך.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));

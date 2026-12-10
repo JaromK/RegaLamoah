@@ -161,13 +161,13 @@
       level: 1,
       puzzle: { n: 4, fleet: [2, 1], ship: { 0: true, 1: true, 11: true }, rows: [2, 0, 1, 0], cols: [1, 1, 0, 1], shown: { 0: 1 } },
       steps: [
-        { say: 'בים מסתתרות צוללות (מתחת ללוח רואים אילו: אחת של 2 משבצות ואחת של 1). המספר ליד כל שורה וכל טור = כמה משבצות של צוללת יש בה.', show: '.sh2-grid' },
+        { say: 'בים מסתתרות צוללות (מתחת ללוח רואים אילו: אחת של 2 משבצות ואחת של 1). המספר ליד כל שורה וכל טור = כמה משבצות של צוללת יש בה. וצוללות לא נוגעות זו בזו, גם לא בפינה.', show: '.sh2-grid' },
         { say: 'חלק מצוללת כבר מופיע. בשורה שלו המספר 2, וצוללת היא קו ישר. אז גם המשבצת שלידו היא צוללת. לחצו עליה.',
           tap: function (b) { return b.querySelectorAll('.sh2-cell')[1]; }, wait: function (b) { return b.querySelectorAll('.sh2-cell')[1].classList.contains('is-ship'); },
           why: 'נכון! הצוללת של 2 משבצות שלמה.' },
         { say: 'בשורה של המשבצת המסומנת צריך משבצת צוללת אחת. שני הטורים הראשונים כבר מלאים, ובטור השלישי 0. נשארה רק המסומנת. לחצו עליה.',
           tap: function (b) { return b.querySelectorAll('.sh2-cell')[11]; }, wait: function (b) { return b.querySelectorAll('.sh2-cell')[11].classList.contains('is-ship'); },
-          why: 'נכון! כל המספרים מתאימים, וצוללות לא נוגעות זו בזו.' }
+          why: 'נכון! כל המספרים מתאימים, וצוללות לא נוגעות זו בזו. טיפ: לחיצה שנייה על משבצת מסמנת ים פתוח ≈ (בטוח אין שם צוללת).' }
       ]
     },
     _model: { spec: spec, makePuzzle: makePuzzle, count: count },

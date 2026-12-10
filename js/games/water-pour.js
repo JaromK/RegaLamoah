@@ -171,7 +171,7 @@
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, moves: moves, apply: apply, isGoal: isGoal },
-    tutorial: BrainGames.followTutorial('יש כדים בגדלים שונים. מוזגים מכד לכד עד שהכד מתמלא או שהראשון מתרוקן. המטרה: בדיוק כמות המים שכתובה למעלה.', 'לחצו על הכד המסומן, ואז על הכד המסומן שאליו מוזגים.', 'הצלחתם! טיפ: כד קטן ומלא עוזר למדוד כמויות.'),
+    tutorial: BrainGames.followTutorial('יש כדים בגדלים שונים. מוזגים מכד לכד עד שהכד מתמלא או שהראשון מתרוקן. המטרה: בדיוק כמות המים שכתובה למעלה. אפשר גם למלא כד מהברז או לרוקן אותו לכיור, בכפתורים שמתחת לכדים.', 'לחצו על הכד המסומן, ואז על הכד המסומן שאליו מוזגים.', 'הצלחתם! טיפ: כד קטן ומלא עוזר למדוד כמויות.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));

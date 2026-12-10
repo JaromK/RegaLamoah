@@ -146,7 +146,7 @@
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, reach: reach, solve: solve, apply: apply },
-    tutorial: BrainGames.followTutorial('צריך להגיע למספר המטרה מהמספרים שלמטה: בוחרים מספר, פעולה (+ − × ÷) ועוד מספר. התוצאה הופכת למספר חדש שאפשר להמשיך איתו.', 'לחצו על המסומן: מספר, ואז פעולה, ואז עוד מספר.', 'הגעתם למטרה! טיפ: חושבים קודם איזה מספר קרוב למטרה.'),
+    tutorial: BrainGames.followTutorial('צריך להגיע למספר המטרה מהמספרים שלמטה: בוחרים מספר, פעולה (+ − × ÷) ועוד מספר. התוצאה (מספר שלם וחיובי) הופכת למספר חדש שאפשר להמשיך איתו.', 'לחצו על המסומן: מספר, ואז פעולה, ואז עוד מספר.', 'הגעתם למטרה! טיפ: חושבים קודם איזה מספר קרוב למטרה.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));

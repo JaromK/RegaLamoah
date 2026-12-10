@@ -289,7 +289,7 @@
     ],
     css: css,
     _model: { LIST: LIST, score: score, options: options, makeRack: makeRack, LEVELS: LEVELS, usesMust: usesMust },
-    tutorial: BrainGames.followTutorial('בונים מילה מהאותיות שלמטה. לכל אות יש נקודות, ומשבצת צבעונית מכפילה אותן. מילה ארוכה עם אותיות יקרות שווה יותר.', 'לחצו על האותיות המסומנות לפי הסדר, ובסוף על "זו המילה".', 'מילה! הנקודות של כל האותיות התחברו. ממשיכים כך לבד.'),
+    tutorial: BrainGames.followTutorial('בונים מילה מהאותיות שלמטה. למעלה כתוב מה צריך: מילה באורך מסוים, או מספר נקודות. לכל אות יש נקודות, ומשבצת צבעונית מכפילה אותן. מילה ארוכה עם אותיות יקרות שווה יותר.', 'לחצו על האותיות המסומנות לפי הסדר, ובסוף על "זו המילה".', 'מילה! הנקודות של כל האותיות התחברו. ממשיכים כך לבד.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));

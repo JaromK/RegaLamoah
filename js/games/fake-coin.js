@@ -205,7 +205,7 @@
     ],
     css: css,
     _model: { riddleKey: riddleKey, spec: spec, makePuzzle: makePuzzle, solvable: solvable, bestWeighing: bestWeighing, kinds: kinds, weigh: weigh },
-    tutorial: BrainGames.followTutorial('אחד משלושת המטבעות מזויף, והוא קל יותר. במאזניים אפשר לגלות איזה, בשקילה אחת.',
+    tutorial: BrainGames.followTutorial('אחד משלושת המטבעות מזויף, והוא קל יותר. במאזניים אפשר לגלות איזה, בשקילה אחת. בכל כף שמים אותו מספר מטבעות.',
       'לחצו על המסומן.', 'מצוין! הטריק: גם מה שלא על המאזניים מלמד. בשלבים הבאים יש יותר מטבעות, ותמיד כתוב בכמה שקילות אפשר.', { level: 1 }),
     start: function (root, ctx) {
       var el = ctx.el;

@@ -271,7 +271,7 @@
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, countSolutions: countSolutions, clueText: clueText, holds: holds, PEOPLE: PEOPLE, PETS: PETS },
-    tutorial: BrainGames.followTutorial('בכל בית גר מישהו אחר. קוראים את הרמזים, ומחליטים מי גר איפה. אפשר לסמן ✓ ליד רמז שכבר השתמשתם בו.', 'לחצו על הבית המסומן, ובחרו את מי שגר בו (מסומן). בסוף לחצו "בדיקה".', 'פתרתם! בכל רמז שואלים: מה הוא אומר בוודאות?'),
+    tutorial: BrainGames.followTutorial('בכל בית גר מישהו אחר. קוראים את הרמזים, ומחליטים מי גר איפה. אפשר לסמן ✓ ליד רמז שכבר השתמשתם בו.', 'לחצו על הבית המסומן, ובחרו את מי שגר בו (מסומן). בסוף לחצו "בדיקה".', 'פתרתם! בכל רמז שואלים: מה הוא אומר בוודאות?', { before: [{ say: 'מילים ברמזים: "ליד" = בבית הצמוד. "אחרי" = בבית עם מספר גדול יותר, ו"מיד אחרי" = בבית הבא. "לפני" = מספר קטן יותר. "קצות הרחוב" = הבית הראשון והבית האחרון.', show: '.wl-clues' }] }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
