@@ -12,20 +12,20 @@
     if (L > 50) return spec2(L);
     if (L <= 3) s = { fam: 'farm', n: 3, cap: 2 };
     else if (L <= 6) s = { fam: 'weight', people: 3, lo: 5, hi: 5 };
-    else if (L <= 9) s = { fam: 'cats', c: 2, m: L === 9 ? 3 : 2, cap: 2 };
+    else if (L <= 9) s = { fam: 'cats', v: [[2, 2, 2], [2, 3, 2], [3, 3, 3], [3, 4, 3]] }; // 5–7 crossings
     else if (L <= 12) s = { fam: 'bridge', people: 4 };
     else if (L <= 15) s = { fam: 'weight', people: 4, lo: 7, hi: 7 };
     else if (L <= 18) s = { fam: 'farm', n: 5, cap: 3 };
     else if (L <= 21) s = L <= 19 ? { fam: 'dogs', pairs: 2, cap: 2 } : { fam: 'dogs', pairs: 3, cap: 3, dogsRow: false };
-    else if (L <= 24) s = { fam: 'cats', c: 3, m: 3, cap: 2 };
+    else if (L <= 24) s = { fam: 'cats', v: [[3, 3, 2], [3, 4, 2], [2, 4, 2]] }; // 9–11
     else if (L <= 27) s = { fam: 'bridge', people: 5 };
     else if (L <= 30) s = { fam: 'weight', people: 4, lo: 9, hi: 9 };
     else if (L <= 33) s = { fam: 'dogs', pairs: 3, cap: 2 };
-    else if (L <= 36) s = L <= 34 ? { fam: 'cats', c: 3, m: 4, cap: 2 } : { fam: 'cats', c: 4, m: 4, cap: 3 };
+    else if (L <= 36) s = { fam: 'cats', v: [[3, 4, 2], [4, 4, 3], [5, 6, 3]] }; // 9–11
     else if (L <= 39) s = { fam: 'farm', n: 6, cap: 3 };
     else if (L <= 42) s = { fam: 'bridge', people: 6 };
     else if (L <= 45) s = { fam: 'dogs', pairs: 4, cap: 3 };
-    else if (L <= 48) s = { fam: 'cats', c: 5, m: 5, cap: 3 };
+    else if (L <= 48) s = { fam: 'cats', v: [[5, 5, 3], [5, 6, 3], [3, 3, 2]] }; // 9–11
     else s = L === 49 ? { fam: 'weight', people: 5, lo: 11, hi: 11 } : { fam: 'dogs', pairs: 5, cap: 3 };
     s.rounds = L <= 21 || (L >= 37 && L <= 39) ? 2 : 1; // the short riddles (7 crossings or fewer) come two to a level
     s.slack = L <= 12 ? 4 : L <= 30 ? 2 : 0; // extra crossings (minutes) that still count as a success
@@ -36,13 +36,13 @@
      three, bigger groups; 96–100 mix two different riddles in each level */
   function spec2(L) {
     var s;
-    if (L <= 55) s = { fam: 'cats', c: 3, m: 3, cap: 2, rc: 1, rm: 1 };
+    if (L <= 55) s = { fam: 'cats', v: [[3, 3, 2, 1, 1], [3, 3, 2, 2, 1], [3, 4, 2, 1, 1]] }; // 11–13, only the marked row
     else if (L <= 60) s = { fam: 'weight', adults: 2, kids: 1, pets: ['dog', 'cat'], lo: 7, hi: 7 };
     else if (L <= 65) s = { fam: 'bridge', people: 6, cap: 3 };
     else if (L <= 70) s = { fam: 'dogs', pairs: 5, cap: 4, dogsRow: false };
     else if (L <= 75) s = { fam: 'weight', adults: 2, kids: 2, pets: ['dog', 'cat', 'fish'], lo: 9, hi: 9 };
     else if (L <= 80) s = { fam: 'bridge', people: 7 };
-    else if (L <= 85) s = { fam: 'cats', c: 5, m: 5, cap: 3, rc: 1, rm: 1 };
+    else if (L <= 85) s = { fam: 'cats', v: [[5, 5, 3, 1, 1], [4, 4, 3, 1, 1], [4, 4, 3, 2, 1]] }; // 9–13
     else if (L <= 90) s = { fam: 'weight', adults: 2, kids: 2, pets: ['dog', 'cat', 'fish'], lo: 11, hi: 11 };
     else if (L <= 95) s = { fam: 'dogs', pairs: 6, cap: 4 };
     else s = { mix: [53, 58, 63, 68, 73, 78, 83, 88, 93].map(spec2) };
@@ -67,6 +67,12 @@
   };
   var VERB = { hunt: ['יטרוף את', 'תטרוף את'], eat: ['יאכל את', 'תאכל את'], chase: ['ירדוף אחרי', 'תרדוף אחרי'] };
   var NOW = { hunt: ['טורף את', 'טורפת את'], eat: ['אוכל את', 'אוכלת את'], chase: ['רודף אחרי', 'רודפת אחרי'] }; // the rule card says it in words
+  // the hunters and the hunted of "cats and mice" (the same rule, a different look)
+  var CAT_SKINS = [
+    { a: '🐈', as: 'חתולים', b: '🐁', bs: 'עכברים', verb: 'ירדפו אחרי' },
+    { a: '🦊', as: 'שועלים', b: '🐔', bs: 'תרנגולות', verb: 'יטרפו את' },
+    { a: '🐺', as: 'זאבים', b: '🐑', bs: 'כבשים', verb: 'יטרפו את' }
+  ];
   var FARM3 = [['wolf', 'goat', 'cabbage'], ['fox', 'hen', 'corn'], ['cat', 'mouse', 'cheese'], ['dog', 'cat', 'fish'], ['fox', 'rabbit', 'carrot']];
   var COLOURS = [['red', 'האדום'], ['blue', 'הכחול'], ['yellow', 'הצהוב'], ['green', 'הירוק'], ['purple', 'הסגול'], ['black', 'השחור']];
   var OWNERS = ['👨', '👩', '🧔', '👵', '👴', '👱'];
@@ -173,16 +179,18 @@
         }
       }
     } else if (sp.fam === 'cats') {
-      P = { fam: 'cats', cap: sp.cap, items: [] };
-      P.oars = sp.rc !== undefined; // only the marked ones row
-      for (i = 0; i < sp.c; i++) P.items.push({ e: '🐈', n: 'חתול', role: 'cat', row: !P.oars || i < sp.rc, oar: P.oars && i < sp.rc });
-      for (i = 0; i < sp.m; i++) P.items.push({ e: '🐁', n: 'עכבר', role: 'mouse', row: !P.oars || i < sp.rm, oar: P.oars && i < sp.rm });
+      var v = sp.v ? rnd.pick(sp.v) : [sp.c, sp.m, sp.cap, sp.rc, sp.rm], sk = rnd.pick(CAT_SKINS);
+      P = { fam: 'cats', cap: v[2], items: [], skin: sk };
+      P.oars = v[3] !== undefined; // only the marked ones row
+      for (i = 0; i < v[0]; i++) P.items.push({ e: sk.a, n: sk.as, role: 'cat', row: !P.oars || i < v[3], oar: P.oars && i < v[3] });
+      for (i = 0; i < v[1]; i++) P.items.push({ e: sk.b, n: sk.bs, role: 'mouse', row: !P.oars || i < v[4], oar: P.oars && i < v[4] });
     } else if (sp.fam === 'dogs') {
       P = { fam: 'dogs', cap: sp.cap, items: [], dogsRow: sp.dogsRow !== false };
-      var owners = rnd.shuffle(OWNERS.slice());
+      var owners = rnd.shuffle(OWNERS.slice()), cols = rnd.shuffle([0, 1, 2, 3, 4, 5]);
       for (i = 0; i < sp.pairs; i++) {
-        P.items.push({ e: owners[i], n: 'האדם ' + COLOURS[i][1], role: 'owner', pair: i, row: true });
-        P.items.push({ e: '🐕', n: 'הכלב ' + COLOURS[i][1], role: 'dog', pair: i, owner: P.items.length - 1, row: P.dogsRow });
+        var ci = cols[i];
+        P.items.push({ e: owners[i], n: 'האדם ' + COLOURS[ci][1], role: 'owner', pair: ci, row: true });
+        P.items.push({ e: '🐕', n: 'הכלב ' + COLOURS[ci][1], role: 'dog', pair: ci, owner: P.items.length - 1, row: P.dogsRow });
       }
     } else if (sp.fam === 'weight') {
       for (var tw = 0; tw < 1500 && !P; tw++) {
@@ -310,7 +318,7 @@
     instructions: [
       'צריך להעביר את כולם מהגדה הימנית לגדה השמאלית. בכל שלב יש כלל אחר, והוא כתוב למעלה.',
       'לחצו על מי שעולה לסירה (לחיצה נוספת מורידה), ואז על "שוטו". הסירה לא שטה לבד, ומותר גם להחזיר מישהו.',
-      'השלבים: איכר עם חיות ואוכל, משפחה וסירה שנושאת משקל מוגבל, חתולים ועכברים, כלבים ובעליהם, וגשר בלילה עם פנס אחד.',
+      'השלבים: איכר עם חיות ואוכל, משפחה וסירה שנושאת משקל מוגבל, חתולים ועכברים (או שועלים ותרנגולות), כלבים ובעליהם, וגשר בלילה עם פנס אחד.',
       'כתוב בכמה שיוטים (על הגשר: בכמה דקות) אפשר לעבור. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
     ],
     css: css,
@@ -322,8 +330,23 @@
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var ROUNDS = ctx.tutorial ? 1 : sp.rounds, round = 0, good = 0, lastFarm = null;
+      var ROUNDS = ctx.tutorial ? 1 : sp.rounds, round = 0, good = 0;
       var mix = sp.mix ? ctx.shuffle(sp.mix.slice()) : null; // the final levels: a different kind of riddle in each round
+
+      // the boards played lately (the riddle's look: who, weights, times, the boat), kept between levels and visits
+      var MEM = 'river-cross:boards';
+      function boardKey(P) {
+        return P.fam + '|' + P.cap + '|' + (P.maxW || '') + '|' + P.items.map(function (x) { return x.e + (x.w || '') + (x.t || '') + (x.oar ? 'o' : '') + (x.pair !== undefined ? x.pair : ''); }).join(',');
+      }
+      function boardMem() { var r = BrainGames.state.recent || (BrainGames.state.recent = {}); return r[MEM] || (r[MEM] = []); }
+      function seenBoard(P) { return boardMem().indexOf(boardKey(P)) >= 0; }
+      function rememberBoard(P) {
+        var m = boardMem(), k = boardKey(P), j = m.indexOf(k);
+        if (j >= 0) m.splice(j, 1);
+        m.push(k);
+        if (m.length > 60) m.splice(0, m.length - 60);
+        try { BrainGames.save(); } catch (e) { /* storage may be off */ }
+      }
 
       function nextRound() {
         round++;
@@ -332,13 +355,15 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        var P = ctx.tutorial ? tutorialPuzzle() : null;
-        for (var t = 0; t < 6 && !P; t++) {
+        var P = ctx.tutorial ? tutorialPuzzle() : null, spare = null;
+        /* not a board played lately, in this level or an earlier one (user: "same boards repeating both inside a level
+           and between different levels"): a few tries for one not in the memory */
+        for (var t = 0; t < 12 && !P; t++) {
           P = makePuzzle(mix ? mix[round - 1] : sp, ctx);
-          // two barnyard riddles in a level: not the same animals twice
-          if (P && P.fam === 'farm' && sp.n === 3 && P.items[1].kind === lastFarm && t < 5) P = null;
+          if (P && seenBoard(P)) { spare = spare || P; P = null; }
         }
-        if (P.fam === 'farm') lastFarm = P.items[1].kind;
+        P = P || spare;
+        if (!ctx.tutorial) rememberBoard(P);
         play(P);
       }
 
@@ -375,7 +400,8 @@
           rule.appendChild(harmCard('אם ' + FARMER.e + ' האיכר לא שם:'));
           rule.appendChild(el('div', null, 'רק ' + FARMER.e + ' חותר. בסירה: ' + FARMER.e + ' ועוד ' + (P.cap - 1 === 1 ? 'אחד' : P.cap - 1)));
         } else if (P.fam === 'cats') {
-          rule.appendChild(el('div', null, ['אסור שבגדה יהיו ', el('b', null, 'יותר 🐈 מ-🐁'), ' (אם יש שם 🐁)']));
+          var sk = P.skin;
+          rule.appendChild(el('div', null, ['אסור שבגדה יהיו ', el('b', null, 'יותר ' + sk.a + ' ' + sk.as + ' מאשר ' + sk.b + ' ' + sk.bs), ' (אם יש שם ' + sk.b + '), אחרת ה' + sk.as + ' ' + sk.verb + ' ה' + sk.bs]));
           rule.appendChild(el('div', null, 'בסירה עד ' + P.cap + (P.oars ? '. רק מי שמסומן ב-🚣 חותר' : '. כולם חותרים')));
         } else if (P.fam === 'dogs') {
           rule.appendChild(el('div', null, ['🐕 לא נשאר ליד אדם אחר ', el('b', null, 'בלי הבעלים שלו'), ' (באותו צבע)']));
@@ -531,7 +557,7 @@
             var a = P.items[w.who[0]], v = P.items[w.who[1]];
             msg = 'אם תשוטו עכשיו, ' + where + ' ' + a.e + ' ' + a.n + ' ' + VERB[w.verb][a.f ? 1 : 0] + ' ' + v.e + ' ' + v.n + ', כי ' + (farm ? FARMER.e + ' לא שם.' : 'אין שם אף אדם.');
           } else if (P.fam === 'cats') {
-            msg = 'אם תשוטו עכשיו, ' + where + ' יהיו ' + w.c + ' 🐈 ורק ' + w.m + ' 🐁, והחתולים ירדפו אחרי העכברים.';
+            msg = 'אם תשוטו עכשיו, ' + where + ' יהיו ' + w.c + ' ' + P.skin.a + ' ורק ' + w.m + ' ' + P.skin.b + ', וה' + P.skin.as + ' ' + P.skin.verb + ' ה' + P.skin.bs + '.';
           } else {
             var d = P.items[w.dog], o = P.items[w.other];
             msg = 'אם תשוטו עכשיו, ' + where + ' ' + d.n + ' יישאר ליד ' + o.e + ' ' + o.n + ' בלי הבעלים שלו.';
@@ -569,8 +595,8 @@
               t = back && m.S.length > 1 ? 'מותר להחזיר מישהו בסירה! לפעמים רק כך מפרידים בין שניים שאסור להשאיר יחד.'
                 : 'לפני ששטים, בדקו מי יישאר בכל גדה בלי ' + FARMER.e + '. אסור שיישארו שם יחד שניים מהרשימה למעלה.';
             } else if (P.fam === 'cats') {
-              t = P.oars ? 'רק המסומנים ב-🚣 יכולים להחזיר את הסירה. תכננו כך שבכל פעם יהיה חותר בצד של הסירה, ובכל גדה ה-🐁 לא פחות מה-🐈.'
-                : 'לפני ששטים, ספרו בכל גדה כמה 🐈 וכמה 🐁 יישארו. גדה בלי 🐁 בטוחה, וגם גדה שבה ה-🐁 לא פחות מה-🐈.' + (back ? ' מי שחוזר יכול לשנות את החשבון.' : '');
+              t = P.oars ? 'רק המסומנים ב-🚣 יכולים להחזיר את הסירה. תכננו כך שבכל פעם יהיה חותר בצד של הסירה, ובכל גדה ה' + P.skin.b + ' לא פחות מה' + P.skin.a + '.'
+                : 'לפני ששטים, ספרו בכל גדה כמה ' + P.skin.a + ' וכמה ' + P.skin.b + ' יישארו. גדה בלי ' + P.skin.b + ' בטוחה, וגם גדה שבה ה' + P.skin.b + ' לא פחות מה' + P.skin.a + '.' + (back ? ' מי שחוזר יכול לשנות את החשבון.' : '');
             } else if (P.fam === 'dogs') {
               t = '🐕 בטוח כשהבעלים שלו איתו, או כשאין לידו אף אדם אחר. לפעמים כדאי להעביר כלבים יחד, ואחר כך את הבעלים.';
             } else if (P.fam === 'weight') {
