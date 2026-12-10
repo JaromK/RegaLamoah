@@ -373,6 +373,7 @@
     '.mt-stick.is-up{transform:translate(-.04px,-.06px);}',
     '.mt-stick.is-bad .mt-halo{stroke:var(--c-red);}',
     '.mt-stick.is-tip .mt-halo{stroke:var(--c-purple);}',
+    '.mt-stick.is-new .mt-halo{stroke:var(--c-green);}',
     '.mt-stick.is-ghost{opacity:.28;}',
     '.mt-hit{fill:transparent;cursor:pointer;}',
     '.mt-done .mt-hit{cursor:default;}',
@@ -396,7 +397,7 @@
     instructions: [
       'על הלוח יש צורה מגפרורים. למעלה כתוב מה לעשות: להזיז כמה גפרורים כך שיהיו מספר ריבועים (או משולשים), להוריד גפרורים, או לבנות את הצורה שבתמונה.',
       'להזזה: לחצו על גפרור, ואז על מקום ריק (קו מקווקו). להורדה: לחצו על הגפרור. לחיצה על מקום ריק שבו היה גפרור מחזירה אותו.',
-      'כל גפרור צריך להיות צלע של ריבוע (או משולש). מספר הגפרורים להזיז הוא תמיד הכי קטן שאפשר.',
+      'כל גפרור צריך להיות צלע של ריבוע (או משולש). מספר הגפרורים להזיז הוא תמיד הכי קטן שאפשר. טעיתם? רואים את הפתרון, וממשיכים ללוח חדש.',
       'מרמה 51 סופרים צורות בכל הגדלים: ארבעה ריבועים קטנים יוצרים גם ריבוע גדול. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
     ],
     css: css,
@@ -448,7 +449,8 @@
         var lat = P.lat, E = lat.edges.length, W1 = WORD[lat.kind];
         function many(k) { return k === 1 ? W1[0] + ' אחד' : k + ' ' + W1[1]; } // "ריבוע אחד", "3 ריבועים"
         var cur = [P.start[0], P.start[1]], lifted = -1, hist = [], hints = 0, mistakes = 0, done = false, busy = false;
-        var marks = {}; // edge → 'is-bad' / 'is-tip'
+        var marks = {}; // edge → 'is-bad' / 'is-tip' / 'is-new'
+        var showSol = false; // the solution is on show (after a mistake)
         root.__mt = P; // read by the automated tests
         var remove = P.type === 'remove', copy = P.type === 'copy';
 
@@ -508,7 +510,7 @@
             var g = lat.edges[e];
             if (!has(cur, e) || e === lifted) gSlots.appendChild(svgEl('line', { x1: lat.pts[g.a].x, y1: lat.pts[g.a].y, x2: lat.pts[g.b].x, y2: lat.pts[g.b].y, class: 'mt-slot' }));
             if (has(cur, e)) gSticks.appendChild(stick(lat, g, (e === lifted ? 'is-up' : '') + (marks[e] ? ' ' + marks[e] : '')));
-            else if (remove && has(P.start, e)) gSticks.appendChild(stick(lat, g, 'is-ghost')); // a removed match, faint: a tap brings it back
+            else if ((remove || showSol) && has(P.start, e)) gSticks.appendChild(stick(lat, g, 'is-ghost')); // a removed (or, in the shown solution, moved) match, faint
             hits[e].setAttribute('aria-label', has(cur, e) ? 'גפרור' : 'מקום ריק');
           }
           svg.classList.toggle('is-lifting', lifted >= 0);
@@ -603,11 +605,18 @@
           ctx.setStatus(msg);
           draw();
           acts.hidden = true;
-          ctx.next('הבנתי, ננסה שוב', waitRow).then(function () {
-            waitRow.hidden = true; acts.hidden = false; busy = false;
-            if (hist.length) cur = hist.pop();
-            marks = {}; ctx.setStatus(baseStatus); draw();
-          });
+          /* not again on the same board (user: "if I don't make it ... don't make me do this board again"): the
+             solution is shown (moved matches in green, pale lines where they came from), then a new board */
+          ctx.next('הראו לי את הפתרון', waitRow).then(function () {
+            var G = nearestGoal(P, P.start);
+            showSol = true; done = true; svg.classList.add('mt-done');
+            cur = [G[0], G[1]]; lifted = -1; marks = {};
+            toList(G, E).forEach(function (e) { if (!has(P.start, e)) marks[e] = 'is-new'; });
+            ctx.setStatus(remove ? 'כך פותרים: מורידים את הגפרורים החיוורים, ונשארים ' + many(P.K) + '.'
+              : 'כך פותרים: הגפרורים בירוק עברו למקום חדש (הקווים החיוורים: מאיפה הם באו). ' + (copy ? 'זו הצורה שבתמונה.' : 'יש ' + many(P.K) + '.'));
+            draw();
+            return ctx.next('הבנתי, ממשיכים', waitRow);
+          }).then(nextRound);
         }
         function win() {
           done = true;
