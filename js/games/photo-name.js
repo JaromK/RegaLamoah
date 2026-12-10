@@ -40,6 +40,8 @@
   ]);
   // 51–100: closer and closer (zoom 2.6 → 3.2) with the most extra letters
   for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ t: L5 <= 75 ? [2, 3] : [3, 2], len: [5, 9], dec: 5, look: 5, zoom: Math.round(260 + (L5 - 50) * 1.2) / 100 });
+  // no close-ups any more (user chose "the whole photo always", 2026-12-10): the zoom values above are not used
+  LEVELS.forEach(function (l) { delete l.zoom; });
 
   BrainGames.register(make({
     id: 'photo-name',
@@ -50,7 +52,7 @@
     instructions: [
       'תופיע תמונה אמיתית: בעל חיים, פרי, כלי בבית ועוד.',
       'לחצו על האותיות לפי הסדר כדי לכתוב את השם, מימין לשמאל.',
-      'ברמות מתקדמות יש אותיות מיותרות, ומרמה 31 רואים רק חלק מוגדל מהתמונה.',
+      'ברמות מתקדמות יש אותיות מיותרות, ובהמשך מילים ארוכות יותר ועוד אותיות מיותרות. התמונה תמיד שלמה.',
       'לא נזכרים? לחצו "רמז" ותקבלו את האות הבאה. אין שעון.'
     ],
     items: ITEMS,
