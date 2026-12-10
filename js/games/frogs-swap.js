@@ -10,11 +10,10 @@
 (function () {
   'use strict';
 
-  /* ---------- the riddle ---------- */
-  function rep(c, n) { var s = ''; for (var i = 0; i < n; i++) s += c; return s; }
-  function startOf(a, b, h) { return rep('A', a) + rep('.', h) + rep('B', b); }
-  function goalOf(s) { return s.split('').reverse().join(''); } // the line turned round: the sides swapped
-  // every move from s: frogs (A) go up the line (+1), rabbits (B) down (−1)
+  /* ---------- the riddle ----------
+     A line of stones: frogs (A) go up the line, rabbits (B) down. The start: all frogs before all rabbits, the empty
+     stones anywhere (between the frogs, between the rabbits, in the middle or at the ends: user 2026-12-10, "I see the
+     same boards over and over"). The goal: every rabbit before every frog (they swapped sides), whatever the stones. */
   function moves(s) {
     var out = [];
     for (var i = 0; i < s.length; i++) {
@@ -28,9 +27,10 @@
     return out;
   }
   function apply(s, m) { var a = s.split(''); a[m.to] = a[m.from]; a[m.from] = '.'; return a.join(''); }
-  /* fewest moves from s to goal (BFS) and the first move of one shortest way; null when it cannot be done */
-  function solve(s, goal) {
-    if (s === goal) return { d: 0, first: null };
+  function isGoal(s) { return s.lastIndexOf('B') < s.indexOf('A'); }
+  /* fewest moves from s to a goal (BFS) and the first move of one shortest way; null when it cannot be done */
+  function solve(s) {
+    if (isGoal(s)) return { d: 0, first: null };
     var prev = {}, q = [s], head = 0;
     prev[s] = null;
     while (head < q.length) {
@@ -39,7 +39,7 @@
         var nx = apply(cur, ms[i]);
         if (nx in prev) continue;
         prev[nx] = { p: cur, m: ms[i] };
-        if (nx === goal) {
+        if (isGoal(nx)) {
           var d = 0, k = nx, first = null;
           while (prev[k]) { first = prev[k].m; k = prev[k].p; d++; }
           return { d: d, first: first };
@@ -50,46 +50,38 @@
     return null;
   }
 
-  /* All classic riddles up to 10 stones: {a frogs, b rabbits, h empty stones, n stones, opt}. */
-  var ALL = null;
-  function allRiddles() {
-    if (ALL) return ALL;
-    ALL = [];
-    for (var h = 1; h <= 3; h++) for (var a = 1; a <= 5; a++) for (var b = 1; b <= 5; b++) {
-      if (a + b + h > 10) continue;
-      var s = startOf(a, b, h), r = solve(s, goalOf(s));
-      if (r) ALL.push({ a: a, b: b, h: h, n: a + b + h, opt: r.d });
-    }
-    return ALL;
-  }
-  /* Stages by the fewest moves (lo–hi), up to n stones, at least `min` frogs and `min` rabbits (one frog alone is
-     easy: it just jumps over everyone; from two of each the animals can block one another). User 2026-12-10: "level 16
-     is straight forward, without any real challenge": a quicker climb, one board a level, and from level 9 with extra
-     empty stones only the fewest moves counts. */
+  /* 50 levels (user: "if we don't have too many options, let's create less levels"): stages by the fewest moves
+     lo–hi, nLo–n stones, at least `min` frogs and `min` rabbits. Every stage has 40–200 different riddles. */
   function spec(level) {
-    var L = Math.max(1, Math.min(100, level));
+    var L = Math.max(1, Math.min(50, level));
     var s;
-    if (L <= 3) s = { lo: 3, hi: 8, n: 9, min: 1 };
-    else if (L <= 8) s = { lo: 8, hi: 13, n: 9, min: 2 };
-    else if (L <= 15) s = { lo: 14, hi: 18, n: 9, min: 2 };
-    else if (L <= 25) s = { lo: 17, hi: 21, n: 9, min: 2 };
-    else if (L <= 40) s = { lo: 19, hi: 24, n: 9, min: 3 };
-    else if (L <= 50) s = { lo: 21, hi: 26, n: 10, min: 3 };
-    else if (L <= 75) s = { lo: 22, hi: 29, n: 10, min: 3 };
-    else s = { lo: 24, hi: 35, n: 10, min: 3 };
+    if (L <= 5) s = { lo: 3, hi: 6, nLo: 4, n: 7, min: 1 };
+    else if (L <= 12) s = { lo: 7, hi: 10, nLo: 5, n: 8, min: 2 };
+    else if (L <= 20) s = { lo: 10, hi: 13, nLo: 6, n: 9, min: 2 };
+    else if (L <= 30) s = { lo: 13, hi: 16, nLo: 7, n: 9, min: 2 };
+    else if (L <= 40) s = { lo: 16, hi: 19, nLo: 8, n: 9, min: 2 };
+    else s = { lo: 19, hi: 30, nLo: 9, n: 10, min: 2 };
     s.rounds = L <= 2 ? 2 : 1;
-    s.slack = L <= 8 ? 2 : 0; // extra moves that still count (only with two or three empty stones are there longer ways)
+    s.slack = L <= 5 ? 2 : 0; // extra moves that still count
     return s;
   }
   function makePuzzle(sp, rnd) {
-    var pool = allRiddles().filter(function (x) { return x.opt >= sp.lo && x.opt <= sp.hi && x.n <= sp.n && Math.min(x.a, x.b) >= (sp.min || 1); });
-    var r = rnd.pick(pool), s = startOf(r.a, r.b, r.h);
-    return { a: r.a, b: r.b, h: r.h, start: s, goal: goalOf(s), opt: r.opt };
+    for (var t = 0; t < 600; t++) {
+      var n = rnd.randInt(sp.nLo, sp.n), a = rnd.randInt(sp.min, n - sp.min - 1), b = rnd.randInt(sp.min, n - a - 1), h = n - a - b;
+      if (b < sp.min || h < 1 || h > 4) continue;
+      var dots = rnd.shuffle(Array.apply(null, Array(n)).map(function (_, i) { return i; })).slice(0, h), arr = [], left = a;
+      for (var i = 0; i < n; i++) { if (dots.indexOf(i) >= 0) arr.push('.'); else if (left > 0) { arr.push('A'); left--; } else arr.push('B'); }
+      var start = arr.join(''), r = solve(start);
+      if (!r || r.d < sp.lo || r.d > sp.hi) continue;
+      return { a: a, b: b, h: h, start: start, opt: r.d };
+    }
+    return null;
   }
-  // what a riddle IS: 2 frogs and 3 rabbits is the same riddle as 3 frogs and 2 rabbits, mirrored
-  function riddleKey(P) { return Math.min(P.a, P.b) + '-' + Math.max(P.a, P.b) + '-' + P.h; }
+  // what a riddle IS: the start, the same as its mirror image (turned round, frogs and rabbits swapped)
+  function mirror(s) { return s.split('').reverse().map(function (c) { return c === 'A' ? 'B' : c === 'B' ? 'A' : '.'; }).join(''); }
+  function riddleKey(P) { var m = mirror(P.start); return P.start < m ? P.start : m; }
 
-  var MODEL = { spec: spec, makePuzzle: makePuzzle, allRiddles: allRiddles, riddleKey: riddleKey, solve: solve, moves: moves, apply: apply, startOf: startOf, goalOf: goalOf };
+  var MODEL = { spec: spec, makePuzzle: makePuzzle, riddleKey: riddleKey, solve: solve, moves: moves, apply: apply, isGoal: isGoal, mirror: mirror };
 
   // [name, plural, emoji, feminine]: צפרדע is feminine (יכולה, קופצת), ארנב masculine
   var NAME = { A: ['הצפרדע', 'הצפרדעים', '🐸', true], B: ['הארנב', 'הארנבים', '🐇', false] };
@@ -134,25 +126,25 @@
     name: 'צפרדעים וארנבים',
     skill: 'executive',
     isNew: true,
-    maxLevel: 100,
+    maxLevel: 50,
     tagline: 'הצפרדעים והארנבים מחליפים צד',
     benefit: 'תכנון כמה צעדים קדימה',
     instructions: [
-      '🐸 הצפרדעים בצד אחד, 🐇 הארנבים בצד השני, ובאמצע אבן ריקה. המטרה: שיחליפו צד.',
+      '🐸 הצפרדעים בצד אחד, 🐇 הארנבים בצד השני, ויש אבנים ריקות. המטרה: שיחליפו צד, כלומר שכל הארנבים יעברו את כל הצפרדעים.',
       'כל חיה הולכת רק קדימה, לכיוון החץ שלה: צעד לאבן ריקה שממש לפניה, או קפיצה מעל חיה אחת לאבן ריקה שאחריה. לחצו על החיה כדי להזיז אותה.',
       'אם שתי חיות מאותו סוג נתקעות זו מול זו, אי אפשר להמשיך: "↶ בטלו" מחזיר צעדים אחורה. כתוב בכמה צעדים אפשר.',
-      'בכל רמה יש יותר חיות, ולפעמים שתיים או שלוש אבנים ריקות. אין שעון.'
+      'בכל לוח האבנים הריקות במקום אחר: באמצע, בין החיות או בקצוות. ככל שהרמה עולה יש יותר חיות. אין שעון.'
     ],
     css: css,
     _model: MODEL,
     /* the guided round: 2 frogs, an empty stone, 2 rabbits (8 moves): the trap first, then at each step the move that
        would get stuck now */
     tutorial: BrainGames.followTutorial('🐸 הצפרדעים ו-🐇 הארנבים צריכים להחליף צד. כל חיה הולכת רק קדימה, לכיוון החץ: צעד לאבן ריקה, או קפיצה מעל חיה אחת.',
-      'לחצו על המסומן.', 'מצוין! החלפתם צד ב-8 צעדים בלי להיתקע. הטריק: לא להעמיד שתי חיות מאותו סוג צמודות מול האבן הריקה, ולקפוץ כשאפשר.', { level: 1, before: [
+      'לחצו על המסומן.', 'מצוין! החלפתם צד בלי להיתקע. הטריק: לא להעמיד שתי חיות מאותו סוג צמודות מול האבן הריקה, ולקפוץ כשאפשר.', { level: 1, before: [
         { say: 'המכשול: אם שתי חיות מאותו סוג עומדות צמודות זו מול זו, הן חוסמות זו את זו ואי אפשר להמשיך. בכל צעד נראה גם איזה צעד היה תוקע אותנו.', show: '.fr-pond' }] }),
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : sp.rounds, round = 0, good = 0, cleanup = null;
 
@@ -164,7 +156,7 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        var P = ctx.tutorial ? { a: 2, b: 2, h: 1, start: 'AA.BB', goal: 'BB.AA', opt: 8 }
+        var P = ctx.tutorial ? { a: 2, b: 2, h: 1, start: 'AA.BB', opt: solve('AA.BB').d }
           : ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, riddleKey); // not a riddle played lately
         play(P);
       }
@@ -209,10 +201,10 @@
           col = window.innerWidth < 640;
           pond.classList.toggle('is-col', col);
           pond.classList.toggle('is-row', !col);
-          rule.textContent = '🐸 הולכות רק ימינה, 🐇 רק שמאלה: צעד לאבן ריקה, או קפיצה מעל חיה אחת.';
+          rule.textContent = '🐸 הולכות רק ימינה, 🐇 רק שמאלה: צעד לאבן ריקה, או קפיצה מעל חיה אחת. המטרה: כל הארנבים משמאל לכל הצפרדעים.';
           // a phone: no rule card (the line of stones needs the height); the line on top says the rule
           rule.hidden = col;
-          baseStatus = col ? '🐸 רק למטה, 🐇 רק למעלה: צעד, או קפיצה מעל חיה אחת' : 'לחצו על חיה כדי להזיז אותה';
+          baseStatus = col ? '🐸 רק למטה, 🐇 רק למעלה, עד שכל 🐇 מעל כל 🐸' : 'לחצו על חיה כדי להזיז אותה';
           animals.forEach(function (a) { a.el.querySelector('.fr-dir').textContent = a.ch === 'A' ? (col ? '↓' : '→') : (col ? '↑' : '←'); });
         }
         // put every animal over its stone (the stones' places come from the layout)
@@ -266,12 +258,17 @@
           ctx.sound('tap');
           ctx.setStatus(baseStatus);
           draw();
-          if (cur === P.goal) { busy = true; ctx.wait(450).then(win); return; } // after the last move is seen
+          if (isGoal(cur)) { busy = true; ctx.wait(450).then(win); return; } // after the last move is seen
           /* any move is allowed: only when nothing can move does the game say who is not in place yet */
           if (!moves(cur).length) {
             mistakes++;
             var wrongA = 0, wrongB = 0;
-            for (var i = 0; i < n; i++) if (cur[i] !== '.' && cur[i] !== P.goal[i]) { bad[i] = true; if (cur[i] === 'A') wrongA++; else wrongB++; }
+            // not past each other yet: a frog with a rabbit after it, a rabbit with a frog before it
+            var lastB = cur.lastIndexOf('B'), firstA = cur.indexOf('A');
+            for (var i = 0; i < n; i++) {
+              if (cur[i] === 'A' && i < lastB) { bad[i] = true; wrongA++; }
+              if (cur[i] === 'B' && i > firstA) { bad[i] = true; wrongB++; }
+            }
             var parts = [];
             if (wrongA) parts.push(wrongA === 1 ? 'צפרדע אחת' : wrongA + ' צפרדעים');
             if (wrongB) parts.push(wrongB === 1 ? 'ארנב אחד' : wrongB + ' ארנבים');
@@ -299,7 +296,7 @@
         function hint() {
           if (done || busy) return;
           hints++; tip = null; bad = {};
-          var r = solve(cur, P.goal);
+          var r = solve(cur);
           if (!r) ctx.setStatus('רמז: מכאן כבר אי אפשר להחליף צד, כי חיות נתקעו זו מול זו. לחצו "↶ בטלו" כמה צעדים אחורה ונסו צעד אחר.');
           else if (hints === 1) ctx.setStatus('רמז: קפיצה מעל חיה מהסוג השני מקדמת את שתיהן. והיזהרו: שתי חיות מאותו סוג צמודות זו מול זו חוסמות זו את זו.');
           else {
@@ -332,16 +329,16 @@
         /* "לימוד הכללים": the animal of a shortest way, and the move that would get stuck now */
         root.__tutNext = function () {
           if (done || busy) return null;
-          var r = solve(cur, P.goal);
+          var r = solve(cur);
           return r && r.first ? stones[r.first.from] : null;
         };
         root.__tutSay = function () {
           if (done || busy) return null;
-          var r = solve(cur, P.goal);
+          var r = solve(cur);
           if (!r || !r.first) return null;
           var f = r.first, ch = cur[f.from];
           var said = NAME[ch][0] + (f.jump ? g(ch, ' קופצת מעל ', ' קופץ מעל ') + NAME[cur[f.over]][0] + ' לאבן הריקה.' : g(ch, ' צועדת', ' צועד') + ' קדימה לאבן הריקה.');
-          var trap = moves(cur).filter(function (m) { return (m.from !== f.from || m.to !== f.to) && !solve(apply(cur, m), P.goal); })[0];
+          var trap = moves(cur).filter(function (m) { return (m.from !== f.from || m.to !== f.to) && !solve(apply(cur, m)); })[0];
           if (trap) {
             var tc = cur[trap.from], other = tc === ch ? NAME[tc][0] + ' ' + g(tc, 'האחרת', 'האחר') : NAME[tc][0].slice(1);
             said += ' (אם ' + other + (trap.jump ? g(tc, ' הייתה קופצת', ' היה קופץ') : g(tc, ' הייתה צועדת', ' היה צועד')) + ', החיות היו נתקעות.)';
