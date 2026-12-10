@@ -231,7 +231,7 @@
         }
         board++;
         ctx.setProgress(board, boards);
-        play(makeBoard(spec, ctx.shuffle));
+        play(ctx.noRepeat(function () { return makeBoard(spec, ctx.shuffle); })); // not a board played lately
       }
 
       function play(B) {

@@ -250,7 +250,7 @@
 
       function playRound() {
         root.innerHTML = '';
-        var map = makeMap(spec, cols, rows, rand) ||
+        var map = ctx.noRepeat(function () { return makeMap(spec, cols, rows, rand); }) || // not a map played lately
           makeMap({ k: spec.k, walls: 0, slack: spec.slack, urgent: spec.urgent }, cols, rows, rand);
         var n = cols * rows;
         var open = map.open, depot = map.depot;

@@ -147,7 +147,7 @@
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'פתרתם ' + good + ' מתוך ' + ROUNDS + ' לוחות' }); return; }
         ctx.setProgress(round, ROUNDS);
         var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own board
-        for (var t = 0; t < 30 && !P; t++) P = makePuzzle(sp, ctx);
+        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 30); // not a riddle played lately
         play(P);
       }
 

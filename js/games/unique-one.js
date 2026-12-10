@@ -312,7 +312,7 @@
         }
         round++;
         ctx.setProgress(round, ROUNDS);
-        play(makeRound(spec) || makeRound(LEVELS[29]));
+        play(ctx.noRepeat(function () { return makeRound(spec); }) || makeRound(LEVELS[29])); // not a board played lately
       }
 
       function play(data) {

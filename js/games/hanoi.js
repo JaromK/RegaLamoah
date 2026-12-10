@@ -11,10 +11,10 @@
   function spec(level) {
     var L = Math.max(1, Math.min(100, level));
     var s;
-    if (L <= 3) s = { n: 2, mode: 'tower' };
-    else if (L <= 8) s = { n: 3, mode: 'tower' };
+    if (L <= 3) s = { n: 2, mode: 'tower', mix: true };
+    else if (L <= 8) s = { n: 3, mode: 'tower', mix: L > 4 }; // 4: the classic tower to learn it
     else if (L <= 12) s = { n: 3, mode: 'start', lo: 4, hi: 7 };
-    else if (L <= 16) s = { n: 4, mode: 'tower' };
+    else if (L <= 16) s = { n: 4, mode: 'tower', mix: true };
     else if (L <= 22) s = { n: 4, mode: 'both', lo: 6, hi: 11 };
     else if (L <= 28) s = { n: 5, mode: 'start', lo: 9, hi: 15 };
     else if (L <= 34) s = { n: 5, mode: 'both', lo: 10, hi: 17 };
@@ -83,10 +83,13 @@
 
   function makePuzzle(sp, rnd) {
     var n = sp.n;
-    if (sp.mode === 'tower') {
+    // the whole tower: one riddle only (whichever pegs), so in most rounds the discs start scattered and go to a
+    // tower in about as many moves (user: no repeating riddles)
+    if (sp.mode === 'tower' && (!sp.mix || rnd.randInt(0, 2) === 0)) {
       var a = rnd.randInt(0, 2), b = (a + rnd.randInt(1, 2)) % 3;
       return { n: n, start: tower(n, a), goal: tower(n, b), opt: (1 << n) - 1 };
     }
+    if (sp.mode === 'tower') sp = { n: n, mode: 'start', lo: Math.max(2, 1 << (n - 1)), hi: (1 << n) - 1 };
     for (var relax = 0; relax < 8; relax++) {
       var lo = Math.max(2, sp.lo - relax), hi = sp.hi + relax;
       for (var t = 0; t < 60; t++) {
@@ -169,7 +172,7 @@
         }
         ctx.setProgress(round, ROUNDS);
         var P = null;
-        for (var t = 0; t < 5 && !P; t++) P = makePuzzle(sp, ctx);
+        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 20); // not a riddle played lately
         play(P);
       }
 

@@ -277,7 +277,7 @@
       function playRound() {
         root.innerHTML = '';
         var ud = spec.ud && Math.random() < spec.ud;
-        var data = buildRound(spec, ctx, ud ? 'ud' : 'lr');
+        var data = ctx.noRepeat(function () { return buildRound(spec, ctx, ud ? 'ud' : 'lr'); }); // not a riddle played lately
         if (!data) { nextRound(); return; } // practically unreachable
 
         ctx.setStatus(ud ? 'המראה למטה: איך הציור ייראה בה?' : 'איך הציור ייראה במראה?');

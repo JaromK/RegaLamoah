@@ -74,13 +74,15 @@
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = sp.g <= 3 ? 3 : 2;
-      var photos = ctx.shuffle((window.PhotoBank && window.PhotoBank.items) || []);
+      var photoKey = function (p) { return p.id; };
+      var photos = ctx.unseenFirst('photos', (window.PhotoBank && window.PhotoBank.items) || [], photoKey); // pictures not used yet first
       var round = 0, good = 0;
 
       function nextRound() {
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'הרכבתם ' + good + ' מתוך ' + ROUNDS + ' תמונות בלי עזרה' }); return; }
         ctx.setProgress(round, ROUNDS);
+        if (photos[round - 1]) ctx.markSeen('photos', [photos[round - 1]], photoKey);
         play(photos[round - 1]);
       }
 

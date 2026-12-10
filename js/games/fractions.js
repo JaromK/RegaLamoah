@@ -301,7 +301,7 @@
         if (q >= Q) { ctx.finish({ correct: good, total: Q, note: 'עניתם נכון על ' + good + ' מתוך ' + Q + ' שאלות' }); return; }
         q++;
         ctx.setProgress(q, Q);
-        var it = makeQuestion(sp, ctx);
+        var it = ctx.noRepeat(function () { return makeQuestion(sp, ctx); }); // not a question asked lately
         root.innerHTML = '';
         if (it.bar) root.appendChild(bar(it.bar));
         if (it.parts.length) root.appendChild(el('div', { class: 'fr-q', style: it.kind === 'of' ? { direction: 'rtl' } : null }, it.parts.map(frac).concat(it.kind === 'compare' || it.kind === 'simplify' || it.kind === 'of' ? [] : [el('span', null, '= ?')])));

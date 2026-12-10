@@ -192,7 +192,7 @@
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'ניקיתם ' + good + ' מתוך ' + ROUNDS + ' לוחות בלי עזרה רבה' }); return; }
         ctx.setProgress(round, ROUNDS);
-        var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : makePuzzle(sp, ctx);
+        var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : ctx.noRepeat(function () { return makePuzzle(sp, ctx); }); // not a board played lately
         play(P);
       }
 

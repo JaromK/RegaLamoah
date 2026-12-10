@@ -334,7 +334,9 @@
       var rev = !!(extra && extra.rev);
 
       var pool = TASKS.filter(function (t) { return t.steps.length >= count; });
-      var tasks = ctx.shuffle(pool).slice(0, ROUNDS);
+      var taskKey = function (t) { return t.title; };
+      var tasks = ctx.unseenFirst('tasks', pool, taskKey).slice(0, ROUNDS); // tasks not played yet first (no repeats)
+      ctx.markSeen('tasks', tasks, taskKey);
       while (tasks.length < ROUNDS) tasks.push(ctx.pick(pool)); // safety; every level has enough tasks
 
       var round = 0;

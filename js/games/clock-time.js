@@ -658,7 +658,7 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        var q = makeQuestion(ctx.level, ctx, prevKind);
+        var q = ctx.noRepeat(function () { return makeQuestion(ctx.level, ctx, prevKind); }); // not a question asked lately
         prevKind = q.kind;
         ctx.setStatus(q.status);
 

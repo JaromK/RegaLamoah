@@ -393,7 +393,7 @@
         var W = board.clientWidth || 300, H = board.clientHeight || 420;
         var drawing = null, pl;
         if (sp.mode === 'pic') {
-          var di = chooseDrawing(sp.n, W, H, used, ctx, sp.minD);
+          var di = ctx.noRepeat(function () { return chooseDrawing(sp.n, W, H, used, ctx, sp.minD); }, String); // not a drawing played lately
           used.push(di);
           drawing = DRAWINGS[di];
           pl = plan(drawing, sp.n, W, H, sp.minD);

@@ -283,7 +283,7 @@
           M = JSON.parse(JSON.stringify(TUT));
           M.adj = adjacency(M.w, M.h, M.reg, M.R);
           M.sol = settle(M.adj, 3, M.given).col;
-        } else M = makeMap(sp, ctx);
+        } else M = ctx.noRepeat(function () { return makeMap(sp, ctx); }); // not a map played lately
         play(M);
       }
 

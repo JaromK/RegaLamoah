@@ -125,7 +125,7 @@
         ctx.setProgress(q, Q);
         var it;
         // never the same question twice in one game
-        for (var t = 0; t < 60; t++) { it = makeQuestion(sp, ctx); if (!seen[it.show + '|' + it.ask]) break; }
+        for (var t = 0; t < 60; t++) { it = ctx.noRepeat(function () { return makeQuestion(sp, ctx); }, function (x) { return x.show + '|' + x.ask; }, 4); if (!seen[it.show + '|' + it.ask]) break; } // not asked lately either
         seen[it.show + '|' + it.ask] = true;
         root.innerHTML = '';
         if (sp.table) {

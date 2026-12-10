@@ -170,7 +170,7 @@
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'פיניתם ' + good + ' מתוך ' + ROUNDS + ' שולחנות בלי עזרה רבה' }); return; }
         ctx.setProgress(round, ROUNDS);
         var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null;
-        for (var t = 0; t < 50 && !P; t++) P = makePuzzle(sp, ctx);
+        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 50); // not a riddle played lately
         play(P);
       }
 

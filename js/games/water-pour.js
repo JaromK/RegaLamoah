@@ -10,8 +10,8 @@
   function spec(level) {
     var L = Math.max(1, Math.min(50, level));
     var s;
-    if (L <= 4) s = { n: 2, capMax: 5, lo: 2, hi: 3 };
-    else if (L <= 9) s = { n: 2, capMax: 7, lo: 3, hi: 4 };
+    if (L <= 4) s = { n: 2, capMax: 6, lo: 2, hi: 4, any: true };   // any target in the range: more different riddles
+    else if (L <= 9) s = { n: 2, capMax: 8, lo: 3, hi: 4, any: true };
     else if (L <= 14) s = { n: 2, capMax: 9, lo: 4, hi: 6 };
     else if (L <= 20) s = { n: 2, capMax: 11, lo: 5, hi: 8 };
     else if (L <= 26) s = { n: 3, capMax: 8, lo: 4, hi: 6 };
@@ -120,7 +120,7 @@
         if (!cands.length) continue;
         // prefer the harder ones of the range
         cands.sort(function (x, y) { return y.d - x.d; });
-        var top = cands.filter(function (x) { return x.d >= cands[0].d - 1; });
+        var top = sp.any ? cands : cands.filter(function (x) { return x.d >= cands[0].d - 1; });
         var pick = rnd.pick(top);
         return { caps: caps, start: start, tap: sp.tap, target: pick.target, opt: pick.d };
       }
@@ -189,7 +189,7 @@
         // never the same riddle twice in one game: same jugs, same start and same goal count as the same
         var P = null, fallback = null;
         for (var t = 0; t < 30 && !P; t++) {
-          var Q = makePuzzle(sp, ctx);
+          var Q = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, function (q) { return q.caps.join(',') + '|' + q.start.join(',') + '|' + q.target.T + '@' + q.target.jug; }, 6); // not played lately
           if (!Q) continue;
           fallback = fallback || Q;
           var k = Q.caps.join(',') + '|' + Q.start.join(',') + '|' + Q.target.T + '@' + Q.target.jug;

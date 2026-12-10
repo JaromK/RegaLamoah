@@ -268,7 +268,7 @@
 
       function playRound() {
         root.innerHTML = '';
-        var R = makeRound(spec, ctx);
+        var R = ctx.noRepeat(function () { return makeRound(spec, ctx); }); // not a riddle played lately
         var n = R.n;
         var holeMap = {};
         R.hole.forEach(function (p) { holeMap[p[0] * n + p[1]] = true; });

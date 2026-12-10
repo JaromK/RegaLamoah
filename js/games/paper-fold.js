@@ -294,7 +294,7 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        var R = makeRound(spec, ctx, revPlan[round - 1]);
+        var R = ctx.noRepeat(function () { return makeRound(spec, ctx, revPlan[round - 1]); }); // not a riddle played lately
         root.innerHTML = '';
         ctx.setStatus(R.rev ? 'איפה ניקבו את הדף המקופל?' : 'איך ייראה הדף כשנפתח אותו?');
         var steps = el('div', { class: 'pf-steps', style: { '--k': R.folds.length + 1 } });

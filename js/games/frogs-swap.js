@@ -202,7 +202,7 @@
     instructions: [
       '🐸 הצפרדעים ו-🐇 הארנבים צריכים להחליף צד, עד שכולם עומדים כמו בתמונה הקטנה "המטרה". כל אחד הולך רק קדימה, לכיוון החץ שלו.',
       'צעד: לאבן ריקה שממש לפניו. קפיצה: מעל חיה אחת (מכל סוג) לאבן ריקה שאחריה. לחצו על החיה כדי להזיז אותה.',
-      'אם שתי חיות חוסמות זו את זו, אי אפשר להמשיך: הצעד מוסבר ומתבטל. כתוב בכמה צעדים אפשר.',
+      'אם החיות נתקעות, המשחק מסמן באדום מי לא במקום שלו במטרה, ו"↶ בטלו" מחזיר צעדים אחורה. כתוב בכמה צעדים אפשר.',
       'כל פעם חידה אחרת: החיות מתחילות במקומות שונים, ויש עד שלוש אבנים ריקות. בהמשך יש בריכות מלבניות ובצורת פלוס (צפרדעים ימינה או למטה, ארנבים שמאלה או למעלה). אין שעון.'
     ],
     css: css,
@@ -257,7 +257,7 @@
         play(P);
       }
 
-      function play(bd) {
+      function play(bd, retry) { // retry: the same board again after it was not solved cleanly (it no longer counts)
         root.innerHTML = '';
         var cur = bd.start, hist = [], sel = -1, hints = 0, mistakes = 0, done = false, busy = false, marks = {};
         var line = bd.kind === 'line', snake = false, pos = [];
@@ -385,20 +385,20 @@
           ctx.setStatus(baseStatus);
           draw();
           if (cur === bd.goal) return win();
-          // stuck for good? say why, and take the move back
-          if (!solve(bd, cur)) {
-            mistakes++; busy = true;
-            marks[m.to] = 'is-bad';
-            var none = !moves(bd, cur).length;
+          /* Any move is allowed, also one that leads nowhere (user: "let the user do mistakes and say what doesn't
+             fit the target"): only when no animal can move does the game say what is not like the goal, and marks
+             it; ↶ בטלו and מההתחלה go back. */
+          if (!moves(bd, cur).length) {
+            mistakes++;
+            var wrongA = 0, wrongB = 0;
+            for (var i = 0; i < cur.length; i++) if (cur[i] !== '.' && cur[i] !== bd.goal[i]) { marks[i] = 'is-bad'; if (cur[i] === 'A') wrongA++; else wrongB++; }
+            var parts = [];
+            if (wrongA) parts.push(wrongA === 1 ? 'צפרדע אחת' : wrongA + ' צפרדעים');
+            if (wrongB) parts.push(wrongB === 1 ? 'ארנב אחד' : wrongB + ' ארנבים');
             ctx.sound('wrong');
-            ctx.setStatus(none ? 'אף חיה לא יכולה לזוז, ועוד לא הגיעו למטרה. נבטל את הצעד האחרון.'
-              : 'אחרי הצעד הזה כבר אי אפשר להחליף את כולם: חיות מאותו סוג נתקעו זו מול זו. נבטל אותו.');
+            var who = parts.reduce(function (acc, x, k) { return k ? acc + (/^[0-9]/.test(x) ? ' ו-' : ' ו') + x : x; }, '');
+            ctx.setStatus('אף חיה לא יכולה לזוז. ' + who + ' (באדום) עוד לא ' + (wrongA + wrongB === 1 ? 'במקום שלה' : 'במקום שלהם') + ' במטרה. לחצו "↶ בטלו" כדי לחזור צעדים אחורה, או "מההתחלה".');
             draw();
-            acts.hidden = true;
-            ctx.next('הבנתי, ננסה אחרת', waitRow).then(function () {
-              waitRow.hidden = true; acts.hidden = false; busy = false;
-              cur = hist.pop(); marks = {}; ctx.setStatus(baseStatus); draw();
-            });
           }
         }
         function undo() { if (done || busy || !hist.length) return; cur = hist.pop(); sel = -1; marks = {}; ctx.setStatus(baseStatus); draw(); }
@@ -410,6 +410,8 @@
           var r = solve(bd, cur);
           if (hints === 1) {
             ctx.setStatus('רמז: קפיצה מעל חיה מהסוג השני מקדמת את שתיהן. והיזהרו: שתי חיות מאותו סוג צמודות, מול האבן הריקה, חוסמות זו את זו.');
+          } else if (!r) { // a way that can no longer reach the goal: say so, and how to get back
+            ctx.setStatus('רמז: מהמצב הזה כבר אי אפשר להגיע למטרה, כי חיות נתקעו זו מול זו. לחצו "↶ בטלו" כמה צעדים אחורה ונסו צעד אחר.');
           } else if (r && r.first) {
             marks[r.first.from] = 'is-tip';
             var hc = cur[r.first.from];
@@ -420,16 +422,20 @@
         function win() {
           done = true; draw();
           var ok = hints <= 1 && !mistakes && hist.length <= bd.opt + sp.slack;
-          if (ok) good++;
+          if (ok && !retry) good++; // the level's score counts the first try only
           var best = hist.length <= bd.opt;
-          var msg = ok ? (best ? 'מצוין! החלפתם צד בכמה שפחות צעדים' : 'כל הכבוד! החלפתם צד ב-' + hist.length + ' צעדים. אפשר גם ב-' + bd.opt + '.')
-            : 'החלפתם צד ב-' + hist.length + ' צעדים' + (hist.length > bd.opt ? ', ואפשר ב-' + bd.opt : '') + (hints > 1 ? ', בעזרת רמזים' : mistakes ? ', אחרי ' + (mistakes === 1 ? 'צעד שנתקע' : mistakes + ' צעדים שנתקעו') : '');
+          var msg = ok ? (best ? 'מצוין! החלפתם צד בכמה שפחות צעדים' : 'כל הכבוד! החלפתם צד ב-' + hist.length + ' צעדים. אפשר גם ב-' + bd.opt + '.') + (retry ? ' (בניסיון השני)' : '')
+            // why it does not count, in plain words (user: "after a step that stuck - very not clear")
+            : mistakes ? 'הצלחתם להחליף צד! אבל באמצע החיות נתקעו' + (mistakes === 1 ? '' : ' ' + mistakes + ' פעמים') + '. ננסה שוב את אותו לוח, בלי להיתקע.'
+            : hints > 1 ? 'הצלחתם להחליף צד, בעזרת ' + hints + ' רמזים. ננסה שוב את אותו לוח, עם רמז אחד לכל היותר.'
+            : 'הצלחתם להחליף צד ב-' + hist.length + ' צעדים. אפשר גם ב-' + bd.opt + ': ננסה שוב את אותו לוח, בפחות צעדים.';
           ctx.setStatus(msg);
           ctx.feedback(ok, ok && best ? undefined : msg).then(function () {
             // a success moves on by itself; "אפשר גם ב-" stays long enough to read (user: "without enough time to read it")
             if (ok) { ctx.wait(best ? ctx.SOLVED_MS : ctx.readMs(msg) + 1500).then(nextRound); return; }
+            // not clean: the same board again until it is (user: "if it is something wrong, you allow me to the next board, why?")
             acts.hidden = true;
-            ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound);
+            ctx.next('🔄 ננסה שוב את הלוח הזה', waitRow).then(function () { play(bd, true); });
           });
         }
 

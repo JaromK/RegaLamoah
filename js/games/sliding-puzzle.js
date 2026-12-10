@@ -206,7 +206,9 @@
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = sp.R * sp.C <= 9 ? 3 : 2, round = 0, good = 0;
-      var photos = ctx.shuffle(((window.PhotoBank && window.PhotoBank.items) || []).filter(function (p) { return p.tier <= 2; }));
+      var photoKey = function (p) { return p.id; };
+      var photos = ctx.unseenFirst('photos', ((window.PhotoBank && window.PhotoBank.items) || []).filter(function (p) { return p.tier <= 2; }), photoKey); // pictures not used yet first
+      if (sp.photo && photos.length) ctx.markSeen('photos', photos.slice(0, ROUNDS), photoKey);
       if (!photos.length) sp.photo = false, sp.numbers = true;
 
       function nextRound() {
@@ -216,7 +218,7 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        play(makePuzzle(sp, ctx), sp.photo ? photos[(round - 1) % photos.length] : null);
+        play(ctx.noRepeat(function () { return makePuzzle(sp, ctx); }), sp.photo ? photos[(round - 1) % photos.length] : null);
       }
 
       function play(P, photo) {

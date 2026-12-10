@@ -211,7 +211,7 @@
           P = { n: ctx.tutorial.puzzle.n, islands: TI, edges: edgesOf(ctx.tutorial.puzzle.n, TI) };
           P.sol = P.edges.map(function () { return 0; });
         }
-        for (var t = 0; t < 10 && !P; t++) P = makePuzzle(sp, ctx);
+        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 20); // not a riddle played lately
         if (!P) P = makePuzzle({ n: sp.n, k: sp.k - 2, loops: Math.max(0, sp.loops - 1) }, ctx) || makePuzzle(spec(8), ctx); // very rare
         play(P);
       }

@@ -163,7 +163,7 @@
         var P;
         if (ctx.tutorial) {
           P = JSON.parse(JSON.stringify(ctx.tutorial.puzzle)); // two pieces to turn: one needs one tap, the other two
-        } else P = makePuzzle(sp.n, ctx);
+        } else P = ctx.noRepeat(function () { return makePuzzle(sp.n, ctx); }); // not a board played lately
         play(P);
       }
 

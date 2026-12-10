@@ -219,7 +219,7 @@
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'זיהיתם נכון ' + good + ' מתוך ' + ROUNDS + ' חבלים' }); return; }
         ctx.setProgress(round, ROUNDS);
         var P = null;
-        for (var t = 0; t < 6 && !P; t++) P = makePuzzle(ctx.tutorial ? { n: 3, c: [3, 3], flips: 1 } : sp, ctx.tutorial ? true : plan[round - 1], ctx);
+        P = ctx.noRepeat(function () { return makePuzzle(ctx.tutorial ? { n: 3, c: [3, 3], flips: 1 } : sp, ctx.tutorial ? true : plan[round - 1], ctx); }); // not a rope played lately
         play(P);
       }
 

@@ -186,7 +186,7 @@
         }
         round++;
         ctx.setProgress(round, ROUNDS);
-        play(makeRound(sp, ctx));
+        play(ctx.noRepeat(function () { return makeRound(sp, ctx); })); // not a room played lately
       }
 
       function em(s) { return el('span', { class: 'wi-em', 'aria-hidden': 'true' }, s); }

@@ -313,7 +313,7 @@
         }
         ctx.setProgress(round, ROUNDS);
         ORIGIN = [0, 0];
-        var fig = makePuzzle(spec, ctx);
+        var fig = ctx.noRepeat(function () { return (ORIGIN = [0, 0], makePuzzle(spec, ctx)); }); // not a figure played lately
         if (!fig) fig = makeFigure({ pieces: Math.min(4, spec.pieces), pre: 0 }, ctx);
         if (tiltLevel && ctx.randInt(0, 1)) fig = tiltFigure(fig) || fig;
         play(fig);

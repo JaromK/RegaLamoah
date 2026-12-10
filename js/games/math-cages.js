@@ -299,7 +299,7 @@
         }
         ctx.setProgress(round, ROUNDS);
         var pz = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own board
-        for (var t = 0; t < 5 && !pz; t++) pz = makePuzzle(spec, ctx);
+        pz = ctx.noRepeat(function () { return makePuzzle(spec, ctx); }, null, 20); // not a riddle played lately
         play(pz);
       }
 

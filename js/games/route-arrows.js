@@ -246,7 +246,7 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        var q = makeQuestion(ctx.level, ctx);
+        var q = ctx.noRepeat(function () { return makeQuestion(ctx.level, ctx); }); // not a route asked lately
         ctx.setStatus('לאן הגעתם?');
         root.innerHTML = '';
 

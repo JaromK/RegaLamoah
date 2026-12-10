@@ -177,7 +177,7 @@
         }
         round++;
         ctx.setProgress(round, ROUNDS);
-        play(makePuzzle(sp, ctx));
+        play(ctx.noRepeat(function () { return makePuzzle(sp, ctx); })); // not a riddle played lately
       }
 
       function play(P) {

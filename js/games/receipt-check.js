@@ -176,7 +176,7 @@
           Q = { lines: [{ name: 'חלב', pic: '🥛', q: 2, price: 6, total: 12, shown: 12 }, { name: 'לחם', pic: '🍞', q: 3, price: 8, total: 24, shown: 21 },
             { name: 'ביצים', pic: '🥚', q: 1, price: 12, total: 12, shown: 12 }], cart: [], total: 45, sum: 45, bad: 1, kind: 'line', why: 'לחם: 3 × 8.00 = 24.00, ולא 21.00' };
         } else {
-          for (var t = 0; t < 20 && !Q; t++) { Q = makeReceipt(sp, ctx); if (round === 1 && Q.kind === 'none') Q = null; }
+          Q = ctx.noRepeat(function () { return (function (q) { return round === 1 && q.kind === 'none' ? null : q; })(makeReceipt(sp, ctx)); }, null, 30); // not a receipt played lately
         }
         ask(Q);
       }

@@ -215,7 +215,7 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        var R = makeRound(spec, ctx);
+        var R = ctx.noRepeat(function () { return makeRound(spec, ctx); }); // not a riddle played lately
         root.innerHTML = '';
         var showNumbers = function () {};
         if (R.ask === 'diff') {

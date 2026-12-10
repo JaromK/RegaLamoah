@@ -1304,6 +1304,39 @@
         items.forEach(function (x) { var k = keyOf(x); if (seen.indexOf(k) === -1) seen.push(k); });
         rec[id] = seen; BG.save();
       },
+      /* No repeating riddles (user 2026-12-10: "check the other games for repeating riddles"): make() builds a
+         riddle; one played lately (in any level, kept between visits) is set aside and another is built. When every
+         try was played, the one played longest ago is used. keyOf(r) says what the riddle IS (default: all its data). */
+      noRepeat: function (make, keyOf, tries) {
+        keyOf = keyOf || function (r) {
+          var seen = [];
+          return JSON.stringify(r, function (k, v) {
+            if (typeof v === 'function' || (v && typeof v === 'object' && v.nodeType)) return undefined;
+            if (v && typeof v === 'object') { if (seen.indexOf(v) >= 0) return undefined; seen.push(v); }
+            return v;
+          });
+        };
+        var rec = BG.state.recent || (BG.state.recent = {}), id = game.id + ':riddles', mem = rec[id] || (rec[id] = []);
+        var best = null, bestAt = Infinity, bestKey = null;
+        for (var t = 0; t < (tries || 20); t++) {
+          var r = make();
+          if (r === null || r === undefined) continue;
+          var k = String(keyOf(r)), h = 0;
+          for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; // a short fingerprint is enough
+          k = h.toString(36);
+          var at = mem.indexOf(k);
+          if (at < 0) { best = r; bestKey = k; break; }
+          if (at < bestAt) { best = r; bestAt = at; bestKey = k; }
+        }
+        if (best !== null && !tutorial) {
+          var j = mem.indexOf(bestKey);
+          if (j >= 0) mem.splice(j, 1);
+          mem.push(bestKey);
+          if (mem.length > 300) mem.splice(0, mem.length - 300);
+          BG.save();
+        }
+        return best;
+      },
       isActive: function () { return session.active; },
       /* after a puzzle board is solved: how long it stays on the screen after the praise, before the next board
          (about 4 s in all), so the player can look at what they built */

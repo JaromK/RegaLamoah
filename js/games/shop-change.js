@@ -420,7 +420,7 @@
         }
         ctx.setProgress(round, ROUNDS);
         var kind = (round % 2 === 1) === (firstKind === 'total') ? 'total' : 'change';
-        var q = makeQuestion(ctx.level, ctx, kind);
+        var q = ctx.noRepeat(function () { return makeQuestion(ctx.level, ctx, kind); }); // not a question asked lately
         var question = kind === 'total' ? 'כמה עולה הכול יחד?' : 'כמה עודף תקבלו?';
         ctx.setStatus(q.hint || question);
 

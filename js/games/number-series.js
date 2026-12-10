@@ -370,7 +370,7 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        var q = makeQuestion(ctx.level, ctx, prevType);
+        var q = ctx.noRepeat(function () { return makeQuestion(ctx.level, ctx, prevType); }); // not a series asked lately
         var isTwo = q.missing2 !== undefined;
         ctx.setStatus(q.hint || (isTwo ? 'שני מספרים חסרים. איזה זוג מתאים?' : 'איזה מספר חסר בסדרה?'));
         prevType = q.type;

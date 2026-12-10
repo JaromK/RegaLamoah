@@ -284,7 +284,7 @@
         }
         round++;
         ctx.setProgress(round, TRIALS);
-        playRound(makeTrial(level, rng, plan[round - 1]));
+        playRound(ctx.noRepeat(function () { return makeTrial(level, rng, plan[round - 1]); })); // not a question asked lately
       }
 
       function playRound(t) {

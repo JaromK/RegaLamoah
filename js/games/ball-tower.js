@@ -239,7 +239,7 @@
 
       function playRound() {
         root.innerHTML = '';
-        var puzzle = makePuzzle(opt, used, ctx.shuffle) || makePuzzle(opt, {}, ctx.shuffle);
+        var puzzle = ctx.noRepeat(function () { return makePuzzle(opt, used, ctx.shuffle); }, function (p) { return p.start + '>' + p.target; }) || makePuzzle(opt, {}, ctx.shuffle); // not a riddle played lately
         var start = fromKey(puzzle.start);
         var target = fromKey(puzzle.target);
         var state = start.slice();

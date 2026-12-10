@@ -125,7 +125,7 @@
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'פתרתם ' + good + ' מתוך ' + ROUNDS + ' לוחות' }); return; }
         ctx.setProgress(round, ROUNDS);
         var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own board
-        for (var t = 0; t < (sp.n >= 9 ? 40 : 12) && !P; t++) P = makePuzzle(sp, ctx);
+        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, sp.n >= 9 ? 40 : 20); // not a riddle played lately
         if (!P) P = makePuzzle({ n: sp.n - 1 }, ctx) || makePuzzle({ n: 5 }, ctx); // very rare: a smaller board
         play(P);
       }

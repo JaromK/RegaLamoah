@@ -153,7 +153,7 @@
         }
         ctx.setProgress(round, ROUNDS);
         var P = null;
-        for (var t = 0; t < 5 && !P; t++) P = makePuzzle(sp, ctx);
+        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 20); // not a riddle played lately
         play(P);
       }
 

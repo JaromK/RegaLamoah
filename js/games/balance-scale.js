@@ -502,7 +502,7 @@
         }
         round++;
         ctx.setProgress(round, ROUNDS);
-        playRound(newPuzzle());
+        playRound(ctx.noRepeat(newPuzzle, puzzleKey)); // not a riddle played lately
       }
 
       function playRound(p) {

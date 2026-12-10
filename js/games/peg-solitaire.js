@@ -174,7 +174,7 @@
           TP[4] = 1; TP[5] = 1; TP[7] = 1;
           play({ B: TB, peg: TP }); return;
         }
-        play(makePuzzle(sp, ctx));
+        play(ctx.noRepeat(function () { return makePuzzle(sp, ctx); })); // not a riddle played lately
       }
 
       function play(P) {

@@ -281,7 +281,7 @@
         q++;
         ctx.setProgress(q, Q);
         if (sp.multi) return multiQ();
-        var it = makeQuestion(sp, ctx);
+        var it = ctx.noRepeat(function () { return makeQuestion(sp, ctx); }); // not a question asked lately
         root.innerHTML = '';
         var rev = !it.options[0].sil;
         /* first only the picture, to look at and remember (user 2026-12-03: matching side by side was too easy).

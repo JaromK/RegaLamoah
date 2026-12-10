@@ -561,7 +561,7 @@
       }
 
       function singleRound() {
-        var q = makeQuestion(level, ctx);
+        var q = ctx.noRepeat(function () { return makeQuestion(level, ctx); }); // not a question asked lately
         ctx.setStatus(q.hint || (q.twoStep ? 'זכרו: קודם כפל, ואחר כך חיבור וחיסור' : 'כמה זה?'));
         var len = (q.text + ' = ?').length;
         var qMark = el('span', { class: 'mm-q' }, '?');

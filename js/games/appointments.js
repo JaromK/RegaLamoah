@@ -335,7 +335,7 @@
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'סידרתם נכון ' + good + ' מתוך ' + ROUNDS + ' יומנים בבדיקה הראשונה' }); return; }
         ctx.setProgress(round, ROUNDS);
-        play(makePuzzle(sp, ctx));
+        play(ctx.noRepeat(function () { return makePuzzle(sp, ctx); })); // not a riddle played lately
       }
 
       function play(P) {

@@ -310,7 +310,7 @@
         }
         round++;
         ctx.setProgress(round, ROUNDS);
-        playRound(makeRound(level, Math.random, plan[round - 1]));
+        playRound(ctx.noRepeat(function () { return makeRound(level, Math.random, plan[round - 1]); })); // not a question asked lately
       }
 
       function playRound(r) {

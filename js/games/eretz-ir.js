@@ -174,9 +174,10 @@
       var sp = spec(level);
       var open = CATS.slice(0, sp.open);
       // letters with an answer in enough of the open categories
-      var letters = ctx.shuffle('אבגדהזחטיכלמנסעפצקרשת'.split('').filter(function (l) {
+      var letters = ctx.unseenFirst('letters', 'אבגדהזחטיכלמנסעפצקרשת'.split('').filter(function (l) {
         return open.filter(function (c) { return startsWith(c, l).length; }).length >= sp.per;
-      })).slice(0, sp.letters);
+      }), String).slice(0, sp.letters); // letters not played yet first
+      ctx.markSeen('letters', letters, String);
       var plan = letters.map(function (l) {
         var cats = open.filter(function (c) { return startsWith(c, l).length; });
         // always include the newest category that fits, so a new level shows something new

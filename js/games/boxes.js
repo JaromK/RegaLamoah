@@ -213,7 +213,7 @@
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'סידרתם ' + good + ' מתוך ' + ROUNDS + ' מחסנים בלי עזרה רבה' }); return; }
         ctx.setProgress(round, ROUNDS);
-        play(ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : makePuzzle(sp, ctx));
+        play(ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : ctx.noRepeat(function () { return makePuzzle(sp, ctx); })); // not a board played lately
       }
 
       var START = 'לחצו על משבצת כדי ללכת, ועל ארגז צמוד כדי לדחוף';

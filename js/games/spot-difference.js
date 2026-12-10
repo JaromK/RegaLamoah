@@ -269,7 +269,7 @@
         }
         ctx.setProgress(round, ROUNDS);
         ctx.setStatus('מה השתנה? לחצו עליו בתמונה ב');
-        var q = makeQuestion(ctx.level, ctx, prevKind);
+        var q = ctx.noRepeat(function () { return makeQuestion(ctx.level, ctx, prevKind); }); // not a picture played lately
         prevKind = q.kind;
 
         root.innerHTML = '';

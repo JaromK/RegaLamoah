@@ -184,7 +184,7 @@
           Q = { ask: 'כל בעלי החיים', kindName: 'בעל חיים', isT: function (it) { return it.kind === 'animal'; },
             targets: [pickE('🐶'), pickE('🐮')], others: ['🍎', '🚗', '👕', '🌻'].map(pickE) };
         }
-        for (var t = 0; t < 10 && !Q; t++) Q = makeQuestion(sp, ctx);
+        Q = Q || ctx.noRepeat(function () { return makeQuestion(sp, ctx); }); // not a question asked lately
         play(Q);
       }
 

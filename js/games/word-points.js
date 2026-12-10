@@ -309,7 +309,7 @@
         ctx.setProgress(round, ROUNDS);
         var R;
         for (var t = 0; t < 10; t++) {
-          R = makeRack(spec, ctx.pick, ctx.shuffle);
+          R = ctx.noRepeat(function () { return makeRack(spec, ctx.pick, ctx.shuffle); }, function (r) { return r.rack.slice().sort().join(''); }, 4); // not a rack played lately
           if (R && !usedSeeds[R.rack.slice().sort().join('')]) break;
         }
         usedSeeds[R.rack.slice().sort().join('')] = true;

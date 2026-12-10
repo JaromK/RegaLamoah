@@ -18,9 +18,9 @@
     var L = level;
     var pills = L <= 5 ? 1 : L <= 14 ? 2 : L <= 30 ? 3 : 4;
     var times = L <= 8 ? 2 : L <= 24 ? 3 : 4;
-    var rules = ['daily'];
+    // from level 1 also "only on these days" and "every day except": more different notes (user: no repeating riddles)
+    var rules = ['daily', 'days', 'except'];
     if (L >= 4) rules.push('twice');
-    if (L >= 10) rules.push('days', 'except');
     if (L >= 18) rules.push('weekdays', 'other');
     if (L >= 26) rules.push('weekend', 'three');
     if (L >= 38) rules.push('notWith');
@@ -69,7 +69,7 @@
   }
 
   function makeNote(sp, rnd) {
-    var note = [];
+    var note = [], shift = rnd.randInt(0, 3); // the medicines' colours change from note to note
     for (var i = 0; i < sp.pills; i++) {
       var r = null;
       for (var t = 0; t < 20 && !r; t++) {
@@ -78,7 +78,7 @@
         // two pills with the very same schedule would be dull
         if (r && note.some(function (n) { return n.text === r.text; })) r = null;
       }
-      r.pill = PILLS[i];
+      r.pill = PILLS[(i + shift) % (sp.pills > 4 ? 5 : 4)];
       note.push(r);
     }
     return note;
@@ -133,7 +133,7 @@
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'מילאתם נכון ' + good + ' מתוך ' + ROUNDS + ' קופסאות' }); return; }
         ctx.setProgress(round, ROUNDS);
-        play(makeNote(sp, ctx));
+        play(ctx.noRepeat(function () { return makeNote(sp, ctx); })); // not a note played lately
       }
 
       function dot(p) { return el('span', { class: 'pb-dot', style: { background: 'var(' + p.c + ')' }, 'aria-hidden': 'true' }); }

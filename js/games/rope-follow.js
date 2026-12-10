@@ -111,7 +111,7 @@
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'מצאתם ' + good + ' מתוך ' + ROUNDS + ' חבלים' }); return; }
         ctx.setProgress(round, ROUNDS);
-        play(makeBoard(ctx.tutorial ? { N: 3, K: 1, swing: 0 } : sp, ctx));
+        play(ctx.noRepeat(function () { return makeBoard(ctx.tutorial ? { N: 3, K: 1, swing: 0 } : sp, ctx); })); // not a board played lately
       }
 
       function play(B) {

@@ -265,7 +265,7 @@
 
       function playRound() {
         root.innerHTML = '';
-        var R = (spec.two && makeDouble(n, bumpers, minHits, ctx)) || makeRound(n, bumpers, minHits, ctx);
+        var R = ctx.noRepeat(function () { return (spec.two && makeDouble(n, bumpers, minHits, ctx)) || makeRound(n, bumpers, minHits, ctx); }); // not a board played lately
         var balls = [{ entry: R.entry, path: R.path }].concat(R.second ? [R.second] : []);
         var picks = [];
         var accepting = false;

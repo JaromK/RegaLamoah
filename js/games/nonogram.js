@@ -245,7 +245,7 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        play(makePuzzle(spec, Math.random));
+        play(ctx.noRepeat(function () { return makePuzzle(spec, Math.random); })); // not a picture played lately
       }
 
       function play(pz) {
