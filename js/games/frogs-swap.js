@@ -62,25 +62,27 @@
     }
     return ALL;
   }
-  /* Stages by the fewest moves (lo–hi), up to n stones (9 on levels 1–50, so the line fits a phone with big stones;
-     10 from 51). More frogs than rabbits and the other way round are both used. */
+  /* Stages by the fewest moves (lo–hi), up to n stones, at least `min` frogs and `min` rabbits (one frog alone is
+     easy: it just jumps over everyone; from two of each the animals can block one another). User 2026-12-10: "level 16
+     is straight forward, without any real challenge": a quicker climb, one board a level, and from level 9 with extra
+     empty stones only the fewest moves counts. */
   function spec(level) {
     var L = Math.max(1, Math.min(100, level));
     var s;
-    if (L <= 4) s = { lo: 3, hi: 5, n: 9 };
-    else if (L <= 10) s = { lo: 6, hi: 8, n: 9 };
-    else if (L <= 18) s = { lo: 9, hi: 11, n: 9 };
-    else if (L <= 28) s = { lo: 12, hi: 15, n: 9 };
-    else if (L <= 40) s = { lo: 16, hi: 18, n: 9 };
-    else if (L <= 50) s = { lo: 19, hi: 21, n: 9 };
-    else if (L <= 75) s = { lo: 19, hi: 25, n: 10 };
-    else s = { lo: 22, hi: 30, n: 10 };
-    s.rounds = L <= 18 ? 2 : 1;
-    s.slack = L <= 50 ? 2 : 0; // extra moves that still count (with two or three empty stones there are longer ways)
+    if (L <= 3) s = { lo: 3, hi: 8, n: 9, min: 1 };
+    else if (L <= 8) s = { lo: 8, hi: 13, n: 9, min: 2 };
+    else if (L <= 15) s = { lo: 14, hi: 18, n: 9, min: 2 };
+    else if (L <= 25) s = { lo: 17, hi: 21, n: 9, min: 2 };
+    else if (L <= 40) s = { lo: 19, hi: 24, n: 9, min: 3 };
+    else if (L <= 50) s = { lo: 21, hi: 26, n: 10, min: 3 };
+    else if (L <= 75) s = { lo: 22, hi: 29, n: 10, min: 3 };
+    else s = { lo: 24, hi: 35, n: 10, min: 3 };
+    s.rounds = L <= 2 ? 2 : 1;
+    s.slack = L <= 8 ? 2 : 0; // extra moves that still count (only with two or three empty stones are there longer ways)
     return s;
   }
   function makePuzzle(sp, rnd) {
-    var pool = allRiddles().filter(function (x) { return x.opt >= sp.lo && x.opt <= sp.hi && x.n <= sp.n; });
+    var pool = allRiddles().filter(function (x) { return x.opt >= sp.lo && x.opt <= sp.hi && x.n <= sp.n && Math.min(x.a, x.b) >= (sp.min || 1); });
     var r = rnd.pick(pool), s = startOf(r.a, r.b, r.h);
     return { a: r.a, b: r.b, h: r.h, start: s, goal: goalOf(s), opt: r.opt };
   }
