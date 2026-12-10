@@ -111,12 +111,9 @@
     '.app:has(.pp-grid){max-width:68rem}',
     '.pp-photo{position:relative;aspect-ratio:1;padding:0;border-radius:var(--radius);overflow:hidden;cursor:pointer;',
     'border:3px solid var(--line);background:var(--surface)}',
-    /* the whole photo shows (user: "in higher levels, in cellular, pictures are cut"); a zoomed-in level fills the
-       frame, and on a phone (small frames) zooms in less, so enough of the photo stays to know it */
+    /* the whole photo shows, never cut (user: "in higher levels, in cellular, pictures are cut") */
     '.pp-photo img{width:100%;height:100%;display:block;object-fit:contain;transform-origin:var(--pp-ox,50%) var(--pp-oy,50%);',
     'transform:scale(var(--pp-z,1));pointer-events:none}',
-    '.pp-photo.is-zoom img{object-fit:cover}',
-    '@media (max-width:600px){.pp-photo img{transform:scale(min(var(--pp-z,1),1.35))}}',
     '.pp-photo:hover:not(:disabled){border-color:var(--language)}',
     '.pp-photo:disabled{cursor:default}',
     '.pp-photo.is-correct{border-color:var(--good);box-shadow:0 0 0 3px var(--good)}',
@@ -140,7 +137,7 @@
     instructions: [
       'למעלה כתובה מילה, ולמטה יש כמה תמונות אמיתיות.',
       'לחצו על התמונה שמתאימה למילה.',
-      'ככל שמתקדמים יש יותר תמונות, והן דומות יותר זו לזו. ברמות גבוהות התמונות מוגדלות, ויש שתיים ושלוש מילים בבת אחת.',
+      'ככל שמתקדמים יש יותר תמונות, והן דומות יותר זו לזו. ברמות גבוהות יש שתיים ושלוש מילים בבת אחת.',
       'אחרי כל תשובה מופיע השם של כל תמונה. אין שעון.'
     ],
     css: css,
@@ -184,14 +181,21 @@
           var size = Math.min((availW - gap * (cols - 1)) / cols, (availH - gap * (rowsN - 1)) / rowsN);
           if (size > best.size + 4) best = { cols: cols, size: size };
         }
-        var side = Math.max(110, Math.floor(best.size));
-        var grid = el('div', { class: 'pp-grid', style: { gridTemplateColumns: 'repeat(' + best.cols + ', ' + side + 'px)', width: 'auto', justifyContent: 'center' } });
-        // the screen changed height: the photos get a new size, in the same columns
-        ctx.onScreenChange(grid, function () {
-          var h2 = window.innerHeight - (find > 2 ? 340 : find > 1 ? 300 : 290), rows2 = Math.ceil(nP / best.cols);
-          var s2 = Math.max(110, Math.floor(Math.min((availW - gap * (best.cols - 1)) / best.cols, (h2 - gap * (rows2 - 1)) / rows2)));
-          grid.style.gridTemplateColumns = 'repeat(' + best.cols + ', ' + s2 + 'px)';
-        }, 'pp-grid');
+        // the columns from the estimate above; the size itself is measured (ctx.fitSize): as big as the screen allows
+        var widest = Math.floor(Math.min((availW - gap * (best.cols - 1)) / best.cols, 300));
+        var grid = el('div', { class: 'pp-grid', style: { gridTemplateColumns: 'repeat(' + best.cols + ', var(--pp-s, ' + Math.max(110, Math.floor(best.size)) + 'px))', width: 'auto', justifyContent: 'center' } });
+        // every number of columns is measured, and the one with the biggest photos is kept
+        function fitPhotos() {
+          var pick = null;
+          for (var c = 1; c <= Math.min(nP, 4); c++) {
+            var w = Math.floor(Math.min((availW - gap * (c - 1)) / c, 300));
+            grid.style.gridTemplateColumns = 'repeat(' + c + ', var(--pp-s))';
+            var v = ctx.fitSize(grid, '--pp-s', w + 'px', 90);
+            if (!pick || v > pick.v + 2) pick = { c: c, v: v, w: w };
+          }
+          grid.style.gridTemplateColumns = 'repeat(' + pick.c + ', var(--pp-s))';
+          ctx.fitSize(grid, '--pp-s', pick.w + 'px', 90);
+        }
         var btns = r.photos.map(function (o) {
           var b = el('button', { class: 'pp-photo', type: 'button', 'aria-label': 'תמונה', 'data-tut': ctx.tutorial && r.targets[0] === o ? 'answer' : null,
             // "לימוד הכללים": what each photo shows, so the one that matches the word stands out
@@ -199,17 +203,16 @@
               r.photos.map(function (x) { return x.w; }).join(', ') + '. רק המסומנת מראה ' + o.w + '.' : null,
             onclick: function () { tap(o, b); } },
             el('img', { src: o.src, alt: '', draggable: 'false' }));
-          if (spec.zoom) {
-            b.style.setProperty('--pp-z', String(spec.zoom));
-            b.classList.add('is-zoom');
-            b.style.setProperty('--pp-ox', (35 + Math.random() * 30).toFixed(0) + '%');
-            b.style.setProperty('--pp-oy', (35 + Math.random() * 30).toFixed(0) + '%');
-          }
+          /* no zoomed-in photos any more (user, twice: "pictures are cut"): a zoom around a random point could hide the
+             thing itself (a carrot showed only its leaves). The levels' zoom values are kept but not used; the hard
+             levels stay hard through look-alike photos and two or three words at once. */
           grid.appendChild(b);
           return { o: o, b: b };
         });
         root.appendChild(el('div', { class: 'pp-wrap' }, [el('div', { class: 'pp-words' + (find > 1 ? ' pp-many' : '') }, words), grid]));
-        ctx.setStatus(find === 1 ? (spec.zoom ? 'איזו תמונה מוגדלת מתאימה למילה?' : 'איזו תמונה מתאימה למילה?')
+        fitPhotos(); setTimeout(fitPhotos, 0);
+        ctx.onScreenChange(grid, fitPhotos, 'pp-grid');
+        ctx.setStatus(find === 1 ? 'איזו תמונה מתאימה למילה?'
           : 'מצאו ' + (find === 2 ? 'את שתי' : 'את שלוש') + ' התמונות, בכל סדר');
 
         function mark(b, ok) {
