@@ -522,7 +522,8 @@
           var k = count(lat, cur, P.all);
           countEl.innerHTML = '';
           countEl.appendChild(el('span', null, [(remove ? 'הורדתם: ' : 'הזזתם: '), el('b', null, String(moved())), ' מתוך ' + P.N]));
-          if (!copy) countEl.appendChild(el('span', null, [' · ' + W1[1] + ' עכשיו: ', el('b', null, String(k))]));
+          // "עכשיו יש: 5 משולשים" (user: a full sentence reads better than "משולשים עכשיו: 5")
+          if (!copy) countEl.appendChild(el('span', null, [' · עכשיו יש: ', el('b', null, k === 1 ? W1[0] + ' אחד' : k + ' ' + W1[1])]));
           undoBtn.disabled = resetBtn.disabled = done || busy || (!hist.length && lifted < 0);
           hintBtn.disabled = done || busy;
         }
