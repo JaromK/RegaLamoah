@@ -175,9 +175,10 @@
     var L = Math.max(1, Math.min(100, level));
     var s;
     if (L <= 4) s = { lat: ['sq', 3, 2], type: 'move', N: 1 };
-    else if (L <= 8) s = { lat: ['sq', 3, 3], type: 'remove', N: L <= 6 ? 1 : 2 };
-    else if (L <= 12) s = { lat: ['sq', 3, 3], type: 'copy', N: L <= 10 ? 1 : 2 };
-    else if (L <= 18) s = { lat: ['sq', 3, 3], type: 'move', N: 2 };
+    // 4 × 3 boards from level 5: a 3 × 3 board has too few different riddles (user: no repeating riddles)
+    else if (L <= 8) s = { lat: ['sq', 4, 3], type: 'remove', N: L <= 6 ? 1 : 2 };
+    else if (L <= 12) s = { lat: ['sq', 4, 3], type: 'copy', N: L <= 10 ? 1 : 2 };
+    else if (L <= 18) s = { lat: ['sq', 4, 3], type: 'move', N: 2 };
     else if (L <= 24) s = { lat: ['tri', 3], type: 'move', N: 1 };
     else if (L <= 30) s = { lat: ['tri', 4], type: 'remove', N: 2 };
     else if (L <= 36) s = { lat: ['sq', 4, 3], type: 'move', N: 3 };
@@ -294,7 +295,30 @@
   }
   function del(m, e) { if (e < 30) m[0] &= ~(1 << e); else m[1] &= ~(1 << (e - 30)); }
 
-  var MODEL = { knocked: knocked, spec: spec, makePuzzle: makePuzzle, solved: solved, nearestGoal: nearestGoal, squareLattice: squareLattice, triLattice: triLattice,
+  /* What a riddle IS, for "no repeats" (user: renew each time): the starting figure whatever its place, turn or
+     mirror image, and the kind of board. Two riddles with the same figure count as the same, even with another goal. */
+  function riddleKey(P) {
+    var lat = P.lat, list = toList(P.start, lat.edges.length), turns = lat.kind === 'tri' ? 6 : 4, best = null;
+    for (var r = 0; r < turns; r++) for (var f = 0; f < 2; f++) {
+      var a = r * 2 * Math.PI / turns, ca = Math.cos(a), sa = Math.sin(a), segs = [], mx = 1e9, my = 1e9;
+      list.forEach(function (e) {
+        var g = lat.edges[e], ps = [lat.pts[g.a], lat.pts[g.b]].map(function (p) {
+          var x = f ? -p.x : p.x, y = p.y;
+          return [x * ca - y * sa, x * sa + y * ca];
+        });
+        ps.forEach(function (q) { mx = Math.min(mx, q[0]); my = Math.min(my, q[1]); });
+        segs.push(ps);
+      });
+      var k = segs.map(function (ps) {
+        var t = ps.map(function (q) { return Math.round((q[0] - mx) * 100) + ':' + Math.round((q[1] - my) * 100); }).sort();
+        return t.join('/');
+      }).sort().join(' ');
+      if (best === null || k < best) best = k;
+    }
+    return P.type + '|' + lat.kind + (P.all ? 'A' : '') + '|' + best;
+  }
+
+  var MODEL = { riddleKey: riddleKey, knocked: knocked, spec: spec, makePuzzle: makePuzzle, solved: solved, nearestGoal: nearestGoal, squareLattice: squareLattice, triLattice: triLattice,
     arrangements: arrangements, count: count, loose: loose, connected: connected, shapeKey: shapeKey, placements: placements,
     mk: mk, has: has, add: add, size: size, common: common, toList: toList, fromList: fromList, latticeOf: latticeOf };
 
@@ -387,15 +411,14 @@
       var mix = sp.mix ? ctx.shuffle(sp.mix.slice()) : null; // 95–100: a different kind of riddle in each round
       var cleanup = null;
 
-      var MEM = 'matchsticks:boards';
-      function boardKey(P) { return P.type + P.lat.kind + (P.lat.W || P.lat.n) + (P.all ? 'A' : '') + ':' + shapeKey(P.lat, P.start) + ':' + (P.tkey || P.K); }
+      // the riddles played lately (by riddleKey: the figure, whatever its place, turn or mirror), between levels and visits
+      var MEM = 'matchsticks:riddles';
       function boardMem() { var r = BrainGames.state.recent || (BrainGames.state.recent = {}); return r[MEM] || (r[MEM] = []); }
-      function seenBoard(P) { return boardMem().indexOf(boardKey(P)) >= 0; }
       function rememberBoard(P) {
-        var m = boardMem(), k = boardKey(P), j = m.indexOf(k);
+        var m = boardMem(), k = riddleKey(P), j = m.indexOf(k);
         if (j >= 0) m.splice(j, 1);
         m.push(k);
-        if (m.length > 80) m.splice(0, m.length - 80);
+        if (m.length > 200) m.splice(0, m.length - 200);
         try { BrainGames.save(); } catch (e) { /* storage may be off */ }
       }
 
@@ -407,11 +430,13 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        // not a board played lately, in this level or an earlier one (no repeats)
-        var P = null, spare = null;
-        for (var t = 0; t < 12 && !P; t++) {
+        // a riddle not played lately, in this level or an earlier one; when all were, the one played longest ago
+        var P = null, spare = null, spareAt = 1e9;
+        for (var t = 0; t < 30 && !P; t++) {
           P = makePuzzle(mix ? mix[round - 1] : sp, ctx);
-          if (P && seenBoard(P)) { spare = spare || P; P = null; }
+          if (!P) continue;
+          var at = boardMem().indexOf(riddleKey(P));
+          if (at >= 0) { if (at < spareAt) { spare = P; spareAt = at; } P = null; }
         }
         P = P || spare;
         if (!ctx.tutorial) rememberBoard(P);
