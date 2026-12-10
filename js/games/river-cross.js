@@ -54,7 +54,7 @@
 
   /* ---------- the riddles' characters ---------- */
   var FARMER = { e: '👨‍🌾', n: 'האיכר' };
-  var GUARD = { e: '🐕‍🦺', n: 'כלב השמירה' };
+  var GUARD = { e: '🐶', n: 'כלב השמירה' };
   // f = feminine (for the verb); what each one harms when the farmer is away: hunt / eat / chase
   var ANIMALS = {
     wolf: { e: '🐺', n: 'הזאב' }, fox: { e: '🦊', n: 'השועל' }, goat: { e: '🐐', n: 'הגדי' }, sheep: { e: '🐑', n: 'הכבשה', f: 1 },
