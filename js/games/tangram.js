@@ -277,8 +277,8 @@
     benefit: 'תפיסה מרחבית, סיבוב בדמיון ותכנון',
     instructions: [
       'על הלוח יש צללית אפורה. צריך למלא אותה בדיוק בחלקים שלמטה.',
-      'לחצו על חלק כדי להוציא אותו ללוח, ואז לחצו על המקום בלוח שאליו הוא צריך לזוז (אפשר גם לגרור).',
-      '"סובבו" מסובב את החלק שנבחר שמינית סיבוב (45°), ו"הפכו" הופך את המקבילית כמו במראה. ברמות הגבוהות יש צלליות עקומות ב-45°.',
+      'לחצו על חלק כדי להוציא אותו ללוח, ואז לחצו על המקום בלוח שאליו הוא צריך לזוז (אפשר גם לגרור). חלק שמניחים קרוב למקום שמתאים לו נכנס אליו לבד.',
+      '"סובבו" (או לחיצה נוספת על החלק שנבחר) מסובב אותו שמינית סיבוב (45°), ו"הפכו" הופך את המקבילית כמו במראה. ברמות הגבוהות יש צלליות עקומות ב-45°.',
       'כשהצללית מלאה בדיוק, החלקים נצבעים בירוק. אפשר לבקש רמז אחד בכל צללית. אין שעון.',
       'ברמות הגבוהות אין קווי עזר בלוח, ויש במגש חלק אחד מיותר שנשאר בחוץ.'
     ],
@@ -288,7 +288,8 @@
     tutorial: { level: 1, free: true, steps: [
       { say: 'ממלאים את הצללית האפורה בחלקים הצבעוניים, בלי חורים ובלי לצאת ממנה.', show: '.tg-board' },
       { say: 'אלה החלקים. גוררים חלק אל הצללית, או לוחצים עליו ואז על המקום בלוח.', show: '.tg-tray' },
-      { say: 'חלק שנבחר אפשר לסובב ("סובבו"), ואת המקבילית אפשר גם להפוך ("הפכו").', show: '.tg-actions' },
+      { say: 'חלק שנבחר מסובבים ב"סובבו" או בלחיצה נוספת עליו. את המקבילית אפשר גם להפוך ("הפכו").', show: '.tg-actions' },
+      { say: 'לא צריך לדייק: חלק שמניחים קרוב למקום שמתאים לו נכנס אליו לבד.', show: '.tg-board' },
       { say: 'לחצו "רמז" כדי לראות חלק אחד במקום שלו.', tap: function (b) { return [].filter.call(b.querySelectorAll('button'), function (x) { return x.textContent.trim() === 'רמז'; })[0]; },
         why: 'כך החלק יושב בדיוק בצללית. עכשיו שימו את השאר בעצמכם!' }
     ] },
@@ -430,6 +431,26 @@
         }
         // the middle that centreAt places by (the middle of the piece's box in its own grid), on the board
         function middle(pc) { var s = size(oriented(pc.type, pc.rot, pc.flip)); return toBoard(pc, [pc.x + s[0] / 2, pc.y + s[1] / 2]); }
+        /* Forgiving placing (user: "very strict"): a piece put down close to a spot where it fits wholly inside the
+           silhouette, without covering another piece, slides into that spot by itself. */
+        function fitsAt(pc) {
+          var others = coverage(allPieces().filter(function (o) { return o !== pc; }));
+          var cs = cells(placed(pc));
+          for (var i = 0; i < cs.length; i++) if (!targetMap[cs[i]] || others[cs[i]]) return false;
+          return true;
+        }
+        function snapIn(pc) {
+          if (!pc || !pc.onBoard || fitsAt(pc)) return false;
+          var x0 = pc.x, y0 = pc.y, m0 = middle(pc), best = null, bestD = 1.75;
+          for (var dx = -2; dx <= 2; dx++) for (var dy = -2; dy <= 2; dy++) {
+            if (!dx && !dy) continue;
+            pc.x = x0 + dx; pc.y = y0 + dy;
+            var m = middle(pc), d = Math.hypot(m[0] - m0[0], m[1] - m0[1]);
+            if (d < bestD && fitsAt(pc)) { best = [pc.x, pc.y]; bestD = d; }
+          }
+          pc.x = best ? best[0] : x0; pc.y = best ? best[1] : y0;
+          return !!best;
+        }
 
         function takeOut(i) {
           if (done) return;
@@ -451,7 +472,7 @@
           // turning again and again keeps the same middle, so eight turns bring the piece back where it was
           var m = turnAt && turnAt.pc === pc ? turnAt.m : middle(pc);
           pc.rot = (pc.rot + 1) % 8; // an eighth of a turn, around its middle
-          centreAt(pc, m);
+          centreAt(pc, m); snapIn(pc);
           turnAt = { pc: pc, m: m };
           ctx.sound('tap');
           draw(); checkDone();
@@ -459,7 +480,7 @@
         function flipSel() {
           if (sel < 0 || done || mine[sel].type !== 'PG') return;
           mine[sel].flip = !mine[sel].flip;
-          clampPiece(mine[sel]);
+          clampPiece(mine[sel]); snapIn(mine[sel]);
           ctx.sound('tap');
           draw(); checkDone();
         }
@@ -494,16 +515,18 @@
           var p = svgPoint(ev);
           if (!p) return;
           if (t && t.getAttribute && t.getAttribute('data-i') !== null) {
+            var was = sel;
             sel = +t.getAttribute('data-i');
             var pc = mine[sel];
             var gp = toGrid(pc, p);
-            drag = { dx: gp[0] - pc.x, dy: gp[1] - pc.y, moved: false };
+            // a tap (no drag) on the piece that is already chosen turns it, like the "סובבו" button
+            drag = { dx: gp[0] - pc.x, dy: gp[1] - pc.y, moved: false, turn: was === sel };
             try { svg.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
             draw();
             return;
           }
           if (sel >= 0 && mine[sel].onBoard) {
-            centreAt(mine[sel], p); turnAt = null;
+            centreAt(mine[sel], p); turnAt = null; snapIn(mine[sel]);
             ctx.sound('tap');
             draw(); checkDone();
           }
@@ -528,7 +551,10 @@
         function onUp() {
           trayPress = null;
           if (!drag) return;
+          var d = drag;
           drag = null;
+          if (!d.moved && d.turn) { rotateSel(); return; }
+          if (d.moved && sel >= 0 && snapIn(mine[sel])) draw();
           checkDone();
         }
         // moves and releases are watched on the whole page, so a drag can start in the tray
