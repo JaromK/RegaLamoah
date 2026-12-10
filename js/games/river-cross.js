@@ -667,12 +667,12 @@
           if (ok && !retry) good++;
           var best = used <= P.opt;
           if (mistakes) {
-            // mistakes on the way: the same riddle again until it is done without (user); the score counts the first try only
-            var again = 'כולם עברו! אבל בדרך ' + (mistakes === 1 ? 'היה ניסיון שיוט אחד ששובר את הכלל' : 'היו ' + mistakes + ' ניסיונות שיוט ששוברים את הכלל') + '. ננסה שוב את אותה חידה, בלי טעויות.';
+            // mistakes on the way, but the riddle was finished: said, and on to the next one (user: no need to replay it)
+            var again = 'כולם עברו! בדרך ' + (mistakes === 1 ? 'היה ניסיון שיוט אחד ששובר את הכלל' : 'היו ' + mistakes + ' ניסיונות שיוט ששוברים את הכלל') + '. בפעם הבאה נסו בלי טעויות.';
             ctx.setStatus(again);
             (ctx.sound('bad'), Promise.resolve()).then(function () { // not counted: no pop-up (it flashed before the button, user); the reason stays in the status line
               acts.hidden = true;
-              ctx.next('🔄 ננסה שוב את החידה הזאת', waitRow).then(function () { play(P, true); });
+              ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound);
             });
             return;
           }

@@ -314,7 +314,7 @@
           if (ok && !retry) good++; // the level's score counts the first try only
           var best = hist.length <= P.opt;
           var msg = ok ? (best ? 'מצוין! החלפתם צד בכמה שפחות צעדים' : 'כל הכבוד! החלפתם צד ב-' + hist.length + ' צעדים. אפשר גם ב-' + P.opt + '.') + (retry ? ' (בניסיון השני)' : '')
-            : mistakes ? 'הצלחתם להחליף צד! אבל באמצע החיות נתקעו. ננסה שוב את אותו לוח, בלי להיתקע.'
+            : mistakes ? 'הצלחתם להחליף צד! באמצע החיות נתקעו, ותיקנתם. בפעם הבאה נסו בלי להיתקע.'
             : hints > 1 ? 'הצלחתם להחליף צד, בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.'
             : 'הצלחתם להחליף צד ב-' + hist.length + ' צעדים. אפשר היה ב-' + P.opt + '.';
           ctx.setStatus(msg);
@@ -323,7 +323,6 @@
           (ok ? ctx.feedback(true, best ? undefined : msg) : (ctx.sound('bad'), Promise.resolve())).then(function () {
             if (ok) { ctx.wait(best ? ctx.SOLVED_MS : ctx.readMs(msg) + 1500).then(nextRound); return; }
             acts.hidden = true;
-            if (mistakes) { ctx.next('🔄 ננסה שוב את הלוח הזה', waitRow).then(function () { play(P, true); }); return; }
             ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound);
           });
         }
