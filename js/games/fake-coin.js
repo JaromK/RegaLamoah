@@ -160,6 +160,8 @@
     '.fc-bowl{width:100%;min-height:calc(var(--cs) * 1.55 + .4rem);display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:.15rem;',
     'padding:.25rem;border:3px solid #8a5a1c;border-top-width:5px;border-radius:0 0 45% 45% / 0 0 35% 35%;background:var(--surface-2);}',
     '.fc-pan.is-active .fc-bowl{background:var(--c-yellow-soft);border-color:var(--sun);box-shadow:0 0 0 3px var(--sun);}',
+    '.fc-pan.is-over .fc-bowl{background:var(--c-green-soft);border-color:var(--good);box-shadow:0 0 0 3px var(--good);}',
+    '.fc-coin{touch-action:none;}', // a finger on a coin drags it (it does not scroll the page)
     '.fc-pan .fc-coin{width:calc(var(--cs) * .82);height:calc(var(--cs) * .82);font-size:calc(var(--cs) * .34);}',
     '.fc-tag{position:absolute;top:-1.15rem;font-size:.85rem;font-weight:800;color:var(--ink-soft);white-space:nowrap;}',
     '.fc-pan.is-active .fc-tag{color:var(--ink);}',
@@ -199,7 +201,7 @@
     benefit: 'חשיבה לוגית ותכנון כמה צעדים קדימה',
     instructions: [
       'אחד המטבעות מזויף: הוא קל יותר, או כבד יותר, מכל האחרים. כל המטבעות האמיתיים שוקלים אותו דבר.',
-      'לחצו על מטבעות כדי לשים אותם בכף המסומנת בצהוב. לחיצה על הכף השנייה מעבירה את הסימון אליה. לחיצה על מטבע שבכף מחזירה אותו.',
+      'לחצו על מטבעות (או גררו אותם) כדי לשים אותם בכף המסומנת בצהוב. לחיצה על הכף השנייה מעבירה את הסימון אליה. לחיצה על מטבע שבכף מחזירה אותו.',
       'בכל כף צריך אותו מספר מטבעות. "⚖️ שקלו" מראה איזו כף כבדה יותר. כשאתם בטוחים, לחצו "מצאתי" ואז על המטבע.',
       'כתוב בכמה שקילות אפשר. ברמות הגבוהות לא יודעים אם המזויף קל או כבד, וצריך לגלות גם את זה. אין שעון.'
     ],
@@ -307,7 +309,63 @@
         root.appendChild(wrap);
         // the count heads the list of weighings, in one compact box under the coins
         root.appendChild(el('div', { class: 'g-side' }, [rule, el('div', { class: 'fc-logbox' }, [countEl, logEl]), acts, askRow, waitRow]));
-        cleanup = function () { root.classList.remove('g-split'); };
+        /* dragging (user: "can we allow drag as well?"): a coin goes to the pan it is dropped on, or back to the row
+           below; a short tap still works as before */
+        var drag = null, dragEnd = 0;
+        coins.forEach(function (b, i) {
+          b.addEventListener('pointerdown', function (ev) { if (done || busy || picking) return; drag = { i: i, x: ev.clientX, y: ev.clientY, ghost: null }; });
+        });
+        function dropTarget(x, y) {
+          var t = document.elementFromPoint(x, y);
+          if (!t || !t.closest) return null;
+          if (t.closest('.fc-pan')) return t.closest('.fc-pan') === pans.R ? 'R' : 'L';
+          if (t.closest('.fc-tray') || t.closest('.fc-wrap')) return 0;
+          return null;
+        }
+        function onDragMove(ev) {
+          if (!drag) return;
+          if (!drag.ghost) {
+            if (Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) < 10) return;
+            var src = coins[drag.i], r = src.getBoundingClientRect();
+            drag.ghost = src.cloneNode(true);
+            drag.ghost.style.cssText = 'position:fixed;z-index:80;pointer-events:none;margin:0;width:' + r.width + 'px;height:' + r.height + 'px;transform:scale(1.15);box-shadow:0 4px 12px rgba(0,0,0,.35);';
+            document.body.appendChild(drag.ghost);
+            src.style.opacity = '.35';
+          }
+          var gw = drag.ghost.offsetWidth;
+          drag.ghost.style.left = (ev.clientX - gw / 2) + 'px';
+          drag.ghost.style.top = (ev.clientY - gw / 2) + 'px';
+          var over = dropTarget(ev.clientX, ev.clientY);
+          pans.R.classList.toggle('is-over', over === 'R');
+          pans.L.classList.toggle('is-over', over === 'L');
+          ev.preventDefault();
+        }
+        function onDragEnd(ev) {
+          if (!drag) return;
+          var D = drag; drag = null;
+          pans.R.classList.remove('is-over'); pans.L.classList.remove('is-over');
+          if (!D.ghost) return; // a tap: the click handles it
+          D.ghost.remove(); coins[D.i].style.opacity = '';
+          dragEnd = Date.now();
+          var side = ev && ev.type !== 'pointercancel' ? dropTarget(ev.clientX, ev.clientY) : null;
+          if (side === null || done || busy) { draw(); return; }
+          if (side && side !== where[D.i] && P.cap && onPan(side).length >= P.cap) {
+            ctx.setStatus('בכל כף יש מקום רק ל' + (P.cap === 1 ? 'מטבע אחד' : '-' + P.cap + ' מטבעות'));
+            draw(); return;
+          }
+          where[D.i] = side;
+          if (side) active = side;
+          ctx.sound('tap'); clearMarks(); ctx.setStatus(baseStatus); draw();
+        }
+        document.addEventListener('pointermove', onDragMove, { passive: false });
+        document.addEventListener('pointerup', onDragEnd);
+        document.addEventListener('pointercancel', onDragEnd);
+        cleanup = function () {
+          root.classList.remove('g-split');
+          document.removeEventListener('pointermove', onDragMove);
+          document.removeEventListener('pointerup', onDragEnd);
+          document.removeEventListener('pointercancel', onDragEnd);
+        };
         var baseStatus = 'לחצו על מטבעות כדי לשים אותם בכף הצהובה';
         ctx.setStatus(baseStatus);
 
@@ -340,7 +398,7 @@
           backBtn.disabled = backBtn.disabled || (!r && !l);
         }
         function tapCoin(i) {
-          if (done || busy) return;
+          if (done || busy || Date.now() - dragEnd < 350) return; // (the click that ends a drag is not a tap)
           if (picking) { pickAt(i); return; }
           if (!where[i] && P.cap && onPan(active).length >= P.cap) { // the pan is full
             ctx.setStatus('בכל כף יש מקום רק ל' + (P.cap === 1 ? 'מטבע אחד' : '-' + P.cap + ' מטבעות') + '. לחצו על מטבע בכף כדי להחזיר אותו');
