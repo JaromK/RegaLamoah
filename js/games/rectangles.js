@@ -117,6 +117,10 @@
     '.rc-box.is-bad{border-style:dashed;border-color:var(--c-red) !important;background:repeating-linear-gradient(45deg,var(--c-red-soft) 0 8px,transparent 8px 14px) !important;}',
     '.rc-box.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
     '.rc-box.is-prev{border-style:dashed;border-color:var(--c-blue);background:rgba(37,99,235,.12);}',
+    /* while marking: how many squares so far, big in the middle (green when it is the number inside) */
+    '.rc-count{position:absolute;top:-.85rem;left:-.6rem;z-index:2;font-size:1.15rem;font-weight:900;color:#fff;background:var(--c-blue);border:2px solid #fff;',
+    'border-radius:999px;min-width:1.9rem;text-align:center;padding:0 .35rem;line-height:1.45;box-shadow:0 1px 4px rgba(0,0,0,.3);}',
+    '.rc-count.is-fit{background:var(--good);}',
     '.rc-box .rc-a{position:absolute;bottom:1px;right:4px;font-size:.8rem;font-weight:800;color:var(--ink-soft);}',
     '.rc-done .rc-cell{cursor:default;}',
     '.rc-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:27rem;}.rc-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}'
@@ -225,7 +229,16 @@
             if (tip && tip.rect === q) b.classList.add('is-tip');
             layer.appendChild(b);
           });
-          if (preview) layer.appendChild(box(preview, 'is-prev'));
+          if (preview) {
+            // while marking (user: "tell me how many cells comparing to what I need, as I mark them")
+            var pv = box(preview, 'is-prev'), cnt = preview.h * preview.w;
+            var nums = cellsOf(n, preview).filter(function (j) { return P.clues[j]; });
+            var fit = nums.length === 1 && P.clues[nums[0]] === cnt;
+            pv.appendChild(el('span', { class: 'rc-count' + (fit ? ' is-fit' : '') }, String(cnt)));
+            layer.appendChild(pv);
+            ctx.setStatus('סימנתם ' + (cnt === 1 ? 'משבצת אחת' : cnt + ' משבצות') + (nums.length === 1 ? (fit ? ', בדיוק כמו המספר ' + P.clues[nums[0]] + '. אפשר לשחרר' : ', והמספר בפנים הוא ' + P.clues[nums[0]])
+              : nums.length ? ', אבל יש בהן ' + nums.length + ' מספרים (צריך אחד)' : '. עוד אין בהן מספר'));
+          }
           cells.forEach(function (b, i) {
             b.classList.toggle('is-pend', i === pend);
             b.classList.toggle('is-tip', !!tip && tip.cell === i);
