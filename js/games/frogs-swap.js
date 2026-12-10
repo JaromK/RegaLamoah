@@ -357,7 +357,7 @@
           pond.classList.add('no-anim'); place(); void pond.offsetWidth; pond.classList.remove('no-anim');
         }
         layout(); draw();
-        ctx.setStatus(retry ? 'ננסה שוב את אותו לוח. ' + baseStatus : baseStatus);
+        ctx.setStatus(baseStatus);
         fit();
         setTimeout(function () { fitW = 0; fit(); }, 0);
         ctx.onScreenChange(wrap, fit, 'fr-fit');
