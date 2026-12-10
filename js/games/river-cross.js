@@ -297,9 +297,10 @@
     '.rv-rule b{font-weight:900;}',
     '.rv-pairs{display:block;margin:0;}',
     /* each rule a highlighted sentence inside one flowing paragraph (dense: many rules still leave room for the board) */
-    '.rv-lead{font-weight:900;}',
-    '.rv-pair{display:inline;padding:0 .2rem;border-radius:.35rem;background:var(--c-red-soft);box-shadow:inset 0 0 0 1.5px var(--c-red);',
-    '-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.55;}',
+    /* the opening on its own line; each rule a whole box that never breaks in the middle (user: "the rules are
+       separated and not clear" on a phone) */
+    '.rv-lead{display:block;font-weight:900;}',
+    '.rv-pair{display:inline-block;margin:.08rem .12rem;padding:0 .35rem;font-size:.93rem;border-radius:.5rem;background:var(--c-red-soft);box-shadow:inset 0 0 0 1.5px var(--c-red);line-height:1.3;}',
     /* the scene, side by side: the start bank on the right, the river (or the bridge) down the middle, the goal on the left */
     '.rv-scene{width:100%;display:flex;border-radius:var(--radius-sm);overflow:hidden;border:2px solid var(--line);}',
     '.rv-bank{flex:1 1 0;min-width:0;display:grid;grid-template-columns:repeat(var(--per),var(--tk));grid-auto-rows:var(--th);gap:.35rem;',
@@ -438,7 +439,7 @@
         }
         if (farm) {
           var guard = P.items.some(function (x) { return x.guard; });
-          rule.appendChild(harmCard(guard ? 'אם אין איתם ' + FARMER.e + ' או ' + GUARD.e + ' ' + GUARD.n + ' (שלא חותר):' : 'אם ' + FARMER.e + ' האיכר לא איתם:'));
+          rule.appendChild(harmCard(guard ? 'אם ' + FARMER.e + ' או ' + GUARD.e + ' כלב השמירה לא איתם:' : 'אם ' + FARMER.e + ' האיכר לא איתם:'));
           rule.appendChild(el('div', null, 'רק ' + FARMER.e + ' חותר. בסירה: ' + FARMER.e + ' ועוד ' + (P.cap - 1 === 1 ? 'אחד' : P.cap - 1)));
         } else if (P.fam === 'cats') {
           var sk = P.skin;
