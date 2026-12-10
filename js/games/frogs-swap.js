@@ -7,48 +7,37 @@
 (function () {
   'use strict';
 
-  /* ---------- boards ---------- */
-  /* A board: cells [{x,y}], A = frog cells, B = rabbit cells, dirA / dirB = the forward steps [dx,dy].
-     line(a, b, holes): a frogs, then `holes` empty stones, then b rabbits. */
-  function line(a, b, holes) {
-    var cells = [], A = [], B = [], n = a + b + holes;
-    for (var i = 0; i < n; i++) { cells.push({ x: i, y: 0 }); if (i < a) A.push(i); else if (i >= a + holes) B.push(i); }
-    return { kind: 'line', cells: cells, A: A, B: B, dirA: [[1, 0]], dirB: [[-1, 0]], w: n, h: 1 };
-  }
-  /* a k×k square pond, the middle empty: frogs fill the top-left half, rabbits the bottom-right half */
-  function square(k) {
-    var cells = [], A = [], B = [], mid = (k * k - 1) / 2;
-    for (var y = 0; y < k; y++) for (var x = 0; x < k; x++) {
-      var i = cells.length; cells.push({ x: x, y: y });
-      if (i < mid) A.push(i); else if (i > mid) B.push(i);
-    }
-    return { kind: 'square', cells: cells, A: A, B: B, dirA: [[1, 0], [0, 1]], dirB: [[-1, 0], [0, -1]], w: k, h: k };
-  }
-  /* a cross: a row and a column of length 2r+1 sharing the empty middle; frogs on the left and top arms */
-  function cross(r) {
-    var cells = [], A = [], B = [], n = 2 * r + 1;
-    for (var i = 0; i < n; i++) cells.push({ x: i, y: r });
-    for (i = 0; i < n; i++) if (i !== r) cells.push({ x: r, y: i });
-    cells.forEach(function (c, k) {
-      if (c.x === r && c.y === r) return;
-      if (c.x < r || c.y < r) A.push(k); else B.push(k);
-    });
-    return { kind: 'cross', cells: cells, A: A, B: B, dirA: [[1, 0], [0, 1]], dirB: [[-1, 0], [0, -1]], w: n, h: n };
-  }
-  function prep(bd) {
+  /* ---------- ponds ---------- */
+  /* A pond: cells [{x,y}], dirA / dirB = the forward steps [dx,dy] of frogs (A) and rabbits (B).
+     line n; rect w×h; cross with arms of r. In 2D frogs go right or down, rabbits left or up. */
+  function pond(kind, a, b) {
+    var cells = [], i;
+    if (kind === 'line') for (i = 0; i < a; i++) cells.push({ x: i, y: 0 });
+    else if (kind === 'rect') for (var y = 0; y < b; y++) for (var x = 0; x < a; x++) cells.push({ x: x, y: y });
+    else { var n = 2 * a + 1; for (i = 0; i < n; i++) cells.push({ x: i, y: a }); for (i = 0; i < n; i++) if (i !== a) cells.push({ x: a, y: i }); }
+    var w = 0, h = 0;
+    cells.forEach(function (c) { w = Math.max(w, c.x + 1); h = Math.max(h, c.y + 1); });
+    var bd = { kind: kind, cells: cells, w: w, h: h, dirA: kind === 'line' ? [[1, 0]] : [[1, 0], [0, 1]], dirB: kind === 'line' ? [[-1, 0]] : [[-1, 0], [0, -1]] };
     var at = {};
-    bd.cells.forEach(function (c, i) { at[c.x + ',' + c.y] = i; });
+    cells.forEach(function (c, k) { at[c.x + ',' + c.y] = k; });
     bd.at = function (x, y) { var k = x + ',' + y; return k in at ? at[k] : -1; };
-    var s = bd.cells.map(function () { return '.'; });
-    bd.A.forEach(function (i) { s[i] = 'A'; });
-    bd.B.forEach(function (i) { s[i] = 'B'; });
-    bd.start = s.join('');
-    // the goal: the start turned half a turn round the middle (so frogs and rabbits change sides)
-    var g = bd.cells.map(function (c) { return s[bd.at(bd.w - 1 - c.x, bd.h - 1 - c.y)]; });
-    bd.goal = g.join('');
     return bd;
   }
-
+  /* the goal: the start turned half a turn round the middle (so frogs and rabbits change sides) */
+  function goalOf(bd, s) { return bd.cells.map(function (c) { return s[bd.at(bd.w - 1 - c.x, bd.h - 1 - c.y)]; }).join(''); }
+  /* A start: frogs toward the top-left, rabbits toward the bottom-right, the empty stones between; `mix` shuffles
+     the order near the middle, so the animals may start a little mixed and the empty stones anywhere there. */
+  function arrange(bd, holes, mix, rnd) {
+    var n = bd.cells.length, rest = n - holes, a = Math.floor(rest / 2) + rnd.randInt(-1, 1), b;
+    if (rest % 2 && rnd.randInt(0, 1)) a++;
+    a = Math.max(1, Math.min(rest - 1, a)); b = rest - a; // sometimes one more frog or one more rabbit
+    var order = bd.cells.map(function (c, i) { return { i: i, v: c.x + c.y + (Math.random() * 2 - 1) * mix + i * 1e-6 }; });
+    order.sort(function (p, q) { return p.v - q.v; });
+    var s = bd.cells.map(function () { return '.'; });
+    order.forEach(function (o, k) { if (k < a) s[o.i] = 'A'; else if (k >= n - b) s[o.i] = 'B'; });
+    return s.join('');
+  }
+  function prep(bd, start) { bd.start = start; bd.goal = goalOf(bd, start); return bd; }
   /* every move from state s: {from, to, jump} */
   function moves(bd, s) {
     var out = [];
@@ -92,45 +81,71 @@
   }
 
   /* ---------- levels ---------- */
-  /* b: a board ['line', frogs, rabbits, empty stones] / ['square', k] / ['cross', arm] (or a list to pick from).
-     With one empty stone in a line every finished way has the same length; with more stones (and in the
-     square and the cross) there are longer ways too, and "אפשר ב-" really counts. */
+  /* p: ponds to pick from ['line', n] / ['rect', w, h] / ['cross', r]; holes: empty stones to pick from; mix: how
+     much the start may be mixed; lo–hi: the fewest moves wanted. Every round is a new riddle (user: no repeating
+     riddles): the start differs, and riddles already played are skipped (riddleKey, with their mirror images). */
   function spec(level) {
     var L = Math.max(1, Math.min(100, level));
     var s;
-    if (L <= 3) s = { b: ['line', 1, 1, 1] };
-    else if (L <= 6) s = { b: [['line', 1, 2, 1], ['line', 2, 1, 1]] };
-    else if (L <= 10) s = { b: ['line', 2, 2, 1] };
-    else if (L <= 15) s = { b: [['line', 2, 3, 1], ['line', 3, 2, 1]] };
-    else if (L <= 22) s = { b: ['line', 3, 3, 1] };
-    else if (L <= 28) s = { b: [['line', 3, 4, 1], ['line', 4, 3, 1]] };
-    else if (L <= 34) s = { b: ['square', 3] };
-    else if (L <= 40) s = { b: ['line', 4, 4, 1] };
-    else if (L <= 46) s = { b: ['cross', 2] };
-    else if (L <= 50) s = { b: [['line', 2, 2, 2], ['line', 2, 3, 2]] };
-    // 51–100: new boards, not only longer ones
-    else if (L <= 58) s = { b: [['line', 3, 3, 2], ['line', 3, 4, 2]] };
-    else if (L <= 66) s = { b: ['cross', 3] };
-    else if (L <= 74) s = { b: ['line', 3, 3, 3] };
-    else if (L <= 84) s = { b: ['line', 4, 4, 2] };
-    else if (L <= 92) s = { b: [['line', 5, 5, 1], ['line', 4, 5, 2]] };
-    else s = { mix: [['line', 4, 4, 1], ['square', 3], ['cross', 3], ['line', 4, 4, 2], ['line', 3, 3, 3]] };
+    if (L <= 3) s = { p: [['line', 3], ['line', 4], ['line', 5]], holes: [1, 2], lo: 2, hi: 5 };
+    else if (L <= 6) s = { p: [['line', 4], ['line', 5], ['line', 6]], holes: [1, 2], lo: 4, hi: 8 };
+    else if (L <= 10) s = { p: [['line', 5], ['line', 6], ['line', 7]], holes: [1, 2], lo: 6, hi: 11 };
+    else if (L <= 15) s = { p: [['line', 6], ['line', 7], ['line', 8]], holes: [1, 2], lo: 9, hi: 14 };
+    else if (L <= 22) s = { p: [['line', 7], ['line', 8], ['line', 9]], holes: [1, 2, 3], lo: 12, hi: 18 };
+    else if (L <= 28) s = { p: [['line', 8], ['line', 9], ['line', 10]], holes: [1, 2, 3], lo: 15, hi: 22 };
+    else if (L <= 34) s = { p: [['rect', 3, 3], ['rect', 4, 2], ['rect', 5, 2]], holes: [1, 2], lo: 8, hi: 16 };
+    else if (L <= 40) s = { p: [['line', 9], ['line', 10], ['line', 11]], holes: [1, 2, 3], lo: 19, hi: 28 };
+    else if (L <= 46) s = { p: [['cross', 2], ['rect', 4, 3]], holes: [1, 2], lo: 12, hi: 22 };
+    else if (L <= 50) s = { p: [['line', 8], ['line', 9]], holes: [2, 3], lo: 14, hi: 22 };
+    // 51–100: harder: more stones, more mixed starts, bigger ponds
+    else if (L <= 58) s = { p: [['line', 9], ['line', 10]], holes: [2, 3], lo: 18, hi: 28 };
+    else if (L <= 66) s = { p: [['cross', 3], ['rect', 4, 3]], holes: [1, 2], lo: 18, hi: 32 };
+    else if (L <= 74) s = { p: [['line', 10], ['line', 11]], holes: [2, 3], lo: 22, hi: 32 };
+    else if (L <= 84) s = { p: [['rect', 4, 3], ['cross', 3], ['rect', 6, 2]], holes: [1, 2], lo: 22, hi: 36 };
+    else if (L <= 92) s = { p: [['line', 11]], holes: [1, 2, 3], lo: 26, hi: 40 };
+    else s = { mix: [18, 31, 44, 55, 62, 70, 80, 88].map(spec) };
+    s.mixing = L <= 3 ? 1 : L <= 50 ? 1.5 : 2; // how mixed the start may be
     s.rounds = L <= 15 ? 2 : 1;
     s.slack = L <= 50 ? 2 : 0;
     return s;
   }
-  function makeBoard(b) {
-    return prep(b[0] === 'line' ? line(b[1], b[2], b[3]) : b[0] === 'square' ? square(b[1]) : cross(b[1]));
-  }
+  /* A riddle for the spec: a start whose fewest moves is in lo–hi. */
   function makePuzzle(sp, rnd, round) {
-    var b = sp.mix ? sp.mix[(round || 0) % sp.mix.length] : Array.isArray(sp.b[0]) ? rnd.pick(sp.b) : sp.b;
-    var bd = makeBoard(b), r = solve(bd, bd.start);
-    if (!r) return null;
-    bd.opt = r.d;
-    return bd;
+    if (sp.mix) sp = sp.mix[(round || 0) % sp.mix.length];
+    for (var t = 0; t < 120; t++) {
+      var p = rnd.pick(sp.p), bd = pond(p[0], p[1], p[2]);
+      var start = arrange(bd, rnd.pick(sp.holes), sp.mixing, rnd);
+      prep(bd, start);
+      if (bd.start === bd.goal) continue;
+      var r = solve(bd, bd.start);
+      if (!r || r.d < sp.lo || r.d > sp.hi) continue;
+      bd.opt = r.d;
+      return bd;
+    }
+    return null;
+  }
+  /* What a riddle IS: the pond and the start, the same under its mirror images (turned half round with frogs and
+     rabbits swapped, and in a square-ish pond also turned on its diagonal). */
+  function riddleKey(bd) {
+    var maps = [function (c) { return [c.x, c.y, false]; }, function (c) { return [bd.w - 1 - c.x, bd.h - 1 - c.y, true]; }];
+    if (bd.kind !== 'line' && bd.w === bd.h) maps.push(function (c) { return [c.y, c.x, false]; }, function (c) { return [bd.h - 1 - c.y, bd.w - 1 - c.x, true]; });
+    var best = null;
+    maps.forEach(function (f) {
+      var out = bd.cells.map(function () { return '.'; }), ok = true;
+      bd.cells.forEach(function (c, i) {
+        var q = f(c), j = bd.at(q[0], q[1]);
+        if (j < 0) { ok = false; return; }
+        var ch = bd.start[i];
+        out[j] = q[2] ? (ch === 'A' ? 'B' : ch === 'B' ? 'A' : '.') : ch;
+      });
+      if (!ok) return;
+      var k = out.join('');
+      if (best === null || k < best) best = k;
+    });
+    return bd.kind + bd.w + 'x' + bd.h + '|' + best;
   }
 
-  var MODEL = { spec: spec, makePuzzle: makePuzzle, makeBoard: makeBoard, solve: solve, moves: moves, apply: apply };
+  var MODEL = { spec: spec, makePuzzle: makePuzzle, pond: pond, arrange: arrange, prep: prep, riddleKey: riddleKey, solve: solve, moves: moves, apply: apply };
 
   // [name, plural, emoji, feminine]: צפרדע is feminine (יכולה, קופצת), ארנב masculine
   var NAME = { A: ['הצפרדע', 'הצפרדעים', '🐸', true], B: ['הארנב', 'הארנבים', '🐇', false] };
@@ -140,6 +155,13 @@
     '.fr-rule{width:100%;max-width:30rem;margin:0;padding:.35rem .6rem;border-radius:var(--radius-sm);background:var(--surface-2);border:2px solid var(--line);',
     'font-weight:700;font-size:1.02rem;line-height:1.4;text-align:center;}',
     '.fr-count{font-weight:700;color:var(--ink-soft);font-size:1.05rem;text-align:center;}',
+    '.fr-pond.is-goalview{outline:4px dashed var(--c-blue);outline-offset:3px;}',
+    '.fr-pond.is-goalview .fr-cell{opacity:.75;}',
+    '.fr-goal{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;max-width:30rem;}',
+    '.fr-goal-l{font-weight:800;color:var(--ink-soft);}',
+    '.fr-mini{--d:min(1.45rem, calc((100vw - 8rem) / var(--cols)));display:grid;grid-template-columns:repeat(var(--cols),var(--d));grid-auto-rows:var(--d);gap:.15rem;direction:ltr;padding:.2rem;border-radius:var(--radius-sm);background:var(--c-blue-soft);}',
+    '.fr-dot{display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:calc(var(--d) * .66);line-height:1;background:#c9e6b8;border:1.5px dashed #4f8a3c;}',
+    '.fr-dot.is-a{border:2px solid var(--c-green);}.fr-dot.is-b{border:2px solid var(--c-purple);}',
     '.fr-count b{color:var(--ink);}',
     '.fr-pond{position:relative;display:grid;gap:.3rem;padding:.5rem;border-radius:var(--radius);background:var(--c-blue-soft);direction:ltr;',
     'grid-template-columns:repeat(var(--cols),var(--st));grid-auto-rows:var(--st);}',
@@ -166,7 +188,7 @@
     '.fr-acts{display:flex;gap:.4rem;justify-content:center;width:100%;max-width:30rem;}',
     '.fr-acts .btn{min-height:3rem;padding-inline:.7rem;font-size:1.05rem;flex:1 1 0;white-space:nowrap;min-width:0;}',
     '.fr-wait{display:flex;justify-content:center;width:100%;}',
-    '@media (max-width:899px){.fr-rule{order:-2;}.fr-count{order:-1;}}'
+    '@media (max-width:899px){.fr-rule{order:-3;}.fr-goal{order:-2;}.fr-count{order:-1;}}'
   ].join('');
 
   BrainGames.register({
@@ -178,10 +200,10 @@
     tagline: 'הצפרדעים והארנבים מחליפים צד',
     benefit: 'תכנון כמה צעדים קדימה',
     instructions: [
-      '🐸 הצפרדעים ו-🐇 הארנבים צריכים להחליף צד. כל אחד הולך רק קדימה, לכיוון החץ שלו.',
+      '🐸 הצפרדעים ו-🐇 הארנבים צריכים להחליף צד, עד שכולם עומדים כמו בתמונה הקטנה "המטרה". כל אחד הולך רק קדימה, לכיוון החץ שלו.',
       'צעד: לאבן ריקה שממש לפניו. קפיצה: מעל חיה אחת (מכל סוג) לאבן ריקה שאחריה. לחצו על החיה כדי להזיז אותה.',
       'אם שתי חיות חוסמות זו את זו, אי אפשר להמשיך: הצעד מוסבר ומתבטל. כתוב בכמה צעדים אפשר.',
-      'בהמשך: שתי אבנים ריקות, בריכה מרובעת (צפרדעים ימינה או למטה, ארנבים שמאלה או למעלה) ובריכה בצורת פלוס. אין שעון.'
+      'כל פעם חידה אחרת: החיות מתחילות במקומות שונים, ויש עד שלוש אבנים ריקות. בהמשך יש בריכות מלבניות ובצורת פלוס (צפרדעים ימינה או למטה, ארנבים שמאלה או למעלה). אין שעון.'
     ],
     css: css,
     _model: MODEL,
@@ -194,6 +216,17 @@
       var ROUNDS = ctx.tutorial ? 1 : sp.rounds, round = 0, good = 0, cleanup = null;
       var mix = sp.mix ? ctx.shuffle(sp.mix.slice()) : null;
 
+      // riddles played lately (riddleKey: the pond and the start, with its mirror images), between levels and visits
+      var MEM = 'frogs-swap:riddles';
+      function boardMem() { var r = BrainGames.state.recent || (BrainGames.state.recent = {}); return r[MEM] || (r[MEM] = []); }
+      function rememberBoard(P) {
+        var m = boardMem(), k = riddleKey(P), j = m.indexOf(k);
+        if (j >= 0) m.splice(j, 1);
+        m.push(k);
+        if (m.length > 200) m.splice(0, m.length - 200);
+        try { BrainGames.save(); } catch (e) { /* storage may be off */ }
+      }
+
       function nextRound() {
         if (cleanup) { cleanup(); cleanup = null; }
         round++;
@@ -202,7 +235,17 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        play(makePuzzle(mix ? { mix: mix } : sp, ctx, round - 1));
+        // a riddle not played lately, in this level or an earlier one; when all were, the one played longest ago
+        var P = null, spare = null, spareAt = 1e9;
+        for (var t = 0; t < 20 && !P; t++) {
+          P = makePuzzle(mix ? { mix: mix } : sp, ctx, round - 1);
+          if (!P) continue;
+          var at = boardMem().indexOf(riddleKey(P));
+          if (at >= 0) { if (at < spareAt) { spare = P; spareAt = at; } P = null; }
+        }
+        P = P || spare;
+        if (!ctx.tutorial) rememberBoard(P);
+        play(P);
       }
 
       function play(bd) {
@@ -213,8 +256,15 @@
 
         var rule = el('p', { class: 'fr-rule' }, line
           ? 'כל אחד רק קדימה, לכיוון החץ: צעד לאבן ריקה, או קפיצה מעל חיה אחת.'
-          : '🐸 ימינה או למטה, 🐇 שמאלה או למעלה: צעד, או קפיצה מעל חיה אחת.');
+          : '🐸 ימינה או למטה, 🐇 שמאלה או למעלה: צעד, או קפיצה מעל אחד.');
         var countEl = el('div', { class: 'fr-count', 'aria-live': 'polite' });
+        // the goal, small: where everyone must end (the start turned half round)
+        var mini = el('div', { class: 'fr-mini', style: { '--cols': bd.w }, 'aria-label': 'המטרה' });
+        var dots = bd.cells.map(function (c, i) {
+          var ch = bd.goal[i];
+          return mini.appendChild(el('span', { class: 'fr-dot' + (ch === 'A' ? ' is-a' : ch === 'B' ? ' is-b' : '') }, ch === '.' ? '' : NAME[ch][2]));
+        });
+        var goalEl = el('div', { class: 'fr-goal' }, [el('span', { class: 'fr-goal-l' }, 'המטרה:'), mini]);
         var cells = bd.cells.map(function (c, i) {
           return el('button', { class: 'fr-cell', type: 'button', onclick: function () { tap(i); } });
         });
@@ -224,12 +274,15 @@
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'מההתחלה');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var acts = el('div', { class: 'fr-acts' }, [undoBtn, resetBtn, hintBtn]);
+        // a square or cross pond: the goal is shown on the pond itself by a button (a small picture would not fit a phone)
+        var showGoal = false;
+        var goalBtn = line ? null : el('button', { class: 'btn btn-quiet', type: 'button', onclick: function () { if (done || busy) return; showGoal = !showGoal; sel = -1; marks = {}; ctx.setStatus(showGoal ? 'כך כולם צריכים לעמוד בסוף. לחצו שוב כדי לחזור' : baseStatus); draw(); } }, '👁 המטרה');
+        var acts = el('div', { class: 'fr-acts' }, [undoBtn, resetBtn, hintBtn, goalBtn]);
         var waitRow = el('div', { class: 'fr-wait', hidden: true });
         var wrap = el('div', { class: 'fr-wrap' }, [pond]);
         root.classList.add('g-split');
         root.appendChild(wrap);
-        root.appendChild(el('div', { class: 'g-side' }, [rule, countEl, acts, waitRow]));
+        root.appendChild(el('div', { class: 'g-side' }, [rule, line ? goalEl : null, countEl, acts, waitRow]));
         cleanup = function () { root.classList.remove('g-split'); };
         var baseStatus = 'לחצו על חיה כדי להזיז אותה קדימה';
         ctx.setStatus(baseStatus);
@@ -243,7 +296,11 @@
           pond.style.setProperty('--cols', snake ? k : bd.w);
           pond.classList.toggle('is-line', line && !snake);
           pond.classList.toggle('is-snake', snake);
-          pos.forEach(function (p, i) { cells[i].style.gridColumn = String(p[0] + 1); cells[i].style.gridRow = String(p[1] + 1); });
+          pos.forEach(function (p, i) {
+            cells[i].style.gridColumn = dots[i].style.gridColumn = String(p[0] + 1);
+            cells[i].style.gridRow = dots[i].style.gridRow = String(p[1] + 1);
+          });
+          mini.style.setProperty('--cols', snake ? k : bd.w); // the goal picture folds like the pond
         }
         function drawRibbon() {
           ribbon.innerHTML = '';
@@ -266,8 +323,11 @@
         function draw() {
           var can = {};
           moves(bd, cur).forEach(function (m) { (can[m.from] = can[m.from] || []).push(m); });
+          var view = showGoal ? bd.goal : cur;
+          pond.classList.toggle('is-goalview', showGoal);
+          if (goalBtn) { goalBtn.textContent = showGoal ? '↩ חזרה' : '👁 המטרה'; goalBtn.disabled = done || busy; }
           cells.forEach(function (b, i) {
-            var ch = cur[i];
+            var ch = view[i];
             b.className = 'fr-cell' + (ch === 'A' ? ' is-a' : ch === 'B' ? ' is-b' : ' is-empty') + (i === sel ? ' is-sel' : '') + (marks[i] ? ' ' + marks[i] : '');
             b.innerHTML = '';
             if (ch !== '.') {
@@ -285,6 +345,7 @@
 
         function tap(i) {
           if (done || busy) return;
+          if (showGoal) { showGoal = false; ctx.setStatus(baseStatus); draw(); return; } // a tap on the goal view goes back
           marks = {};
           var ms = moves(bd, cur), ch = cur[i];
           if (sel >= 0) { // a piece is chosen: tapping one of its places moves it
@@ -321,7 +382,7 @@
             marks[m.to] = 'is-bad';
             var none = !moves(bd, cur).length;
             ctx.sound('wrong');
-            ctx.setStatus(none ? 'אף חיה לא יכולה לזוז, ועוד לא החליפו צד. נבטל את הצעד האחרון.'
+            ctx.setStatus(none ? 'אף חיה לא יכולה לזוז, ועוד לא הגיעו למטרה. נבטל את הצעד האחרון.'
               : 'אחרי הצעד הזה כבר אי אפשר להחליף את כולם: חיות מאותו סוג נתקעו זו מול זו. נבטל אותו.');
             draw();
             acts.hidden = true;
