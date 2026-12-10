@@ -66,6 +66,7 @@
     mouse: [['cheese', 'eat'], ['corn', 'eat']], dog: [['cat', 'chase']], rabbit: [['carrot', 'eat'], ['cabbage', 'eat']]
   };
   var VERB = { hunt: ['יטרוף את', 'תטרוף את'], eat: ['יאכל את', 'תאכל את'], chase: ['ירדוף אחרי', 'תרדוף אחרי'] };
+  var NOW = { hunt: ['טורף את', 'טורפת את'], eat: ['אוכל את', 'אוכלת את'], chase: ['רודף אחרי', 'רודפת אחרי'] }; // the rule card says it in words
   var FARM3 = [['wolf', 'goat', 'cabbage'], ['fox', 'hen', 'corn'], ['cat', 'mouse', 'cheese'], ['dog', 'cat', 'fish'], ['fox', 'rabbit', 'carrot']];
   var COLOURS = [['red', 'האדום'], ['blue', 'הכחול'], ['yellow', 'הצהוב'], ['green', 'הירוק'], ['purple', 'הסגול'], ['black', 'השחור']];
   var OWNERS = ['👨', '👩', '🧔', '👵', '👴', '👱'];
@@ -237,8 +238,10 @@
     return P;
   }
   var TUT_WAY = [[2], [], [1], [2], [3], [], [2]]; // goat over, back alone, wolf over, goat back, cabbage over, back alone, goat over
-  var TUT_SAY = ['קודם 🐐: את 🐺 ואת 🥬 מותר להשאיר יחד.', '👨‍🌾 חוזר לבד. 🐐 לבד, ואף אחד לא יפגע בו.', 'עכשיו 🐺 עובר.',
-    'אסור להשאיר 🐺 עם 🐐! לכן 👨‍🌾 מחזיר את 🐐 איתו.', '🐐 נשאר, ו-🥬 עובר. 🐺 לא אוכל כרוב.', '👨‍🌾 חוזר לבד, להביא את 🐐.', 'ועכשיו 🐐, וכולם עברו!'];
+  var TUT_SAY = ['קודם 🐐 הגדי: את 🐺 הזאב ואת 🥬 הכרוב מותר להשאיר יחד, כי זאב לא אוכל כרוב.',
+    '👨‍🌾 האיכר חוזר לבד. 🐐 הגדי נשאר לבד, ואף אחד לא יפגע בו.', 'עכשיו 🐺 הזאב עובר.',
+    'אם 👨‍🌾 האיכר ילך, 🐺 הזאב יטרוף את 🐐 הגדי! לכן האיכר מחזיר את 🐐 הגדי איתו.', '🐐 הגדי נשאר, ו-🥬 הכרוב עובר. 🐺 הזאב לא אוכל כרוב.',
+    '👨‍🌾 האיכר חוזר לבד, להביא את 🐐 הגדי.', 'ועכשיו 🐐 הגדי, וכולם עברו!'];
 
   var css = [
     '.rv-wrap{display:flex;flex-direction:column;align-items:center;gap:.45rem;width:100%;max-width:40rem;margin:0 auto;',
@@ -247,10 +250,11 @@
     '.rv-rule{width:100%;margin:0;padding:.25rem .5rem;border-radius:var(--radius-sm);background:var(--surface-2);border:2px solid var(--line);',
     'font-weight:700;font-size:.98rem;line-height:1.35;text-align:center;}',
     '.rv-rule b{font-weight:900;}',
-    '.rv-pairs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.2rem .4rem;}',
-    '.rv-pair{display:inline-flex;align-items:center;gap:0;padding:0 .25rem;border-radius:999px;background:var(--c-red-soft);border:2px solid var(--c-red);',
-    'font-size:1.1rem;line-height:1.3;direction:rtl;}',
-    '.rv-pair i{font-style:normal;font-size:.85rem;font-weight:900;color:var(--c-red);}',
+    '.rv-pairs{display:block;margin:0;}',
+    /* each rule a highlighted sentence inside one flowing paragraph (dense: many rules still leave room for the board) */
+    '.rv-lead{font-weight:900;}',
+    '.rv-pair{display:inline;padding:0 .2rem;border-radius:.35rem;background:var(--c-red-soft);box-shadow:inset 0 0 0 1.5px var(--c-red);',
+    '-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.55;}',
     /* the scene, side by side: the start bank on the right, the river (or the bridge) down the middle, the goal on the left */
     '.rv-scene{width:100%;display:flex;border-radius:var(--radius-sm);overflow:hidden;border:2px solid var(--line);}',
     '.rv-bank{flex:1 1 0;min-width:0;display:grid;grid-template-columns:repeat(var(--per),var(--tk));grid-auto-rows:var(--th);gap:.35rem;',
@@ -307,11 +311,12 @@
       'צריך להעביר את כולם מהגדה הימנית לגדה השמאלית. בכל שלב יש כלל אחר, והוא כתוב למעלה.',
       'לחצו על מי שעולה לסירה (לחיצה נוספת מורידה), ואז על "שוטו". הסירה לא שטה לבד, ומותר גם להחזיר מישהו.',
       'השלבים: איכר עם חיות ואוכל, משפחה וסירה שנושאת משקל מוגבל, חתולים ועכברים, כלבים ובעליהם, וגשר בלילה עם פנס אחד.',
-      'כתוב בכמה שיטים (על הגשר: בכמה דקות) אפשר לעבור. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
+      'כתוב בכמה שיוטים (על הגשר: בכמה דקות) אפשר לעבור. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
     ],
     css: css,
-    tutorial: BrainGames.followTutorial('צריך להעביר את כולם לגדה השמאלית. רק 👨‍🌾 חותר, ובסירה יש מקום לו ועוד אחד. בלי 👨‍🌾: 🐺 טורף את 🐐, ו-🐐 אוכל את 🥬.',
-      'לחצו על המסומן.', 'כל הכבוד! הטריק: מותר להחזיר מישהו בסירה. בשלבים הבאים יש חידות אחרות, ותמיד כתוב בכמה שיטים אפשר.', { level: 1 }),
+    tutorial: BrainGames.followTutorial('צריך להעביר את כולם לגדה השמאלית. רק 👨‍🌾 האיכר חותר, ובסירה יש מקום לו ועוד אחד.',
+      'לחצו על המסומן.', 'כל הכבוד! הטריק: מותר להחזיר מישהו בסירה. בשלבים הבאים יש חידות אחרות, ותמיד כתוב בכמה שיוטים אפשר.', { level: 1, before: [
+        { say: 'הכלל: אם 👨‍🌾 האיכר לא שם, 🐺 הזאב טורף את 🐐 הגדי, ו-🐐 הגדי אוכל את 🥬 הכרוב. לכן אסור להשאיר אותם לבד יחד.', show: '.rv-rule' }] }),
     _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, moves: moves, bad: bad, tutorialPuzzle: tutorialPuzzle },
     start: function (root, ctx) {
       var el = ctx.el;
@@ -344,15 +349,30 @@
         var side = P.items.map(function () { return 0; }), b = 0, boat = [], hist = [], used = 0;
         var hints = 0, mistakes = 0, done = false, busy = false, tipStep = 0;
         root.__rv = P; // read by the automated tests (with the tokens, in the riddle's order)
-        var unit = bridge ? 'דקות' : 'שיטים';
+        var unit = bridge ? 'דקות' : 'שיוטים';
         var rowers = P.items.filter(function (x) { return x.row; });
 
         // the rule card: what must not happen, and what the boat takes
         var rule = el('div', { class: 'rv-rule' });
+        // who harms whom, in words with the emoji (user: "state in words and emoji that if the man is not there…")
+        function harmCard(lead) {
+          // one sentence for each one that harms: "🐺 הזאב טורף את 🐐 הגדי ואת 🐑 הכבשה"
+          var groups = [], at = {};
+          P.eats.forEach(function (p) {
+            var k = p[0] + ':' + (p[2] || 'eat');
+            if (!(k in at)) { at[k] = groups.length; groups.push({ a: P.items[p[0]], verb: p[2] || 'eat', v: [] }); }
+            groups[at[k]].v.push(P.items[p[1]]);
+          });
+          var parts = [el('span', { class: 'rv-lead' }, lead)];
+          groups.forEach(function (g) {
+            var obj = g.verb === 'chase' ? 'אחרי ' : 'את ';
+            var vs = g.v.map(function (v, i) { return (i ? (i === g.v.length - 1 ? ' ו' + obj : ', ' + obj) : '') + v.e + ' ' + v.n; }).join('');
+            parts.push(' ', el('span', { class: 'rv-pair' }, g.a.e + ' ' + g.a.n + ' ' + NOW[g.verb][g.a.f ? 1 : 0] + ' ' + vs));
+          });
+          return el('p', { class: 'rv-pairs' }, parts);
+        }
         if (farm) {
-          rule.appendChild(el('div', { class: 'rv-pairs' }, ['בלי ' + FARMER.e + ' אסור להשאיר יחד:'].concat(P.eats.map(function (p) {
-            return el('span', { class: 'rv-pair', 'aria-label': P.items[p[0]].n + ' ו' + P.items[p[1]].n }, [P.items[p[0]].e, el('i', null, '✗'), P.items[p[1]].e]);
-          }))));
+          rule.appendChild(harmCard('אם ' + FARMER.e + ' האיכר לא שם:'));
           rule.appendChild(el('div', null, 'רק ' + FARMER.e + ' חותר. בסירה: ' + FARMER.e + ' ועוד ' + (P.cap - 1 === 1 ? 'אחד' : P.cap - 1)));
         } else if (P.fam === 'cats') {
           rule.appendChild(el('div', null, ['אסור שבגדה יהיו ', el('b', null, 'יותר 🐈 מ-🐁'), ' (אם יש שם 🐁)']));
@@ -365,9 +385,7 @@
           rule.appendChild(el('div', null, ['בסירה ', el('b', null, 'עד ' + P.maxW + ' ק״ג'),
             pets ? '. חיות לא חותרות' : nonRow.length ? '. ' + nonRow.join(' ') + ' לא חותר' : ' (המספר: משקל)']));
           if (pets) {
-            rule.appendChild(el('div', { class: 'rv-pairs' }, ['בלי אדם אסור:'].concat(P.eats.map(function (p) {
-              return el('span', { class: 'rv-pair', 'aria-label': P.items[p[0]].n + ' ו' + P.items[p[1]].n }, [P.items[p[0]].e, el('i', null, '✗'), P.items[p[1]].e]);
-            }))));
+            rule.appendChild(harmCard('אם אין שם אדם:'));
           }
         } else {
           rule.appendChild(el('div', null, ['לילה. על הגשר ', el('b', null, 'עד ' + P.cap), ', ותמיד עם הפנס 🔦']));
