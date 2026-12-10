@@ -216,7 +216,7 @@
   var css = [
     '.gw-pic{margin:0;width:var(--pic,12rem);height:var(--pic,12rem);border-radius:18px;overflow:hidden;background:var(--surface-2);flex:none;',
     'box-shadow:0 2px 10px rgba(0,0,0,.12);}',
-    '.gw-pic img{width:100%;height:100%;object-fit:cover;display:block;}',
+    '.gw-pic img{width:100%;height:100%;object-fit:contain;display:block;}', // the whole photo, never cut (user)
     '.gw-pic.is-clue{outline:4px solid var(--c-yellow, #eab308);outline-offset:2px;}',
     '.gw-main{display:flex;flex-direction:column;align-items:center;gap:.7rem;width:100%;max-width:32rem;}',
     '.gw-top{display:flex;align-items:center;justify-content:center;gap:.8rem;width:100%;}',
@@ -354,7 +354,7 @@
               pic.style.setProperty('--pic', Math.round(Math.max(200, Math.min(460, window.innerHeight - top - 24))) + 'px');
             } else {
               // first the photo gives up some room (not below 160px), then the keys get smaller, then the photo again
-              pic.style.setProperty('--pic', 'min(46vw, 14rem)');
+              pic.style.setProperty('--pic', 'min(54vw, 16rem)'); // a little bigger when the phone has room
               shrinkPic(160);
               ctx.fitSteps(root, ['gw-c1', 'gw-c2', 'gw-c3', 'gw-c4', 'gw-c5']);
               shrinkPic(100);
