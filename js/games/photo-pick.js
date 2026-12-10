@@ -170,7 +170,7 @@
 
       function play(r) {
         root.innerHTML = '';
-        var found = [];
+        var found = [], misses = 0; // misses: wrong photos chosen on the way (several to find)
         var done = false;
         var words = r.targets.map(function (t) { return el('span', { class: 'pp-word' }, t.w); });
         // the photos as big as the screen allows: try every number of columns and keep the one with the biggest
@@ -227,10 +227,21 @@
             found.push(o);
             words[ti].classList.add('is-found');
             if (found.length < find) { ctx.setStatus('נכון! ' + (find - found.length === 1 ? 'עוד תמונה אחת' : 'עוד ' + (find - found.length) + ' תמונות')); return; }
-            end(true, o);
+            end(!misses, o);
             return;
           }
           mark(b, false);
+          if (find > 1) {
+            /* several photos to find: a wrong one is named and explained, and the player goes on choosing on the
+               same board (user: "let him fix his mistake and choose again, don't move to the next board") */
+            misses++;
+            b.disabled = true;
+            b.appendChild(el('span', { class: 'pp-name' }, o.w));
+            var left = r.targets.filter(function (t) { return found.indexOf(t) === -1; }).map(function (t) { return t.w; });
+            ctx.sound('wrong');
+            ctx.setStatus('זו תמונה של ' + o.w + ', והיא לא ברשימה. חפשו ' + (left.length === 1 ? 'את ' + left[0] : 'את: ' + left.slice(0, -1).join(', ') + ' ו' + left[left.length - 1]));
+            return;
+          }
           end(false, o);
         }
 
@@ -243,13 +254,14 @@
             if (r.targets.indexOf(x.o) !== -1 && found.indexOf(x.o) === -1) x.b.classList.add('is-missed');
             if (!ok) x.b.appendChild(el('span', { class: 'pp-name' }, x.o.w)); // the names help after a miss only
           });
-          ctx.setStatus(ok ? 'מצוין!' : 'התמונה הנכונה מסומנת במסגרת ירוקה');
-          ctx.feedback(ok, ok ? undefined : 'בחרתם: ' + last.w).then(function () {
+          var why = misses ? 'מצאתם את כולן, אבל עם ' + (misses === 1 ? 'טעות אחת' : misses + ' טעויות') + ' בדרך' : 'בחרתם: ' + last.w;
+          ctx.setStatus(ok ? 'מצוין!' : misses ? why : 'התמונה הנכונה מסומנת במסגרת ירוקה');
+          ctx.feedback(ok, ok ? undefined : why).then(function () {
             if (ok) return ctx.wait(1200).then(nextRound);
             // after a miss the player looks at the names as long as they like
             // the button takes the place of the words (every photo now shows its name), so nothing moves down
             var next = el('button', { class: 'btn btn-primary', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
-              'הבנתי, ממשיכים') // the same words as every game after a mistake;
+              'הבנתי, ממשיכים'); // the same words as every game after a mistake
             root.querySelector('.pp-words').replaceWith(next);
             try { next.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
           });
