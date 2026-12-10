@@ -113,5 +113,6 @@ BrainGames.listGames([
     ['old-israel', "ישראל של פעם", 'memory'],
     ['river-cross', "חציית הנהר", 'executive'],
     ['matchsticks', "גפרורים", 'logic'],
-    ['fake-coin', "המטבע המזויף", 'logic']
+    ['fake-coin', "המטבע המזויף", 'logic'],
+    ['frogs-swap', "צפרדעים וארנבים", 'executive']
 ]);
