@@ -123,7 +123,7 @@
     'target-number': '🏹', 'where-is-it': '🔑', 'phone-number': '📞', 'appointments': '📅', 'block-rows': '🟥', 'mystery': '🕵️',
     'code-breaker': '🔓', 'two-colors': '🌓', 'crowns': '👑', 'greater-less': '🪜', 'skyscrapers': '🏙️', 'treasures': '💎', 'ships': '🌊', 'bridges': '🌉', 'hitori': '⬛', 'truth-lies': '🤥',
     'peg-solitaire': '🔵', 'mancala': '🫘', 'stop-go': '✋', 'four-row': '🟡', 'pipes': '🚰', 'untangle': '🪢', 'rectangles': '🔳', 'receipt-check': '🧾', 'emoji-idioms': '😜', 'find-in-picture': '🔎', 'rebus': '🖼️',
-    'table-pairs': '🀄', 'ten-pairs': '🔟', 'color-paths': '🌈', 'lamps': '🔦', 'boxes': '📦', 'parking': '🚗', 'rope-follow': '🧶', 'knot-or-not': '➰', 'hangman': '🪧', 'map-colors': '🗺️', 'old-israel': '📻', 'river-cross': '⛵', 'matchsticks': '🔥'
+    'table-pairs': '🀄', 'ten-pairs': '🔟', 'color-paths': '🌈', 'lamps': '🔦', 'boxes': '📦', 'parking': '🚗', 'rope-follow': '🧶', 'knot-or-not': '➰', 'hangman': '🪧', 'map-colors': '🗺️', 'old-israel': '📻', 'river-cross': '⛵', 'matchsticks': '🔥', 'fake-coin': '🪙'
   };
   // the one "home" button used everywhere: the house and the words "דף הבית" (and the same for settings)
   function homeButton(cls, onclick) {
