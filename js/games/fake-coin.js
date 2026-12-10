@@ -470,7 +470,7 @@
             : 'מטבע ' + (c + 1) + ' מזויף' + kind + '. ' + (mistakes ? 'אבל בדרך ' + (mistakes === 1 ? 'הייתה תשובה אחת לא נכונה' : 'היו ' + mistakes + ' תשובות לא נכונות') + '. ננסה שוב את אותה חידה, בלי טעויות.'
               : used > P.W ? 'שקלתם ' + used + ' פעמים, ואפשר היה ב-' + P.W + '.' : 'בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.');
           ctx.setStatus(msg);
-          ctx.feedback(ok, ok ? undefined : msg).then(function () {
+          (ok ? ctx.feedback(true) : (ctx.sound('bad'), Promise.resolve())).then(function () { // not counted: no pop-up (it flashed before the button, user); the reason stays in the status line
             if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; }
             acts.hidden = true;
             // mistakes on the way: the same riddle again until it is done without (user); the score counts the first try only

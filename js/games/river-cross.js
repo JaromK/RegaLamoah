@@ -670,14 +670,14 @@
             // mistakes on the way: the same riddle again until it is done without (user); the score counts the first try only
             var again = 'כולם עברו! אבל בדרך ' + (mistakes === 1 ? 'היה ניסיון שיוט אחד ששובר את הכלל' : 'היו ' + mistakes + ' ניסיונות שיוט ששוברים את הכלל') + '. ננסה שוב את אותה חידה, בלי טעויות.';
             ctx.setStatus(again);
-            ctx.feedback(false, again).then(function () {
+            (ctx.sound('bad'), Promise.resolve()).then(function () { // not counted: no pop-up (it flashed before the button, user); the reason stays in the status line
               acts.hidden = true;
               ctx.next('🔄 ננסה שוב את החידה הזאת', waitRow).then(function () { play(P, true); });
             });
             return;
           }
           ctx.setStatus(ok ? (best ? 'מצוין! כולם עברו, בדרך הכי קצרה' : 'כל הכבוד! כולם עברו ב-' + used + ' ' + unit + '. אפשר גם ב-' + P.opt + '.') : 'כולם עברו' + (hints > 1 ? ', בעזרת רמזים' : '') + '. ' + unit + ': ' + used + ', ואפשר ב-' + P.opt);
-          ctx.feedback(ok, ok ? (best ? 'בכמה שפחות ' + unit + '!' : 'אפשר גם ב-' + P.opt + ' ' + unit) : 'אפשר ב-' + P.opt + ' ' + unit).then(function () {
+          (ok ? ctx.feedback(ok, best ? 'בכמה שפחות ' + unit + '!' : 'אפשר גם ב-' + P.opt + ' ' + unit) : (ctx.sound('bad'), Promise.resolve())).then(function () {
             // a success moves on by itself; "אפשר גם ב-" stays long enough to read
             if (ok) { ctx.wait(best ? ctx.SOLVED_MS : ctx.readMs('כולם עברו ב-' + used + ' ' + unit + '. אפשר גם ב-' + P.opt) + 1500).then(nextRound); return; }
             acts.hidden = true;

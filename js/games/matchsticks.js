@@ -619,7 +619,7 @@
             : mistakes ? 'פתרתם! אבל בדרך ' + (mistakes === 1 ? 'הייתה טעות אחת' : 'היו ' + mistakes + ' טעויות') + '. ננסה שוב את אותה חידה, בלי טעויות.'
             : 'פתרתם, בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.';
           ctx.setStatus(msg);
-          ctx.feedback(ok, ok ? undefined : msg).then(function () {
+          (ok ? ctx.feedback(true) : (ctx.sound('bad'), Promise.resolve())).then(function () { // not counted: no pop-up (it flashed before the button, user); the reason stays in the status line
             if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a success moves on by itself
             acts.hidden = true;
             // mistakes on the way: the same riddle again until it is done without (user); the score counts the first try only

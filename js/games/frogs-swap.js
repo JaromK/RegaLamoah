@@ -430,7 +430,8 @@
             : hints > 1 ? 'הצלחתם להחליף צד, בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.'
             : 'הצלחתם להחליף צד ב-' + hist.length + ' צעדים. אפשר היה ב-' + bd.opt + '.';
           ctx.setStatus(msg);
-          ctx.feedback(ok, ok && best ? undefined : msg).then(function () {
+          // not counted: no pop-up (it flashed before the button, user); the reason stays in the status line
+          (ok ? ctx.feedback(ok, best ? undefined : msg) : (ctx.sound('bad'), Promise.resolve())).then(function () {
             // a success moves on by itself; "אפשר גם ב-" stays long enough to read (user: "without enough time to read it")
             if (ok) { ctx.wait(best ? ctx.SOLVED_MS : ctx.readMs(msg) + 1500).then(nextRound); return; }
             // not clean: the same board again until it is (user: "if it is something wrong, you allow me to the next board, why?")
