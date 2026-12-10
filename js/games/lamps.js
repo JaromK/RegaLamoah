@@ -168,7 +168,7 @@
     instructions: [
       'מנורה מאירה את כל השורה ואת כל הטור שלה, עד הקיר השחור הקרוב.',
       'הציבו מנורות כך שכל המשבצות הלבנות יוארו (צהוב). אסור שמנורה תאיר מנורה אחרת.',
-      'מספר על קיר אומר כמה מנורות נוגעות בו: למעלה, למטה, מימין ומשמאל. 0 = אף אחת.',
+      'מספר על קיר אומר כמה מנורות צמודות אליו מהצד: למעלה, למטה, מימין ומשמאל. מנורה באלכסון לקיר לא נחשבת. 0 = אף אחת.',
       'לחיצה על משבצת: 💡 מנורה, לחיצה נוספת: ✕ (בטוח שאין כאן מנורה), ועוד אחת: ריק. יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
     ],
     css: css,
@@ -177,22 +177,32 @@
       // 4 × 4: a 2 and a 0; lamps on 1, 4, 7, 13
       puzzle: { n: 4, wall: [false, false, false, false, false, true, false, false, false, false, true, false, false, false, false, false],
         num: [-1, -1, -1, -1, -1, 2, -1, -1, -1, -1, 0, -1, -1, -1, -1, -1], sol: [1, 4, 7, 13] },
+      /* every rule its own short step, shown on the board (user: "the tutorial is not understood at all and doesn't
+         explain all the rules, for example that diagonal placement does not satisfy the number") */
       steps: [
-        { say: 'מנורה מאירה את השורה ואת הטור שלה, עד קיר שחור. צריך להאיר את כל המשבצות הלבנות, בלי שמנורה תאיר מנורה. המספר על קיר: כמה מנורות נוגעות בו.', show: '.lm-grid' },
-        { say: 'ה-0 אומר: אין מנורה צמודה אליו. אז ל-2 נשארו רק שתי משבצות אפשריות, למעלה ומשמאל. לחצו על המשבצת המסומנת.',
+        { say: 'המטרה: להאיר את כל המשבצות הלבנות. שמים מנורות 💡 במשבצות, והן מאירות.', show: '.lm-grid' },
+        { say: 'לחצו על המשבצת המסומנת כדי לשים בה מנורה.',
+          tap: function (b) { return b.querySelectorAll('.lm-cell')[13]; },
+          wait: function (b) { return b.querySelectorAll('.lm-cell')[13].classList.contains('is-lamp'); },
+          why: 'ראיתם? האור (צהוב) הולך לכל השורה ולכל הטור של המנורה, עד שקיר שחור עוצר אותו.' },
+        { say: 'מספר על קיר שחור אומר כמה מנורות צמודות אליו מהצד: למעלה, למטה, מימין או משמאל (המשבצות המוקפות).',
+          mark: function (b) { var c = b.querySelectorAll('.lm-cell'); return { boxes: [[c[1]], [c[4]], [c[6]], [c[9]]] }; }, show: '.lm-grid' },
+        { say: 'מנורה באלכסון לקיר (המשבצות בעיגול הצהוב) לא נחשבת למספר! רק מהצד.',
+          mark: function (b) { var c = b.querySelectorAll('.lm-cell'); return { dots: [c[0], c[2], c[8]] }; }, show: '.lm-grid' },
+        { say: 'ה-0 אומר: אין אף מנורה צמודה אליו מהצד. לכן במשבצות המוקפות אין מנורה.',
+          mark: function (b) { var c = b.querySelectorAll('.lm-cell'); return { boxes: [[c[6]], [c[9]], [c[11]], [c[14]]] }; }, show: '.lm-grid' },
+        { say: 'ה-2 צריך 2 מנורות צמודות. מימין ולמטה אסור (הן צמודות ל-0), אז נשארו רק למעלה ומשמאל. שימו מנורה למעלה.',
           tap: function (b) { return b.querySelectorAll('.lm-cell')[1]; },
-          wait: function (b) { return b.querySelectorAll('.lm-cell')[1].classList.contains('is-lamp'); },
-          why: 'יפה! המנורה מאירה את כל השורה העליונה.' },
-        { say: 'והמנורה השנייה של ה-2: המשבצת המסומנת.',
+          wait: function (b) { return b.querySelectorAll('.lm-cell')[1].classList.contains('is-lamp'); } },
+        { say: 'ועכשיו משמאל ל-2.',
           tap: function (b) { return b.querySelectorAll('.lm-cell')[4]; },
           wait: function (b) { return b.querySelectorAll('.lm-cell')[4].classList.contains('is-lamp'); },
-          why: 'נכון! עכשיו ה-2 שלם (ירוק).' },
-        { say: 'למטה עוד חשוך. מנורה במשבצת המסומנת מאירה את כל השורה התחתונה, ולא רואה אף מנורה אחרת. לחצו עליה.',
-          tap: function (b) { return b.querySelectorAll('.lm-cell')[13]; },
-          wait: function (b) { return b.querySelectorAll('.lm-cell')[13].classList.contains('is-lamp'); } },
-        { say: 'ואחרונה: המשבצת המסומנת מאירה את מה שנשאר חשוך מימין.',
+          why: 'ה-2 נהיה ירוק: יש לו בדיוק 2 מנורות צמודות מהצד.' },
+        { say: 'כלל נוסף: אסור שמנורה תאיר מנורה אחרת. למשל במשבצת בעיגול הצהוב אסור לשים מנורה: היא כבר מוארת מהמנורות שלידה.',
+          mark: function (b) { var c = b.querySelectorAll('.lm-cell'); return { dots: [c[0]] }; }, show: '.lm-grid' },
+        { say: 'רק בצד ימין עוד חשוך. המנורה במשבצת המסומנת תאיר אותו, ולא רואה אף מנורה אחרת. לחצו עליה.',
           tap: function (b) { return b.querySelectorAll('.lm-cell')[7]; },
-          why: 'כל הכבוד! הכול מואר, אף מנורה לא מאירה מנורה, וה-0 וה-2 נכונים.' }
+          why: 'כל הכבוד! הכול מואר, אף מנורה לא מאירה מנורה, וה-0 וה-2 נכונים. טיפ: לחיצה נוספת על משבצת שמה ✕ (בטוח שאין כאן מנורה).' }
       ]
     },
     _model: { spec: spec, makePuzzle: makePuzzle, countSolutions: countSolutions, rays: rays },
