@@ -111,8 +111,12 @@
     '.app:has(.pp-grid){max-width:68rem}',
     '.pp-photo{position:relative;aspect-ratio:1;padding:0;border-radius:var(--radius);overflow:hidden;cursor:pointer;',
     'border:3px solid var(--line);background:var(--surface)}',
-    '.pp-photo img{width:100%;height:100%;display:block;object-fit:cover;transform-origin:var(--pp-ox,50%) var(--pp-oy,50%);',
+    /* the whole photo shows (user: "in higher levels, in cellular, pictures are cut"); a zoomed-in level fills the
+       frame, and on a phone (small frames) zooms in less, so enough of the photo stays to know it */
+    '.pp-photo img{width:100%;height:100%;display:block;object-fit:contain;transform-origin:var(--pp-ox,50%) var(--pp-oy,50%);',
     'transform:scale(var(--pp-z,1));pointer-events:none}',
+    '.pp-photo.is-zoom img{object-fit:cover}',
+    '@media (max-width:600px){.pp-photo img{transform:scale(min(var(--pp-z,1),1.35))}}',
     '.pp-photo:hover:not(:disabled){border-color:var(--language)}',
     '.pp-photo:disabled{cursor:default}',
     '.pp-photo.is-correct{border-color:var(--good);box-shadow:0 0 0 3px var(--good)}',
@@ -197,6 +201,7 @@
             el('img', { src: o.src, alt: '', draggable: 'false' }));
           if (spec.zoom) {
             b.style.setProperty('--pp-z', String(spec.zoom));
+            b.classList.add('is-zoom');
             b.style.setProperty('--pp-ox', (35 + Math.random() * 30).toFixed(0) + '%');
             b.style.setProperty('--pp-oy', (35 + Math.random() * 30).toFixed(0) + '%');
           }
@@ -244,7 +249,7 @@
             // after a miss the player looks at the names as long as they like
             // the button takes the place of the words (every photo now shows its name), so nothing moves down
             var next = el('button', { class: 'btn btn-primary', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
-              round >= ROUNDS ? 'לסיכום' : 'הלאה');
+              'הבנתי, ממשיכים') // the same words as every game after a mistake;
             root.querySelector('.pp-words').replaceWith(next);
             try { next.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
           });

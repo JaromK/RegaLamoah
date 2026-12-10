@@ -530,7 +530,7 @@
             var nextBtn = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () {
               nextBtn.disabled = true;
               nextRound();
-            } }, round >= ROUNDS ? 'לסיכום' : 'הלאה');
+            } }, 'הבנתי, ממשיכים') // the same words as every game after a mistake;
             actions.appendChild(nextBtn);
           });
         }

@@ -240,7 +240,7 @@ Click a file name for its page, author and full licence.
 | אגם | [Lake_Idro_Italy_2005-08-16.jpg](https://commons.wikimedia.org/wiki/File:Lake_Idro_Italy_2005-08-16.jpg) | No machine-readable author provided. Marius~commonswiki assumed (based on copyright claims). | CC BY-SA 3.0 |
 | מערה | [Lechuguilla_Cave_Pearlsian_Gulf.jpg](https://commons.wikimedia.org/wiki/File:Lechuguilla_Cave_Pearlsian_Gulf.jpg) | Dave Bunnell / Under Earth Images | CC BY-SA 2.5 |
 | חולצה | [Woman_in_a_V-Neck_T-Shirt.jpg](https://commons.wikimedia.org/wiki/File:Woman_in_a_V-Neck_T-Shirt.jpg) | Spreadshirt | CC BY 2.0 |
-| שמלה | [Afternoon_ensemble_MET_63.212a-b_CP4.jpg](https://commons.wikimedia.org/wiki/File:Afternoon_ensemble_MET_63.212a-b_CP4.jpg) |  | CC0 |
+| שמלה | [Tent_dress.jpg](https://commons.wikimedia.org/wiki/File:Tent_dress.jpg) | Bestvintage | Public domain |
 | גרביים | [HandKnittedWhiteLaceSock.jpg](https://commons.wikimedia.org/wiki/File:HandKnittedWhiteLaceSock.jpg) | Loggie-log | Public domain |
 | מעיל | [Norma Kamali "Sleeping Bag" coat, 1980-1985.jpg](https://commons.wikimedia.org/wiki/File:Norma_Kamali_%22Sleeping_Bag%22_coat,_1980-1985.jpg) | Funknendai | CC0 |
 | כובע | [Still Life with Yellow Straw Hat - Vincent Van Gogh.jpg](https://commons.wikimedia.org/wiki/File:Still_Life_with_Yellow_Straw_Hat_-_Vincent_Van_Gogh.jpg) | GoldenArtists | Public domain |

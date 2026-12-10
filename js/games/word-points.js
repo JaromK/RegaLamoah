@@ -483,7 +483,7 @@
           ctx.feedback(ok, ok ? undefined : 'למשל: ' + WORDS[b.w]).then(function () {
             if (ok) { ctx.wait(2600).then(nextRound); return; } // a correct answer moves on by itself
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
-              round >= ROUNDS ? 'לסיכום' : 'הלאה');
+              'הבנתי, ממשיכים') // the same words as every game after a mistake;
             actions.innerHTML = '';
             actions.appendChild(next);
           });

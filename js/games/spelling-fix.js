@@ -234,7 +234,7 @@
           ctx.setStatus(ok ? (isRev ? 'נכון! הכתיב הנכון: ' + item.word : 'נכון!') : fix);
           ctx.feedback(ok, ok ? undefined : fix).then(function () {
             if (ok) return ctx.wait(900).then(nextRound);
-            var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: nextRound }, 'הלאה');
+            var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: nextRound }, 'הבנתי, ממשיכים'); // the same words as every game after a mistake
             after.appendChild(next);
             try { next.focus(); } catch (e) {}
           });

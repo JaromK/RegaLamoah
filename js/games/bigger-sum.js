@@ -353,7 +353,7 @@
           ctx.feedback(ok, ok ? undefined : msg).then(function () {
             if (ok) return ctx.wait(700).then(nextRound);
             // After a mistake the player decides when to move on.
-            var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: nextRound }, 'הלאה');
+            var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: nextRound }, 'הבנתי, ממשיכים'); // the same words as every game after a mistake
             actions.appendChild(next);
             try { next.focus(); } catch (e) {}
           });
