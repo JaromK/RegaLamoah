@@ -361,7 +361,7 @@
     css: css,
     tutorial: BrainGames.followTutorial('צריך להעביר את כולם לגדה השמאלית. רק 👨‍🌾 האיכר חותר, ובסירה יש מקום לו ועוד אחד.',
       'לחצו על המסומן.', 'כל הכבוד! הטריק: מותר להחזיר מישהו בסירה. בשלבים הבאים יש חידות אחרות, ותמיד כתוב בכמה שיוטים אפשר.', { level: 1, before: [
-        { say: 'הכלל: אם 👨‍🌾 האיכר לא שם, 🐺 הזאב טורף את 🐐 הגדי, ו-🐐 הגדי אוכל את 🥬 הכרוב. לכן אסור להשאיר אותם לבד יחד.', show: '.rv-rule' }] }),
+        { say: 'הכלל: אם 👨‍🌾 האיכר לא איתם, 🐺 הזאב טורף את 🐐 הגדי, ו-🐐 הגדי אוכל את 🥬 הכרוב. לכן אסור להשאיר אותם יחד בלי האיכר.', show: '.rv-rule' }] }),
     _model: { riddleKey: riddleKey, spec: spec, makePuzzle: makePuzzle, solve: solve, moves: moves, bad: bad, tutorialPuzzle: tutorialPuzzle },
     start: function (root, ctx) {
       var el = ctx.el;
@@ -438,7 +438,7 @@
         }
         if (farm) {
           var guard = P.items.some(function (x) { return x.guard; });
-          rule.appendChild(harmCard(guard ? 'אם אין שם ' + FARMER.e + ' או ' + GUARD.e + ' ' + GUARD.n + ' (שלא חותר):' : 'אם ' + FARMER.e + ' האיכר לא שם:'));
+          rule.appendChild(harmCard(guard ? 'אם אין איתם ' + FARMER.e + ' או ' + GUARD.e + ' ' + GUARD.n + ' (שלא חותר):' : 'אם ' + FARMER.e + ' האיכר לא איתם:'));
           rule.appendChild(el('div', null, 'רק ' + FARMER.e + ' חותר. בסירה: ' + FARMER.e + ' ועוד ' + (P.cap - 1 === 1 ? 'אחד' : P.cap - 1)));
         } else if (P.fam === 'cats') {
           var sk = P.skin;
@@ -452,7 +452,7 @@
           rule.appendChild(el('div', null, ['בסירה ', el('b', null, 'עד ' + P.maxW + ' ק״ג'),
             pets ? '. חיות לא חותרות' : nonRow.length ? '. ' + nonRow.join(' ') + ' לא חותר' : ' (המספר: משקל)']));
           if (pets) {
-            rule.appendChild(harmCard('אם אין שם אדם:'));
+            rule.appendChild(harmCard('אם אין איתם אדם:'));
           }
         } else {
           rule.appendChild(el('div', null, ['לילה. על הגשר ', el('b', null, 'עד ' + P.cap), ', ותמיד עם הפנס 🔦']));
@@ -596,7 +596,7 @@
           var where = w.s === 0 ? 'בגדה הימנית' : 'בגדה השמאלית', msg;
           if (w.verb) {
             var a = P.items[w.who[0]], v = P.items[w.who[1]];
-            msg = 'אם תשוטו עכשיו, ' + where + ' ' + a.e + ' ' + a.n + ' ' + VERB[w.verb][a.f ? 1 : 0] + ' ' + v.e + ' ' + v.n + ', כי ' + (farm ? (P.items.some(function (x) { return x.guard; }) ? 'אין שם ' + FARMER.e + ' ולא ' + GUARD.e + '.' : FARMER.e + ' לא שם.') : 'אין שם אף אדם.');
+            msg = 'אם תשוטו עכשיו, ' + where + ' ' + a.e + ' ' + a.n + ' ' + VERB[w.verb][a.f ? 1 : 0] + ' ' + v.e + ' ' + v.n + ', כי ' + (farm ? (P.items.some(function (x) { return x.guard; }) ? 'אין איתם ' + FARMER.e + ' ולא ' + GUARD.e + '.' : FARMER.e + ' האיכר לא איתם.') : 'אין איתם אף אדם.');
           } else if (P.fam === 'cats') {
             msg = 'אם תשוטו עכשיו, ' + where + ' יהיו ' + w.c + ' ' + P.skin.a + ' ורק ' + w.m + ' ' + P.skin.b + ', וה' + P.skin.as + ' ' + P.skin.verb + ' ה' + P.skin.bs + '.';
           } else {
@@ -634,7 +634,7 @@
             var t;
             if (P.fam === 'farm') {
               t = back && m.S.length > 1 ? 'מותר להחזיר מישהו בסירה! לפעמים רק כך מפרידים בין שניים שאסור להשאיר יחד.'
-                : 'לפני ששטים, בדקו מי יישאר בכל גדה בלי ' + FARMER.e + '. אסור שיישארו שם יחד שניים מהרשימה למעלה.';
+                : 'לפני ששטים, בדקו מי יישאר בכל גדה בלי ' + FARMER.e + '. אסור להשאיר יחד בלי האיכר שניים מהרשימה למעלה.';
             } else if (P.fam === 'cats') {
               t = P.oars ? 'רק המסומנים ב-🚣 יכולים להחזיר את הסירה. תכננו כך שבכל פעם יהיה חותר בצד של הסירה, ובכל גדה ה' + P.skin.b + ' לא פחות מה' + P.skin.a + '.'
                 : 'לפני ששטים, ספרו בכל גדה כמה ' + P.skin.a + ' וכמה ' + P.skin.b + ' יישארו. גדה בלי ' + P.skin.b + ' בטוחה, וגם גדה שבה ה' + P.skin.b + ' לא פחות מה' + P.skin.a + '.' + (back ? ' מי שחוזר יכול לשנות את החשבון.' : '');
