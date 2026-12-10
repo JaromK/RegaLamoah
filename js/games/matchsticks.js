@@ -380,6 +380,7 @@
     '.mt-acts{display:flex;gap:.4rem;justify-content:center;flex-wrap:nowrap;width:100%;max-width:30rem;}',
     '.mt-acts .btn{min-height:3rem;padding-inline:.7rem;font-size:1.05rem;flex:1 1 0;white-space:nowrap;min-width:0;}',
     '.mt-wait{display:flex;justify-content:center;width:100%;}',
+    '.mt-sol{background:none;border:0;padding:.2rem .4rem;font:inherit;font-size:.95rem;font-weight:700;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}',
     '@media (max-width:899px){.mt-rule{order:-2;}.mt-count{order:-1;}}',
     '@media (min-width:900px){.mt-pic{height:9rem;max-width:14rem;}.mt-rule{flex-direction:column;}}'
   ].join('');
@@ -486,11 +487,15 @@
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'מההתחלה');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var acts = el('div', { class: 'mt-acts' }, [undoBtn, resetBtn, hintBtn]);
+        // the last resort, small and only after two tries that did not work (user: "show the solution is the last
+        // resort and we don't want to push elders to choose the easy solution")
+        var solBtn = el('button', { class: 'mt-sol', type: 'button', onclick: showSolution }, 'לא מצליחים? הראו לי את הפתרון');
+        var solRow = el('div', { class: 'mt-wait', hidden: true }, [solBtn]);
         var waitRow = el('div', { class: 'mt-wait', hidden: true });
         var wrap = el('div', { class: 'mt-wrap' }, [svg]);
         root.classList.add('g-split');
         root.appendChild(wrap);
-        root.appendChild(el('div', { class: 'g-side' }, [rule, countEl, acts, waitRow]));
+        root.appendChild(el('div', { class: 'g-side' }, [rule, countEl, acts, solRow, waitRow]));
         cleanup = function () { root.classList.remove('g-split'); };
 
         var baseStatus = remove ? 'לחצו על גפרור כדי להוריד אותו' : 'לחצו על גפרור, ואז על מקום ריק';
@@ -594,29 +599,33 @@
         function check() {
           if (moved() < P.N) return;
           if (solved(P, cur)) return win();
-          // a mistake: what is wrong, and back one step after "הבנתי"
-          mistakes++; busy = true;
+          // a mistake: what is wrong, and why
+          mistakes++;
           var lo = copy ? [] : loose(lat, cur, P.all), k = count(lat, cur, P.all), msg;
           lo.forEach(function (e) { marks[e] = 'is-bad'; });
           if (copy) msg = 'הצורה עוד לא כמו בתמונה. השוו ביניהן שוב.';
           else if (lo.length) msg = (lo.length === 1 ? 'הגפרור באדום לא שייך' : 'הגפרורים באדום לא שייכים') + ' לאף ' + W1[0] + (k !== P.K ? ', ויש ' + many(k) + ' במקום ' + P.K : '') + '.';
           else msg = 'יש עכשיו ' + many(k) + ', וצריך ' + P.K + '.';
-          ctx.sound('wrong');
-          ctx.setStatus(msg);
+          /* a wrong move is explained and the board stays in play: undo, move a moved match again, or a hint
+             (user: "tell me this is a wrong move and explain why and afterwards allow me to undo, or try again") */
+          ctx.sound('bad');
+          ctx.setStatus(msg + (remove ? ' לחצו "↶ בטלו" כדי להחזיר את הגפרור האחרון שהורדתם, ונסו גפרור אחר.'
+            : ' לחצו "↶ בטלו" כדי להחזיר את הגפרור האחרון, או הזיזו שוב גפרור שכבר הזזתם.'));
           draw();
-          acts.hidden = true;
-          /* not again on the same board (user: "if I don't make it ... don't make me do this board again"): the
-             solution is shown (moved matches in green, pale lines where they came from), then a new board */
-          ctx.next('הראו לי את הפתרון', waitRow).then(function () {
-            var G = nearestGoal(P, P.start);
-            showSol = true; done = true; svg.classList.add('mt-done');
-            cur = [G[0], G[1]]; lifted = -1; marks = {};
-            toList(G, E).forEach(function (e) { if (!has(P.start, e)) marks[e] = 'is-new'; });
-            ctx.setStatus(remove ? 'כך פותרים: מורידים את הגפרורים החיוורים, ונשארים ' + many(P.K) + '.'
-              : 'כך פותרים: הגפרורים בירוק עברו למקום חדש (הקווים החיוורים: מאיפה הם באו). ' + (copy ? 'זו הצורה שבתמונה.' : 'יש ' + many(P.K) + '.'));
-            draw();
-            return ctx.next('הבנתי, ממשיכים', waitRow);
-          }).then(nextRound);
+          if (mistakes >= 2) solRow.hidden = false;
+        }
+        // the solution (moved matches in green, pale lines where they came from), then a new board
+        function showSolution() {
+          if (done) return;
+          var G = nearestGoal(P, P.start);
+          showSol = true; done = true; svg.classList.add('mt-done');
+          cur = [G[0], G[1]]; lifted = -1; marks = {};
+          toList(G, E).forEach(function (e) { if (!has(P.start, e)) marks[e] = 'is-new'; });
+          ctx.setStatus(remove ? 'כך פותרים: מורידים את הגפרורים החיוורים, ונשארים ' + many(P.K) + '.'
+            : 'כך פותרים: הגפרורים בירוק עברו למקום חדש (הקווים החיוורים: מאיפה הם באו). ' + (copy ? 'זו הצורה שבתמונה.' : 'יש ' + many(P.K) + '.'));
+          acts.hidden = true; solRow.hidden = true;
+          draw();
+          ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound);
         }
         function win() {
           done = true;

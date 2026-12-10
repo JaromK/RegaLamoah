@@ -190,6 +190,7 @@
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var showBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reveal }, 'פתרון');
         var actions = el('div', { class: 'g-actions tn-acts' }, [undoBtn, hintBtn, showBtn]);
+        ctx.lastResort(showBtn, hintBtn); // the solution only after trying (two hints)
         [targetBox, tilesBox, buildBox, opsBox, logBox, actions].forEach(function (n) { root.appendChild(n); });
         status();
         render();

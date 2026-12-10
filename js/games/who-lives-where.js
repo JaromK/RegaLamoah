@@ -320,6 +320,7 @@
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו הכול');
         var actions = el('div', { class: 'g-actions wl-acts' }, [checkBtn, hintBtn, undoBtn, clearBtn, showBtn]);
+        ctx.lastResort(showBtn, hintBtn); // the solution only after trying (two hints, or checks that were not right)
         var lg = legend(P);
         // inside the list: no extra gap on the page; each explanation stays on one line
         if (lg.length) clueList.appendChild(el('li', { class: 'wl-legend' }, [].concat.apply([], lg.map(function (t, i) { return (i ? [' · '] : []).concat([el('span', null, t)]); }))));
@@ -437,6 +438,7 @@
           var bad = at.filter(function (v, x) { return v !== P.sol[x]; }).length;
           if (!bad) { win(); return; }
           wrong++; showWrong = true;
+          if (showBtn.__lastResort) showBtn.__lastResort(); // a check that was not right counts as trying
           render();
           ctx.setStatus(bad === 1 ? 'אחד לא במקום. בדקו את האדום' : bad + ' לא במקום. בדקו את האדומים');
           ctx.sound('bad');

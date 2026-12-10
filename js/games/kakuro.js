@@ -315,6 +315,7 @@
         var undoBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: undo }, '↶ בטלו');
         var clearBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', 'aria-label': 'נקו הכול', onclick: clearAll }, 'נקו');
         var actions = el('div', { class: 'g-actions kk-actions' }, [undoBtn, clearBtn, noteBtn, hintBtn, showBtn]);
+        ctx.lastResort(showBtn, hintBtn); // the solution only after trying (two hints)
         var tip = el('p', { class: 'kk-tip', 'aria-live': 'polite' });
         var gotIt = el('button', { class: 'btn btn-primary', type: 'button', onclick: function () { ctx.sound('tap'); hideTip(); } }, 'הבנתי');
         var tipBox = el('div', { class: 'kk-tipbox', hidden: true }, [tip, gotIt]);

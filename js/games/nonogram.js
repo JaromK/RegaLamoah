@@ -284,6 +284,7 @@
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
         var showBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reveal }, 'פתרון');
         var actions = el('div', { class: 'g-actions ng-actions' }, [hintBtn, undoBtn, clearBtn, showBtn]);
+        ctx.lastResort(showBtn, hintBtn); // the solution only after trying (two hints)
         var past = []; // earlier boards, for "בטלו"
         root.appendChild(wrap);
         root.appendChild(actions);

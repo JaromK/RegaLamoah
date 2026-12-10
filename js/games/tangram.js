@@ -641,6 +641,7 @@
           ctx.feedback(false, 'הנה פתרון אחד').then(showNext);
         } }, 'הראו פתרון');
         extra.appendChild(giveUp);
+        ctx.lastResort(giveUp, hintBtn); // the solution only after trying (two hints)
         draw();
         fitBoard();
       }

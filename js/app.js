@@ -1337,6 +1337,17 @@
         }
         return best;
       },
+      /* The solution is the last resort (user: "we don't want to push elders to choose the easy solution"): btn
+         ("פתרון") stays hidden until the player tried: after `after` (2) presses of hintBtn, or calls of
+         btn.__lastResort() (a check that was not right). */
+      lastResort: function (btn, hintBtn, after) {
+        if (!btn) return;
+        var n = 0;
+        after = after || 2;
+        btn.hidden = true;
+        btn.__lastResort = function () { n++; if (n >= after) btn.hidden = false; };
+        if (hintBtn) hintBtn.addEventListener('click', btn.__lastResort);
+      },
       isActive: function () { return session.active; },
       /* after a puzzle board is solved: how long it stays on the screen after the praise, before the next board
          (about 4 s in all), so the player can look at what they built */

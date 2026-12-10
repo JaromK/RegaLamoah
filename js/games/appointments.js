@@ -306,6 +306,7 @@
     '.ap-cell.ap-busy.ap-x{font-size:1.15rem;}',
     '.ap-cell.is-bad{border-color:var(--c-red);box-shadow:inset 0 0 0 2px var(--c-red);}',
     '.ap-check{min-height:3.3rem;font-size:1.2rem;padding-inline:2rem;}',
+    '.ap-sol{background:none;border:0;padding:.2rem .4rem;font:inherit;font-size:.95rem;font-weight:700;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}',
     '.ap-cell.is-good{border-color:var(--good);background:var(--good-soft);}'
   ].join('');
 
@@ -378,7 +379,9 @@
         });
         w.appendChild(grid);
         var checkBtn = el('button', { class: 'btn btn-primary ap-check', type: 'button', onclick: doCheck }, 'בדיקה');
-        var actions = el('div', { class: 'g-actions' }, checkBtn);
+        // a solution only if asked for, after two checks that were not right (user: the solution is the last resort)
+        var solLink = el('button', { class: 'ap-sol', type: 'button', hidden: true, onclick: function () { if (!done) showSolution(); } }, 'לא מצליחים? הראו לי פתרון');
+        var actions = el('div', { class: 'g-actions' }, [checkBtn, solLink]);
         // the "one a day" rule sits beside the button, to keep the diary on one screen
         if (note) w.appendChild(el('div', { class: 'ap-foot' }, [note, actions])); else w.appendChild(actions);
         ctx.setStatus('בחרו פגישה, ואז משבצת ביומן');
@@ -477,7 +480,7 @@
             pos.forEach(function (p) { if (p.d === d) cells[p.d + ',' + p.t].classList.add('is-bad'); });
           });
           var n = res.broken.length + res.crowded.length;
-          if (checks >= 3) { showSolution(); return; }
+          if (checks >= 2) solLink.hidden = false; // the board stays to fix; the solution only if asked for
           var first = res.broken.length ? res.broken[0].a : -1;
           ctx.setStatus(first !== -1 ? explain(first) : '✗ ' + crowdMsg);
         }

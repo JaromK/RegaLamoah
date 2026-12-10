@@ -339,6 +339,7 @@
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו הכול');
         var actions = el('div', { class: 'g-actions mc-actions' }, [hintBtn, undoBtn, clearBtn, showBtn]);
+        ctx.lastResort(showBtn, hintBtn); // the solution only after trying (two hints)
         var past = []; // earlier boards, for "בטלו"
         var tip = el('p', { class: 'mc-tip', 'aria-live': 'polite', hidden: true });
         root.appendChild(grid);

@@ -60,6 +60,7 @@ never reorder it.
 | `ctx.setStatus(text)` | large instruction line above the board ("זכרו את המשבצות הצהובות"). |
 | `ctx.feedback(ok, message?)` | plays a sound + shows a toast for 1.5 s; returns a Promise. Default messages are fine; pass one to explain a wrong answer (e.g. `'התשובה הנכונה: 12'`). |
 | `ctx.wait(ms)` | Promise; never resolves if the player left the game, so `await`/`then` chains stop safely. |
+| `ctx.lastResort(btn, hintBtn, after?)` | the solution is the last resort: `btn` ("פתרון") stays hidden until `after` (2) presses of `hintBtn` or calls of `btn.__lastResort()` (a check that was not right). A wrong move is explained and the board stays to fix; never push the player to the solution. |
 | `ctx.noRepeat(make, keyOf?, tries?)` | no repeating riddles: calls `make()` until it builds a riddle not played lately (300 remembered per game, between levels and visits); when every try was played, the one played longest ago. `keyOf(r)` says what the riddle IS (default: all its data). Wrap every generated board or question with it. Word/content lists use `ctx.freshAll` / `ctx.unseenFirst` + `ctx.markSeen` instead. |
 | `ctx.sound(kind, note?)` | `'tap'`, `'good'`, `'bad'`, `'note'` (with frequency in Hz). |
 | `ctx.isActive()` | false after the player left. |

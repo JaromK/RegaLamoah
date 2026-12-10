@@ -85,6 +85,7 @@
   }
 
   var css = [
+    '.pb-sol{background:none;border:0;padding:.2rem .4rem;font:inherit;font-size:.95rem;font-weight:700;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}',
     '.pb-note{width:100%;max-width:28rem;background:var(--surface);border:2px solid var(--line);border-radius:var(--radius-sm);padding:.3rem;margin:0;',
     'display:flex;flex-direction:column;gap:.1rem;}',
     '.pb-line{display:flex;gap:.45rem;align-items:flex-start;font:inherit;font-weight:700;font-size:1rem;line-height:1.2;text-align:start;',
@@ -160,7 +161,9 @@
         }
         root.appendChild(el('div', { class: 'pb-box' }, grid));
         var checkBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: check }, 'בדיקה');
-        var actions = el('div', { class: 'g-actions' }, checkBtn);
+        // the filled box only if asked for, after two checks that were not right (user: the solution is the last resort)
+        var solLink = el('button', { class: 'pb-sol', type: 'button', hidden: true, onclick: function () { if (!done) showAnswer(); } }, 'לא מצליחים? הראו לי את הקופסה המלאה');
+        var actions = el('div', { class: 'g-actions' }, [checkBtn, solLink]);
         root.appendChild(actions);
         ctx.setStatus(note.length > 1 ? 'בחרו כדור בפתק, ואז את המשבצות שלו' : 'לחצו על המשבצות שבהן צריך כדור');
 
@@ -210,7 +213,7 @@
           if (bad) {
             ctx.sound('bad');
             ctx.setStatus(bad === 1 ? 'משבצת אחת לא נכונה (מסומנת באדום). תקנו ובדקו שוב' : bad + ' משבצות לא נכונות (מסומנות באדום). תקנו ובדקו שוב');
-            if (checks >= 3) showAnswer();
+            if (checks >= 2) solLink.hidden = false; // the box stays to fix; the answer only if asked for
             return;
           }
           finishBox(checks === 1);

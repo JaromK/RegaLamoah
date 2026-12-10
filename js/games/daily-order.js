@@ -288,6 +288,7 @@
 
   var css = [
     '.do-wrap{width:100%;max-width:34rem;display:flex;flex-direction:column;gap:.45rem;}',
+    '.do-sol{background:none;border:0;padding:.2rem .4rem;font:inherit;font-size:.95rem;font-weight:700;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}',
     '.play-board:has(.do-wrap){gap:.6rem;padding-block:.75rem;}', /* up to 8 steps + the check button fit one phone screen */
     '.do-wrap .g-actions .btn-lg,.play-board:has(.do-wrap) .btn-lg{min-height:3.3rem;padding-block:.4rem;}',
     '.do-title{font-size:1.2rem;font-weight:800;text-align:center;color:var(--executive);margin:0;line-height:1.25;}',
@@ -415,6 +416,7 @@
 
         var placed = []; // step indexes in the order the player chose
         var locked = false;
+        var checks = 0; // "בדיקה" that found steps in the wrong place (they are marked, and the player fixes them)
 
         // One list only: the steps stay where they are and get a number when tapped.
         var items = {};
@@ -443,7 +445,10 @@
           return placed.length < n ? (items[placed.length] || {}).btn || null : checkBtn;
         };
 
-        var actions = el('div', { class: 'g-actions' }, checkBtn);
+        // the right order, only as a last resort: after two checks that were not right (user: "show the solution is the
+        // last resort and we don't want to push elders to choose the easy solution")
+        var solLink = el('button', { class: 'do-sol', type: 'button', hidden: true, onclick: function () { reveal(true); } }, 'לא מצליחים? הראו לי את הסדר הנכון');
+        var actions = el('div', { class: 'g-actions' }, [checkBtn, solLink]);
 
         var bothTitle = pair ? '1️⃣ ' + task.title + '   2️⃣ ' + pair.task.title : '';
         var titleEl = el('p', { class: 'do-title' }, pair ? bothTitle : extra && extra.noTitle ? 'איזו משימה זו? ❓' : task.title);
@@ -468,6 +473,7 @@
             var it = items[idx];
             it.num.textContent = pos === -1 ? '' : String(pos + 1);
             it.btn.classList.toggle('is-placed', pos !== -1);
+            it.btn.classList.remove('is-wrong'); // a change: the red marks of the last check go
             it.btn.setAttribute('aria-label', steps[idx] + (pos === -1 ? '' : '. מספר ' + (pos + 1) + ', לחצו כדי לבטל'));
           });
           checkBtn.disabled = placed.length !== n;
@@ -488,10 +494,25 @@
           else ctx.setStatus('בוטל. בחרו את שלב ' + (placed.length + 1));
         }
 
+        /* "בדיקה": all right → done. Otherwise the steps in a wrong place are marked in red and explained, and the
+           player fixes them (a tap takes a step's number off); the right order is shown only if asked for. */
         function check() {
           if (locked || placed.length !== n) return;
+          var wrongs = [];
+          for (var q = 0; q < n; q++) if (placed[q] !== (rev ? n - 1 - q : q)) wrongs.push(placed[q]);
+          if (!wrongs.length) { reveal(false); return; }
+          checks++;
+          ctx.sound('bad');
+          wrongs.forEach(function (idx) { items[idx].btn.classList.add('is-wrong'); });
+          ctx.setStatus((wrongs.length === 1 ? 'שלב אחד לא במקום הנכון' : wrongs.length + ' שלבים לא במקום הנכון') +
+            ' (באדום). לחצו על שלב כדי לבטל את המספר שלו, מספרו מחדש, ולחצו שוב "בדיקה".');
+          if (checks >= 2) solLink.hidden = false;
+        }
+        function reveal(asked) {
+          if (locked) return;
           locked = true;
-          var ok = true;
+          solLink.hidden = true;
+          var ok = !asked;
           // Rearrange the list into the right order; mark each step by where the player put it.
           // backwards levels: the k-th tap should be the k-th step from the end
           for (var k = 0; k < n; k++) {
@@ -521,11 +542,12 @@
             list.appendChild(ix.li);
           }
           titleEl.textContent = pair ? bothTitle : task.title;
-          if (ok) score++;
-          ctx.setStatus(ok ? 'מצוין! זה הסדר הנכון' : rev ? 'כמעט. כך הסדר מהסוף להתחלה' : 'כמעט. כך הסדר הנכון');
+          var clean = ok && !checks; // right at the first "בדיקה": it counts
+          if (clean) score++;
+          ctx.setStatus(clean ? 'מצוין! זה הסדר הנכון' : ok ? 'נכון! תיקנתם את הסדר. בפעם הבאה נסו בלי טעויות' : rev ? 'כך הסדר מהסוף להתחלה' : 'כך הסדר הנכון');
           checkBtn.hidden = true;
-          ctx.feedback(ok, ok ? undefined : 'הרשימה מסודרת עכשיו נכון').then(function () {
-            if (ok) return ctx.wait(ctx.SOLVED_MS).then(nextRound);
+          (ok ? ctx.feedback(true) : (ctx.sound('bad'), Promise.resolve())).then(function () {
+            if (clean) return ctx.wait(ctx.SOLVED_MS).then(nextRound);
             // Let the player read the right order at their own pace.
             var nextBtn = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () {
               nextBtn.disabled = true;

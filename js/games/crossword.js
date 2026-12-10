@@ -421,6 +421,7 @@
           acts = el('div', { class: 'cw-acts' }, [hintBtn, showBtn]);
         }
         var kbd = el('div', { class: 'cw-kbd' + (phone ? ' is-9' : '') }, keys);
+        ctx.lastResort(showBtn, hintBtn); // the solution only after trying (two hints)
         root.appendChild(clue);
         root.appendChild(gridEl);
         root.appendChild(kbd);

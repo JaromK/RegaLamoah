@@ -344,6 +344,7 @@
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var giveUpBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: giveUp }, 'הראו לי');
         var actions = el('div', { class: 'g-actions' }, [submitBtn, hintBtn, giveUpBtn]);
+        ctx.lastResort(giveUpBtn, hintBtn); // "הראו לי" only after trying (two hints)
 
         ctx.setStatus(spec.len ? 'בנו מילה מהאותיות' : 'בנו מילה ששווה מספיק נקודות');
         // a message takes the score line's place (see css), so the board does not grow mid-round
