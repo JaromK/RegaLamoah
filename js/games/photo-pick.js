@@ -195,7 +195,10 @@
             var w = Math.floor(Math.min((room - gap * (c - 1)) / c, 300));
             grid.style.gridTemplateColumns = colsCss(c);
             var v = ctx.fitSize(grid, '--pp-s', w + 'px', 90);
-            if (!pick || v > pick.v + 2) pick = { c: c, v: v, w: w };
+            // a tie (e.g. nothing fits yet while the phone's address bar shows): two columns on a phone, three on a
+            // computer, never one long column (user: "at first the pictures are in one long column")
+            var pref = window.innerWidth < 600 ? 2 : 3;
+            if (!pick || v > pick.v + 2 || (Math.abs(v - pick.v) <= 2 && Math.abs(c - pref) < Math.abs(pick.c - pref))) pick = { c: c, v: v, w: w };
           }
           grid.style.gridTemplateColumns = colsCss(pick.c);
           ctx.fitSize(grid, '--pp-s', pick.w + 'px', 90);
@@ -215,7 +218,13 @@
         });
         root.appendChild(el('div', { class: 'pp-wrap' }, [el('div', { class: 'pp-words' + (find > 1 ? ' pp-many' : '') }, words), grid]));
         fitPhotos(); setTimeout(fitPhotos, 0);
-        ctx.onScreenChange(grid, fitPhotos, 'pp-grid');
+        // a real change of screen re-fits; the address bar hiding or showing (a small change of height) does not,
+        // so the photos do not jump while scrolling
+        var fitW = window.innerWidth, fitH = window.innerHeight;
+        ctx.onScreenChange(grid, function () {
+          if (window.innerWidth === fitW && Math.abs(window.innerHeight - fitH) < 120) return;
+          fitW = window.innerWidth; fitH = window.innerHeight; fitPhotos();
+        }, 'pp-grid');
         ctx.setStatus(find === 1 ? 'איזו תמונה מתאימה למילה?'
           : 'מצאו ' + (find === 2 ? 'את שתי' : 'את שלוש') + ' התמונות, בכל סדר');
 
