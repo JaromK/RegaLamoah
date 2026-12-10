@@ -193,23 +193,23 @@ Click a file name for its page, author and full licence.
 | מנעול | [Padlock_klódka_ubt.JPG](https://commons.wikimedia.org/wiki/File:Padlock_kl%C3%B3dka_ubt.JPG) | Tomasz Sienicki [user: tsca, mail: tomasz.sienicki at gmail.com] | CC BY-SA 3.0 |
 | חבל | [Cordage_en_chanvre.jpg](https://commons.wikimedia.org/wiki/File:Cordage_en_chanvre.jpg) | Ji-Elle | CC BY-SA 3.0 |
 | מכונית | [2005_Toyota_Corolla_(ZZE122R_5Y)_Ascent_sedan_01.jpg](https://commons.wikimedia.org/wiki/File:2005_Toyota_Corolla_(ZZE122R_5Y)_Ascent_sedan_01.jpg) | Celica21gtfour at English Wikipedia | CC BY 3.0 |
-| אוטובוס | [LTZ1328-19-20241030-160332.jpg](https://commons.wikimedia.org/wiki/File:LTZ1328-19-20241030-160332.jpg) | SIA321 | CC BY-SA 4.0 |
+| אוטובוס | [Egged_bus_IL_WV.JPG](https://commons.wikimedia.org/wiki/File:Egged_bus_IL_WV.JPG) | Grauesel | CC BY-SA 3.0 |
 | אופניים | [Left_side_of_Flying_Pigeon.jpg](https://commons.wikimedia.org/wiki/File:Left_side_of_Flying_Pigeon.jpg) | 齐健 from Peking, People's Republic of China | CC BY 2.0 |
 | מטוס | [4X-EDF Micha a.jpg](https://commons.wikimedia.org/wiki/File:4X-EDF_Micha_a.jpg) | LLHZ2805 | CC BY-SA 4.0 |
-| רכבת | [Поезд_на_фоне_горы_Шатрище._Воронежская_область.jpg](https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg) | Алексей Задонский | CC BY-SA 4.0 |
+| רכבת | [Hadera_West_Railway_Station_01.jpg](https://commons.wikimedia.org/wiki/File:Hadera_West_Railway_Station_01.jpg) | Ori Baratz | CC BY-SA 4.0 |
 | ספינה | [Containerterminal_Altenwerder_(Hamburg-Altenwerder).Iris_Bolten.4.phb.ajb.jpg](https://commons.wikimedia.org/wiki/File:Containerterminal_Altenwerder_(Hamburg-Altenwerder).Iris_Bolten.4.phb.ajb.jpg) | Ajepbah | CC BY-SA 3.0 de |
 | משאית | [2001_Ford_F-250_Super_Duty_XL_regular_cab_flatbed,_front_left,_05-17-2025.jpg](https://commons.wikimedia.org/wiki/File:2001_Ford_F-250_Super_Duty_XL_regular_cab_flatbed,_front_left,_05-17-2025.jpg) | MercurySable99 | CC BY-SA 4.0 |
 | מסוק | [VH-SUF_Taking_Off.jpg](https://commons.wikimedia.org/wiki/File:VH-SUF_Taking_Off.jpg) | Fly45yt | CC BY 4.0 |
 | אופנוע | [Istockphoto-114285168-612x612.jpg](https://commons.wikimedia.org/wiki/File:Istockphoto-114285168-612x612.jpg) | Devanand.j | CC BY-SA 4.0 |
 | טרקטור | [Ford_8N.jpg](https://commons.wikimedia.org/wiki/File:Ford_8N.jpg) | Mulad | CC BY 2.0 |
-| אמבולנס | [Stockholm,_ambulans,_2014,_21.jpg](https://commons.wikimedia.org/wiki/File:Stockholm,_ambulans,_2014,_21.jpg) | AleWi | CC BY-SA 4.0 |
+| אמבולנס | [Magen_David_Adom_ambulance_in_Petah_Tikva,_April_2024_02.jpg](https://commons.wikimedia.org/wiki/File:Magen_David_Adom_ambulance_in_Petah_Tikva,_April_2024_02.jpg) | Chenspec | CC BY-SA 4.0 |
 | כבאית | [Dublin_Fire_Brigade_Pump_Ladder_D32.jpg](https://commons.wikimedia.org/wiki/File:Dublin_Fire_Brigade_Pump_Ladder_D32.jpg) | William Murphy | CC BY-SA 2.0 |
 | סירה | [Harvard_Rowing_Crew_at_Henley_2004_-2.JPG](https://commons.wikimedia.org/wiki/File:Harvard_Rowing_Crew_at_Henley_2004_-2.JPG) |  | Public domain |
 | קטנוע | [Yamaha_Aerox_2011_.jpg](https://commons.wikimedia.org/wiki/File:Yamaha_Aerox_2011_.jpg) | Thomas Wiersma | CC BY-SA 4.0 |
-| מונית | [TAXI.jpg](https://commons.wikimedia.org/wiki/File:TAXI.jpg) | Petar Milošević | CC BY-SA 4.0 |
+| מונית | [Skoda_Octavia_Taxi_Israel_6865.JPG](https://commons.wikimedia.org/wiki/File:Skoda_Octavia_Taxi_Israel_6865.JPG) | Kenyh | CC BY-SA 3.0 |
 | מפרשית | [Moonbeam - Brest 2008-10.jpg](https://commons.wikimedia.org/wiki/File:Moonbeam_-_Brest_2008-10.jpg) | Ludovic Péron | CC BY-SA 3.0 |
 | טיל | [Soyuz_TMA-9_launch.jpg](https://commons.wikimedia.org/wiki/File:Soyuz_TMA-9_launch.jpg) | Bill Ingalls | Public domain |
-| חשמלית | [Muzeum_MHD,_tramvaje_T3_8084_a_6149,_zepředu.jpg](https://commons.wikimedia.org/wiki/File:Muzeum_MHD,_tramvaje_T3_8084_a_6149,_zep%C5%99edu.jpg) | ŠJů (cs:ŠJů) | CC BY-SA 3.0 |
+| חשמלית | [Jerusalem_Light_Rail_(Red_Line)_on_Jaffa_Road,_5_November_2025_03.jpg](https://commons.wikimedia.org/wiki/File:Jerusalem_Light_Rail_(Red_Line)_on_Jaffa_Road,_5_November_2025_03.jpg) | מקף־עברי | CC BY-SA 4.0 |
 | צוללת | [US_Navy_040730-N-1234E-002_PCU_Virginia_(SSN_774)_returns_to_the_General_Dynamics_Electric_Boat_shipyard.jpg](https://commons.wikimedia.org/wiki/File:US_Navy_040730-N-1234E-002_PCU_Virginia_(SSN_774)_returns_to_the_General_Dynamics_Electric_Boat_shipyard.jpg) | U.S. Navy photo by General Dynamics Electric Boat | Public domain |
 | קורקינט | [Алматы, самокатчица на Толе би-Розыбакиева.jpg](https://commons.wikimedia.org/wiki/File:%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B,_%D1%81%D0%B0%D0%BC%D0%BE%D0%BA%D0%B0%D1%82%D1%87%D0%B8%D1%86%D0%B0_%D0%BD%D0%B0_%D0%A2%D0%BE%D0%BB%D0%B5_%D0%B1%D0%B8-%D0%A0%D0%BE%D0%B7%D1%8B%D0%B1%D0%B0%D0%BA%D0%B8%D0%B5%D0%B2%D0%B0.jpg) | Nikolai Bulykin | CC BY-SA 4.0 |
 | כדור פורח | [2006_Ojiya_balloon_festival_011.jpg](https://commons.wikimedia.org/wiki/File:2006_Ojiya_balloon_festival_011.jpg) | Kropsoq | CC BY-SA 3.0 |
