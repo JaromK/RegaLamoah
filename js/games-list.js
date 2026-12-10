@@ -111,5 +111,6 @@ BrainGames.listGames([
     ['hangman', "איש תלוי", 'language'],
     ['map-colors', "צביעת מפה", 'logic'],
     ['old-israel', "ישראל של פעם", 'memory'],
-    ['river-cross', "חציית הנהר", 'executive']
+    ['river-cross', "חציית הנהר", 'executive'],
+    ['matchsticks', "גפרורים", 'logic']
 ]);
