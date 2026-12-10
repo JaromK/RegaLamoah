@@ -183,17 +183,21 @@
         }
         // the columns from the estimate above; the size itself is measured (ctx.fitSize): as big as the screen allows
         var widest = Math.floor(Math.min((availW - gap * (best.cols - 1)) / best.cols, 300));
-        var grid = el('div', { class: 'pp-grid', style: { gridTemplateColumns: 'repeat(' + best.cols + ', var(--pp-s, ' + Math.max(110, Math.floor(best.size)) + 'px))', width: 'auto', justifyContent: 'center' } });
+        /* a column is never wider than its share of the frame (CSS min with %), so a photo can never stick out past
+           the edge, whatever the phone (user: "the ones on the right I can only see half of them") */
+        function colsCss(c) { return 'repeat(' + c + ', min(var(--pp-s, 120px), calc((100% - ' + gap * (c - 1) + 'px) / ' + c + ')))'; }
+        var grid = el('div', { class: 'pp-grid', style: { gridTemplateColumns: colsCss(best.cols), width: '100%', justifyContent: 'center' } });
         // every number of columns is measured, and the one with the biggest photos is kept
         function fitPhotos() {
           var pick = null;
+          var room = grid.clientWidth || availW; // the frame's real width
           for (var c = 1; c <= Math.min(nP, 4); c++) {
-            var w = Math.floor(Math.min((availW - gap * (c - 1)) / c, 300));
-            grid.style.gridTemplateColumns = 'repeat(' + c + ', var(--pp-s))';
+            var w = Math.floor(Math.min((room - gap * (c - 1)) / c, 300));
+            grid.style.gridTemplateColumns = colsCss(c);
             var v = ctx.fitSize(grid, '--pp-s', w + 'px', 90);
             if (!pick || v > pick.v + 2) pick = { c: c, v: v, w: w };
           }
-          grid.style.gridTemplateColumns = 'repeat(' + pick.c + ', var(--pp-s))';
+          grid.style.gridTemplateColumns = colsCss(pick.c);
           ctx.fitSize(grid, '--pp-s', pick.w + 'px', 90);
         }
         var btns = r.photos.map(function (o) {
