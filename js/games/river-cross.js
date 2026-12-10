@@ -666,9 +666,10 @@
           var ok = hints <= 1 && used <= P.opt + sp.slack;
           if (ok) good++;
           var best = used <= P.opt;
-          ctx.setStatus(ok ? (best ? 'מצוין! כולם עברו, בדרך הכי קצרה' : 'מצוין! כולם עברו') : 'כולם עברו' + (hints > 1 ? ', בעזרת רמזים' : '') + '. ' + unit + ': ' + used + ', ואפשר ב-' + P.opt);
-          ctx.feedback(ok, ok ? (best ? 'בכמה שפחות ' + unit + '!' : 'כל הכבוד!') : 'אפשר ב-' + P.opt + ' ' + unit).then(function () {
-            if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a success moves on by itself
+          ctx.setStatus(ok ? (best ? 'מצוין! כולם עברו, בדרך הכי קצרה' : 'כל הכבוד! כולם עברו ב-' + used + ' ' + unit + '. אפשר גם ב-' + P.opt + '.') : 'כולם עברו' + (hints > 1 ? ', בעזרת רמזים' : '') + '. ' + unit + ': ' + used + ', ואפשר ב-' + P.opt);
+          ctx.feedback(ok, ok ? (best ? 'בכמה שפחות ' + unit + '!' : 'אפשר גם ב-' + P.opt + ' ' + unit) : 'אפשר ב-' + P.opt + ' ' + unit).then(function () {
+            // a success moves on by itself; "אפשר גם ב-" stays long enough to read
+            if (ok) { ctx.wait(best ? ctx.SOLVED_MS : ctx.readMs('כולם עברו ב-' + used + ' ' + unit + '. אפשר גם ב-' + P.opt) + 1500).then(nextRound); return; }
             acts.hidden = true;
             ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound); // after a long way: the numbers stay on screen until the player is ready
           });

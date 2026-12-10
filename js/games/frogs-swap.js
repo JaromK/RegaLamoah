@@ -207,8 +207,11 @@
     ],
     css: css,
     _model: MODEL,
-    tutorial: BrainGames.followTutorial('🐸 הצפרדע ו-🐇 הארנב צריכים להחליף צד. כל אחד הולך רק קדימה, לכיוון החץ: צעד לאבן ריקה, או קפיצה מעל חיה אחת.',
-      'לחצו על המסומן.', 'מצוין! בשלבים הבאים יש יותר חיות. הטריק: לא להעמיד שתי חיות מאותו סוג צמודות מול האבן הריקה.', { level: 1 }),
+    /* the guided round: 2 frogs and 2 rabbits (8 moves), with the trap explained first and, at each step, the move
+       that would get stuck now (user: "tutorial very basic without obstacle to pass and understand the game") */
+    tutorial: BrainGames.followTutorial('🐸 הצפרדעים ו-🐇 הארנבים צריכים להחליף צד. כל אחד הולך רק קדימה, לכיוון החץ: צעד לאבן ריקה, או קפיצה מעל חיה אחת.',
+      'לחצו על המסומן.', 'מצוין! החלפתם צד ב-8 צעדים בלי להיתקע. הטריק: לא להעמיד שתי חיות מאותו סוג צמודות מול האבן הריקה, ולקפוץ כשאפשר.', { level: 1, before: [
+        { say: 'המכשול: אם שתי חיות מאותו סוג עומדות צמודות, והאבן הריקה מאחוריהן, הן חוסמות זו את זו ואי אפשר להמשיך. בכל צעד נראה גם איזה צעד היה תוקע אותנו.', show: '.fr-pond' }] }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
@@ -235,6 +238,12 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
+        if (ctx.tutorial) { // the guided round: always 2 frogs, an empty stone, 2 rabbits
+          var T = prep(pond('line', 5), 'AA.BB');
+          T.opt = solve(T, T.start).d;
+          play(T);
+          return;
+        }
         // a riddle not played lately, in this level or an earlier one; when all were, the one played longest ago
         var P = null, spare = null, spareAt = 1e9;
         for (var t = 0; t < 20 && !P; t++) {
@@ -291,7 +300,7 @@
            stay big; each animal's arrow points to its next stone along the path. */
         function layout() {
           var n = bd.cells.length, k = Math.ceil(n / 2);
-          snake = line && n > 7 && window.innerWidth < 600;
+          snake = line && n > 5 && window.innerWidth < 600; // from 6 stones: two rows, so the stones are twice as big
           pos = bd.cells.map(function (c, i) { return snake ? (i < k ? [i, 0] : [2 * k - 1 - i, 1]) : [c.x, c.y]; });
           pond.style.setProperty('--cols', snake ? k : bd.w);
           pond.classList.toggle('is-line', line && !snake);
@@ -413,11 +422,12 @@
           var ok = hints <= 1 && !mistakes && hist.length <= bd.opt + sp.slack;
           if (ok) good++;
           var best = hist.length <= bd.opt;
-          var msg = ok ? (best ? 'מצוין! החלפתם צד בכמה שפחות צעדים' : 'מצוין! החלפתם צד')
+          var msg = ok ? (best ? 'מצוין! החלפתם צד בכמה שפחות צעדים' : 'כל הכבוד! החלפתם צד ב-' + hist.length + ' צעדים. אפשר גם ב-' + bd.opt + '.')
             : 'החלפתם צד ב-' + hist.length + ' צעדים' + (hist.length > bd.opt ? ', ואפשר ב-' + bd.opt : '') + (hints > 1 ? ', בעזרת רמזים' : mistakes ? ', אחרי ' + (mistakes === 1 ? 'צעד שנתקע' : mistakes + ' צעדים שנתקעו') : '');
           ctx.setStatus(msg);
-          ctx.feedback(ok, ok ? undefined : msg).then(function () {
-            if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; }
+          ctx.feedback(ok, ok && best ? undefined : msg).then(function () {
+            // a success moves on by itself; "אפשר גם ב-" stays long enough to read (user: "without enough time to read it")
+            if (ok) { ctx.wait(best ? ctx.SOLVED_MS : ctx.readMs(msg) + 1500).then(nextRound); return; }
             acts.hidden = true;
             ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound);
           });
@@ -435,17 +445,30 @@
           var r = solve(bd, cur);
           if (!r || !r.first) return null;
           var f = r.first, ch = cur[f.from], who = NAME[ch][0];
-          return who + (f.jump ? g(ch, ' קופצת מעל ', ' קופץ מעל ') + NAME[cur[f.over]][0] + ' לאבן הריקה.' : g(ch, ' צועדת', ' צועד') + ' קדימה לאבן הריקה.') + g(ch, ' לחצו עליה.', ' לחצו עליו.');
+          var said = who + (f.jump ? g(ch, ' קופצת מעל ', ' קופץ מעל ') + NAME[cur[f.over]][0] + ' לאבן הריקה.' : g(ch, ' צועדת', ' צועד') + ' קדימה לאבן הריקה.');
+          // the trap of this moment: another move that would leave no way to finish
+          var trap = moves(bd, cur).filter(function (m) { return (m.from !== f.from || m.to !== f.to) && !solve(bd, apply(cur, m)); })[0];
+          if (trap) {
+            // the same animal: "הצפרדע"; another of its kind: "הצפרדע האחרת"; the other kind: "ארנב"
+            var tc = cur[trap.from], other = trap.from === f.from ? NAME[tc][0] : tc === ch ? NAME[tc][0] + ' ' + g(tc, 'האחרת', 'האחר') : NAME[tc][0].slice(1);
+            said += ' (אם ' + other + (trap.jump ? g(tc, ' הייתה קופצת', ' היה קופץ') : g(tc, ' הייתה צועדת', ' היה צועד')) + ', החיות היו נתקעות.)';
+          }
+          return said + g(ch, ' לחצו עליה.', ' לחצו עליו.');
         };
 
         layout(); draw();
+        /* Only a real change of screen resizes the board: the phone's address bar hiding or showing (a small change of
+           height) does not (user: "a jump in board resolution once you jump"). */
+        var fitW = 0, fitH = 0;
         function fit() {
+          if (fitW && window.innerWidth === fitW && Math.abs(window.innerHeight - fitH) < 120) return;
+          fitW = window.innerWidth; fitH = window.innerHeight;
           layout(); draw();
           var cols = snake ? Math.ceil(bd.cells.length / 2) : bd.w, rows = snake ? 2 : bd.h;
-          ctx.fitSize(wrap, '--st', 'min(5rem, calc((min(100vw, 44rem) - 3rem) / ' + cols + ' - .3rem)' + (line && !snake ? '' : ', calc((100svh - 13rem) / ' + rows + ' - .3rem)') + ')', 22);
+          ctx.fitSize(wrap, '--st', 'min(5.6rem, calc((min(100vw, 44rem) - 3rem) / ' + cols + ' - .3rem)' + (line && !snake ? '' : ', calc((100svh - 13rem) / ' + rows + ' - .3rem)') + ')', 22);
           drawRibbon();
         }
-        fit(); setTimeout(fit, 0);
+        fit(); setTimeout(function () { fitW = 0; fit(); }, 0);
         ctx.onScreenChange(wrap, fit, 'fr-fit');
       }
 
