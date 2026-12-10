@@ -85,7 +85,7 @@
   }
 
   var css = [
-    '.pb-sol{background:none;border:0;padding:.2rem .4rem;font:inherit;font-size:.95rem;font-weight:700;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}',
+    '.pb-sol{background:none;border:0;padding:.2rem .4rem;margin-top:.5rem;font:inherit;font-size:.95rem;font-weight:700;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}',
     '.pb-note{width:100%;max-width:28rem;background:var(--surface);border:2px solid var(--line);border-radius:var(--radius-sm);padding:.3rem;margin:0;',
     'display:flex;flex-direction:column;gap:.1rem;}',
     '.pb-line{display:flex;gap:.45rem;align-items:flex-start;font:inherit;font-weight:700;font-size:1rem;line-height:1.2;text-align:start;',
@@ -164,6 +164,7 @@
         // the filled box only if asked for, after two checks that were not right (user: the solution is the last resort)
         var solLink = el('button', { class: 'pb-sol', type: 'button', hidden: true, onclick: function () { if (!done) showAnswer(); } }, 'לא מצליחים? הראו לי את הקופסה המלאה');
         var actions = el('div', { class: 'g-actions' }, [checkBtn, solLink]);
+        ctx.confirmTap(solLink); // two taps: a slip of the finger does not give the answer away
         root.appendChild(actions);
         ctx.setStatus(note.length > 1 ? 'בחרו כדור בפתק, ואז את המשבצות שלו' : 'לחצו על המשבצות שבהן צריך כדור');
 

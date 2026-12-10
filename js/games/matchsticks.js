@@ -380,7 +380,7 @@
     '.mt-acts{display:flex;gap:.4rem;justify-content:center;flex-wrap:nowrap;width:100%;max-width:30rem;}',
     '.mt-acts .btn{min-height:3rem;padding-inline:.7rem;font-size:1.05rem;flex:1 1 0;white-space:nowrap;min-width:0;}',
     '.mt-wait{display:flex;justify-content:center;width:100%;}',
-    '.mt-sol{background:none;border:0;padding:.2rem .4rem;font:inherit;font-size:.95rem;font-weight:700;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}',
+    '.mt-sol{background:none;border:0;padding:.2rem .4rem;margin-top:.5rem;font:inherit;font-size:.95rem;font-weight:700;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}',
     '@media (max-width:899px){.mt-rule{order:-2;}.mt-count{order:-1;}}',
     '@media (min-width:900px){.mt-pic{height:9rem;max-width:14rem;}.mt-rule{flex-direction:column;}}'
   ].join('');
@@ -491,6 +491,7 @@
         // resort and we don't want to push elders to choose the easy solution")
         var solBtn = el('button', { class: 'mt-sol', type: 'button', onclick: showSolution }, 'לא מצליחים? הראו לי את הפתרון');
         var solRow = el('div', { class: 'mt-wait', hidden: true }, [solBtn]);
+        ctx.confirmTap(solBtn); // two taps: a slip of the finger does not give the answer away
         var waitRow = el('div', { class: 'mt-wait', hidden: true });
         var wrap = el('div', { class: 'mt-wrap' }, [svg]);
         root.classList.add('g-split');

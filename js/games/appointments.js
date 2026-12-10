@@ -306,7 +306,7 @@
     '.ap-cell.ap-busy.ap-x{font-size:1.15rem;}',
     '.ap-cell.is-bad{border-color:var(--c-red);box-shadow:inset 0 0 0 2px var(--c-red);}',
     '.ap-check{min-height:3.3rem;font-size:1.2rem;padding-inline:2rem;}',
-    '.ap-sol{background:none;border:0;padding:.2rem .4rem;font:inherit;font-size:.95rem;font-weight:700;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}',
+    '.ap-sol{background:none;border:0;padding:.2rem .4rem;margin-top:.5rem;font:inherit;font-size:.95rem;font-weight:700;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}',
     '.ap-cell.is-good{border-color:var(--good);background:var(--good-soft);}'
   ].join('');
 
@@ -382,6 +382,7 @@
         // a solution only if asked for, after two checks that were not right (user: the solution is the last resort)
         var solLink = el('button', { class: 'ap-sol', type: 'button', hidden: true, onclick: function () { if (!done) showSolution(); } }, 'לא מצליחים? הראו לי פתרון');
         var actions = el('div', { class: 'g-actions' }, [checkBtn, solLink]);
+        ctx.confirmTap(solLink); // two taps: a slip of the finger does not give the answer away
         // the "one a day" rule sits beside the button, to keep the diary on one screen
         if (note) w.appendChild(el('div', { class: 'ap-foot' }, [note, actions])); else w.appendChild(actions);
         ctx.setStatus('בחרו פגישה, ואז משבצת ביומן');

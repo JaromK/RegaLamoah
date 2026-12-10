@@ -1347,6 +1347,21 @@
         btn.hidden = true;
         btn.__lastResort = function () { n++; if (n >= after) btn.hidden = false; };
         if (hintBtn) hintBtn.addEventListener('click', btn.__lastResort);
+        ctx.confirmTap(btn);
+      },
+      /* A solution button asks first: the first tap only says "בטוחים? לחצו שוב", the second shows the solution
+         (a finger that slips onto it does not give the answer away). Back to its words after a few seconds. */
+      confirmTap: function (btn, ask) {
+        if (!btn || btn.__confirm) return;
+        btn.__confirm = true;
+        var words = null, armed = false, timer = 0;
+        btn.addEventListener('click', function (ev) {
+          if (armed) { armed = false; clearTimeout(timer); if (words !== null) btn.textContent = words; return; } // the second tap: go on
+          ev.stopImmediatePropagation(); ev.preventDefault();
+          armed = true; words = btn.textContent;
+          btn.textContent = ask || 'בטוחים? לחצו שוב כדי לראות את הפתרון';
+          timer = setTimeout(function () { armed = false; btn.textContent = words; }, 4000);
+        }, true);
       },
       isActive: function () { return session.active; },
       /* after a puzzle board is solved: how long it stays on the screen after the praise, before the next board

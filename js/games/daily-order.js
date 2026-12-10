@@ -288,7 +288,7 @@
 
   var css = [
     '.do-wrap{width:100%;max-width:34rem;display:flex;flex-direction:column;gap:.45rem;}',
-    '.do-sol{background:none;border:0;padding:.2rem .4rem;font:inherit;font-size:.95rem;font-weight:700;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}',
+    '.do-sol{background:none;border:0;padding:.2rem .4rem;margin-top:.5rem;font:inherit;font-size:.95rem;font-weight:700;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}',
     '.play-board:has(.do-wrap){gap:.6rem;padding-block:.75rem;}', /* up to 8 steps + the check button fit one phone screen */
     '.do-wrap .g-actions .btn-lg,.play-board:has(.do-wrap) .btn-lg{min-height:3.3rem;padding-block:.4rem;}',
     '.do-title{font-size:1.2rem;font-weight:800;text-align:center;color:var(--executive);margin:0;line-height:1.25;}',
@@ -449,6 +449,7 @@
         // last resort and we don't want to push elders to choose the easy solution")
         var solLink = el('button', { class: 'do-sol', type: 'button', hidden: true, onclick: function () { reveal(true); } }, 'לא מצליחים? הראו לי את הסדר הנכון');
         var actions = el('div', { class: 'g-actions' }, [checkBtn, solLink]);
+        ctx.confirmTap(solLink); // two taps: a slip of the finger does not give the answer away
 
         var bothTitle = pair ? '1️⃣ ' + task.title + '   2️⃣ ' + pair.task.title : '';
         var titleEl = el('p', { class: 'do-title' }, pair ? bothTitle : extra && extra.noTitle ? 'איזו משימה זו? ❓' : task.title);
