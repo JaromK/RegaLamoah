@@ -355,9 +355,12 @@
           setTimeout(function () { cars[0].classList.add('is-out'); }, 120);
           var over = limit && moves > limit, ok = hints <= 2 && !over;
           if (ok) good++;
-          ctx.setStatus(moves <= P.t ? 'יצאה! ב-' + moves + ' צעדים, הכי מעט שאפשר' : 'יצאה! ב-' + moves + ' צעדים (אפשר היה ב-' + P.t + ')');
+          var msg = moves <= P.t ? 'יצאה! ב-' + moves + ' צעדים, הכי מעט שאפשר' : 'יצאה! ב-' + moves + ' צעדים. אפשר ' + (ok ? 'גם' : 'היה') + ' ב-' + P.t + '.';
+          if (!ok && !over) msg += ' (בעזרת ' + hints + ' רמזים)';
+          ctx.setStatus(msg);
           ctx.feedback(ok, ok ? undefined : over ? 'יותר מדי צעדים' : 'פתרתם, בעזרת רמזים').then(function () {
-            return over ? ctx.next('הבנתי, ממשיכים', acts) : ctx.wait(1500);
+            // the fewest: on at once; more: 'אפשר גם ב-' long enough to read; not counted: explained, and on after a tap
+            return !ok ? ctx.next('הבנתי, ממשיכים', acts) : ctx.wait(moves <= P.t ? 1500 : ctx.readMs(msg) + 1500);
           }).then(nextRound);
         }
         /* a hint marks the car that has to move now on a shortest way (not where to) */

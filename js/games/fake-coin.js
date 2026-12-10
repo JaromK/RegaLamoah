@@ -250,8 +250,10 @@
         play(P);
       }
 
-      function play(P) {
+      function play(P, retry) { // retry: the same riddle again after mistakes (every coin in doubt again)
         root.innerHTML = '';
+        if (!P.cand0) P.cand0 = P.cand.slice();
+        P.cand = P.cand0.slice();
         var N = P.n + P.ref, unknown = P.type === 'U';
         var where = []; // per coin: 0 tray, 'R' / 'L' pan
         for (var c = 0; c < N; c++) where.push(0);
@@ -462,14 +464,17 @@
           clearMarks(); coins[c].classList.add('is-good');
           draw();
           var ok = used <= P.W && hints <= 1 && !mistakes;
-          if (ok) good++;
+          if (ok && !retry) good++;
           var kind = unknown ? (P.cand[0].t === 'H' ? ' והוא כבד יותר' : ' והוא קל יותר') : '';
           var msg = ok ? 'מצוין! מטבע ' + (c + 1) + ' מזויף' + kind + (used <= P.W ? ', ב-' + used + (used === 1 ? ' שקילה' : ' שקילות') : '')
-            : 'מטבע ' + (c + 1) + ' מזויף' + kind + '. ' + (used > P.W ? 'שקלתם ' + used + ' פעמים, ואפשר ב-' + P.W : mistakes ? 'היו טעויות בדרך' : 'בעזרת רמזים');
+            : 'מטבע ' + (c + 1) + ' מזויף' + kind + '. ' + (mistakes ? 'אבל בדרך ' + (mistakes === 1 ? 'הייתה תשובה אחת לא נכונה' : 'היו ' + mistakes + ' תשובות לא נכונות') + '. ננסה שוב את אותה חידה, בלי טעויות.'
+              : used > P.W ? 'שקלתם ' + used + ' פעמים, ואפשר היה ב-' + P.W + '.' : 'בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.');
           ctx.setStatus(msg);
           ctx.feedback(ok, ok ? undefined : msg).then(function () {
             if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; }
             acts.hidden = true;
+            // mistakes on the way: the same riddle again until it is done without (user); the score counts the first try only
+            if (mistakes) { ctx.next('🔄 ננסה שוב את החידה הזאת', waitRow).then(function () { play(P, true); }); return; }
             ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound);
           });
         }

@@ -427,15 +427,16 @@
           var msg = ok ? (best ? 'מצוין! החלפתם צד בכמה שפחות צעדים' : 'כל הכבוד! החלפתם צד ב-' + hist.length + ' צעדים. אפשר גם ב-' + bd.opt + '.') + (retry ? ' (בניסיון השני)' : '')
             // why it does not count, in plain words (user: "after a step that stuck - very not clear")
             : mistakes ? 'הצלחתם להחליף צד! אבל באמצע החיות נתקעו' + (mistakes === 1 ? '' : ' ' + mistakes + ' פעמים') + '. ננסה שוב את אותו לוח, בלי להיתקע.'
-            : hints > 1 ? 'הצלחתם להחליף צד, בעזרת ' + hints + ' רמזים. ננסה שוב את אותו לוח, עם רמז אחד לכל היותר.'
-            : 'הצלחתם להחליף צד ב-' + hist.length + ' צעדים. אפשר גם ב-' + bd.opt + ': ננסה שוב את אותו לוח, בפחות צעדים.';
+            : hints > 1 ? 'הצלחתם להחליף צד, בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.'
+            : 'הצלחתם להחליף צד ב-' + hist.length + ' צעדים. אפשר היה ב-' + bd.opt + '.';
           ctx.setStatus(msg);
           ctx.feedback(ok, ok && best ? undefined : msg).then(function () {
             // a success moves on by itself; "אפשר גם ב-" stays long enough to read (user: "without enough time to read it")
             if (ok) { ctx.wait(best ? ctx.SOLVED_MS : ctx.readMs(msg) + 1500).then(nextRound); return; }
             // not clean: the same board again until it is (user: "if it is something wrong, you allow me to the next board, why?")
             acts.hidden = true;
-            ctx.next('🔄 ננסה שוב את הלוח הזה', waitRow).then(function () { play(bd, true); });
+            if (mistakes) { ctx.next('🔄 ננסה שוב את הלוח הזה', waitRow).then(function () { play(bd, true); }); return; }
+            ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound); // hints or extra moves: explained, then the next board
           });
         }
 

@@ -361,11 +361,13 @@
           if (moves === opt) perfect++;
           var msg;
           if (moves === opt) msg = 'מושלם! בדיוק ' + opt + ' מהלכים';
-          else if (ok) msg = 'כל הכבוד! פתרתם ב-' + moves + ' מהלכים';
+          else if (ok) msg = 'כל הכבוד! פתרתם ב-' + moves + ' מהלכים. אפשר גם ב-' + opt;
           else msg = 'פתרתם ב-' + moves + ' מהלכים. אפשר גם ב-' + opt;
-          ctx.setStatus(ok ? 'הצלחתם!' : 'פתרתם! נסו לתכנן קדימה');
+          if (!ok) msg += '. נסו לתכנן קדימה.';
+          ctx.setStatus(msg);
           ctx.feedback(ok, msg).then(function () {
-            return ctx.wait(ctx.SOLVED_MS);
+            // the fewest: on at once; more: 'אפשר גם ב-' long enough to read; not counted: explained, and on after a tap
+            return !ok ? ctx.next('הבנתי, ממשיכים') : ctx.wait(moves === opt ? ctx.SOLVED_MS : ctx.readMs(msg) + 1500);
           }).then(nextRound);
         }
 

@@ -404,7 +404,7 @@
         play(P);
       }
 
-      function play(P) {
+      function play(P, retry) { // retry: the same riddle again after mistakes
         root.innerHTML = '';
         root.classList.remove('g-split');
         var N = P.items.length, farm = P.fam === 'farm', bridge = P.fam === 'bridge';
@@ -663,9 +663,19 @@
           done = true;
           wrap.classList.add('rv-done');
           draw();
-          var ok = hints <= 1 && used <= P.opt + sp.slack;
-          if (ok) good++;
+          var ok = hints <= 1 && used <= P.opt + sp.slack && !mistakes;
+          if (ok && !retry) good++;
           var best = used <= P.opt;
+          if (mistakes) {
+            // mistakes on the way: the same riddle again until it is done without (user); the score counts the first try only
+            var again = 'כולם עברו! אבל בדרך ' + (mistakes === 1 ? 'היה ניסיון שיוט אחד ששובר את הכלל' : 'היו ' + mistakes + ' ניסיונות שיוט ששוברים את הכלל') + '. ננסה שוב את אותה חידה, בלי טעויות.';
+            ctx.setStatus(again);
+            ctx.feedback(false, again).then(function () {
+              acts.hidden = true;
+              ctx.next('🔄 ננסה שוב את החידה הזאת', waitRow).then(function () { play(P, true); });
+            });
+            return;
+          }
           ctx.setStatus(ok ? (best ? 'מצוין! כולם עברו, בדרך הכי קצרה' : 'כל הכבוד! כולם עברו ב-' + used + ' ' + unit + '. אפשר גם ב-' + P.opt + '.') : 'כולם עברו' + (hints > 1 ? ', בעזרת רמזים' : '') + '. ' + unit + ': ' + used + ', ואפשר ב-' + P.opt);
           ctx.feedback(ok, ok ? (best ? 'בכמה שפחות ' + unit + '!' : 'אפשר גם ב-' + P.opt + ' ' + unit) : 'אפשר ב-' + P.opt + ' ' + unit).then(function () {
             // a success moves on by itself; "אפשר גם ב-" stays long enough to read

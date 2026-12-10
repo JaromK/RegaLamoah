@@ -390,7 +390,8 @@
           }
           ctx.feedback(ok, ok ? (s === best ? 'מסלול מושלם!' : undefined) : msg).then(function () {
             ctx.setStatus(msg);
-            return ok ? ctx.wait(ctx.SOLVED_MS) : ctx.next(); // a longer route: the message stays until the player goes on
+            // the shortest: on at once; a little longer: 'אפשר ב-' long enough to read; too long: stays until a tap
+            return ok ? ctx.wait(s === best ? ctx.SOLVED_MS : ctx.readMs(msg) + 1500) : ctx.next();
           }).then(nextRound);
         }
       }

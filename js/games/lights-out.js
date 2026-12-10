@@ -249,13 +249,16 @@
           if (ok) good++;
           draw();
           // the message says the real reason: too many presses, or too many hints (never "could be done in N" when it was)
-          var msg = ok ? (hist.length <= P.opt ? 'במספר הלחיצות הקטן ביותר!' : 'כל הכבוד!')
+          var best = hist.length <= P.opt;
+          var msg = ok ? (best ? 'מצוין! במספר הלחיצות הקטן ביותר' : 'כל הכבוד! פתרתם ב-' + hist.length + ' לחיצות. אפשר גם ב-' + P.opt + '.')
             : !fewPresses ? 'פתרתם ב-' + hist.length + ' לחיצות. אפשר היה ב-' + P.opt
             : 'פתרתם ב-' + hist.length + ' לחיצות, אבל בעזרת ' + hints + ' רמזים';
-          ctx.setStatus(ok ? (P.goal ? 'מצוין! כל האורות דולקים' : 'מצוין! כל האורות כבויים') : msg);
-          ctx.feedback(ok, msg).then(function () {
+          ctx.setStatus(msg);
+          ctx.feedback(ok, ok && best ? undefined : msg).then(function () {
             actions.innerHTML = '';
-            { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
+            // the fewest: on at once; more: 'אפשר גם ב-' long enough to read; not counted: explained, and on after a tap
+            if (ok) { ctx.wait(best ? ctx.SOLVED_MS : ctx.readMs(msg) + 1500).then(nextRound); return; }
+            ctx.next('הבנתי, ממשיכים', actions).then(nextRound); return;
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
               round >= ROUNDS ? 'לסיכום' : 'ללוח הבא');
             actions.appendChild(next);

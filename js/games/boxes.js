@@ -334,9 +334,12 @@
           done = true; draw();
           var over = limit && pushes > limit, ok = hints <= 2 && !over;
           if (ok) good++;
-          ctx.setStatus(pushes <= P.need ? 'כל הארגזים במקום, ב-' + pushes + ' דחיפות: הכי מעט שאפשר!' : 'כל הארגזים במקום! (' + pushes + ' דחיפות, אפשר היה ב-' + P.need + ')');
+          var msg = pushes <= P.need ? 'כל הארגזים במקום, ב-' + pushes + ' דחיפות: הכי מעט שאפשר!' : 'כל הארגזים במקום, ב-' + pushes + ' דחיפות. אפשר ' + (ok ? 'גם' : 'היה') + ' ב-' + P.need + '.';
+          if (!ok && !over) msg += ' (בעזרת ' + hints + ' רמזים)';
+          ctx.setStatus(msg);
           ctx.feedback(ok, ok ? undefined : over ? 'יותר מדי דחיפות' : 'פתרתם, בעזרת רמזים').then(function () {
-            return over ? ctx.next('הבנתי, ממשיכים', acts) : ctx.wait(1500);
+            // the fewest: on at once; more: 'אפשר גם ב-' long enough to read; not counted: explained, and on after a tap
+            return !ok ? ctx.next('הבנתי, ממשיכים', acts) : ctx.wait(pushes <= P.need ? 1500 : ctx.readMs(msg) + 1500);
           }).then(nextRound);
         }
         /* a hint: a stuck box first; else the box to push next on a shortest way (not from where) */

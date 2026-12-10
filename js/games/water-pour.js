@@ -428,11 +428,16 @@
           if (ok) good++;
           for (var i = 0; i < n; i++) if (cur[i] === T && (P.target.jug < 0 || P.target.jug === i)) jugBtns[i].classList.add('is-done');
           draw();
-          ctx.setStatus(ok ? 'מצוין! בדיוק ' + T + ' ליטר' : 'הגעתם ל-' + T + ' ליטר' + (hints > 1 ? ', בעזרת רמזים' : ', אבל אפשר בפחות מהלכים'));
-          ctx.feedback(ok, ok ? (hist.length <= P.opt ? 'במספר המהלכים הקטן ביותר!' : 'כל הכבוד!') : 'אפשר היה ב-' + P.opt + ' מהלכים').then(function () {
+          var best = hist.length <= P.opt;
+          var msg = ok ? (best ? 'מצוין! בדיוק ' + T + ' ליטר, במספר המהלכים הקטן ביותר' : 'כל הכבוד! ' + T + ' ליטר ב-' + hist.length + ' מהלכים. אפשר גם ב-' + P.opt + '.')
+            : hints > 1 ? 'הגעתם ל-' + T + ' ליטר, בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.' : 'הגעתם ל-' + T + ' ליטר ב-' + hist.length + ' מהלכים. אפשר היה ב-' + P.opt + '.';
+          ctx.setStatus(msg);
+          ctx.feedback(ok, ok && best ? undefined : msg).then(function () {
             actions.innerHTML = '';
             if (tapRow) tapRow.remove();
-            { ctx.wait(2500).then(nextRound); return; } // moves on by itself, after a moment to see the result
+            // the fewest: on at once; more: 'אפשר גם ב-' long enough to read; not counted: explained, and on after a tap
+            if (ok) { ctx.wait(best ? 2500 : ctx.readMs(msg) + 1500).then(nextRound); return; }
+            ctx.next('הבנתי, ממשיכים', actions).then(nextRound); return;
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
               round >= ROUNDS ? 'לסיכום' : 'לחידה הבאה');
             actions.appendChild(next);

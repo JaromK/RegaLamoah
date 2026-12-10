@@ -443,7 +443,7 @@
         play(P);
       }
 
-      function play(P) {
+      function play(P, retry) { // retry: the same riddle again after mistakes
         root.innerHTML = '';
         var lat = P.lat, E = lat.edges.length, W1 = WORD[lat.kind];
         function many(k) { return k === 1 ? W1[0] + ' אחד' : k + ' ' + W1[1]; } // "ריבוע אחד", "3 ריבועים"
@@ -613,13 +613,17 @@
           done = true;
           svg.classList.add('mt-done');
           draw();
-          var ok = hints + mistakes <= 1;
-          if (ok) good++;
-          var msg = ok ? (copy ? 'מצוין! זו הצורה' : 'מצוין! יש ' + many(P.K)) : 'פתרתם' + (hints > 1 ? ', בעזרת רמזים' : mistakes ? ', אחרי ' + (mistakes === 1 ? 'טעות' : mistakes + ' טעויות') : '');
+          var ok = hints <= 1 && !mistakes;
+          if (ok && !retry) good++;
+          var msg = ok ? (copy ? 'מצוין! זו הצורה' : 'מצוין! יש ' + many(P.K)) + (retry ? ' (בניסיון השני)' : '')
+            : mistakes ? 'פתרתם! אבל בדרך ' + (mistakes === 1 ? 'הייתה טעות אחת' : 'היו ' + mistakes + ' טעויות') + '. ננסה שוב את אותה חידה, בלי טעויות.'
+            : 'פתרתם, בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.';
           ctx.setStatus(msg);
           ctx.feedback(ok, ok ? undefined : msg).then(function () {
             if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a success moves on by itself
             acts.hidden = true;
+            // mistakes on the way: the same riddle again until it is done without (user); the score counts the first try only
+            if (mistakes) { ctx.next('🔄 ננסה שוב את החידה הזאת', waitRow).then(function () { play(P, true); }); return; }
             ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound);
           });
         }
