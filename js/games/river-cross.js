@@ -10,23 +10,24 @@
   function spec(level) {
     var L = Math.max(1, Math.min(100, level)), s;
     if (L > 50) return spec2(L);
-    if (L <= 3) s = { fam: 'farm', n: 3, cap: 2 };
+    if (L <= 3) s = { fam: 'farm', n: [3, 4, 5], cap: [2, 3], lo: 5, hi: 7, guard: [0, 0, 1] };
     else if (L <= 6) s = { fam: 'weight', people: 3, lo: 5, hi: 5 };
-    else if (L <= 9) s = { fam: 'cats', v: [[2, 2, 2], [2, 3, 2], [3, 3, 3], [3, 4, 3]] }; // 5–7 crossings
+    else if (L <= 9) s = { fam: 'cats', v: [[1, 3, 2], [1, 4, 2], [2, 2, 2], [2, 3, 2], [2, 4, 3], [3, 3, 3], [3, 4, 3], [1, 5, 3]] }; // 5–7 crossings
     else if (L <= 12) s = { fam: 'bridge', people: 4 };
     else if (L <= 15) s = { fam: 'weight', people: 4, lo: 7, hi: 7 };
-    else if (L <= 18) s = { fam: 'farm', n: 5, cap: 3 };
-    else if (L <= 21) s = L <= 19 ? { fam: 'dogs', pairs: 2, cap: 2 } : { fam: 'dogs', pairs: 3, cap: 3, dogsRow: false };
-    else if (L <= 24) s = { fam: 'cats', v: [[3, 3, 2], [3, 4, 2], [2, 4, 2]] }; // 9–11
+    else if (L <= 18) s = { fam: 'farm', n: [4, 5, 6], cap: [2, 3], lo: 7, hi: 9, guard: [0, 1] };
+    // dogs: [pairs, boat, dogs row, people without a dog]
+    else if (L <= 21) s = { fam: 'dogs', v: [[2, 2, 1, 0], [2, 2, 0, 0], [3, 3, 1, 0], [3, 3, 0, 0], [2, 2, 1, 1], [2, 3, 0, 1], [3, 3, 1, 1]], lo: 5, hi: 9 };
+    else if (L <= 24) s = { fam: 'cats', v: [[1, 5, 2], [1, 6, 2], [2, 4, 2], [2, 5, 2], [3, 3, 2], [3, 4, 2], [4, 4, 3], [4, 6, 3]] }; // 9–11
     else if (L <= 27) s = { fam: 'bridge', people: 5 };
     else if (L <= 30) s = { fam: 'weight', people: 4, lo: 9, hi: 9 };
-    else if (L <= 33) s = { fam: 'dogs', pairs: 3, cap: 2 };
-    else if (L <= 36) s = { fam: 'cats', v: [[3, 4, 2], [4, 4, 3], [5, 6, 3]] }; // 9–11
-    else if (L <= 39) s = { fam: 'farm', n: 6, cap: 3 };
+    else if (L <= 33) s = { fam: 'dogs', v: [[3, 2, 1, 0], [4, 3, 1, 0], [5, 3, 1, 0], [3, 2, 1, 1], [4, 3, 1, 1], [3, 3, 0, 1], [4, 4, 0, 1]], lo: 7, hi: 13 };
+    else if (L <= 36) s = { fam: 'cats', v: [[2, 6, 2], [3, 5, 2], [5, 5, 3], [4, 4, 3], [2, 5, 2], [3, 4, 2], [1, 6, 2], [4, 6, 3]] }; // 9–13
+    else if (L <= 39) s = { fam: 'farm', n: [5, 6], cap: [2, 3], lo: 7, hi: 11, guard: [0, 1] };
     else if (L <= 42) s = { fam: 'bridge', people: 6 };
-    else if (L <= 45) s = { fam: 'dogs', pairs: 4, cap: 3 };
-    else if (L <= 48) s = { fam: 'cats', v: [[5, 5, 3], [5, 6, 3], [3, 3, 2]] }; // 9–11
-    else s = L === 49 ? { fam: 'weight', people: 5, lo: 11, hi: 11 } : { fam: 'dogs', pairs: 5, cap: 3 };
+    else if (L <= 45) s = { fam: 'dogs', v: [[4, 3, 1, 0], [5, 4, 1, 0], [5, 4, 0, 0], [6, 4, 1, 0], [6, 4, 0, 0], [4, 3, 1, 1], [5, 4, 0, 1], [4, 4, 0, 2]], lo: 7, hi: 13 };
+    else if (L <= 48) s = { fam: 'cats', v: [[3, 6, 2], [4, 5, 2], [4, 6, 2], [3, 5, 2], [2, 6, 2], [5, 5, 3]] }; // 11–17
+    else s = L === 49 ? { fam: 'weight', people: 5, lo: 11, hi: 11 } : { fam: 'dogs', v: [[5, 3, 1, 0], [5, 3, 1, 1], [4, 3, 1, 2]], lo: 9, hi: 15 };
     s.rounds = L <= 21 || (L >= 37 && L <= 39) ? 2 : 1; // the short riddles (7 crossings or fewer) come two to a level
     s.slack = L <= 12 ? 4 : L <= 30 ? 2 : 0; // extra crossings (minutes) that still count as a success
     return s;
@@ -36,34 +37,39 @@
      three, bigger groups; 96–100 mix two different riddles in each level */
   function spec2(L) {
     var s;
-    if (L <= 55) s = { fam: 'cats', v: [[3, 3, 2, 1, 1], [3, 3, 2, 2, 1], [3, 4, 2, 1, 1]] }; // 11–13, only the marked row
+    if (L <= 55) s = { fam: 'cats', v: [[3, 3, 2, 1, 1], [3, 3, 2, 2, 1], [3, 4, 2, 1, 1], [3, 5, 2, 1, 1], [2, 5, 2, 1, 1], [2, 6, 2, 1, 2], [5, 5, 3, 1, 1], [2, 5, 2, 2, 1]] }; // 11–13, only the marked row
     else if (L <= 60) s = { fam: 'weight', adults: 2, kids: 1, pets: ['dog', 'cat'], lo: 7, hi: 7 };
     else if (L <= 65) s = { fam: 'bridge', people: 6, cap: 3 };
-    else if (L <= 70) s = { fam: 'dogs', pairs: 5, cap: 4, dogsRow: false };
+    else if (L <= 70) s = { fam: 'dogs', v: [[2, 2, 0, 1], [2, 2, 0, 2], [3, 3, 0, 0], [3, 3, 0, 2], [4, 3, 0, 1], [4, 3, 0, 2], [4, 4, 0, 1], [5, 3, 0, 1], [5, 4, 0, 0], [5, 4, 0, 1], [6, 4, 0, 0]], lo: 7, hi: 9 };
     else if (L <= 75) s = { fam: 'weight', adults: 2, kids: 2, pets: ['dog', 'cat', 'fish'], lo: 9, hi: 9 };
     else if (L <= 80) s = { fam: 'bridge', people: 7 };
-    else if (L <= 85) s = { fam: 'cats', v: [[5, 5, 3, 1, 1], [4, 4, 3, 1, 1], [4, 4, 3, 2, 1]] }; // 9–13
+    else if (L <= 85) s = { fam: 'cats', v: [[3, 6, 2, 1, 1], [4, 5, 2, 2, 1], [4, 6, 2, 1, 1], [5, 5, 3, 1, 1], [3, 5, 2, 2, 1], [4, 5, 2, 1, 2], [2, 6, 2, 2, 1]] }; // 13–17
     else if (L <= 90) s = { fam: 'weight', adults: 2, kids: 2, pets: ['dog', 'cat', 'fish'], lo: 11, hi: 11 };
-    else if (L <= 95) s = { fam: 'dogs', pairs: 6, cap: 4 };
+    else if (L <= 95) s = { fam: 'dogs', v: [[3, 2, 1, 2], [4, 2, 1, 2], [4, 3, 1, 0], [4, 3, 1, 2], [5, 3, 1, 0], [5, 3, 1, 1], [6, 4, 1, 0], [3, 2, 1, 0], [2, 2, 1, 2], [4, 3, 0, 2], [5, 3, 0, 1], [5, 4, 0, 1], [3, 2, 0, 2]], lo: 9, hi: 17 };
     else s = { mix: [53, 58, 63, 68, 73, 78, 83, 88, 93].map(spec2) };
-    s.rounds = s.mix || (L > 55 && L <= 70) ? 2 : 1;
+    s.rounds = s.mix || (L > 55 && L <= 65) ? 2 : 1;
     s.slack = 0;
     return s;
   }
 
   /* ---------- the riddles' characters ---------- */
   var FARMER = { e: '👨‍🌾', n: 'האיכר' };
+  var GUARD = { e: '🐕‍🦺', n: 'כלב השמירה' };
   // f = feminine (for the verb); what each one harms when the farmer is away: hunt / eat / chase
   var ANIMALS = {
     wolf: { e: '🐺', n: 'הזאב' }, fox: { e: '🦊', n: 'השועל' }, goat: { e: '🐐', n: 'הגדי' }, sheep: { e: '🐑', n: 'הכבשה', f: 1 },
     hen: { e: '🐔', n: 'התרנגולת', f: 1 }, cat: { e: '🐈', n: 'החתול' }, mouse: { e: '🐁', n: 'העכבר' }, dog: { e: '🐕', n: 'הכלב' },
     rabbit: { e: '🐇', n: 'הארנב' }, cabbage: { e: '🥬', n: 'הכרוב' }, corn: { e: '🌽', n: 'התירס' }, cheese: { e: '🧀', n: 'הגבינה' },
-    fish: { e: '🐟', n: 'הדג' }, carrot: { e: '🥕', n: 'הגזר' }
+    fish: { e: '🐟', n: 'הדג' }, carrot: { e: '🥕', n: 'הגזר' },
+    bird: { e: '🐦', n: 'הציפור', f: 1 }, worm: { e: '🪱', n: 'התולעת', f: 1 }, bear: { e: '🐻', n: 'הדוב' }, honey: { e: '🍯', n: 'הדבש' },
+    snake: { e: '🐍', n: 'הנחש' }, frog: { e: '🐸', n: 'הצפרדע', f: 1 }, fly: { e: '🪰', n: 'הזבוב' }
   };
   var HARMS = {
     wolf: [['goat', 'hunt'], ['sheep', 'hunt'], ['hen', 'hunt'], ['rabbit', 'hunt']], fox: [['hen', 'hunt'], ['rabbit', 'hunt'], ['mouse', 'hunt']],
-    goat: [['cabbage', 'eat'], ['carrot', 'eat']], sheep: [['cabbage', 'eat']], hen: [['corn', 'eat']], cat: [['mouse', 'hunt'], ['fish', 'eat']],
-    mouse: [['cheese', 'eat'], ['corn', 'eat']], dog: [['cat', 'chase']], rabbit: [['carrot', 'eat'], ['cabbage', 'eat']]
+    goat: [['cabbage', 'eat'], ['carrot', 'eat']], sheep: [['cabbage', 'eat']], hen: [['corn', 'eat'], ['worm', 'eat']], cat: [['mouse', 'hunt'], ['fish', 'eat'], ['bird', 'hunt']],
+    mouse: [['cheese', 'eat'], ['corn', 'eat']], dog: [['cat', 'chase']], rabbit: [['carrot', 'eat'], ['cabbage', 'eat']],
+    bird: [['worm', 'eat'], ['corn', 'eat'], ['fly', 'eat']], bear: [['honey', 'eat'], ['fish', 'eat']], snake: [['mouse', 'hunt'], ['frog', 'hunt'], ['bird', 'hunt']],
+    frog: [['fly', 'eat'], ['worm', 'eat']]
   };
   var VERB = { hunt: ['יטרוף את', 'תטרוף את'], eat: ['יאכל את', 'תאכל את'], chase: ['ירדוף אחרי', 'תרדוף אחרי'] };
   var NOW = { hunt: ['טורף את', 'טורפת את'], eat: ['אוכל את', 'אוכלת את'], chase: ['רודף אחרי', 'רודפת אחרי'] }; // the rule card says it in words
@@ -162,21 +168,48 @@
     });
     return { items: items, eats: eats };
   }
+  function one(x, rnd) { return Array.isArray(x) ? rnd.pick(x) : x; }
+  /* What makes a riddle itself, whatever the animals look like (user: "the same riddle with different animals is
+     not good, we need to renew each time"): the dangers as a pattern, the boat, the counts, weights and times. */
+  function perms(a) {
+    if (a.length <= 1) return [a];
+    var out = [];
+    a.forEach(function (x, i) { perms(a.slice(0, i).concat(a.slice(i + 1))).forEach(function (p) { out.push([x].concat(p)); }); });
+    return out;
+  }
+  function riddleKey(P) {
+    var it = P.items;
+    if (P.fam === 'farm') { // the danger pattern, the same under any naming of the animals
+      var idx = [], best = null;
+      for (var i = 1; i < it.length; i++) if (!it[i].guard) idx.push(i);
+      perms(idx).forEach(function (p) {
+        var e = P.eats.map(function (x) { var a = p.indexOf(x[0]), b = p.indexOf(x[1]); return Math.min(a, b) + '-' + Math.max(a, b); });
+        e = e.filter(function (x, k) { return e.indexOf(x) === k; }).sort().join(',');
+        if (best === null || e < best) best = e;
+      });
+      return 'farm|' + P.cap + '|' + idx.length + '|' + best + (it.some(function (x) { return x.guard; }) ? '|guard' : '');
+    }
+    if (P.fam === 'cats') return 'cats|' + P.cap + '|' + it.map(function (x) { return x.role[0] + (x.row ? 'r' : ''); }).sort().join('');
+    if (P.fam === 'dogs') return 'dogs|' + P.cap + '|' + (P.dogsRow ? 'r' : '') + '|' + it.length + '|' + (P.singles || 0);
+    if (P.fam === 'bridge') return 'bridge|' + P.cap + '|' + it.map(function (x) { return x.t; }).sort(function (a, b) { return a - b; }).join(',');
+    // weight: who weighs what, who rows, and which pets are in danger
+    return 'weight|' + P.maxW + '|' + it.map(function (x) { return x.w + (x.row ? 'r' : '') + (x.watch ? 'p' : '') + (x.pet ? x.e : ''); }).sort().join(',');
+  }
   function makePuzzle(sp, rnd) {
     var P = null, i;
     if (sp.fam === 'farm') {
-      if (sp.n === 3) {
-        var f3 = farmPuzzle(rnd.pick(FARM3), rnd);
-        P = { fam: 'farm', cap: sp.cap, items: f3.items, eats: f3.eats };
-      } else {
-        var all = Object.keys(ANIMALS);
-        for (var t = 0; t < 600 && !P; t++) {
-          var names = rnd.shuffle(all).slice(0, sp.n), fp = farmPuzzle(names, rnd);
-          // everyone is part of a danger, and the rule card stays short (at most 5 pairs)
-          if (fp.eats.length > 5 || !fp.items.every(function (it, k) { return !k || fp.eats.some(function (p) { return p[0] === k || p[1] === k; }); })) continue;
-          var tryP = { fam: 'farm', cap: sp.cap, items: fp.items, eats: fp.eats }, r = solve(tryP, tryP.items.map(function () { return 0; }), 0);
-          if (r && r.cross >= 7) P = tryP;
-        }
+      // any animals whose dangers make a riddle of lo–hi crossings (n and the boat may be a list to pick from)
+      var all = Object.keys(ANIMALS);
+      for (var t = 0; t < 900 && !P; t++) {
+        var nn = one(sp.n, rnd), cp = one(sp.cap, rnd);
+        var names = rnd.shuffle(all).slice(0, nn), fp = farmPuzzle(names, rnd);
+        // everyone is part of a danger, and the rule card stays short (at most 5 pairs)
+        if (fp.eats.length > 5 || !fp.items.every(function (it, k) { return !k || fp.eats.some(function (p) { return p[0] === k || p[1] === k; }); })) continue;
+        // a guard dog (some riddles): while it is on a bank nobody there is harmed, like the farmer, but it does not row
+        if (one(sp.guard || 0, rnd)) fp.items.push({ e: GUARD.e, n: GUARD.n, row: false, watch: true, guard: true });
+        if (fp.items.length > 6 && fp.eats.length > 4) continue; // many on the banks: a shorter rule card, so all fit a phone
+        var tryP = { fam: 'farm', cap: cp, items: fp.items, eats: fp.eats }, r = solve(tryP, tryP.items.map(function () { return 0; }), 0);
+        if (r && r.cross >= (sp.lo || 7) && r.cross <= (sp.hi || 99)) P = tryP;
       }
     } else if (sp.fam === 'cats') {
       var v = sp.v ? rnd.pick(sp.v) : [sp.c, sp.m, sp.cap, sp.rc, sp.rm], sk = rnd.pick(CAT_SKINS);
@@ -185,13 +218,16 @@
       for (i = 0; i < v[0]; i++) P.items.push({ e: sk.a, n: sk.as, role: 'cat', row: !P.oars || i < v[3], oar: P.oars && i < v[3] });
       for (i = 0; i < v[1]; i++) P.items.push({ e: sk.b, n: sk.bs, role: 'mouse', row: !P.oars || i < v[4], oar: P.oars && i < v[4] });
     } else if (sp.fam === 'dogs') {
-      P = { fam: 'dogs', cap: sp.cap, items: [], dogsRow: sp.dogsRow !== false };
+      // [pairs, boat, dogs row (1/0), people without a dog]
+      var dv = sp.v ? rnd.pick(sp.v) : [sp.pairs, sp.cap, sp.dogsRow === false ? 0 : 1, 0];
+      P = { fam: 'dogs', cap: dv[1], items: [], dogsRow: !!dv[2], singles: dv[3] || 0 };
       var owners = rnd.shuffle(OWNERS.slice()), cols = rnd.shuffle([0, 1, 2, 3, 4, 5]);
-      for (i = 0; i < sp.pairs; i++) {
+      for (i = 0; i < dv[0]; i++) {
         var ci = cols[i];
         P.items.push({ e: owners[i], n: 'האדם ' + COLOURS[ci][1], role: 'owner', pair: ci, row: true });
         P.items.push({ e: '🐕', n: 'הכלב ' + COLOURS[ci][1], role: 'dog', pair: ci, owner: P.items.length - 1, row: P.dogsRow });
       }
+      for (i = 0; i < P.singles; i++) P.items.push({ e: owners[dv[0] + i], n: 'אדם בלי כלב', role: 'owner', row: true });
     } else if (sp.fam === 'weight') {
       for (var tw = 0; tw < 1500 && !P; tw++) {
         if (sp.pets) { P = petFamily(sp, rnd); continue; }
@@ -224,6 +260,7 @@
     var r0 = solve(P, P.items.map(function () { return 0; }), 0);
     if (!r0) return null;
     P.opt = P.fam === 'bridge' ? r0.cost : r0.cross;
+    if (P.fam === 'dogs' && sp.lo && (P.opt < sp.lo || P.opt > sp.hi)) return null; // a variant out of this stage's range
     return P;
   }
   // a family with pets: people (who row and watch), and pets that must not be left together with no person there
@@ -318,14 +355,14 @@
     instructions: [
       'צריך להעביר את כולם מהגדה הימנית לגדה השמאלית. בכל שלב יש כלל אחר, והוא כתוב למעלה.',
       'לחצו על מי שעולה לסירה (לחיצה נוספת מורידה), ואז על "שוטו". הסירה לא שטה לבד, ומותר גם להחזיר מישהו.',
-      'השלבים: איכר עם חיות ואוכל, משפחה וסירה שנושאת משקל מוגבל, חתולים ועכברים (או שועלים ותרנגולות), כלבים ובעליהם, וגשר בלילה עם פנס אחד.',
+      'השלבים: איכר עם חיות ואוכל (לפעמים עם כלב שמירה), משפחה וסירה שנושאת משקל מוגבל, חתולים ועכברים (או שועלים ותרנגולות), כלבים ובעליהם, וגשר בלילה עם פנס אחד.',
       'כתוב בכמה שיוטים (על הגשר: בכמה דקות) אפשר לעבור. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
     ],
     css: css,
     tutorial: BrainGames.followTutorial('צריך להעביר את כולם לגדה השמאלית. רק 👨‍🌾 האיכר חותר, ובסירה יש מקום לו ועוד אחד.',
       'לחצו על המסומן.', 'כל הכבוד! הטריק: מותר להחזיר מישהו בסירה. בשלבים הבאים יש חידות אחרות, ותמיד כתוב בכמה שיוטים אפשר.', { level: 1, before: [
         { say: 'הכלל: אם 👨‍🌾 האיכר לא שם, 🐺 הזאב טורף את 🐐 הגדי, ו-🐐 הגדי אוכל את 🥬 הכרוב. לכן אסור להשאיר אותם לבד יחד.', show: '.rv-rule' }] }),
-    _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, moves: moves, bad: bad, tutorialPuzzle: tutorialPuzzle },
+    _model: { riddleKey: riddleKey, spec: spec, makePuzzle: makePuzzle, solve: solve, moves: moves, bad: bad, tutorialPuzzle: tutorialPuzzle },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
@@ -333,18 +370,15 @@
       var ROUNDS = ctx.tutorial ? 1 : sp.rounds, round = 0, good = 0;
       var mix = sp.mix ? ctx.shuffle(sp.mix.slice()) : null; // the final levels: a different kind of riddle in each round
 
-      // the boards played lately (the riddle's look: who, weights, times, the boat), kept between levels and visits
-      var MEM = 'river-cross:boards';
-      function boardKey(P) {
-        return P.fam + '|' + P.cap + '|' + (P.maxW || '') + '|' + P.items.map(function (x) { return x.e + (x.w || '') + (x.t || '') + (x.oar ? 'o' : '') + (x.pair !== undefined ? x.pair : ''); }).join(',');
-      }
+      /* the riddles played lately, kept between levels and visits: by what the riddle IS (riddleKey: the dangers'
+         pattern, the boat, counts, weights, times), not by the animals it shows */
+      var MEM = 'river-cross:riddles';
       function boardMem() { var r = BrainGames.state.recent || (BrainGames.state.recent = {}); return r[MEM] || (r[MEM] = []); }
-      function seenBoard(P) { return boardMem().indexOf(boardKey(P)) >= 0; }
       function rememberBoard(P) {
-        var m = boardMem(), k = boardKey(P), j = m.indexOf(k);
+        var m = boardMem(), k = riddleKey(P), j = m.indexOf(k);
         if (j >= 0) m.splice(j, 1);
         m.push(k);
-        if (m.length > 60) m.splice(0, m.length - 60);
+        if (m.length > 120) m.splice(0, m.length - 120);
         try { BrainGames.save(); } catch (e) { /* storage may be off */ }
       }
 
@@ -355,12 +389,14 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        var P = ctx.tutorial ? tutorialPuzzle() : null, spare = null;
-        /* not a board played lately, in this level or an earlier one (user: "same boards repeating both inside a level
-           and between different levels"): a few tries for one not in the memory */
-        for (var t = 0; t < 12 && !P; t++) {
+        var P = ctx.tutorial ? tutorialPuzzle() : null, spare = null, spareAt = 1e9;
+        /* a riddle not played lately, in this level or an earlier one (user: "same boards repeating both inside a level
+           and between different levels"); when all of this stage's were played, the one played longest ago */
+        for (var t = 0; t < 24 && !P; t++) {
           P = makePuzzle(mix ? mix[round - 1] : sp, ctx);
-          if (P && seenBoard(P)) { spare = spare || P; P = null; }
+          if (!P) continue;
+          var at = boardMem().indexOf(riddleKey(P));
+          if (at >= 0) { if (at < spareAt) { spare = P; spareAt = at; } P = null; }
         }
         P = P || spare;
         if (!ctx.tutorial) rememberBoard(P);
@@ -381,23 +417,28 @@
         var rule = el('div', { class: 'rv-rule' });
         // who harms whom, in words with the emoji (user: "state in words and emoji that if the man is not there…")
         function harmCard(lead) {
-          // one sentence for each one that harms: "🐺 הזאב טורף את 🐐 הגדי ואת 🐑 הכבשה"
+          // one sentence for each one that harms: "🐈 החתול אוכל את 🐟 הדג, וטורף את 🐦 הציפור ואת 🐁 העכבר"
           var groups = [], at = {};
           P.eats.forEach(function (p) {
-            var k = p[0] + ':' + (p[2] || 'eat');
-            if (!(k in at)) { at[k] = groups.length; groups.push({ a: P.items[p[0]], verb: p[2] || 'eat', v: [] }); }
-            groups[at[k]].v.push(P.items[p[1]]);
+            if (!(p[0] in at)) { at[p[0]] = groups.length; groups.push({ a: P.items[p[0]], verbs: [], by: {} }); }
+            var g = groups[at[p[0]]], v = p[2] || 'eat';
+            if (!(v in g.by)) { g.by[v] = []; g.verbs.push(v); }
+            g.by[v].push(P.items[p[1]]);
           });
           var parts = [el('span', { class: 'rv-lead' }, lead)];
           groups.forEach(function (g) {
-            var obj = g.verb === 'chase' ? 'אחרי ' : 'את ';
-            var vs = g.v.map(function (v, i) { return (i ? (i === g.v.length - 1 ? ' ו' + obj : ', ' + obj) : '') + v.e + ' ' + v.n; }).join('');
-            parts.push(' ', el('span', { class: 'rv-pair' }, g.a.e + ' ' + g.a.n + ' ' + NOW[g.verb][g.a.f ? 1 : 0] + ' ' + vs));
+            var said = g.verbs.map(function (v, k) {
+              var obj = v === 'chase' ? 'אחרי ' : 'את ';
+              var vs = g.by[v].map(function (x, i) { return (i ? (i === g.by[v].length - 1 ? ' ו' + obj : ', ' + obj) : '') + x.e + ' ' + x.n; }).join('');
+              return (k ? ', ו' : '') + NOW[v][g.a.f ? 1 : 0] + ' ' + vs;
+            }).join('');
+            parts.push(' ', el('span', { class: 'rv-pair' }, g.a.e + ' ' + g.a.n + ' ' + said));
           });
           return el('p', { class: 'rv-pairs' }, parts);
         }
         if (farm) {
-          rule.appendChild(harmCard('אם ' + FARMER.e + ' האיכר לא שם:'));
+          var guard = P.items.some(function (x) { return x.guard; });
+          rule.appendChild(harmCard(guard ? 'אם אין שם ' + FARMER.e + ' או ' + GUARD.e + ' ' + GUARD.n + ' (שלא חותר):' : 'אם ' + FARMER.e + ' האיכר לא שם:'));
           rule.appendChild(el('div', null, 'רק ' + FARMER.e + ' חותר. בסירה: ' + FARMER.e + ' ועוד ' + (P.cap - 1 === 1 ? 'אחד' : P.cap - 1)));
         } else if (P.fam === 'cats') {
           var sk = P.skin;
@@ -555,7 +596,7 @@
           var where = w.s === 0 ? 'בגדה הימנית' : 'בגדה השמאלית', msg;
           if (w.verb) {
             var a = P.items[w.who[0]], v = P.items[w.who[1]];
-            msg = 'אם תשוטו עכשיו, ' + where + ' ' + a.e + ' ' + a.n + ' ' + VERB[w.verb][a.f ? 1 : 0] + ' ' + v.e + ' ' + v.n + ', כי ' + (farm ? FARMER.e + ' לא שם.' : 'אין שם אף אדם.');
+            msg = 'אם תשוטו עכשיו, ' + where + ' ' + a.e + ' ' + a.n + ' ' + VERB[w.verb][a.f ? 1 : 0] + ' ' + v.e + ' ' + v.n + ', כי ' + (farm ? (P.items.some(function (x) { return x.guard; }) ? 'אין שם ' + FARMER.e + ' ולא ' + GUARD.e + '.' : FARMER.e + ' לא שם.') : 'אין שם אף אדם.');
           } else if (P.fam === 'cats') {
             msg = 'אם תשוטו עכשיו, ' + where + ' יהיו ' + w.c + ' ' + P.skin.a + ' ורק ' + w.m + ' ' + P.skin.b + ', וה' + P.skin.as + ' ' + P.skin.verb + ' ה' + P.skin.bs + '.';
           } else {
