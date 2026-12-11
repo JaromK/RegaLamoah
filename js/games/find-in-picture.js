@@ -136,9 +136,11 @@
     'touch-action:manipulation;-webkit-user-select:none;user-select:none;}',
     '.fip-item{position:absolute;display:grid;place-items:center;padding:0;margin:0;border:0;background:transparent;cursor:pointer;line-height:1;',
     'border-radius:50%;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;}',
-    '.fip-item.is-found{box-shadow:0 0 0 4px var(--c-green),0 0 0 7px rgba(255,255,255,.85);background:rgba(255,255,255,.55);cursor:default;}',
+    /* a found thing: a ring inside its own edge, no background, and it goes behind its neighbours, so in a crowded
+       picture it hides nothing around it (user: "the circle hides other things around it") */
+    '.fip-item.is-found{box-shadow:inset 0 0 0 3px var(--c-green),0 0 0 1.5px #fff;z-index:0 !important;}',
     '.fip-item.is-miss{animation:fip-miss .5s ease-in-out;box-shadow:0 0 0 4px var(--c-red);}',
-    '.fip-item.is-shown{box-shadow:0 0 0 4px var(--c-yellow),0 0 0 7px rgba(0,0,0,.35);background:rgba(255,255,255,.6);}',
+    '.fip-item.is-shown{box-shadow:inset 0 0 0 3px var(--c-yellow),0 0 0 1.5px rgba(0,0,0,.5);z-index:0 !important;}',
     '@keyframes fip-miss{0%,100%{translate:0 0;}25%{translate:-4px 0;}75%{translate:4px 0;}}',
     '.fip-zone{position:absolute;border-radius:50%;border:4px dashed var(--c-purple);background:rgba(160,110,255,.12);pointer-events:none;}',
     '.fip-acts{gap:.5rem;flex-wrap:nowrap;width:100%;max-width:30rem;}',
@@ -156,7 +158,7 @@
     benefit: 'סריקה חזותית, קשב ומיון לקבוצות',
     instructions: [
       'בתמונה יש הרבה דברים. למעלה כתוב מה לחפש, למשל "כל בעלי החיים", וכמה יש.',
-      'לחצו על כל אחד שמצאתם: הוא יקבל עיגול ירוק.',
+      'לחצו על כל אחד שמצאתם: הוא יקבל עיגול ירוק. לחיצה נוספת עליו מורידה את הסימון.',
       'לחיצה על משהו אחר נספרת כטעות, ותראו למה הוא לא מתאים.',
       'בהמשך יש יותר דברים, קטנים ומסובבים, ושאלות כמו "כל מה שעף" או "כל הדברים הצהובים".',
       'ברמות הגבוהות לא כתוב כמה יש: מחפשים עד שבטוחים, ולוחצים "סיימתי".',
@@ -241,8 +243,13 @@
 
         function updateCount() { countEl.textContent = hide ? 'נמצאו ' + found : 'נמצאו ' + found + ' מתוך ' + total; }
         function tap(b) {
-          if (done || b.classList.contains('is-found')) return;
+          if (done) return;
           if (zone) { zone.remove(); zone = null; }
+          if (b.classList.contains('is-found')) { // tapped again: the mark comes off (user: "not possible to uncheck")
+            b.classList.remove('is-found'); found--; ctx.sound('tap'); updateCount();
+            ctx.setStatus('הסימון הוסר מ' + b._th.it.name + '. אם התכוונתם לדבר שלידו, לחצו עליו');
+            return;
+          }
           if (b._th.t) {
             b.classList.add('is-found'); found++; ctx.sound('good'); updateCount();
             if (hide) { ctx.setStatus('יפה, ' + b._th.it.name + '! יש עוד? כשסיימתם, לחצו "סיימתי"'); return; }
