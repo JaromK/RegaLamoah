@@ -112,5 +112,6 @@ BrainGames.listGames([
     ['river-cross', "חציית הנהר", 'executive'],
     ['matchsticks', "גפרורים", 'logic'],
     ['fake-coin', "המטבע המזויף", 'logic'],
-    ['frogs-swap', "צפרדעים וארנבים", 'executive']
+    ['frogs-swap', "צפרדעים וארנבים", 'executive'],
+    ['hidden-groups', "מה הקשר?", 'language']
 ]);

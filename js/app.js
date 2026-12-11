@@ -122,7 +122,7 @@
     'crossword': '✍️', 'guess-word': '💭', 'opposites': '☯️', 'who-lives-where': '🏘️', 'maze': '🌀', 'shadow-match': '👤',
     'target-number': '🏹', 'where-is-it': '🔑', 'phone-number': '📞', 'appointments': '📅', 'block-rows': '🟥', 'mystery': '🕵️',
     'code-breaker': '🔓', 'two-colors': '🌓', 'crowns': '👑', 'greater-less': '🪜', 'skyscrapers': '🏙️', 'treasures': '💎', 'ships': '🌊', 'bridges': '🌉', 'hitori': '⬛', 'truth-lies': '🤥',
-    'peg-solitaire': '🔵', 'mancala': '🫘', 'stop-go': '✋', 'four-row': '🟡', 'pipes': '🚰', 'untangle': '🪢', 'rectangles': '🔳', 'receipt-check': '🧾', 'emoji-idioms': '😜', 'find-in-picture': '🔎', 'rebus': '🖼️',
+    'peg-solitaire': '🔵', 'mancala': '🫘', 'stop-go': '✋', 'four-row': '🟡', 'pipes': '🚰', 'untangle': '🪢', 'rectangles': '🔳', 'receipt-check': '🧾', 'emoji-idioms': '😜', 'find-in-picture': '🔎', 'hidden-groups': '🗂️', 'rebus': '🖼️',
     'table-pairs': '🀄', 'ten-pairs': '🔟', 'color-paths': '🌈', 'lamps': '🔦', 'boxes': '📦', 'parking': '🚗', 'rope-follow': '🧶', 'knot-or-not': '➰', 'hangman': '🪧', 'map-colors': '🗺️', 'old-israel': '📻', 'river-cross': '⛵', 'matchsticks': '🔥', 'fake-coin': '🪙', 'frogs-swap': '🐸'
   };
   // the one "home" button used everywhere: the house and the words "דף הבית" (and the same for settings)
