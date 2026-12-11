@@ -212,17 +212,29 @@
     instructions: [
       'על הלוח יש מילים, והן מתחלקות לקבוצות נסתרות. לכל קבוצה יש משהו משותף, למשל "פירות" או "דברים שעפים".',
       'בחרו את המילים של קבוצה אחת (לחיצה נוספת מבטלת), ולחצו "בדיקה". קבוצה שמצאתם עולה למעלה עם השם שלה.',
-      'טעיתם? תראו כמה מהמילים שבחרתם כן שייכות יחד, ותנסו שוב. הקבוצה האחרונה נכנסת למקום לבד.',
+      'טעיתם? תראו כמה מהמילים שבחרתם כן שייכות יחד, ותנסו שוב: הטעות נספרת, אבל הלוח נשאר ומתקנים.',
       'בהתחלה 3 קבוצות של 3 מילים, ואחר כך 4 קבוצות של 4. בהמשך יש קבוצות כמו "בית ___" (בית ספר, בית קפה…), ומילים שנראות שייכות לשתי קבוצות: רק דרך אחת מחלקת את כל הלוח.',
       'תקועים? "רמז" אומר שם של קבוצה, ואחר כך מסמן מילים שלה. אין שעון.'
     ],
     css: css,
     _model: { GROUPS: GROUPS, spec: spec, splits: splits, makeBoard: makeBoard },
-    tutorial: BrainGames.followTutorial(
-      'על הלוח יש מילים שמתחלקות לקבוצות נסתרות. בכל קבוצה יש מילים עם משהו משותף, למשל שלושה פירות. בוחרים את המילים של קבוצה אחת ולוחצים "בדיקה".',
-      'לחצו על המילים המסומנות, ואז על "בדיקה".',
-      'יפה! קבוצה שמצאתם עולה למעלה עם השם שלה. טעות? תראו כמה מהמילים מתאימות יחד, ותנסו שוב. הקבוצה האחרונה נכנסת למקום לבד.',
-      { level: 1 }),
+    /* "לימוד הכללים": the rules, then a mistake on purpose (user: "the mistake part is not explained well"): what
+       the message says, that it counts but the board stays, and how to fix it; then the rest of the board. */
+    tutorial: { level: 1, free: true, steps: [
+      { say: 'על הלוח יש מילים שמתחלקות לקבוצות נסתרות. בכל קבוצה יש מילים עם משהו משותף, למשל שלושה פירות. בוחרים את המילים של קבוצה אחת ולוחצים "בדיקה".' },
+      { say: function (b) { return b.__tutMistakeSay ? b.__tutMistakeSay() : ''; },
+        tap: function (b) { return b.__tutMistake && b.__tutMistake(); },
+        wait: function (b) { return !(b.__tutMistake && b.__tutMistake()); },
+        why: function (b) { return b.__tutMistakeWhy ? b.__tutMistakeWhy() : ''; } },
+      { say: function (b) { return b.__tutFixSay ? b.__tutFixSay() : ''; },
+        tap: function (b) { return b.__tutFix && b.__tutFix(); },
+        wait: function (b) { return !(b.__tutFix && b.__tutFix()); },
+        why: 'נכון! תיקנתם בלי להתחיל מחדש. קבוצה שמצאתם עולה למעלה עם השם שלה.' },
+      { say: function (b) { return (b.__tutSay && b.__tutSay()) || 'לחצו על המילים המסומנות, ואז על "בדיקה".'; },
+        tap: function (b) { return b.__tutNext && b.__tutNext(); },
+        wait: function (b) { return !(b.__tutNext && b.__tutNext()); },
+        why: 'יפה! מצאתם את כל הקבוצות. כך משחקים: בוחרים, בודקים, ואם טעיתם, קוראים כמה מתאימות ומתקנים. תקועים? "רמז".' }
+    ] },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level) || 1)));
@@ -308,12 +320,10 @@
           if (x && sel.every(function (w) { return x.words.indexOf(w) !== -1; })) {
             solve(x);
             var rest = left();
-            if (rest.length === 1) { // the last group falls in place
-              ctx.setStatus('נכון: ' + x.g.name + '! והמילים שנשארו הן הקבוצה האחרונה: ' + rest[0].g.name);
-              solve(rest[0], true);
-              return end(false);
-            }
-            ctx.setStatus('נכון: ' + x.g.name + '! ' + (rest.length === 2 ? 'עוד שתי קבוצות' : 'עוד ' + rest.length + ' קבוצות'));
+            if (!rest.length) return end(false);
+            // the last group too is the player's to choose (user: "allow them to choose the members of the last group")
+            ctx.setStatus('נכון: ' + x.g.name + '! ' + (rest.length === 1 ? 'נשארה קבוצה אחת: בחרו את המילים שלה ולחצו "בדיקה"'
+              : rest.length === 2 ? 'עוד שתי קבוצות' : 'עוד ' + rest.length + ' קבוצות'));
             return;
           }
           tries[key] = true;
@@ -369,6 +379,32 @@
           ctx.next(round >= ROUNDS ? 'לסיכום' : 'הבנתי, ממשיכים', waitRow).then(nextRound);
         }
 
+        // the tutorial's mistake on purpose: two words of the first group and one of the second, then the fix
+        var TA = B.groups[0], TB = B.groups[1], mistake = [TA.words[0], TA.words[1], TB.words[0]];
+        var q = function (w) { return '"' + w + '"'; };
+        root.__tutMistakeSay = function () {
+          return 'קודם נראה מה קורה כשטועים. לחצו על ' + q(mistake[0]) + ', ' + q(mistake[1]) + ' ו' + q(mistake[2]) + ' (המסומנות), ואז על "בדיקה".';
+        };
+        root.__tutMistake = function () {
+          if (wrongs || done) return null;
+          for (var i = 0; i < mistake.length; i++) if (sel.indexOf(mistake[i]) === -1) return btns[mistake[i]];
+          return checkBtn;
+        };
+        root.__tutMistakeWhy = function () {
+          return 'זו טעות, וכתוב למעלה למה: "כמעט! ' + (m - 1) + ' מהמילים שבחרתם שייכות לאותה קבוצה, ואחת לא". ' + q(mistake[0]) + ' ו' + q(mistake[1]) + ' הן ' + TA.g.name +
+            ', אבל ' + q(mistake[2]) + ' לא. הטעות נספרת (למטה: "טעויות: 1"), אבל הלוח נשאר ולא מתחילים מחדש: מתקנים.';
+        };
+        root.__tutFix = function () {
+          if (done || solved.indexOf(TA) !== -1) return null;
+          if (sel.indexOf(mistake[2]) !== -1) return btns[mistake[2]];
+          for (var i = 0; i < TA.words.length; i++) if (sel.indexOf(TA.words[i]) === -1) return btns[TA.words[i]];
+          return checkBtn;
+        };
+        root.__tutFixSay = function () {
+          if (sel.indexOf(mistake[2]) !== -1) return 'לחצו על ' + q(mistake[2]) + ' כדי לבטל אותה: היא לא שייכת ל' + TA.g.name + '. לחיצה על מילה צהובה מבטלת אותה.';
+          var miss = TA.words.filter(function (w) { return sel.indexOf(w) === -1; })[0];
+          return miss ? 'עכשיו בחרו את ' + q(miss) + ': גם היא שייכת ל' + TA.g.name + '.' : 'עכשיו לחצו "בדיקה".';
+        };
         root.__tutNext = function () { // "לימוד הכללים": the words of the first group left, then "בדיקה"
           if (done) return null;
           var x = left()[0];
