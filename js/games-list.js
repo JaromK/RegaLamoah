@@ -40,7 +40,6 @@ BrainGames.listGames([
     ['split-evenly', "חלוקה שווה", 'math'],
     ['bumper-path', "לאן יגיע הכדור?", 'perception'],
     ['fit-piece', "החלק החסר", 'perception'],
-    ['what-is-this', "מה זה?", 'memory'],
     ['photo-name', "מה בתמונה?", 'memory', ['photo-bank', 'games/what-is-this']],
     ['photo-pick', "איזו תמונה?", 'language', ['photo-bank']],
     ['trios', "שלישיות", 'logic'],

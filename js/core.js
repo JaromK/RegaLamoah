@@ -423,6 +423,9 @@
     });
   }
   function fileOf(x) { return x.length < 2 ? x[0] : 'games/' + x[0]; }
+  // is this game offered? (a game turned off - its line taken out of games-list.js - is not, even if its file loads
+  // because another game uses its code)
+  function isListed(id) { return !listed || listed.some(function (x) { return x.length > 1 && x[0] === id; }); }
   // has this game's own code arrived? (no id: all the games)
   function gameLoaded(id) {
     if (!listed) return true; // no list: every game came in with the page
@@ -449,7 +452,7 @@
     listed.forEach(function (x) { if (x.length < 2 && x[0] === 'photo-bank') want(x[0]); });
     (firstIds || []).forEach(function (id) { if (depsOf[id]) { depsOf[id].forEach(want); want('games/' + id); } });
     var first = order.length;
-    listed.forEach(function (x) { want(fileOf(x)); });
+    listed.forEach(function (x) { (x[3] || []).forEach(want); want(fileOf(x)); }); // each game after the files it needs
     add(order.slice(0, first), function () {
       add(order.slice(first), function () {
         // a file that could not load: its game is taken off the list (opening it would fail)
@@ -519,6 +522,7 @@
     listGames: listGames,
     loadGames: loadGames,
     gameLoaded: gameLoaded,
+    isListed: isListed,
     whenLoaded: whenLoaded,
     getGame: getGame,
     maxLevelOf: maxLevelOf,

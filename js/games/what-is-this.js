@@ -512,7 +512,8 @@
     };
   }
 
-  BrainGames.register(wordPictureGame({
+  // turned off (2026-12-11, user: too close to "מה בתמונה?", which has real photos); the file stays, that game uses it
+  if (BrainGames.isListed('what-is-this')) BrainGames.register(wordPictureGame({
     id: 'what-is-this',
     name: 'מה זה?',
     skill: 'memory',
