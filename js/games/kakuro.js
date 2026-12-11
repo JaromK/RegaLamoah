@@ -200,6 +200,11 @@
     '.kk-cell{aspect-ratio:1;min-width:0;padding:0;border:0;background:var(--surface);color:var(--c-blue);font-family:var(--font-display);font-weight:900;',
     'font-size:calc(100cqw / var(--c) * .58);line-height:1;cursor:pointer;display:grid;place-items:center;}',
     '.kk-cell.is-given{color:var(--ink);background:var(--surface-2);cursor:default;}',
+    /* a sum reached exactly (user: "fill with green when a sum is exactly reached"): the run full, its digits add up
+       to the clue and none repeats - its squares go green and the clue number gets a green mark */
+    '.kk-cell.is-sumok{background:var(--c-green-soft);}',
+    '.kk-n.is-ok{background:var(--c-green);color:#fff;border-radius:.2em;padding:0 .08em;}',
+    '.kk-n.is-ok i{color:#fff;}',
     '.kk-cell.is-sel{background:var(--sun);color:var(--c-on-yellow);}',
     '.kk-cell.is-run{background:var(--c-blue-soft);}',
     '.kk-cell.is-clash{color:var(--c-red);text-decoration:underline;}',
@@ -284,7 +289,7 @@
         var undoStack = []; // { val, notes, sel } before each change, for "בטלו"
         var across = {}, down = {};
         P.runs.forEach(function (run) { (run.dir === 'a' ? across : down)[run.clue] = run.sum; });
-        var btn = {}, kids = [];
+        var btn = {}, kids = [], clueNum = {}; // clueNum[clue + dir]: the number's span
         for (var r = 0; r < P.R; r++) for (var c = 0; c < P.C; c++) {
           (function (k) {
             if (P.white[r][c]) {
@@ -294,8 +299,8 @@
               var label = (across[k] ? 'סכום שמאלה ' + across[k] : '') + (down[k] ? ' סכום למטה ' + down[k] : '');
               // ltr inside the span: the arrow sits on the side it points to
               kids.push(el('div', { class: 'kk-black kk-clue', 'aria-label': label }, [
-                across[k] ? el('span', { class: 'kk-n a' }, [el('i', null, '◂'), String(across[k])]) : null,
-                down[k] ? el('span', { class: 'kk-n d' }, [String(down[k]), el('i', null, '▾')]) : null
+                across[k] ? (clueNum[k + 'a'] = el('span', { class: 'kk-n a' }, [el('i', null, '◂'), String(across[k])])) : null,
+                down[k] ? (clueNum[k + 'd'] = el('span', { class: 'kk-n d' }, [String(down[k]), el('i', null, '▾')])) : null
               ]));
             } else kids.push(el('div', { class: 'kk-black', 'aria-hidden': 'true' }));
           })(r * P.C + c);
@@ -336,7 +341,22 @@
             return full && run.cells.reduce(function (s, x) { return s + val[x]; }, 0) !== run.sum;
           });
         }
+        function runOk(run) {
+          var seen = {}, sum = 0;
+          for (var i = 0; i < run.cells.length; i++) {
+            var v = val[run.cells[i]];
+            if (!v || seen[v]) return false;
+            seen[v] = true; sum += v;
+          }
+          return sum === run.sum;
+        }
         function render() {
+          var okCells = {};
+          P.runs.forEach(function (run) {
+            var ok = runOk(run);
+            if (ok) run.cells.forEach(function (x) { okCells[x] = true; });
+            if (clueNum[run.clue + run.dir]) clueNum[run.clue + run.dir].classList.toggle('is-ok', ok && !done);
+          });
           var runCells = {};
           if (sel >= 0 && !done) P.map[sel].forEach(function (ri) { P.runs[ri].cells.forEach(function (x) { runCells[x] = true; }); });
           var focusRun = {};
@@ -355,6 +375,7 @@
             b.classList.toggle('is-sel', k === sel && !done);
             b.classList.toggle('is-run', !!runCells[k] && k !== sel);
             b.classList.toggle('is-clash', clash(k));
+            b.classList.toggle('is-sumok', !!okCells[k] && !done);
             b.disabled = done;
           });
           [].forEach.call(pad.children, function (b) { b.disabled = done || sel < 0; });
@@ -375,6 +396,7 @@
           var to = stepTo(Math.floor(sel / P.C), sel % P.C, dy, -dx, P.R, P.C, isCell); // the board reads right to left
           if (to >= 0) { sel = to; render(); }
         };
+        root.__kk = P; // (for tests)
         function pick(k) { if (done || P.fixed[k]) return; ctx.sound('tap'); sel = k; hideTip(); render(); }
         function put(v) {
           if (done || sel < 0) return;
