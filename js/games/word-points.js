@@ -207,6 +207,30 @@
     return true;
   }
 
+  /* The big dictionary (user: "why טלגרם is not in the dictionary? ... enlarge the dictionary"): Hebrew words seen at
+     least 5 times in the FrequencyWords lists (OpenSubtitles 2018, CC BY-SA 4.0; see CREDITS.md), 2–8 letters,
+     final letters written as regular ones, one file per first letter in js/words/, fetched only when a word is not in
+     the game's own list. A word with a prefix letter (ו ה ב ל ש מ כ, up to two) counts when the rest is a word.
+     Only checks a player's word: the words the game offers and hints at come from DICT above. */
+  var BIG = {};
+  function bigFile(l) {
+    if (!BIG[l]) {
+      BIG[l] = fetch('js/words/w' + ('000' + l.charCodeAt(0).toString(16)).slice(-4) + '.txt')
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (t) { var set = {}; t.split(' ').forEach(function (x) { if (x) set[x] = true; }); return set; })
+        .catch(function (e) { delete BIG[l]; throw e; });
+    }
+    return BIG[l];
+  }
+  function bigHas(w, depth) {
+    depth = depth || 0;
+    return bigFile(w.charAt(0)).then(function (set) {
+      if (set[w]) return true;
+      if (depth < 2 && w.length > 2 && 'והבלשמכ'.indexOf(w.charAt(0)) !== -1) return bigHas(w.slice(1), depth + 1);
+      return false;
+    });
+  }
+
   /* All dictionary words the rack can make, best first. */
   function options(rack, bonus) {
     return LIST.filter(function (w) { return w.length <= rack.length && canMake(w, rack); })
@@ -366,7 +390,8 @@
             if (ti !== -1) {
               var l = R.rack[ti];
               var isLast = j === n - 1 || slots[j + 1] === -1;
-              sq.appendChild(document.createTextNode(isLast && TO_FIN[l] ? TO_FIN[l] : l));
+              // the final form (ם, ן…) only once the word is accepted: while building, the next letter may still come
+              sq.appendChild(document.createTextNode(isLast && answered && TO_FIN[l] ? TO_FIN[l] : l));
               sq.appendChild(el('span', { class: 'wpt-v', 'aria-hidden': 'true' }, String(VALUE[l])));
             } else if (R.bonus[j]) {
               sq.appendChild(el('span', { class: 'wpt-b' }, BONUS_TEXT[R.bonus[j]]));
@@ -407,13 +432,24 @@
           return R.opts.filter(function (o) { return goodEnough(o.w); })[0];
         }
 
+        var checking = false; // looking the word up in the big dictionary
         function submit() {
           if (answered) return;
           var w = word();
           if (!WORDS[w]) {
-            explain.className = 'wpt-explain is-bad';
-            explain.textContent = '"' + withFinal(w) + '" לא במילון של המשחק. נסו מילה אחרת.';
-            ctx.feedback(false, 'נסו מילה אחרת');
+            if (checking) return;
+            checking = true;
+            explain.className = 'wpt-explain is-info';
+            explain.textContent = 'בודקים במילון…';
+            var known = function (yes) {
+              checking = false;
+              if (answered || word() !== w) return; // the row changed meanwhile
+              if (yes) { WORDS[w] = withFinal(w); submit(); return; }
+              explain.className = 'wpt-explain is-bad';
+              explain.textContent = '"' + withFinal(w) + '" לא במילון של המשחק. נסו מילה אחרת.';
+              ctx.feedback(false, 'נסו מילה אחרת');
+            };
+            bigHas(w).then(known, function () { known(false); });
             return;
           }
           if (!usesMust(w, R.mustLetters)) {
