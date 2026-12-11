@@ -240,6 +240,10 @@
     '.mc-cell.br{border-right:3px solid var(--ink);}',
     '.mc-cell.bl{border-left:3px solid var(--ink);}',
     '.mc-cell.is-fixed{color:var(--ink-soft);cursor:default;background:var(--surface-2);}',
+    /* a cage reached exactly (as in קאקורו): full, its calculation gives the number, no digit clashes - its squares go
+       green and its label gets a green mark */
+    '.mc-cell.is-cageok{background:var(--c-green-soft);}',
+    '.mc-lab.is-ok{background:var(--c-green);color:#fff;border-radius:.25em;padding:0 .15em;}',
     '.mc-cell.is-sel{background:var(--sun-soft);box-shadow:inset 0 0 0 3px var(--sun);}',
     '.mc-cell.is-focus{box-shadow:inset 0 0 0 4px var(--c-purple);}',
     '.mc-cell.is-bad{box-shadow:inset 0 0 0 4px var(--c-red);}',
@@ -308,6 +312,7 @@
         var n = pz.n;
         var g = pz.fixed.map(function (row) { return row.slice(); });
         var sel = -1, done = false, hints = 0, focus = null; // focus = the hinted cell { k, step, bad }
+        root.__mc = pz; // (for tests)
 
         var labelAt = {};
         pz.cages.forEach(function (cg) {
@@ -358,10 +363,17 @@
         }
 
         function render() {
+          var okCell = {};
+          pz.cages.forEach(function (cg) {
+            var vals = cg.cells.map(function (k) { return g[Math.floor(k / n)][k % n]; });
+            if (vals.every(function (v) { return v; }) && cageOk(cg, vals) &&
+                !cg.cells.some(function (k) { return clash(Math.floor(k / n), k % n); })) cg.cells.forEach(function (k) { okCell[k] = true; });
+          });
           cells.forEach(function (b, k) {
             var r = Math.floor(k / n), c = k % n;
             b.innerHTML = '';
-            if (labelAt[k]) b.appendChild(el('span', { class: 'mc-lab' }, labelAt[k]));
+            if (labelAt[k]) b.appendChild(el('span', { class: 'mc-lab' + (okCell[k] && !done ? ' is-ok' : '') }, labelAt[k]));
+            b.classList.toggle('is-cageok', !!okCell[k] && !done);
             if (g[r][c]) b.appendChild(document.createTextNode(String(g[r][c])));
             b.classList.toggle('is-sel', k === sel && !done);
             b.classList.toggle('is-clash', clash(r, c));
