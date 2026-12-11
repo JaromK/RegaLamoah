@@ -31,10 +31,20 @@
   ];
   // 51–100: always gaps (hidden cubes), and from 76 a tower 6 high
   for (var L5 = 51; L5 <= 100; L5++) LEVELS.push({ w: 5, d: 5, h: L5 <= 75 ? 5 : 6, ask: 'mix', gaps: true });
+  /* Boards with gaps are not tiny (user: "at level 90 suddenly I get 2-3 super easy riddles": the heights fall from
+     column to column, and one 5 × 5 × 6 board in ten had 5 cubes): the buildings stay as before, only the smallest
+     are left out. minCubes = the least number of cubes; minHid = the least number hidden from sight in a "how many
+     are hidden" question. */
+  LEVELS.forEach(function (sp, i) {
+    var L = i + 1;
+    if (!sp.gaps) return;
+    sp.minCubes = L <= 30 ? 10 : L <= 50 ? 14 : L <= 75 ? 18 : 21;
+    sp.minHid = L <= 50 ? 2 : 4;
+  });
 
   /* heights[y][x]: x to the right, y going back. Back rows and left columns are never lower. */
   function makeStack(spec, rnd) {
-    for (var attempt = 0; attempt < 200; attempt++) {
+    for (var attempt = 0; attempt < 600; attempt++) {
       var H = [];
       for (var y = spec.d - 1; y >= 0; y--) H[y] = [];
       for (var yy = spec.d - 1; yy >= 0; yy--) {
@@ -48,6 +58,7 @@
       }
       var total = count(H);
       if (total < 2) continue;
+      if (spec.minCubes && attempt < 590 && total < spec.minCubes) continue;
       if (spec.h > 1 && !H.some(function (row) { return row.some(function (v) { return v >= 2; }); })) continue;
       return H;
     }
@@ -150,12 +161,12 @@
       var full = spec.w * spec.d * spec.h;
       var miss = full - total;
       if (miss <= 0) return makeRound(spec, rnd);
-      return { ask: 'box', H: Hs, full: spec.h, answer: miss, options: numberChoices(miss, [full - visible(Hs), total], rnd),
+      return { ask: 'box', H: Hs, full: spec.h, w: spec.w, d: spec.d, answer: miss, options: numberChoices(miss, [full - visible(Hs), total], rnd),
         explain: 'תיבה מלאה: ' + spec.w + '×' + spec.d + '×' + spec.h + ' = ' + full + ' קוביות. יש ' + total + ', אז חסרות ' + miss + '.' };
     }
     if (spec.ask === 'hidden') {
       var hid = total - visible(Hs);
-      if (hid < 1) return makeRound(spec, rnd); // nothing hidden: build another stack
+      if (hid < (spec.minHid || 1)) return makeRound(spec, rnd); // too few hidden: build another stack
       return { ask: 'hidden', H: Hs, answer: hid, options: numberChoices(hid, [total, visible(Hs), hid + 2], rnd),
         explain: 'יש ' + total + ' קוביות, ורואים חלק מ-' + visible(Hs) + ' מהן. ' + hid + ' מוסתרות לגמרי.' };
     }
@@ -167,6 +178,7 @@
     '.cc-fig{width:100%;max-width:min(20rem,max(calc(100svh - 22rem), 82vw));display:flex;justify-content:center;}',
     '.cc-fig.is-fit{max-width:36rem;}.cc-two.is-fit{max-width:36rem;}',
     '.cc-two.is-stack{grid-template-columns:1fr;gap:.2rem;}.cc-two.is-stack figure{flex-direction:row;justify-content:center;gap:.6rem;}',
+    '.cc-dims{margin:0;padding:.25rem .9rem;border-radius:999px;background:var(--surface-2);border:2px dashed var(--ink-soft);font-weight:800;font-size:1.1rem;white-space:nowrap;}',
     '.cc-two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;width:100%;max-width:26rem;}',
     '.cc-two figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:.2rem;}',
     '.cc-two figcaption{font-weight:800;font-size:1.15rem;}',
@@ -230,12 +242,15 @@
           var two = el('div', { class: 'cc-two' }, [fa, fb]);
           root.appendChild(two);
         } else {
+          // the box's size is told (user: "better give the dimensions of it")
           ctx.setStatus(R.ask === 'box' ? 'כמה קוביות חסרות כדי למלא את התיבה המקווקוות?'
             : R.ask === 'hidden' ? 'כמה קוביות מוסתרות לגמרי (לא רואים מהן כלום)?' : 'כמה קוביות יש בבניין?');
           var fig = el('div', { class: 'cc-fig', role: 'img', 'aria-label': 'בניין קוביות' });
           fig.appendChild(drawStack(R.H, R.ask === 'box' ? R.full : 0));
           showNumbers = function () { fig.replaceChild(drawStack(R.H, R.ask === 'box' ? R.full : 0, true), fig.firstChild); };
           root.appendChild(fig);
+          // the box's size, under the drawing (user: "better give the dimensions of it")
+          if (R.ask === 'box') root.appendChild(el('p', { class: 'cc-dims' }, 'התיבה: רוחב ' + R.w + ' · עומק ' + R.d + ' · גובה ' + R.full));
         }
         var explain = el('p', { class: 'cc-explain', 'aria-live': 'polite' });
         var answered = false;
