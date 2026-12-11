@@ -189,7 +189,7 @@
     '.hg-grid{display:grid;grid-template-columns:repeat(var(--m,4),minmax(0,1fr));gap:.4rem;}',
     '.hg-w{min-height:3.5rem;padding:.2rem .15rem;border-radius:var(--radius-sm);border:2px solid var(--line);background:var(--surface);',
     'box-shadow:var(--shadow);font-family:var(--font-display);font-weight:800;font-size:clamp(1.05rem,4.7vw,1.45rem);color:var(--ink);',
-    'cursor:pointer;line-height:1.1;overflow-wrap:anywhere;}',
+    'cursor:pointer;line-height:1.1;white-space:nowrap;overflow:hidden;}',
     '.hg-w.is-long{font-size:clamp(.92rem,4vw,1.3rem);}',
     '.hg-w.is-xlong{font-size:clamp(.8rem,3.5vw,1.15rem);}',
     '.hg-w.is-sel{background:var(--c-yellow-soft);border-color:var(--c-yellow);box-shadow:0 0 0 3px var(--c-yellow);}',
@@ -277,6 +277,18 @@
         ctx.setStatus('מצאו ' + B.groups.length + ' קבוצות של ' + m + ' מילים עם משהו משותף');
         draw();
 
+        /* every word on one line (user: "long words like תפוחים and שוקולד don't enter in one line"): a word that does
+           not fit its button gets smaller letters, only as much as needed */
+        function fitWords() {
+          B.words.forEach(function (w) {
+            var b = btns[w];
+            if (!b.isConnected || !b.clientWidth) return;
+            b.style.fontSize = '';
+            var fs = parseFloat(getComputedStyle(b).fontSize);
+            while (b.scrollWidth > b.clientWidth && fs > 11) { fs -= 0.5; b.style.fontSize = fs + 'px'; }
+          });
+        }
+        ctx.onScreenChange(grid, fitWords, 'hg-words');
         function groupOf(w) { for (var i = 0; i < B.groups.length; i++) if (B.groups[i].words.indexOf(w) !== -1) return B.groups[i]; return null; }
         function left() { return B.groups.filter(function (x) { return solved.indexOf(x) === -1; }); }
         function draw() {
@@ -288,7 +300,7 @@
           checkBtn.disabled = done || sel.length !== m;
           clearBtn.disabled = done || !sel.length;
           hintBtn.disabled = done;
-          setTimeout(function () { ctx.fitSteps(root, ['hg-c1', 'hg-c2']); }, 0); // a band is added, a row of words goes
+          setTimeout(function () { ctx.fitSteps(root, ['hg-c1', 'hg-c2']); fitWords(); }, 0); // a band is added, a row of words goes
           countEl.textContent = 'נבחרו ' + sel.length + ' מתוך ' + m + ' · נמצאו ' + solved.length + ' מתוך ' + B.groups.length + ' קבוצות' + (wrongs ? ' · טעויות: ' + wrongs : '');
         }
         function tap(w) {
