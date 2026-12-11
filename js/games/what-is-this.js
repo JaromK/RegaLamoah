@@ -244,7 +244,7 @@
     benefit: cfg.benefit,
     instructions: cfg.instructions,
     maxLevel: cfg.maxLevel,
-    css: cfg.photo ? '' : CSS, // one copy of the rules is enough: both games are always loaded
+    css: CSS, // each game brings the rules (the word game "מה זה?" is turned off, and the photo game needs them)
     tutorial: { level: 1, free: true, steps: [
       // the bubble names what is in the picture, so the rule is clear from the first moment
       { say: function (b) { var w = b.__tutWord;
@@ -323,6 +323,8 @@
             : ask + ' כתבו את השם בעזרת האותיות';
         function say(text) { ctx.setStatus(text || baseStatus); }
         var clearBtn = ctx.el('button', { class: 'btn btn-quiet', type: 'button', onclick: onClear }, 'ניקוי');
+        // backspace: the last letter placed goes back (a letter given by "רמז" stays)
+        var backBtn = ctx.el('button', { class: 'btn btn-secondary', type: 'button', 'aria-label': 'מחקו את האות האחרונה', onclick: onBack }, '⌫ מחקו');
         var hintBtn = ctx.el('button', { class: 'btn btn-secondary', type: 'button', 'aria-label': 'רמז: גלו את האות הבאה', onclick: onHint }, 'רמז');
         var slotBtns = [];
         var tileBtns = [];
@@ -347,7 +349,7 @@
         root.innerHTML = '';
         // the empty squares already show how many letters: the pill only names the kind of thing, when the level gives it
         var catPill = spec.cat ? ctx.el('span', { class: 'wt-cat', text: item.label }) : null;
-        var pic, wtRow = ctx.el('div', { class: 'wt-row' }, [hintBtn, catPill, clearBtn]);
+        var pic, wtRow = ctx.el('div', { class: 'wt-row' }, [hintBtn, catPill, backBtn]); // (⌫ in place of "ניקוי": three fit the row)
         if (cfg.photo) {
           pic = ctx.el('div', { class: 'wt-photo' + (spec.zoom ? ' is-zoom' : ''), role: 'img', 'aria-label': 'תמונה לזיהוי' }, [
             ctx.el('img', { src: item.src, alt: '', draggable: 'false' })
@@ -396,6 +398,7 @@
           });
           hintBtn.disabled = answered;
           clearBtn.disabled = answered || !slots.some(function (o) { return o && !o.locked; });
+          backBtn.disabled = clearBtn.disabled;
         }
 
         function firstEmpty() {
@@ -422,6 +425,12 @@
           render();
         }
 
+        function onBack() {
+          if (answered || busy) return;
+          for (var j = n - 1; j >= 0; j--) {
+            if (slots[j] && !slots[j].locked) { ctx.sound('tap'); tileUsed[slots[j].ti] = false; slots[j] = null; say(); render(); return; }
+          }
+        }
         function onClear() {
           if (answered || busy) return;
           for (var j = 0; j < n; j++) {

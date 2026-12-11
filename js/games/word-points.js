@@ -366,8 +366,12 @@
         var explain = el('p', { class: 'wpt-explain', 'aria-live': 'polite' });
         var submitBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: submit }, 'זו המילה');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
+        // backspace: the last letter of the word goes back to the rack
+        var backBtn = el('button', { class: 'btn btn-secondary', type: 'button', 'aria-label': 'מחקו את האות האחרונה', onclick: function () {
+          for (var j = n - 1; j >= 0; j--) if (slots[j] !== -1) { ctx.sound('tap'); onSquare(j); return; }
+        } }, '⌫ מחקו');
         var giveUpBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: giveUp }, 'הראו לי');
-        var actions = el('div', { class: 'g-actions' }, [submitBtn, hintBtn, giveUpBtn]);
+        var actions = el('div', { class: 'g-actions' }, [submitBtn, backBtn, hintBtn, giveUpBtn]);
         ctx.lastResort(giveUpBtn, hintBtn); // "הראו לי" only after trying (two hints)
 
         ctx.setStatus(spec.len ? 'בנו מילה מהאותיות' : 'בנו מילה ששווה מספיק נקודות');
@@ -399,8 +403,9 @@
             sq.disabled = answered || ti === -1;
           });
           tiles.forEach(function (t, ti) { t.classList.toggle('is-used', used[ti]); t.disabled = answered || used[ti]; });
-          scoreLine.textContent = w.length ? '"' + withFinal(w) + '" · ' + score(w, R.bonus) + ' נקודות' : '';
+          scoreLine.textContent = w.length ? '"' + (answered ? withFinal(w) : w) + '" · ' + score(w, R.bonus) + ' נקודות' : '';
           submitBtn.disabled = answered || w.length < 2;
+          backBtn.disabled = answered || !w.length;
           hintBtn.disabled = answered;
           giveUpBtn.disabled = answered;
         }
