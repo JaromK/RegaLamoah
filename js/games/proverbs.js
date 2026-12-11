@@ -292,7 +292,19 @@
     'background:var(--surface-2);max-width:34rem;width:100%}',
     '.pv-explain strong{display:block;font-size:1.05rem;margin-bottom:.15rem}',
     '.pv-explain.is-good strong{color:var(--good)}',
-    '.pv-explain.is-bad strong{color:var(--bad)}'
+    '.pv-explain.is-bad strong{color:var(--bad)}',
+    /* "put the words in order" rounds */
+    '.pv-built{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4rem .5rem;direction:rtl;min-height:3.2rem}',
+    '.pv-slot{font:inherit;font-size:inherit;color:inherit;background:none;border:0;border-bottom:3px solid var(--language);min-width:2.6em;min-height:1.5em;',
+    'padding:0 .15em;line-height:1.2;cursor:pointer;border-radius:0}',
+    '.pv-slot.is-empty{cursor:default}',
+    '.pv-slot.is-hint{color:var(--language);cursor:default}',
+    '.pv-slot.is-wrong{color:var(--bad);border-bottom-color:var(--bad);background:var(--bad-soft)}',
+    '.pv-words{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;direction:rtl;max-width:34rem;width:100%}',
+    '.pv-word{min-height:3.4rem;padding:.3rem .9rem;border-radius:var(--radius-sm);border:2px solid var(--line);background:var(--surface);box-shadow:var(--shadow);',
+    'font-family:var(--font-display);font-weight:800;font-size:clamp(1.25rem,5vw,1.5rem);color:var(--ink);cursor:pointer}',
+    '.pv-word.is-used{visibility:hidden}',
+    '.pv-sol{background:none;border:0;padding:.2rem .4rem;font:inherit;font-size:.95rem;font-weight:700;color:var(--ink-soft);text-decoration:underline;cursor:pointer}'
   ].join('');
 
   BrainGames.register({
@@ -307,7 +319,8 @@
       'בחרו מבין ארבע האפשרויות את המילה החסרה.',
       'אחרי כל תשובה תראו את הפתגם המלא ואת פירושו. לחצו "המשך" כשתהיו מוכנים.',
       'בשלבים מתקדמים תתבקשו לפעמים לבחור את הפירוש של ביטוי, או את הביטוי שמתאים לפירוש.',
-      'בשלבים הגבוהים ביותר יש פתגמים נדירים, ולפעמים הפתגם מופיע שלם אבל מילה אחת בו הוחלפה. מצאו אותה.'
+      'בשלבים הגבוהים ביותר יש פתגמים נדירים, ולפעמים הפתגם מופיע שלם אבל מילה אחת בו הוחלפה. מצאו אותה.',
+      'מרמה 6 יש גם פתגמים שהמילים שלהם התבלבלו: לחצו על המילים לפי הסדר (מימין לשמאל) כדי לבנות את הפתגם. "⌫ מחקו" מחזיר את המילה האחרונה. פתגם לא חוזר על עצמו.'
     ],
     css: CSS,
     _model: { T1: T1, T2: T2, T3: T3, T4: T4, IDIOMS: IDIOMS, HARD_IDIOMS: HARD_IDIOMS, W: W, IDIOM_ROUNDS: IDIOM_ROUNDS,
@@ -333,8 +346,13 @@
       var nSwap = SWAP_ROUNDS[lv - 1];
       // 51–100: mostly "which word is wrong?" (4, then 5 a session), the rarest sayings and the hard idioms
       if (level > 50) { nIdiom = level <= 75 ? 3 : 2; nRev = level <= 75 ? 2 : 1; nSwap = level <= 75 ? 4 : 5; }
+      /* from level 6, "put the words in order" rounds, mixed among the others (user: "in a mixed way"); they come from
+         the same memory of sayings, so a saying is never asked twice (not even as another kind of question) */
+      var nOrder = level < 6 ? 0 : level <= 20 ? 1 : 2;
+      while (nIdiom + nSwap + nOrder > ROUNDS - 1) { if (nSwap > 1) nSwap--; else if (nIdiom > Math.max(1, nRev)) nIdiom--; else nOrder--; }
+      var ORDER_LEN = level <= 20 ? [3, 5] : level <= 50 ? [4, 7] : [5, 10];
       var kinds = [];
-      for (var k = 0; k < ROUNDS - 1; k++) kinds.push(k < nRev ? 'rev' : k < nIdiom ? 'idiom' : k < nIdiom + nSwap ? 'swap' : 'fill');
+      for (var k = 0; k < ROUNDS - 1; k++) kinds.push(k < nRev ? 'rev' : k < nIdiom ? 'idiom' : k < nIdiom + nSwap ? 'swap' : k < nIdiom + nSwap + nOrder ? 'order' : 'fill');
       kinds = ['fill'].concat(ctx.shuffle(kinds));
 
       function pickTier() {
@@ -351,6 +369,16 @@
       function pickItem() {
         var t = pickTier();
         return ctx.freshAll('saying', ALL_SAYINGS, 1, function (o) { return o.t; }, function (o) { return Math.abs(tierOf(o) - t); })[0];
+      }
+
+      // the words of a whole saying, without punctuation (it would tell where a word goes)
+      function sayingWords(o) { return o.t.split(BLANK).join(o.a).split(' ').map(function (w) { return w.replace(/[,?.!:;"]/g, ''); }).filter(Boolean); }
+      function pickOrderItem() {
+        var t = pickTier();
+        return ctx.freshAll('saying', ALL_SAYINGS, 1, function (o) { return o.t; }, function (o) {
+          var n = sayingWords(o).length;
+          return Math.abs(tierOf(o) - t) + (n < ORDER_LEN[0] || n > ORDER_LEN[1] ? 10 : 0);
+        })[0];
       }
 
       function pickIdiom() {
@@ -384,6 +412,7 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
+        if (kinds[round - 1] === 'order') { orderRound(); return; }
         var isRev = kinds[round - 1] === 'rev';
         var isIdiom = kinds[round - 1] === 'idiom' || isRev;
         var isSwap = kinds[round - 1] === 'swap';
@@ -427,7 +456,7 @@
         var nextBtn = ctx.el('button', { class: 'btn btn-primary btn-lg', type: 'button', hidden: true, onclick: function () {
           nextBtn.disabled = true;
           nextRound();
-        } }, round === ROUNDS ? 'לתוצאות' : 'המשך');
+        } }, round === ROUNDS ? 'לתוצאות' : 'הבנתי, ממשיכים');
         var choices = ctx.el('div', { class: 'g-choices pv-choices' + (isIdiom && !isRev ? ' is-long' : '') });
         var buttons = [];
         var answered = false;
@@ -477,6 +506,113 @@
           ctx.feedback(ok, ok ? null : (isIdiom ? 'לא הפעם' : isSwap ? 'המילה שהוחלפה: ' + sw.wrong : 'המילה החסרה: ' + item.a))
             .then(function () { return ctx.wait(200); })
             .then(function () { if (ok) return ctx.wait(2200).then(function () { if (!nextBtn.disabled) { nextBtn.disabled = true; nextRound(); } }); nextBtn.hidden = false; nextBtn.focus(); });
+        }
+      }
+
+      /* "Put the words in order": the words of a saying, mixed; tap them in order to build it (right to left). A wrong
+         order is marked and stays to fix; "רמז" puts the next word in place; the answer only on asking, after two
+         tries or clues. Counted with no wrong try and at most one clue. */
+      function orderRound() {
+        var item = pickOrderItem();
+        var target = sayingWords(item), n = target.length;
+        var tiles = ctx.shuffle(target.map(function (w, i) { return { w: w, i: i }; }));
+        for (var tr = 0; tr < 20 && tiles.map(function (o) { return o.w; }).join(' ') === target.join(' '); tr++) tiles = ctx.shuffle(tiles);
+        var slots = [], hints = 0, wrongs = 0, done = false; // slots: tile indexes, in reading order; locked = given by a hint
+        var locked = 0;
+        ctx.setStatus('המילים של הפתגם התבלבלו. סדרו אותן');
+        var built = ctx.el('div', { class: 'pv-built', 'aria-label': 'הפתגם שבניתם' });
+        var card = ctx.el('div', { class: 'pv-card' }, [built]);
+        var tileBtns = tiles.map(function (o, k) {
+          return ctx.el('button', { class: 'pv-word', type: 'button', onclick: function () { put(k); } }, o.w);
+        });
+        var words = ctx.el('div', { class: 'pv-words', 'aria-label': 'המילים' }, tileBtns);
+        var hintBtn = ctx.el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
+        var backBtn = ctx.el('button', { class: 'btn btn-secondary', type: 'button', 'aria-label': 'מחקו את המילה האחרונה', onclick: back }, '⌫ מחקו');
+        var acts = ctx.el('div', { class: 'g-actions' }, [hintBtn, backBtn]);
+        var solLink = ctx.el('button', { class: 'pv-sol', type: 'button', onclick: function () { if (!done) finish(true); } }, 'לא מצליחים? הראו לי את הפתגם');
+        ctx.lastResort(solLink, hintBtn);
+        var explain = ctx.el('div', { class: 'pv-explain', hidden: true, 'aria-live': 'polite' });
+        var nextBtn = ctx.el('button', { class: 'btn btn-primary btn-lg', type: 'button', hidden: true, onclick: function () {
+          nextBtn.disabled = true; nextRound();
+        } }, round === ROUNDS ? 'לתוצאות' : 'הבנתי, ממשיכים');
+        root.innerHTML = '';
+        root.appendChild(ctx.el('div', { class: 'pv-wrap' }, [card, words, acts, solLink, explain, nextBtn]));
+        // "לימוד הכללים" is never an order round (level 1); the next word, for tests
+        root.__tutNext = function () {
+          if (done) return null;
+          var j = slots.length;
+          for (var k = 0; k < tiles.length; k++) if (slots.indexOf(k) === -1 && tiles[k].w === target[j]) return tileBtns[k];
+          return null;
+        };
+        draw();
+
+        function draw(wrongAt) {
+          built.innerHTML = '';
+          for (var j = 0; j < n; j++) {
+            (function (j) {
+              var k = slots[j];
+              var b = ctx.el('button', { class: 'pv-slot' + (k == null ? ' is-empty' : '') + (j < locked ? ' is-hint' : '') + (wrongAt && wrongAt[j] ? ' is-wrong' : ''),
+                type: 'button', 'aria-label': k == null ? 'מקום ריק' : tiles[k].w + (j < locked ? '' : ', לחצו כדי להחזיר') }, k == null ? '' : tiles[k].w);
+              b.disabled = done || k == null || j < locked;
+              b.addEventListener('click', function () { take(j); });
+              built.appendChild(b);
+            })(j);
+          }
+          tileBtns.forEach(function (b, k) { b.classList.toggle('is-used', slots.indexOf(k) !== -1); b.disabled = done || slots.indexOf(k) !== -1; });
+          backBtn.disabled = done || slots.length <= locked;
+          hintBtn.disabled = done;
+          if (done) { acts.hidden = true; words.hidden = true; solLink.hidden = true; }
+        }
+        function put(k) {
+          if (done || slots.indexOf(k) !== -1 || slots.length >= n) return;
+          ctx.sound('tap'); slots.push(k); draw();
+          if (slots.length === n) check();
+          else ctx.setStatus('סדרו את המילים של הפתגם');
+        }
+        function take(j) { // a word taken back: the ones after it close the gap
+          if (done || j < locked || slots[j] == null) return;
+          ctx.sound('tap'); slots.splice(j, 1); draw(); ctx.setStatus('סדרו את המילים של הפתגם');
+        }
+        function back() { if (slots.length > locked) take(slots.length - 1); }
+        function check() {
+          var wrongAt = {}, bad = 0;
+          for (var j = 0; j < n; j++) if (tiles[slots[j]].w !== target[j]) { wrongAt[j] = true; bad++; }
+          if (!bad) { finish(false); return; }
+          wrongs++;
+          ctx.sound('bad');
+          draw(wrongAt);
+          ctx.setStatus((bad === 1 ? 'מילה אחת לא במקום (באדום).' : bad + ' מילים לא במקום (באדום).') + ' לחצו עליהן כדי להחזיר אותן, וסדרו שוב');
+          if (solLink.__lastResort) solLink.__lastResort();
+        }
+        function hint() {
+          if (done) return;
+          hints++;
+          var j = locked;
+          while (j < slots.length && tiles[slots[j]].w === target[j]) j++; // the first word not in its place
+          if (j >= n) return;
+          slots = slots.slice(0, j); // the words from there on go back
+          for (var k = 0; k < tiles.length; k++) if (slots.indexOf(k) === -1 && tiles[k].w === target[j]) { slots.push(k); break; }
+          locked = j + 1;
+          ctx.sound('tap'); draw();
+          ctx.setStatus('רמז: המילה ' + (j === 0 ? 'הראשונה' : 'ה-' + (j + 1)) + ' היא "' + target[j] + '"' + (j ? ' (והמילים שלפניה כבר במקום)' : ''));
+          if (slots.length === n) check();
+        }
+        function finish(asked) {
+          done = true;
+          if (asked) { slots = []; target.forEach(function (w) { for (var k = 0; k < tiles.length; k++) if (slots.indexOf(k) === -1 && tiles[k].w === w) { slots.push(k); break; } }); }
+          draw();
+          card.innerHTML = ''; card.appendChild(document.createTextNode(item.t.split(BLANK).join(item.a)));
+          var ok = !asked && !wrongs && hints <= 1;
+          if (ok) correct++;
+          explain.innerHTML = '';
+          explain.className = 'pv-explain ' + (ok ? 'is-good' : 'is-bad');
+          explain.appendChild(ctx.el('strong', { text: ok ? 'נכון! הפירוש:' : asked ? 'זה הפתגם. הפירוש:'
+            : 'סידרתם את הפתגם, אבל ' + (wrongs ? 'אחרי ' + (wrongs === 1 ? 'ניסיון לא נכון' : wrongs + ' ניסיונות לא נכונים') : 'בעזרת ' + hints + ' רמזים') + ', ולכן הוא לא נספר. הפירוש:' }));
+          explain.appendChild(document.createTextNode(item.m));
+          explain.hidden = false;
+          ctx.setStatus(ok ? 'יפה!' : 'בפעם הבאה: חשבו על הפתגם כולו לפני שמסדרים');
+          if (ok) { ctx.sound('good'); ctx.wait(Math.max(2200, ctx.readMs(item.m))).then(function () { if (!nextBtn.disabled) { nextBtn.disabled = true; nextRound(); } }); }
+          else { nextBtn.hidden = false; nextBtn.focus(); }
         }
       }
 
