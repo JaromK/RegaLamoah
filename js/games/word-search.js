@@ -52,7 +52,10 @@
       longFirst: level >= 20 };
   }
 
+  // the grid has regular letters only, never a final one (user: "don't place end letters, only regular")
+  function plain(w) { return w.split('').map(function (l) { return FINAL[l] || l; }).join(''); }
   function place(grid, n, word, dirs, rnd) {
+    word = plain(word);
     for (var t = 0; t < 300; t++) {
       var d = DIRS[rnd.pick(dirs)];
       var r = rnd.randInt(0, n - 1), c = rnd.randInt(0, n - 1);
@@ -263,7 +266,7 @@
           var text = path ? path.map(function (c) { return B.grid[Math.floor(c / n)][c % n]; }).join('') : '';
           var back = text.split('').reverse().join('');
           if (path) B.words.forEach(function (w) {
-            if (!hit && !w.found && (w.w === text || w.w === back)) { hit = w; w.cells = w.w === text ? path : path.slice().reverse(); }
+            if (!hit && !w.found && (plain(w.w) === text || plain(w.w) === back)) { hit = w; w.cells = plain(w.w) === text ? path : path.slice().reverse(); }
           });
           if (!hit) {
             ctx.sound('bad');
