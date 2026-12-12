@@ -153,7 +153,7 @@
       'יש שלושה עמודים ועליהם דיסקים בגדלים שונים.',
       'לחצו על עמוד כדי להרים את הדיסק העליון שלו, ואז על עמוד אחר כדי להניח אותו שם.',
       'אסור להניח דיסק גדול על דיסק קטן ממנו.',
-      'סדרו את הדיסקים כמו בתמונה הקטנה, בכמה שפחות מהלכים. אין שעון, ויש "בטלו" ו"רמז".'
+      'סדרו את הדיסקים כמו בתמונה הקטנה. כל סידור נכון הוא הצלחה; אם תצליחו בכמה שפחות מהלכים, עוד יותר יפה. אין שעון, ויש "בטלו" ו"רמז".'
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, moves: moves, apply: apply, slack: slack },
@@ -167,7 +167,7 @@
       function nextRound() {
         round++;
         if (round > ROUNDS) {
-          ctx.finish({ correct: good, total: ROUNDS, note: 'סידרתם ' + good + ' מתוך ' + ROUNDS + ' במספר מהלכים טוב' });
+          ctx.finish({ correct: good, total: ROUNDS, note: 'סידרתם ' + good + ' מתוך ' + ROUNDS });
           return;
         }
         ctx.setProgress(round, ROUNDS);
@@ -180,7 +180,6 @@
         root.innerHTML = '';
         var n = P.n, cur = P.start.slice(), hist = [], held = -1, hints = 0, done = false;
         var hintDisc = -1, hintDepth = 0; // the hint explains the plan one step deeper on each press
-        var budget = P.opt + slack(sp, P.opt);
         var dh = n <= 3 ? 40 : n === 4 ? 36 : n === 5 ? 32 : 30; // disc height in px
         var up = 16;
         var pegH = n * (dh + 2) + up + dh + 14;
@@ -324,16 +323,16 @@
         function check() {
           if (key(cur) !== key(P.goal)) return;
           done = true;
-          var ok = hist.length <= budget && hints <= 1;
+          var ok = hints <= 1; // sorted is a success, in any number of moves (user); the fewest is said, not demanded
           if (ok) good++;
           wrap.classList.add('hn-done');
           draw();
           var best = hist.length <= P.opt;
           var msg = ok ? (best ? 'מצוין! במספר המהלכים הקטן ביותר' : 'כל הכבוד! סידרתם ב-' + hist.length + ' מהלכים. אפשר גם ב-' + P.opt + '.')
-            : hints > 1 ? 'סידרתם, בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.' : 'סידרתם ב-' + hist.length + ' מהלכים. אפשר היה ב-' + P.opt + '.';
+            : 'סידרתם, בעזרת ' + hints + ' רמזים.';
           if (!ok) { // not counted, but sorted: said warmly with the happy sound (user), and on after a tap
             actions.innerHTML = '';
-            ctx.cheer('כל הכבוד, סידרתם! 👏 ' + (hints > 1 ? 'בפעם הבאה ננסה עם רמז אחד לכל היותר, כדי שייספר' : 'אפשר היה גם ב-' + P.opt + ' מהלכים. בפעם הבאה ננסה, כדי שייספר'));
+            ctx.cheer('כל הכבוד, סידרתם! 👏 בפעם הבאה ננסה עם רמז אחד לכל היותר, כדי שייספר');
             ctx.next('ממשיכים ←', actions).then(nextRound); return;
           }
           ctx.setStatus(msg);
