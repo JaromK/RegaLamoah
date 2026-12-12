@@ -1314,6 +1314,8 @@
           var seen = [];
           return JSON.stringify(r, function (k, v) {
             if (typeof v === 'function' || (v && typeof v === 'object' && v.nodeType)) return undefined;
+            // the answers to choose from come shuffled: left out, or the same question looks new (seen in חשבון בראש)
+            if (k === 'choices' || k === 'options') return undefined;
             if (v && typeof v === 'object') { if (seen.indexOf(v) >= 0) return undefined; seen.push(v); }
             return v;
           });
