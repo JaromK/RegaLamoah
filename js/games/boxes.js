@@ -11,8 +11,11 @@
      pulls when building */
   function spec(level) {
     var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
-    if (L > 50) return L <= 75 ? { level: L, W: 7, H: 7, boxes: 3, walls: 0.14, tries: 14, pulls: 70, rounds: 1, slack: 0.5 }
-      : { level: L, W: 8, H: 7, boxes: 3, walls: 0.15, tries: 18, pulls: 90, rounds: 1, slack: 0.35 };
+    /* 51–100: no push limit any more (user: success is enough), so the rooms themselves get harder: more rooms are
+       made and the hardest kept, and a room needs at least `min` pushes (41–50 need about 12) */
+    if (L > 50) return L <= 65 ? { level: L, W: 7, H: 7, boxes: 3, walls: 0.15, tries: 30, pulls: 80, rounds: 1, min: 14 }
+      : L <= 80 ? { level: L, W: 8, H: 7, boxes: 3, walls: 0.17, tries: 40, pulls: 100, rounds: 1, min: 16 }
+      : { level: L, W: 8, H: 7, boxes: 3, walls: 0.18, tries: 60, pulls: 120, rounds: 1, min: 18 };
     if (L <= 6) return { level: L, W: 5, H: 5, boxes: 1, walls: 0.1, tries: 2 + L, pulls: 12, rounds: 3 };
     if (L <= 15) return { level: L, W: 6, H: 6, boxes: 2, walls: 0.12, tries: 4, pulls: 25, rounds: 2 };
     if (L <= 30) return { level: L, W: 6, H: 6, boxes: 2, walls: 0.15, tries: 10, pulls: 40, rounds: 2 };
@@ -140,7 +143,8 @@
 
   function makePuzzle(sp, rnd) {
     var best = null;
-    for (var t = 0, got = 0; got < sp.tries && t < sp.tries * 6; t++) {
+    // a hard level keeps building (up to twice the rooms) until one needs at least sp.min pushes
+    for (var t = 0, got = 0; (got < sp.tries || (sp.min && best && best.need < sp.min && got < sp.tries * 2)) && t < sp.tries * 6; t++) {
       var P = build(sp, rnd);
       if (!P) continue;
       got++;
@@ -213,7 +217,11 @@
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'סידרתם ' + good + ' מתוך ' + ROUNDS + ' מחסנים בלי עזרה רבה' }); return; }
         ctx.setProgress(round, ROUNDS);
-        play(ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : ctx.noRepeat(function () { return makePuzzle(sp, ctx); })); // not a board played lately
+        if (ctx.tutorial) { play(JSON.parse(JSON.stringify(ctx.tutorial.puzzle))); return; }
+        if (!sp.min) { play(ctx.noRepeat(function () { return makePuzzle(sp, ctx); })); return; } // not a board played lately
+        // a hard room takes a moment to build: say so first (the words show before the work starts)
+        root.innerHTML = ''; ctx.setStatus('בונים מחסן…');
+        setTimeout(function () { play(ctx.noRepeat(function () { return makePuzzle(sp, ctx); })); }, 40);
       }
 
       var START = 'לחצו על משבצת כדי ללכת, ועל ארגז צמוד כדי לדחוף';

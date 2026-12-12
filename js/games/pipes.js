@@ -12,16 +12,17 @@
   /* Level 1–50: n = board side */
   function spec(level) {
     var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
-    /* 51–100: big boards with a limit on turns (every tap counts): the shortest way plus 60% at 51, plus 10% at 100.
-       It asks to think which way each piece must face before tapping. */
-    if (L > 50) return { level: L, n: L <= 75 ? 7 : 8, rounds: 2, slack: 0.6 - (L - 51) * 0.5 / 49 };
+    /* 51–100: no turn limit any more (user: success is enough). The biggest board (8 × 8, as big as a phone allows with
+       big squares) and almost every piece starts turned wrong, so no piece already in place gives the way away:
+       wrong = the share of the pieces that start wrong (80% at 51–75, 92% at 76–100; about 70% on lower levels) */
+    if (L > 50) return { level: L, n: 8, rounds: 2, wrong: L <= 75 ? 0.8 : 0.92 };
     var n = L <= 4 ? 3 : L <= 10 ? 4 : L <= 18 ? 5 : L <= 28 ? 6 : L <= 38 ? 7 : 8;
     return { level: L, n: n, rounds: n <= 4 ? 3 : 2 };
   }
 
   /* A random tree of pipes over the whole board, from the tap in the middle (each piece has at most 3 ends, the tap 4).
      Returns { n, src, sol: [mask], turn: [quarter turns the player has to undo] }. */
-  function makePuzzle(n, rnd) {
+  function makePuzzle(n, rnd, wrongShare) {
     var N = n * n, src = Math.floor(n / 2) * n + Math.floor(n / 2);
     var m = Array.apply(null, { length: N }).map(function () { return 0; }), inTree = {}, front = [];
     function add(i) {
@@ -49,7 +50,13 @@
     });
     // most of the board starts wrong
     var wrong = turn.filter(Boolean).length;
-    if (wrong < N * 0.6) return makePuzzle(n, rnd);
+    if (wrong < N * 0.6) return makePuzzle(n, rnd, wrongShare);
+    // a hard level: turn pieces that happen to be right until enough start wrong (never a cross: it looks the same)
+    var right = []; turn.forEach(function (t, i) { if (!t && m[i] !== 15) right.push(i); });
+    while (wrongShare && wrong < N * wrongShare && right.length) {
+      var i = right.splice(rnd.randInt(0, right.length - 1), 1)[0];
+      turn[i] = m[i] === 5 || m[i] === 10 ? 1 : rnd.randInt(1, 3); wrong++;
+    }
     return { n: n, src: src, sol: m, turn: turn };
   }
 
@@ -163,7 +170,7 @@
         var P;
         if (ctx.tutorial) {
           P = JSON.parse(JSON.stringify(ctx.tutorial.puzzle)); // two pieces to turn: one needs one tap, the other two
-        } else P = ctx.noRepeat(function () { return makePuzzle(sp.n, ctx); }); // not a board played lately
+        } else P = ctx.noRepeat(function () { return makePuzzle(sp.n, ctx, sp.wrong); }); // not a board played lately
         play(P);
       }
 
@@ -174,7 +181,7 @@
         // r[i] = quarter turns away from the right place (0 = right); the piece shows sol turned back by r
         var r = P.turn.slice(), ang = r.map(function (k) { return -k * 90; }); // ang: how the piece stands on the screen
         var done = false, hints = 0, past = [], tip = -1;
-        // the turn limit (levels 51–100): the fewest taps that solve the board, plus the level's slack
+        // the fewest taps that solve the board (said, not demanded)
         var need = P.turn.reduce(function (a, k, i) { return a + (P.sol[i] === 5 || P.sol[i] === 10 ? k % 2 : P.sol[i] === 15 ? 0 : k); }, 0);
         var limit = 0, taps = 0, overSaid = false; // no turn limit: every board with water in all the houses is a success (user)
         function cur(i) { return rot(P.sol[i], -r[i]); }
