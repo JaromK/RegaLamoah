@@ -222,7 +222,7 @@
       function play(P) {
         root.innerHTML = '';
         var V = P.V, p = P.p.slice(), past = [], moves = 0, lastCar = -1, done = false, hints = 0, tip = -1, picked = 0, overSaid = false;
-        var limit = sp.slack && !ctx.tutorial ? P.t + sp.slack : 0;
+        var limit = 0; // no move limit: every car out is a success, in any number of moves (user)
         root.__pk = { V: V, p: p, t: P.t }; // read by the tutorial and the automated tests
         var cars = V.map(function (v, id) {
           var segs = [];

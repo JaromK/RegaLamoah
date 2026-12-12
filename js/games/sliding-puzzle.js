@@ -326,7 +326,7 @@
         function check() {
           for (var i = 0; i < N - 1; i++) if (a[i] !== i + 1) return;
           done = true;
-          var ok = hints <= 1 || (hints <= 3 && moves <= budget);
+          var ok = hints <= 3; // sorted is a success, in any number of moves (user); up to 3 hints, as with few moves before
           if (ok) good++;
           wrap.classList.add('sp-done');
           // the empty corner is filled in when the picture is whole

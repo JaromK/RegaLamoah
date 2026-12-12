@@ -357,10 +357,10 @@
         function finish() {
           done = true;
           draw();
-          var ok = !helped && steps <= P.best * sp.slack;
+          var ok = !helped; // home is a success, by any way (user); a long way is not held against the player
           if (ok) solved++;
-          ctx.setStatus(ok ? 'הגעתם הביתה! ' + steps + ' צעדים' : helped ? 'הגעתם הביתה, בעזרת הקו הצהוב' : 'הגעתם הביתה, בדרך ארוכה (' + steps + ' צעדים, הקצרה: ' + P.best + ')');
-          ctx.feedback(ok || 'fixed', ok ? undefined : helped ? 'כל הכבוד, הגעתם הביתה! 👏' : 'כל הכבוד, הגעתם! 👏 בפעם הבאה: דרך קצרה יותר').then(function () {
+          ctx.setStatus(ok ? 'הגעתם הביתה! ' + steps + ' צעדים' + (steps > P.best ? ' (הדרך הקצרה: ' + P.best + ')' : '') : 'הגעתם הביתה, בעזרת הקו הצהוב');
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, הגעתם הביתה! 👏').then(function () {
             pad.remove();
             var hintP = root.querySelector('.mz-keys'); if (hintP) hintP.remove();
             { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself

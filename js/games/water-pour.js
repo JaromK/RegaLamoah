@@ -203,7 +203,6 @@
       function play(P) {
         root.innerHTML = '';
         var caps = P.caps, n = caps.length, cur = P.start.slice(), hist = [], sel = -1, hints = 0, done = false;
-        var budget = P.opt + sp.slack;
         var big = caps[n - 1];
         var unit = Math.max(14, Math.min(40, Math.floor(190 / big)));
         var T = P.target.T;
@@ -424,7 +423,7 @@
         function check() {
           if (!isGoal(cur, P.target)) return;
           done = true;
-          var ok = hist.length <= budget && hints <= 1;
+          var ok = hints <= 1; // reached is a success, in any number of moves (user); the fewest is said, not demanded
           if (ok) good++;
           for (var i = 0; i < n; i++) if (cur[i] === T && (P.target.jug < 0 || P.target.jug === i)) jugBtns[i].classList.add('is-done');
           draw();
@@ -433,7 +432,7 @@
             : hints > 1 ? 'הגעתם ל-' + T + ' ליטר, בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.' : 'הגעתם ל-' + T + ' ליטר ב-' + hist.length + ' מהלכים. אפשר היה ב-' + P.opt + '.';
           if (!ok) { // not counted, but reached: said warmly with the happy sound (user), and on after a tap
             actions.innerHTML = ''; if (tapRow) tapRow.remove();
-            ctx.cheer('כל הכבוד, הגעתם ל-' + T + ' ליטר! 👏 ' + (hints > 1 ? 'בפעם הבאה ננסה עם רמז אחד לכל היותר, כדי שייספר' : 'אפשר היה גם ב-' + P.opt + ' מהלכים. בפעם הבאה ננסה, כדי שייספר'));
+            ctx.cheer('כל הכבוד, הגעתם ל-' + T + ' ליטר! 👏 ' + 'בפעם הבאה ננסה עם רמז אחד לכל היותר, כדי שייספר');
             ctx.next('ממשיכים ←', actions).then(nextRound); return;
           }
           ctx.setStatus(msg);

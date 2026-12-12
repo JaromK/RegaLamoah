@@ -132,7 +132,7 @@
     benefit: 'חשיבה לוגית ותכנון',
     instructions: [
       'לחיצה על מנורה מדליקה או מכבה אותה, וגם את המנורות שצמודות אליה: למעלה, למטה, ימין ושמאל.',
-      'המטרה: לכבות את כל האורות, בכמה שפחות לחיצות.',
+      'המטרה: לכבות את כל האורות. כל פתרון הוא הצלחה; בכמה שפחות לחיצות, עוד יותר יפה.',
       'בהמשך יש לוחות שבהם השכנות הן באלכסון. הכלל כתוב תמיד מעל הלוח.',
       'אין שעון. יש "בטלו", "התחלה מחדש" ו"רמז".'
     ],
@@ -160,7 +160,6 @@
       function play(P) {
         root.innerHTML = '';
         var R = P.R, C = P.C, N = R * C, cur = P.start.slice(), hist = [], hints = 0, done = false;
-        var budget = P.opt + sp.slack;
         var mini = el('div', { class: 'lo-mini', 'aria-hidden': 'true' });
         var pat = effect(3, 3, P.shape, 4);
         for (var i = 0; i < 9; i++) mini.appendChild(el('span', { class: i === 4 ? 'me' : pat.indexOf(i) >= 0 ? 'on' : '' }));
@@ -245,17 +244,16 @@
         function check() {
           for (var i = 0; i < N; i++) if (cur[i] !== P.goal) return;
           done = true;
-          var fewPresses = hist.length <= budget, ok = fewPresses && hints <= 1;
+          var ok = hints <= 1; // solved is a success, in any number of presses (user); the fewest is said, not demanded
           if (ok) good++;
           draw();
           // the message says the real reason: too many presses, or too many hints (never "could be done in N" when it was)
           var best = hist.length <= P.opt;
           var msg = ok ? (best ? 'מצוין! במספר הלחיצות הקטן ביותר' : 'כל הכבוד! פתרתם ב-' + hist.length + ' לחיצות. אפשר גם ב-' + P.opt + '.')
-            : !fewPresses ? 'פתרתם ב-' + hist.length + ' לחיצות. אפשר היה ב-' + P.opt
             : 'פתרתם ב-' + hist.length + ' לחיצות, אבל בעזרת ' + hints + ' רמזים';
           if (!ok) { // not counted, but solved: said warmly with the happy sound (user), and on after a tap
             actions.innerHTML = '';
-            ctx.cheer('כל הכבוד, פתרתם! 👏 ' + (!fewPresses ? 'אפשר היה גם ב-' + P.opt + ' לחיצות. בפעם הבאה ננסה, כדי שייספר' : 'בפעם הבאה ננסה עם רמז אחד לכל היותר, כדי שייספר'));
+            ctx.cheer('כל הכבוד, פתרתם! 👏 ' + 'בפעם הבאה ננסה עם רמז אחד לכל היותר, כדי שייספר');
             ctx.next('ממשיכים ←', actions).then(nextRound); return;
           }
           ctx.setStatus(msg);

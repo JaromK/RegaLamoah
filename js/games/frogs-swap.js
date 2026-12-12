@@ -309,7 +309,7 @@
 
         function win() {
           done = true; busy = false; draw();
-          var ok = hints <= 1 && !mistakes && hist.length <= P.opt + sp.slack;
+          var ok = hints <= 1 && !mistakes; // done is a success, in any number of moves (user); the fewest is said, not demanded
           if (ok && !retry) good++; // the level's score counts the first try only
           var best = hist.length <= P.opt;
           var msg = ok ? (best ? 'מצוין! החלפתם צד בכמה שפחות צעדים' : 'כל הכבוד! החלפתם צד ב-' + hist.length + ' צעדים. אפשר גם ב-' + P.opt + '.') + (retry ? ' (בניסיון השני)' : '')
@@ -317,7 +317,7 @@
             : hints > 1 ? 'הצלחתם להחליף צד, בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.'
             : 'הצלחתם להחליף צד ב-' + hist.length + ' צעדים. אפשר היה ב-' + P.opt + '.';
           if (!ok) { // done, but not counted: said warmly with the happy sound (user), no pop-up (it would cover the button)
-            ctx.cheer('כל הכבוד, החלפתם צד! 👏 ' + (mistakes ? 'בפעם הבאה ננסה בלי להיתקע' : hints > 1 ? 'בפעם הבאה ננסה עם רמז אחד לכל היותר' : 'אפשר היה גם ב-' + P.opt + ' צעדים. בפעם הבאה ננסה') + ', כדי שייספר');
+            ctx.cheer('כל הכבוד, החלפתם צד! 👏 ' + (mistakes ? 'בפעם הבאה ננסה בלי להיתקע' : 'בפעם הבאה ננסה עם רמז אחד לכל היותר') + ', כדי שייספר');
             acts.hidden = true;
             ctx.next('ממשיכים ←', waitRow).then(nextRound);
             return;

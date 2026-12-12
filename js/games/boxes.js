@@ -224,7 +224,7 @@
         root.__bx = S; // read by the guided round and the automated tests
         var goal = setOf(P.targets), past = [], pushes = 0, done = false, hints = 0, tip = -1, walking = 0, overSaid = false;
         var live = liveSquares(R); // squares from which a box can still reach a mark
-        var limit = sp.slack && !ctx.tutorial ? P.need + Math.max(3, Math.round(P.need * sp.slack)) : 0;
+        var limit = 0; // no push limit: every warehouse put in order is a success, in any number of pushes (user)
         var cells = {}, list = [];
         // only the inside of the room is drawn; its outer walls are the frame
         for (var r = 1; r < Rr - 1; r++) for (var c = 1; c < C - 1; c++) (function (i) {

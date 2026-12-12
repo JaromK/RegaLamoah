@@ -176,7 +176,7 @@
         var done = false, hints = 0, past = [], tip = -1;
         // the turn limit (levels 51–100): the fewest taps that solve the board, plus the level's slack
         var need = P.turn.reduce(function (a, k, i) { return a + (P.sol[i] === 5 || P.sol[i] === 10 ? k % 2 : P.sol[i] === 15 ? 0 : k); }, 0);
-        var limit = sp.slack != null && !ctx.tutorial ? need + Math.max(2, Math.round(need * sp.slack)) : 0, taps = 0, overSaid = false;
+        var limit = 0, taps = 0, overSaid = false; // no turn limit: every board with water in all the houses is a success (user)
         function cur(i) { return rot(P.sol[i], -r[i]); }
         var cells = [], spins = [];
         for (var i = 0; i < N; i++) (function (i) {
