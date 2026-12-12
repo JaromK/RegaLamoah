@@ -81,6 +81,13 @@
   function tower(n, peg) { var p = []; for (var d = 0; d < n; d++) p.push(peg); return p; }
   function randomPos(n, rnd) { var p = []; for (var d = 0; d < n; d++) p.push(rnd.randInt(0, 2)); return p; }
 
+  // the same riddle mirrored (left and right pegs swapped) is the same riddle (user: no repeats, even in another look)
+  function riddleKey(P) {
+    var a = JSON.stringify([P.start, P.goal]);
+    var m = function (p) { return 2 - p; }, b = JSON.stringify([P.start.map(m), P.goal.map(m)]);
+    return P.n + ':' + (a < b ? a : b);
+  }
+
   function makePuzzle(sp, rnd) {
     var n = sp.n;
     // the whole tower: one riddle only (whichever pegs), so in most rounds the discs start scattered and go to a
@@ -156,7 +163,7 @@
       'סדרו את הדיסקים כמו בתמונה הקטנה. כל סידור נכון הוא הצלחה; אם תצליחו בכמה שפחות מהלכים, עוד יותר יפה. אין שעון, ויש "בטלו" ו"רמז".'
     ],
     css: css,
-    _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, moves: moves, apply: apply, slack: slack },
+    _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, moves: moves, apply: apply, slack: slack, riddleKey: riddleKey },
     tutorial: BrainGames.followTutorial('מעבירים את הדיסקים לעמוד שבתמונה. בכל פעם מעבירים דיסק אחד, העליון, ואף פעם לא שמים דיסק גדול על קטן.', 'לחצו על העמוד המסומן כדי להרים את הדיסק העליון, ואז על העמוד המסומן שאליו הוא עובר.', 'הצלחתם! טיפ: הדיסק הקטן זז הרבה, והגדול רק כשהדרך פנויה לו.'),
     start: function (root, ctx) {
       var el = ctx.el;
@@ -172,7 +179,7 @@
         }
         ctx.setProgress(round, ROUNDS);
         var P = null;
-        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 20); // not a riddle played lately
+        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, riddleKey, 20); // not a riddle played lately
         play(P);
       }
 

@@ -70,6 +70,21 @@
     if (paths.some(function (P) { return P.length < 3 || adj(n, P[0], P[P.length - 1]); })) return null;
     return { n: n, sol: rnd.shuffle(paths) };
   }
+  /* the board shows only the pairs of dots: the same pairs in other colours, turned or mirrored, are the same riddle
+     (user: no repeats, even in another look). The key: the smallest of the turned / mirrored lists of pairs */
+  function riddleKey(P) {
+    var n = P.n, best = null;
+    for (var t = 0; t < 8; t++) {
+      var f = function (i) {
+        var r = Math.floor(i / n), c = i % n, rr = t & 1 ? n - 1 - r : r, cc = t & 2 ? n - 1 - c : c;
+        return t & 4 ? cc * n + rr : rr * n + cc;
+      };
+      var s = P.sol.map(function (p) { var a = f(p[0]), b = f(p[p.length - 1]); return a < b ? a + '-' + b : b + '-' + a; }).sort().join(',');
+      if (best === null || s < best) best = s;
+    }
+    return n + ':' + best;
+  }
+
   function makePuzzle(sp, rnd) {
     for (var t = 0; t < 4000; t++) { var P = build(sp, rnd); if (P) return P; }
     return null;
@@ -128,7 +143,7 @@
           why: 'כל הכבוד! כל הזוגות מחוברים וכל הלוח מלא. בלוחות הבאים תחליטו לבד איפה עובר כל קו.' }
       ]
     },
-    _model: { spec: spec, build: build, makePuzzle: makePuzzle },
+    _model: { spec: spec, build: build, makePuzzle: makePuzzle, riddleKey: riddleKey },
     start: function (root, ctx) {
       var el = ctx.el;
       var sp = spec(ctx.level);
@@ -138,7 +153,7 @@
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'פתרתם ' + good + ' מתוך ' + ROUNDS + ' לוחות בלי עזרה רבה' }); return; }
         ctx.setProgress(round, ROUNDS);
-        play(ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : ctx.noRepeat(function () { return makePuzzle(sp, ctx); })); // not a board played lately
+        play(ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, riddleKey)); // not a board played lately
       }
 
       var START = 'גררו מנקודה לנקודה עם אותו מספר, או לחצו על נקודה ואז על המשבצות בדרך';

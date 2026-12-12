@@ -134,6 +134,32 @@
     return parts.join('. ') + (board[last[0]][last[1]] ? '' : ', ממשיך ישר');
   }
 
+  /* the same board turned or mirrored (the bumpers turn with it) is the same riddle (user: no repeats, even in another
+     look): the key is the smallest version of the board and where the ball(s) come in */
+  function riddleKey(R) {
+    var n = R.board.length, best = null;
+    for (var t = 0; t < 8; t++) {
+      var cells = [];
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+        var rr = t & 1 ? n - 1 - r : r, cc = t & 2 ? n - 1 - c : c, b = R.board[r][c];
+        var k = b === '/' ? 's' : b ? 'b' : '.';
+        if ((t & 1) !== ((t & 2) >> 1) && b) k = k === 's' ? 'b' : 's'; // one mirror turns a bumper the other way
+        if (t & 4) { var x = rr; rr = cc; cc = x; }
+        cells[rr * n + cc] = k;
+      }
+      var ent = function (e) {
+        var edge = e.edge, i = e.i;
+        if (t & 1) { if (edge === 'T') edge = 'B'; else if (edge === 'B') edge = 'T'; else i = n - 1 - i; }
+        if (t & 2) { if (edge === 'L') edge = 'R'; else if (edge === 'R') edge = 'L'; else i = n - 1 - i; }
+        if (t & 4) edge = { L: 'T', T: 'L', R: 'B', B: 'R' }[edge];
+        return edge + i;
+      };
+      var s = cells.join('') + '|' + ent(R.entry) + (R.second ? ',' + ent(R.second.entry) : '');
+      if (best === null || s < best) best = s;
+    }
+    return best;
+  }
+
   function makeRound(n, bumpers, minHits, rnd) {
     var best = null;
     for (var attempt = 0; attempt < 4000; attempt++) {
@@ -228,7 +254,7 @@
       'ברמות הגבוהות הכניסה מופיעה רק אחרי שהקווים מוסתרים, ולפעמים יש שני כדורים: בחרו קודם את היציאה של כדור 1 ואז של כדור 2.'
     ],
     css: css,
-    _model: { LEVELS: LEVELS, trace: trace, makeRound: makeRound, makeDouble: makeDouble },
+    _model: { LEVELS: LEVELS, trace: trace, makeRound: makeRound, makeDouble: makeDouble, riddleKey: riddleKey },
     tutorial: BrainGames.answerTutorial('כדור נכנס בחץ ומתגלגל ישר. כשהוא פוגע בקיר אלכסוני הוא פונה, כמו כדור שמקפץ מקיר. איפה הוא ייצא?',
       'עקבו בעיניים אחרי הכדור. היציאה המסומנת נכונה: לחצו עליה.',
       'נכון! בכל קיר אלכסוני הכדור פונה ימינה או שמאלה, לפי כיוון הקיר.'),
@@ -265,7 +291,7 @@
 
       function playRound() {
         root.innerHTML = '';
-        var R = ctx.noRepeat(function () { return (spec.two && makeDouble(n, bumpers, minHits, ctx)) || makeRound(n, bumpers, minHits, ctx); }); // not a board played lately
+        var R = ctx.noRepeat(function () { return (spec.two && makeDouble(n, bumpers, minHits, ctx)) || makeRound(n, bumpers, minHits, ctx); }, riddleKey); // not a board played lately
         var balls = [{ entry: R.entry, path: R.path }].concat(R.second ? [R.second] : []);
         var picks = [];
         var accepting = false;

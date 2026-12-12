@@ -74,6 +74,9 @@
     return b[target] === undefined ? null : b[target];
   }
 
+  // the same numbers in another order, and the same target, are the same riddle - whatever way we found to reach it
+  function riddleKey(P) { return P.nums.slice().sort(function (a, b) { return a - b; }).join(',') + '>' + P.target + ':' + P.ops.slice().sort().join(''); }
+
   function makePuzzle(sp, rnd) {
     for (var attempt = 0; attempt < 400; attempt++) {
       var nums = [];
@@ -145,7 +148,7 @@
       'טעיתם? "ביטול" מחזיר צעד אחורה. יש גם "רמז". אין שעון.'
     ],
     css: css,
-    _model: { spec: spec, makePuzzle: makePuzzle, reach: reach, solve: solve, apply: apply },
+    _model: { spec: spec, makePuzzle: makePuzzle, reach: reach, solve: solve, apply: apply, riddleKey: riddleKey },
     tutorial: BrainGames.followTutorial('צריך להגיע למספר המטרה מהמספרים שלמטה: בוחרים מספר, פעולה (+ − × ÷) ועוד מספר. התוצאה (מספר שלם וחיובי) הופכת למספר חדש שאפשר להמשיך איתו.', 'לחצו על המסומן: מספר, ואז פעולה, ואז עוד מספר.', 'הגעתם למטרה! טיפ: חושבים קודם איזה מספר קרוב למטרה.'),
     start: function (root, ctx) {
       var el = ctx.el;
@@ -161,7 +164,7 @@
         round++;
         ctx.setProgress(round, ROUNDS);
         var P = null;
-        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 20); // not a riddle played lately
+        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, riddleKey, 20); // not a riddle played lately
         play(P);
       }
 

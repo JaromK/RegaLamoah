@@ -20,6 +20,9 @@
 
   /* slot[k][r] = where rope r stands at height k (0 = the animals, K + 1 = the boxes). On each stretch neighbours
      trade places (two rounds of swaps, so a rope moves one or two places): every crossing is a clear X */
+  // the order the ropes are drawn in only changes which one lies on top: the same board (user: no repeats in another look)
+  function riddleKey(B) { return JSON.stringify([B.N, B.K, B.slot, B.bend, B.ask]); }
+
   function makeBoard(sp, rnd) {
     var N = sp.N, K = sp.K, slot = [], at = []; // at[s] = the rope standing at place s
     for (var r = 0; r < N; r++) at.push(r);
@@ -101,7 +104,7 @@
     tutorial: BrainGames.answerTutorial('עוקבים אחרי חבל אחד מהחיה שלמעלה, דרך ההצלבות, עד הקופסה שלמטה. בהצלבה החבל ממשיך ישר באותו כיוון.',
       'לאן מגיע החבל של החיה המסומנת? צבענו אותו בשבילכם: לחצו על הקופסה שבסופו.',
       function (a) { return 'נכון! החבל מגיע לקופסה ' + a + '. בלוחות הבאים החבל לא צבוע: עקבו לבד.'; }),
-    _model: { spec: spec, makeBoard: makeBoard },
+    _model: { spec: spec, makeBoard: makeBoard, riddleKey: riddleKey },
     start: function (root, ctx) {
       var el = ctx.el;
       var sp = spec(ctx.level);
@@ -111,7 +114,7 @@
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'מצאתם ' + good + ' מתוך ' + ROUNDS + ' חבלים' }); return; }
         ctx.setProgress(round, ROUNDS);
-        play(ctx.noRepeat(function () { return makeBoard(ctx.tutorial ? { N: 3, K: 1, swing: 0 } : sp, ctx); })); // not a board played lately
+        play(ctx.noRepeat(function () { return makeBoard(ctx.tutorial ? { N: 3, K: 1, swing: 0 } : sp, ctx); }, riddleKey)); // not a board played lately
       }
 
       function play(B) {

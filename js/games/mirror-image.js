@@ -179,6 +179,18 @@
   // Build one round: original, answer (mirror) and distinct distractors.
   // axis: 'lr' = the usual mirror at the side (left ↔ right), 'ud' = a mirror below (top ↔ bottom);
   // the "wrong mirror" distractor is then the flip the other way.
+  /* the same pattern flipped, or in other colours, is the same riddle (user: no repeats, even in another look):
+     the key is the smallest of its flipped versions, colours numbered in the order they first appear */
+  function riddleKey(R) {
+    var p = R.orig, n = Math.round(Math.sqrt(p.length)), best = null;
+    [p, flipLR(p, n), flipUD(p, n), flipUD(flipLR(p, n), n)].forEach(function (q) {
+      var names = {}, k = 0;
+      var s = q.map(function (v) { if (!v) return 0; if (!(v in names)) names[v] = ++k; return names[v]; }).join('');
+      if (best === null || s < best) best = s;
+    });
+    return R.axis + ':' + best;
+  }
+
   function buildRound(spec, ctx, axis) {
     var n = spec.size;
     for (var attempt = 0; attempt < 400; attempt++) {
@@ -241,7 +253,7 @@
       'ברמות הגבוהות לפעמים המראה מתחת לציור: אז מה שלמעלה עובר למטה, וימין ושמאל נשארים.'
     ],
     css: css,
-    _model: { LEVELS: LEVELS, buildRound: buildRound, flipLR: flipLR, flipUD: flipUD },
+    _model: { LEVELS: LEVELS, buildRound: buildRound, flipLR: flipLR, flipUD: flipUD, riddleKey: riddleKey },
     tutorial: BrainGames.answerTutorial('מוצאים איך הציור ייראה במראה: מה שבצד אחד עובר לצד השני.',
       'איזו אפשרות היא תמונת המראה? המסומנת: לחצו עליה.',
       'נכון! במראה הצדדים מתחלפים, ולמעלה ולמטה נשארים במקום.'),
@@ -277,7 +289,7 @@
       function playRound() {
         root.innerHTML = '';
         var ud = spec.ud && Math.random() < spec.ud;
-        var data = ctx.noRepeat(function () { return buildRound(spec, ctx, ud ? 'ud' : 'lr'); }); // not a riddle played lately
+        var data = ctx.noRepeat(function () { return buildRound(spec, ctx, ud ? 'ud' : 'lr'); }, riddleKey); // not a riddle played lately (flipped or recoloured too)
         if (!data) { nextRound(); return; } // practically unreachable
 
         ctx.setStatus(ud ? 'המראה למטה: איך הציור ייראה בה?' : 'איך הציור ייראה במראה?');

@@ -155,6 +155,23 @@
     return Object.keys(known).length;
   }
 
+  // the same picture turned or mirrored is the same riddle (user: no repeats, even in another look): the smallest version
+  function riddleKey(P) {
+    var g = P.grid, R = g.length, C = g[0].length, best = null;
+    for (var t = 0; t < 8; t++) {
+      if (t >= 4 && R !== C) break;
+      var out = [];
+      for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) {
+        var rr = t & 1 ? R - 1 - r : r, cc = t & 2 ? C - 1 - c : c;
+        if (t & 4) { var x = rr; rr = cc; cc = x; }
+        out[rr * C + cc] = g[r][c] ? 1 : 0;
+      }
+      var s = out.join('');
+      if (best === null || s < best) best = s;
+    }
+    return R + 'x' + C + ':' + best;
+  }
+
   function makePuzzle(spec, rnd) {
     var best = null, bestScore = -Infinity;
     var tries = spec.tries || 3000;
@@ -229,7 +246,7 @@
       'ברמות הגבוהות המספרים של שורה שהושלמה כבר לא נצבעים באפור, אז בדקו בעצמכם.'
     ],
     css: css,
-    _model: { runs: runs, solve: solve, makePuzzle: makePuzzle, freeCells: freeCells, LEVELS: LEVELS },
+    _model: { runs: runs, solve: solve, makePuzzle: makePuzzle, freeCells: freeCells, LEVELS: LEVELS, riddleKey: riddleKey },
     tutorial: BrainGames.followTutorial('המספרים ליד כל שורה ומעל כל טור אומרים כמה משבצות צבועות ברצף יש בה. למשל "3" = שלוש צבועות צמודות, ו"1 1" = שתי צבועות עם רווח ביניהן.', 'צבעו את המשבצת המסומנת (לחיצה = צבע, לחיצה שנייה = ✗ "ריקה"). ממשיכים עם המסומנות.', 'הציור התגלה! טיפ: מתחילים מהשורה עם המספר הגדול ביותר.'),
     start: function (root, ctx) {
       var el = ctx.el;
@@ -245,7 +262,7 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        play(ctx.noRepeat(function () { return makePuzzle(spec, Math.random); })); // not a picture played lately
+        play(ctx.noRepeat(function () { return makePuzzle(spec, Math.random); }, riddleKey)); // not a picture played lately (turned or mirrored too)
       }
 
       function play(pz) {

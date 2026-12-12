@@ -103,6 +103,24 @@
   }
 
   // Shortest tour depot → all houses → depot. Returns { steps, order }.
+  /* the same map turned or mirrored is the same riddle (user: no repeats, even in another look): the smallest version of
+     the walls, the depot and the houses (the urgent ones first, in their order; the others in any order) */
+  function riddleKey(map, cols, rows, urgent) {
+    var u = urgent || 0, best = null;
+    for (var t = 0; t < 8; t++) {
+      if (t >= 4 && cols !== rows) break;
+      var f = function (i) {
+        var r = Math.floor(i / cols), c = i % cols, rr = t & 1 ? rows - 1 - r : r, cc = t & 2 ? cols - 1 - c : c;
+        return t & 4 ? cc * cols + rr : rr * cols + cc;
+      };
+      var open = []; map.open.forEach(function (o, i) { open[f(i)] = o ? 1 : 0; });
+      var hs = map.houses.map(f), first = hs.slice(0, u), rest = hs.slice(u).sort(function (a, b) { return a - b; });
+      var s = open.join('') + '|' + f(map.depot) + '|' + first.join(',') + '|' + rest.join(',');
+      if (best === null || s < best) best = s;
+    }
+    return cols + 'x' + rows + ':' + best;
+  }
+
   // urgent = how many of the first houses must be visited first, in their order (houses[0], houses[1]).
   function bestTour(depot, houses, open, cols, rows, urgent) {
     var keys = [depot].concat(houses);
@@ -221,7 +239,7 @@
       'ברמות הגבוהות יש חבילות דחופות: לבית ① מגיעים ראשון (ואחריו לבית ②), ורק אחר כך לשאר הבתים.'
     ],
     css: css,
-    _model: { LEVELS: LEVELS, makeMap: makeMap, bestTour: bestTour },
+    _model: { LEVELS: LEVELS, makeMap: makeMap, bestTour: bestTour, riddleKey: riddleKey },
     tutorial: BrainGames.followTutorial('מובילים את האופניים מהמחסן לכל הבתים המסומנים, ובחזרה, בדרך הכי קצרה. לוחצים על משבצת דרך שליד האופניים. אי אפשר לעבור דרך עצים.', 'לחצו על המשבצת המסומנת, וממשיכים עם המסומנות.', 'כל המשלוחים הגיעו! טיפ: מתכננים את הסדר לפני שיוצאים לדרך.'),
     start: function (root, ctx) {
       var el = ctx.el;
@@ -250,7 +268,7 @@
 
       function playRound() {
         root.innerHTML = '';
-        var map = ctx.noRepeat(function () { return makeMap(spec, cols, rows, rand); }) || // not a map played lately
+        var map = ctx.noRepeat(function () { return makeMap(spec, cols, rows, rand); }, function (m) { return riddleKey(m, cols, rows, spec.urgent); }) || // not a map played lately
           makeMap({ k: spec.k, walls: 0, slack: spec.slack, urgent: spec.urgent }, cols, rows, rand);
         var n = cols * rows;
         var open = map.open, depot = map.depot;

@@ -158,6 +158,8 @@
   }
 
   // Build one round: { n, hole (board coords), options: [shape], answer: index }.
+  function riddleKey(R) { return classKey(normalize(R.hole), R.rot) + (R.rot ? 'r' : ''); }
+
   function makeRound(spec, rnd) {
     for (var attempt = 0; attempt < 300; attempt++) {
       var hole = growHole(spec.n, spec.hole, rnd);
@@ -242,7 +244,7 @@
       'ברמות הגבוהות כל החלקים דומים מאוד: אותו מספר משבצות ואותו גודל. השוו משבצת אחרי משבצת.'
     ],
     css: css,
-    _model: { LEVELS: LEVELS, makeRound: makeRound, fitsHole: fitsHole, normalize: normalize },
+    _model: { LEVELS: LEVELS, makeRound: makeRound, fitsHole: fitsHole, normalize: normalize, riddleKey: riddleKey },
     tutorial: BrainGames.answerTutorial('בצורה למעלה חסר חלק (המשבצות המקווקוות). מוצאים איזה חלק ממלא אותו בדיוק.',
       'איזה חלק מתאים? המסומן: לחצו עליו.',
       'נכון! החלק הזה ממלא בדיוק את המקום החסר.'),
@@ -268,7 +270,8 @@
 
       function playRound() {
         root.innerHTML = '';
-        var R = ctx.noRepeat(function () { return makeRound(spec, ctx); }); // not a riddle played lately
+        // not a riddle played lately: known by the hole's shape (where it sits on the board is only its look)
+        var R = ctx.noRepeat(function () { return makeRound(spec, ctx); }, riddleKey);
         var n = R.n;
         var holeMap = {};
         R.hole.forEach(function (p) { holeMap[p[0] * n + p[1]] = true; });

@@ -82,6 +82,12 @@
   }
 
   /* One question: the targets and the others. Never a "not sure" thing; the targets are different things. */
+  // the same things to find among the same others is the same riddle, wherever they stand in the picture
+  function riddleKey(Q) {
+    var names = function (a) { return a.map(function (it) { return it.name; }).sort().join(','); };
+    return Q.ask + ':' + names(Q.targets) + '|' + names(Q.others);
+  }
+
   function makeQuestion(sp, rnd) {
     for (var tries = 0; tries < 40; tries++) {
       var q;
@@ -165,7 +171,7 @@
       'תקועים? "רמז" מסמן אזור שיש בו עוד אחד. אין שעון.'
     ],
     css: css,
-    _model: { ITEMS: ITEMS, spec: spec, makeQuestion: makeQuestion, place: place },
+    _model: { ITEMS: ITEMS, spec: spec, makeQuestion: makeQuestion, place: place, riddleKey: riddleKey },
     tutorial: BrainGames.followTutorial('בתמונה יש הרבה דברים. מחפשים רק את מה שכתוב למעלה, ולוחצים על כל אחד.',
       'מחפשים בעלי חיים. לחצו על המסומן.',
       'יפה! כל מה שמצאתם מקבל עיגול ירוק. כשמוצאים את כולם, עוברים לתמונה הבאה.',
@@ -186,7 +192,7 @@
           Q = { ask: 'כל בעלי החיים', kindName: 'בעל חיים', isT: function (it) { return it.kind === 'animal'; },
             targets: [pickE('🐶'), pickE('🐮')], others: ['🍎', '🚗', '👕', '🌻'].map(pickE) };
         }
-        Q = Q || ctx.noRepeat(function () { return makeQuestion(sp, ctx); }); // not a question asked lately
+        Q = Q || ctx.noRepeat(function () { return makeQuestion(sp, ctx); }, riddleKey); // not a question asked lately
         play(Q);
       }
 

@@ -85,6 +85,24 @@
     return out;
   }
 
+  /* the same board turned or mirrored is the same riddle (user: no repeats, even in another look): the key is the
+     smallest of the board's turned / mirrored versions (turns only on a square board) */
+  function riddleKey(P) {
+    var R = P.R, C = P.C, best = null;
+    for (var t = 0; t < 8; t++) {
+      if (t >= 4 && R !== C) break;
+      var out = [];
+      for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) {
+        var rr = t & 1 ? R - 1 - r : r, cc = t & 2 ? C - 1 - c : c;
+        if (t & 4) { var x = rr; rr = cc; cc = x; }
+        out[rr * C + cc] = P.start[r * C + c];
+      }
+      var s = out.join('');
+      if (best === null || s < best) best = s;
+    }
+    return P.shape + R + 'x' + C + ':' + P.goal + ':' + best;
+  }
+
   function makePuzzle(sp, rnd) {
     var N = sp.R * sp.C, goalVal = sp.on ? 1 : 0;
     for (var relax = 0; relax < 6; relax++) {
@@ -137,7 +155,7 @@
       'אין שעון. יש "בטלו", "התחלה מחדש" ו"רמז".'
     ],
     css: css,
-    _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, press: press, effect: effect },
+    _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, press: press, effect: effect, riddleKey: riddleKey },
     tutorial: BrainGames.followTutorial('לחיצה על מנורה מחליפה אותה, וגם את השכנות שלה (למעלה, למטה, ימין ושמאל): דולקת נכבית, וכבויה נדלקת. המטרה: לכבות את כולן.', 'לחצו על המנורה המסומנת, וראו מה קורה לשכנות. אחר כך עוד אחת, עד שהכול כבוי.', 'כל האורות כבויים! ככה זה עובד: כל לחיצה משנה גם את השכנות.'),
     start: function (root, ctx) {
       var el = ctx.el;
@@ -153,7 +171,7 @@
         }
         ctx.setProgress(round, ROUNDS);
         var P = null;
-        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 20); // not a riddle played lately
+        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, riddleKey, 20); // not a riddle played lately
         play(P);
       }
 

@@ -10,6 +10,25 @@
     sq5: ['#####', '#####', '#####', '#####', '#####'],
     cross7: ['..###..', '..###..', '#######', '#######', '#######', '..###..', '..###..']
   };
+  /* the same pegs turned or mirrored on the same board are the same riddle (user: no repeats, even in another look):
+     the key is the smallest version, over the turns / mirrors that leave the board's shape as it is */
+  function riddleKey(P) {
+    var B = P.B, R = B.R, C = B.C, best = null;
+    for (var t = 0; t < 8; t++) {
+      if (t >= 4 && R !== C) break;
+      var hole = [], peg = [];
+      for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) {
+        var rr = t & 1 ? R - 1 - r : r, cc = t & 2 ? C - 1 - c : c;
+        if (t & 4) { var x = rr; rr = cc; cc = x; }
+        hole[rr * C + cc] = B.hole[r * C + c]; peg[rr * C + cc] = P.peg[r * C + c];
+      }
+      if (hole.some(function (h, i) { return !!h !== !!B.hole[i]; })) continue; // the board would look different
+      var s = peg.join('');
+      if (best === null || s < best) best = s;
+    }
+    return B.name + ':' + best;
+  }
+
   function board(name) {
     var rows = SHAPES[name], R = rows.length, C = rows[0].length, hole = [];
     for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) hole.push(rows[r].charAt(c) === '#');
@@ -158,7 +177,7 @@
           why: 'נשאר כדור אחד. ככה מנצחים! ברמות הבאות חשוב לתכנן, כי קל להשאיר כדור לבד.' }
       ]
     },
-    _model: { spec: spec, makePuzzle: makePuzzle, board: board, moves: moves, apply: apply, solve: solve, count: count, luck: luck },
+    _model: { spec: spec, makePuzzle: makePuzzle, board: board, moves: moves, apply: apply, solve: solve, count: count, luck: luck, riddleKey: riddleKey },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
@@ -174,7 +193,7 @@
           TP[4] = 1; TP[5] = 1; TP[7] = 1;
           play({ B: TB, peg: TP }); return;
         }
-        play(ctx.noRepeat(function () { return makePuzzle(sp, ctx); })); // not a riddle played lately
+        play(ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, riddleKey)); // not a riddle played lately (turned or mirrored too)
       }
 
       function play(P) {
