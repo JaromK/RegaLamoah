@@ -123,7 +123,7 @@
     ],
     css: css,
     _model: { spec: spec, makeNote: makeNote },
-    tutorial: BrainGames.followTutorial('בפתק של הרופא כתוב מתי לוקחים כל כדור. ממלאים את הקופסה לפי הפתק: בוחרים כדור, ולוחצים על הימים והשעות שלו.', 'לחצו על המסומן: שורה בפתק, ואחר כך המשבצות שלה בקופסה. בסוף "בדיקה".', 'הקופסה מוכנה! קוראים כל שורה בפתק לאט, ומסמנים רק אותה.'),
+    tutorial: BrainGames.followTutorial('בפתק של הרופא כתוב מתי לוקחים כל כדור. ממלאים את הקופסה לפי הפתק: קודם בוחרים שורה בפתק - זה הכדור שנשים - ורק אז לוחצים על הימים והשעות שלו.', 'לחצו על המסומן: קודם שורה בפתק, ואחר כך המשבצות שלה בקופסה. בסוף "בדיקה".', 'הקופסה מוכנה! קוראים כל שורה בפתק לאט, ומסמנים רק אותה.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
@@ -142,11 +142,11 @@
       function play(note) {
         root.innerHTML = '';
         var box = {}; // "day,time" → { pillIndex: true }
-        var cur = 0, checks = 0, done = false;
+        var cur = 0, checks = 0, done = false, picked = -1; // picked: the line the player tapped (the tutorial asks for it first)
         // each line of the note is also the button that picks its pill
         var pickBtns = note.map(function (n, i) {
           return el('button', { class: 'pb-line', type: 'button', 'aria-pressed': i === 0 ? 'true' : 'false',
-            onclick: function () { cur = i; ctx.sound('tap'); pickBtns.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); }); } },
+            onclick: function () { cur = i; picked = i; ctx.sound('tap'); pickBtns.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); }); } },
             [dot(n.pill), el('span', null, [el('b', null, n.pill.name + ': '), n.text])]);
         });
         root.appendChild(el('div', { class: 'pb-note', 'aria-label': 'הפתק של הרופא' }, pickBtns));
@@ -177,7 +177,7 @@
           if (done) return null;
           for (var i0 = 0; i0 < note.length; i0++) {
             var keys = Object.keys(cells).filter(function (k) { return !!note[i0].cells[k] !== !!(box[k] && box[k][i0]); });
-            if (keys.length) return cur !== i0 ? pickBtns[i0] : cells[keys[0]];
+            if (keys.length) return picked !== i0 ? pickBtns[i0] : cells[keys[0]];
           }
           return checkBtn;
         };
@@ -187,9 +187,10 @@
             var keys = Object.keys(cells).filter(function (k) { return !!note[i0].cells[k] !== !!(box[k] && box[k][i0]); });
             if (!keys.length) continue;
             var line = '"' + (note[i0].text || '') + '"', pill = 'כדור ' + note[i0].pill.name;
-            if (cur !== i0) return 'בפתק כתוב על הכדור ה' + note[i0].pill.name + ': ' + line + '. בחרו אותו בפתק (מסומן).';
+            if (picked !== i0) return 'קודם בוחרים שורה בפתק: כך יודעים איזה כדור שמים בקופסה. לחצו על השורה של הכדור ה' + note[i0].pill.name + ' (מסומנת).';
             var dt = keys[0].split(','), name = 'יום ' + DAY_NAMES[+dt[0]] + ' ב' + TIMES[+dt[1]];
-            return note[i0].cells[keys[0]] ? 'לפי ' + line + ', צריך ' + pill + ' ב' + name + '. לחצו על המשבצת המסומנת.'
+            var fresh = !Object.keys(box).some(function (k) { return box[k][i0]; }); // just picked: say so once
+            return note[i0].cells[keys[0]] ? (fresh ? 'בחרתם את הכדור ה' + note[i0].pill.name + '. ' : '') + 'לפי ' + line + ', צריך ' + pill + ' ב' + name + '. לחצו על המשבצת המסומנת.'
               : 'לפי ' + line + ', ב' + name + ' לא צריך ' + pill + '. לחצו כדי להוציא.';
           }
           return 'כל הכדורים במקום, לפי הפתק. לחצו "בדיקה".';
