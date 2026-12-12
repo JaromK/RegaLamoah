@@ -561,7 +561,9 @@
       }
 
       function singleRound() {
-        var q = ctx.noRepeat(function () { return makeQuestion(level, ctx); }); // not a question asked lately
+        // not a question asked lately - known by its exercise only (the answers come shuffled, so the whole question
+        // looked new every time and the same exercise could come twice in a row)
+        var q = ctx.noRepeat(function () { return makeQuestion(level, ctx); }, function (x) { return x.text; });
         ctx.setStatus(q.hint || (q.twoStep ? 'זכרו: קודם כפל, ואחר כך חיבור וחיסור' : 'כמה זה?'));
         var len = (q.text + ' = ?').length;
         var qMark = el('span', { class: 'mm-q' }, '?');
@@ -589,7 +591,8 @@
       }
 
       function chainRound() {
-        var C = makeChain(level, ctx);
+        var C = ctx.noRepeat(function () { return makeChain(level, ctx); }, function (x) { // not a chain given lately
+          return x.mode + ':' + x.start + x.steps.map(function (s) { return s.op + s.n; }).join(''); });
         chains++;
         if (C.mode === 'each') eachChain(C); else endChain(C);
       }

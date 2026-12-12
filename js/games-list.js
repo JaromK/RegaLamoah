@@ -60,7 +60,6 @@ BrainGames.listGames([
     ['eretz-ir', "ארץ עיר", 'language', ['eretz-ir-words']],
     ['fractions', "שברים", 'math'],
     ['jigsaw', "פאזל תמונה", 'perception', ['photo-bank']],
-    ['pill-box', "קופסת תרופות", 'executive'],
     ['water-pour', "מזיגת מים", 'executive'],
     ['sliding-puzzle', "פאזל הזזה", 'fun', ['photo-bank']],
     ['hanoi', "מגדלי האנוי", 'fun'],
