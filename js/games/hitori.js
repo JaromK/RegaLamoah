@@ -231,7 +231,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('מצוין! אין יותר כפולים');
-          ctx.feedback(ok, ok ? undefined : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         /* a hint: a wrong mark first; else one rule that decides a square, without deciding it */
         function hint() {

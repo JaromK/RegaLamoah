@@ -504,7 +504,7 @@
             ctx.setStatus('חיברתם את כל ' + n + ' הנקודות!');
           }
           // nothing to choose: the board moves on by itself (a picture stays a little longer, to be seen)
-          ctx.feedback(ok, ok ? undefined : 'סיימתם! היו ' + misses + ' לחיצות לא נכונות')
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, סיימתם! 👏')
             .then(function () { return ctx.wait(drawing ? ctx.SOLVED_MS + 800 : ctx.SOLVED_MS); }).then(nextRound);
         }
       }

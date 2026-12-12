@@ -567,7 +567,7 @@
           if (ok) solved++;
           render();
           ctx.setStatus(ok ? 'מצוין! כולם בבית הנכון' : 'כולם בבית הנכון, בעזרת רמזים');
-          ctx.feedback(ok, ok ? undefined : 'פתרתם, עם קצת עזרה').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         function nextBtn() {
           actions.innerHTML = '';

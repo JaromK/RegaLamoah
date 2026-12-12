@@ -277,7 +277,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('הלוח נקי!');
-          ctx.feedback(ok, ok ? undefined : 'ניקיתם, בעזרת רמזים').then(function () { return ctx.wait(1200); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, ניקיתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(1200); }).then(nextRound);
         }
         /* a hint marks one number of a pair that keeps the board clearable and says what its pair is; it does not
            mark the pair */

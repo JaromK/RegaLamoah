@@ -337,7 +337,7 @@
           if (ok) solved++;
           render();
           status(ok ? 'מצוין! הגעתם ל-' + P.target : 'הגעתם ל-' + P.target + ', בעזרת רמזים');
-          ctx.feedback(ok, ok ? undefined : 'הגעתם, עם כמה רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, הגעתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         function nextBtn() {
           actions.innerHTML = '';

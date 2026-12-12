@@ -357,10 +357,12 @@
           if (ok) good++;
           var msg = moves <= P.t ? 'יצאה! ב-' + moves + ' צעדים, הכי מעט שאפשר' : 'יצאה! ב-' + moves + ' צעדים. אפשר ' + (ok ? 'גם' : 'היה') + ' ב-' + P.t + '.';
           if (!ok && !over) msg += ' (בעזרת ' + hints + ' רמזים)';
+          // not counted, but solved: said warmly with the happy sound (user), and on after a tap
+          if (!ok) { ctx.cheer('כל הכבוד, הרכב יצא! 👏 ' + (over ? 'אפשר היה גם ב-' + P.t + ' צעדים. בפעם הבאה ננסה, כדי שייספר' : 'בפעם הבאה ננסה עם פחות רמזים, כדי שייספר')); ctx.next('ממשיכים ←', acts).then(nextRound); return; }
           ctx.setStatus(msg);
-          ctx.feedback(ok, ok ? undefined : over ? 'יותר מדי צעדים' : 'פתרתם, בעזרת רמזים').then(function () {
-            // the fewest: on at once; more: 'אפשר גם ב-' long enough to read; not counted: explained, and on after a tap
-            return !ok ? ctx.next('הבנתי, ממשיכים', acts) : ctx.wait(moves <= P.t ? 1500 : ctx.readMs(msg) + 1500);
+          ctx.feedback(true).then(function () {
+            // the fewest: on at once; more: 'אפשר גם ב-' long enough to read
+            return ctx.wait(moves <= P.t ? 1500 : ctx.readMs(msg) + 1500);
           }).then(nextRound);
         }
         /* a hint marks the car that has to move now on a shortest way (not where to) */

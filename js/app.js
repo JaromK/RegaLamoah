@@ -13,6 +13,8 @@
 
   var PRAISE = ['נכון מאוד!', 'יפה מאוד!', 'מצוין!', 'כל הכבוד!', 'בדיוק!', 'איזה יופי!'];
   var ENCOURAGE = ['לא נורא, ממשיכים', 'כמעט! ננסה את הבא', 'זה בסדר, לומדים מכל ניסיון', 'קורה לכולם, ממשיכים בנחת'];
+  // solved after a mistake or with help: a success all the same (user: be gentle and encouraging, with a happy sound)
+  var FIXED = ['כל הכבוד, הצלחתם! 👏', 'יפה מאוד, תיקנתם והצלחתם! 👏', 'התמדתם והצלחתם! 💪', 'איזה יופי, הגעתם לזה! 👏'];
 
   var DAILY_THOUGHTS = [
     'המוח אוהב חידושים. גם הליכה במסלול חדש לשכונה היא אימון.',
@@ -1474,18 +1476,30 @@
       setStatus: guard(function (text) {
         var h = status.offsetHeight;
         status.textContent = text || ''; status.classList.toggle('is-long', String(text || '').length > 45);
+        status.classList.remove('is-cheer');
         // a board sized by fitSize follows the status line when it gets taller or shorter (a hint, an explanation)
         if (session.refit && status.offsetHeight !== h) session.refit();
       }),
       sound: function (kind, note) { if (session.active) U.playSound(kind, note); },
+      // ok: true, false, or 'fixed' (solved after a mistake or with help: the happy sound and a green pop-up all the same)
       feedback: function (ok, message) {
         if (!session.active) return new Promise(function () {});
-        U.playSound(ok ? 'good' : 'bad');
-        toast.textContent = message || U.pick(ok ? PRAISE : ENCOURAGE);
+        var fixed = ok === 'fixed';
+        U.playSound(fixed ? 'fixed' : ok ? 'good' : 'bad');
+        toast.textContent = message || U.pick(fixed ? FIXED : ok ? PRAISE : ENCOURAGE);
         toast.className = 'toast ' + (ok ? 'is-good' : 'is-bad');
         toast.hidden = false;
         return ctx.wait(1500).then(function () { toast.hidden = true; });
       },
+      // solved after a mistake or with help, and a button waits ("ממשיכים"): the happy sound, and the words in green
+      // in the status line (no pop-up: it would cover the button). text: what to say; a FIXED praise when left out
+      cheer: function (text) {
+        if (!session.active) return;
+        U.playSound('fixed');
+        ctx.setStatus(text || U.pick(FIXED));
+        status.classList.add('is-cheer');
+      },
+      cheerWord: function () { return U.pick(FIXED); },
       tutorial: tutorial ? game.tutorial : null,
       finish: guard(function (result) {
         if (tutorial) { session.tutor.finished(); return; } // the guided round: the runner says "עכשיו אתם"

@@ -253,6 +253,11 @@
           var msg = ok ? (best ? 'מצוין! במספר הלחיצות הקטן ביותר' : 'כל הכבוד! פתרתם ב-' + hist.length + ' לחיצות. אפשר גם ב-' + P.opt + '.')
             : !fewPresses ? 'פתרתם ב-' + hist.length + ' לחיצות. אפשר היה ב-' + P.opt
             : 'פתרתם ב-' + hist.length + ' לחיצות, אבל בעזרת ' + hints + ' רמזים';
+          if (!ok) { // not counted, but solved: said warmly with the happy sound (user), and on after a tap
+            actions.innerHTML = '';
+            ctx.cheer('כל הכבוד, פתרתם! 👏 ' + (!fewPresses ? 'אפשר היה גם ב-' + P.opt + ' לחיצות. בפעם הבאה ננסה, כדי שייספר' : 'בפעם הבאה ננסה עם רמז אחד לכל היותר, כדי שייספר'));
+            ctx.next('ממשיכים ←', actions).then(nextRound); return;
+          }
           ctx.setStatus(msg);
           ctx.feedback(ok, ok && best ? undefined : msg).then(function () {
             actions.innerHTML = '';

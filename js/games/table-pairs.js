@@ -259,7 +259,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('השולחן ריק!');
-          ctx.feedback(ok, ok ? undefined : 'פיניתם, בעזרת רמזים').then(function () { return ctx.wait(1200); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פיניתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(1200); }).then(nextRound);
         }
         /* a hint never takes a pair: it points at one picture whose pair is free (one that keeps the board solvable),
            or says the board can no longer be cleared from here */

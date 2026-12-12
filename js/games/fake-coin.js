@@ -565,12 +565,15 @@
           var msg = ok ? 'מצוין! מטבע ' + label(c) + ' מזויף' + kind + (used <= P.W ? ', ב-' + used + (used === 1 ? ' שקילה' : ' שקילות') : '')
             : 'מטבע ' + label(c) + ' מזויף' + kind + '. ' + (mistakes ? 'אבל בדרך ' + (mistakes === 1 ? 'הייתה תשובה אחת לא נכונה' : 'היו ' + mistakes + ' תשובות לא נכונות') + '. בפעם הבאה נסו בלי טעויות.'
               : used > P.W ? 'שקלתם ' + used + ' פעמים, ואפשר היה ב-' + P.W + '.' : 'בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.');
-          ctx.setStatus(msg);
-          (ok ? ctx.feedback(true) : (ctx.sound('bad'), Promise.resolve())).then(function () { // not counted: no pop-up (it flashed before the button, user); the reason stays in the status line
-            if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; }
+          if (!ok) { // found, but not counted: said warmly with the happy sound (user), no pop-up (it would cover the button)
+            ctx.cheer('כל הכבוד, מצאתם! מטבע ' + label(c) + ' מזויף' + kind + ' 👏 ' + (mistakes ? 'בפעם הבאה ננסה בלי טעויות' : used > P.W ? 'אפשר היה גם ב-' + P.W + ' שקילות. בפעם הבאה ננסה' : 'בפעם הבאה ננסה עם רמז אחד לכל היותר') + ', כדי שייספר');
             acts.hidden = true;
-            // mistakes on the way: the same riddle again until it is done without (user); the score counts the first try only
-            ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound);
+            ctx.next('ממשיכים ←', waitRow).then(nextRound);
+            return;
+          }
+          ctx.setStatus(msg);
+          ctx.feedback(true).then(function () {
+            ctx.wait(ctx.SOLVED_MS).then(nextRound);
           });
         }
 

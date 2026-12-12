@@ -274,7 +274,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('כל הלוח מחולק נכון!');
-          ctx.feedback(ok, ok ? undefined : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         // a tap: first corner, then the other one; a tap on a rectangle (with no corner chosen) takes it away
         function tap(i) {

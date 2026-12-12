@@ -200,7 +200,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('מצאתם את כל האוצרות!');
-          ctx.feedback(ok, ok ? undefined : 'מצאתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, מצאתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         /* a hint: a wrong mark first; else a number that decides its closed neighbours, and why; never marks */
         function hint() {

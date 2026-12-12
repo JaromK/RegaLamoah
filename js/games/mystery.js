@@ -463,7 +463,7 @@
           var why = C.fact.t === 'place' ? S(c) + ' ' + was(c) + ' ' + plc[C.fact.v].in : S(c) + ' ' + held(c) + ' את ' + IT(C.fact.v);
           ctx.setStatus('פתרתם! ' + why + ', אז ' + S(c) + ' ' + (ppl[c].f ? 'עשתה' : 'עשה') + ' את זה 🕵️');
           acts.hidden = true;
-          ctx.feedback(ok, ok ? 'פתרתם את התעלומה!' : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(2600); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? 'פתרתם את התעלומה!' : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(2600); }).then(nextRound);
         }
         /* a hint: a card that is wrong first; else the clue that settles one card, and whose card it is */
         function hint() {

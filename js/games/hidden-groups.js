@@ -386,9 +386,10 @@
             ctx.feedback(true).then(function () { return ctx.wait(ctx.SOLVED_MS + 1200); }).then(nextRound);
             return;
           }
-          ctx.setStatus(asked ? 'אלה הקבוצות. הלוח הזה לא נספר, ובפעם הבאה נסו קודם את הרמזים'
-            : 'פתרתם, אבל ' + (wrongs > sp.miss ? 'עם ' + wrongs + ' טעויות' : 'בעזרת ' + hints + ' רמזים') + ', ולכן הלוח לא נספר. בפעם הבאה: חשבו על כל הלוח לפני הבדיקה');
-          ctx.next(round >= ROUNDS ? 'לסיכום' : 'הבנתי, ממשיכים', waitRow).then(nextRound);
+          if (asked) ctx.setStatus('אלה הקבוצות. בפעם הבאה נסו קודם את הרמזים');
+          // solved after mistakes or with hints: a success all the same (user: gentle, a happy sound)
+          else ctx.cheer('כל הכבוד, מצאתם את כל הקבוצות! 👏 בפעם הבאה ננסה ' + (wrongs > sp.miss ? 'לחשוב על כל הלוח לפני הבדיקה' : 'עם פחות רמזים') + ', כדי שייספר');
+          ctx.next(round >= ROUNDS ? 'לסיכום' : asked ? 'הבנתי, ממשיכים' : 'ממשיכים ←', waitRow).then(nextRound);
         }
 
         // the tutorial's mistake on purpose: two words of the first group and one of the second, then the fix

@@ -362,7 +362,7 @@
           msg.classList.add('sm-done');
           render();
           say('ההודעה: ' + text);
-          ctx.feedback(ok, ok ? undefined : 'פענחתם, בעזרת רמזים').then(function () {
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פענחתם! (עם קצת עזרה) 👏').then(function () {
             { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
               round >= ROUNDS ? 'לסיכום' : 'למסר הבא');

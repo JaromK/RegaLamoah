@@ -491,7 +491,7 @@
           for (r = 0; r < R; r++) for (c = 0; c < C; c++) if (state[r][c] === 2) state[r][c] = 0;
           render();
           ctx.setStatus(hints === 99 ? 'זה הציור' : hints > 2 ? 'הציור התגלה, בעזרת רמזים' : 'מצוין! גיליתם את הציור');
-          ctx.feedback(hints <= 2, hints === 99 ? 'הנה הציור' : hints > 2 ? 'בפעם הבאה נסו עם פחות רמזים' : undefined).then(function () {
+          ctx.feedback(hints === 99 ? false : hints <= 2 || 'fixed', hints === 99 ? 'הנה הציור' : hints > 2 ? 'כל הכבוד, גיליתם את הציור! (עם קצת עזרה) 👏' : undefined).then(function () {
             actions.innerHTML = '';
             if (hints !== 99) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },

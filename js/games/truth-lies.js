@@ -409,7 +409,7 @@
           if (ok1) {
             ctx.setStatus('נכון!');
             draw();
-            ctx.feedback(ok, ok ? undefined : 'נכון, בעזרת רמזים').then(function () { return ctx.wait(1800); }).then(nextRound);
+            ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, צדקתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(1800); }).then(nextRound);
             return;
           }
           // the answer, and how to reach it, step by step

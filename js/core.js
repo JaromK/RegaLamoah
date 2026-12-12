@@ -346,6 +346,7 @@
   function playSound(kind, note) {
     if (!soundEnabled()) return;
     if (kind === 'good') { tone(660, 0.18); tone(880, 0.28, 0.12); }
+    else if (kind === 'fixed') { tone(523, 0.16, 0, 'sine', 0.16); tone(659, 0.16, 0.11, 'sine', 0.16); tone(880, 0.34, 0.22, 'sine', 0.17); } // solved after a fix: warm, rising
     else if (kind === 'bad') { tone(300, 0.3, 0, 'triangle'); }
     else if (kind === 'done') { tone(523, 0.2); tone(659, 0.2, 0.15); tone(784, 0.4, 0.3); }
     else if (kind === 'win') { // a level won: a quick happy run up, a little skip, and a bright major chord ("ta-da!")

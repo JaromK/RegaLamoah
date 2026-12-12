@@ -281,7 +281,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('מצוין! העיר בנויה');
-          ctx.feedback(ok, ok ? undefined : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         /* a hint: a wrong building first; else a square with few heights possible, and why */
         function hint() {

@@ -307,7 +307,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('מצוין! כל האיים מחוברים');
-          ctx.feedback(ok, ok ? undefined : 'חיברתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, חיברתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         /* a hint: an island whose bridges are already decided by its number and its free neighbours */
         function hint() {

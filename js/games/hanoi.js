@@ -331,6 +331,11 @@
           var best = hist.length <= P.opt;
           var msg = ok ? (best ? 'מצוין! במספר המהלכים הקטן ביותר' : 'כל הכבוד! סידרתם ב-' + hist.length + ' מהלכים. אפשר גם ב-' + P.opt + '.')
             : hints > 1 ? 'סידרתם, בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.' : 'סידרתם ב-' + hist.length + ' מהלכים. אפשר היה ב-' + P.opt + '.';
+          if (!ok) { // not counted, but sorted: said warmly with the happy sound (user), and on after a tap
+            actions.innerHTML = '';
+            ctx.cheer('כל הכבוד, סידרתם! 👏 ' + (hints > 1 ? 'בפעם הבאה ננסה עם רמז אחד לכל היותר, כדי שייספר' : 'אפשר היה גם ב-' + P.opt + ' מהלכים. בפעם הבאה ננסה, כדי שייספר'));
+            ctx.next('ממשיכים ←', actions).then(nextRound); return;
+          }
           ctx.setStatus(msg);
           ctx.feedback(ok, ok && best ? undefined : msg).then(function () {
             actions.innerHTML = '';

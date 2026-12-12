@@ -555,7 +555,7 @@
           grid.classList.add('mc-done');
           render();
           ctx.setStatus(hints === 99 ? 'זה הפתרון' : ok ? 'מצוין! הלוח פתור' : 'הלוח פתור, בעזרת רמזים');
-          ctx.feedback(ok, hints === 99 ? 'הנה הפתרון' : ok ? undefined : 'בפעם הבאה נסו עם פחות רמזים').then(function () {
+          ctx.feedback(hints === 99 ? false : ok || 'fixed', hints === 99 ? 'הנה הפתרון' : ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () {
             actions.innerHTML = '';
             if (hints !== 99) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },

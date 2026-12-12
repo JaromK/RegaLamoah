@@ -290,8 +290,9 @@
             return;
           }
           if (ok) { ctx.feedback(true).then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(next); return; }
-          ctx.setStatus('מצאתם את כולם, עם ' + (misses ? misses + ' טעויות' : '') + (misses && hints > 1 ? ' ו' : '') + (hints > 1 ? hints + ' רמזים' : '') + '. בפעם הבאה: בודקים כל אחד לפני הלחיצה');
-          ctx.feedback(false, 'מצאתם, אבל עם עזרה').then(function () { return ctx.next(round >= ROUNDS ? 'לסיכום' : 'הבנתי, ממשיכים', acts); }).then(next);
+          // all found, after mistakes or with hints: a success all the same (user: gentle, a happy sound); on after a tap
+          ctx.cheer('כל הכבוד, מצאתם את כולם! 👏 בפעם הבאה ' + (misses > sp.miss ? 'בודקים כל אחד לפני הלחיצה' : 'ננסה עם פחות רמזים') + ', כדי שייספר');
+          ctx.next(round >= ROUNDS ? 'לסיכום' : 'ממשיכים ←', acts).then(next);
         }
       }
 

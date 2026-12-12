@@ -545,15 +545,17 @@
           titleEl.textContent = pair ? bothTitle : task.title;
           var clean = ok && !checks; // right at the first "בדיקה": it counts
           if (clean) score++;
-          ctx.setStatus(clean ? 'מצוין! זה הסדר הנכון' : ok ? 'נכון! תיקנתם את הסדר. בפעם הבאה נסו בלי טעויות' : rev ? 'כך הסדר מהסוף להתחלה' : 'כך הסדר הנכון');
+          var fixed = ok && !clean; // fixed after a check that was not right: a success all the same (user: gentle, a happy sound)
+          if (fixed) ctx.cheer('כל הכבוד, תיקנתם, וזה הסדר הנכון! 👏');
+          else ctx.setStatus(clean ? 'מצוין! זה הסדר הנכון' : rev ? 'כך הסדר מהסוף להתחלה' : 'כך הסדר הנכון');
           checkBtn.hidden = true;
-          (ok ? ctx.feedback(true) : (ctx.sound('bad'), Promise.resolve())).then(function () {
+          (clean ? ctx.feedback(true) : (fixed || ctx.sound('bad'), Promise.resolve())).then(function () {
             if (clean) return ctx.wait(ctx.SOLVED_MS).then(nextRound);
             // Let the player read the right order at their own pace.
             var nextBtn = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () {
               nextBtn.disabled = true;
               nextRound();
-            } }, 'הבנתי, ממשיכים') // the same words as every game after a mistake;
+            } }, fixed ? 'ממשיכים ←' : 'הבנתי, ממשיכים') // the same words as every game after a mistake;
             actions.appendChild(nextBtn);
           });
         }

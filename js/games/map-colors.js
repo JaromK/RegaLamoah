@@ -380,7 +380,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('כל המפה צבועה, ואין שני שכנים באותו צבע!');
-          ctx.feedback(ok, ok ? undefined : 'צבעתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, צבעתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         function undo() { if (done || !past.length) return; col = past.pop(); tip = -1; ctx.sound('tap'); draw(); ctx.setStatus(START); }
         function clearAll() {

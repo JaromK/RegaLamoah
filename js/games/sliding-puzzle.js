@@ -332,8 +332,13 @@
           // the empty corner is filled in when the picture is whole
           if (photo) a[N - 1] = N;
           draw();
-          ctx.setStatus(ok ? 'מצוין! הכול מסודר' : 'סידרתם, בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם פחות רמזים.');
-          ctx.feedback(ok, ok ? 'כל הכבוד!' : 'בפעם הבאה נסו עם פחות רמזים').then(function () {
+          if (!ok) { // solved with help: said warmly with the happy sound (user), and on after a tap
+            actions.innerHTML = '';
+            ctx.cheer('כל הכבוד, הכול מסודר! 👏 בפעם הבאה ננסה עם פחות רמזים, כדי שייספר');
+            ctx.next('ממשיכים ←', actions).then(nextRound); return;
+          }
+          ctx.setStatus('מצוין! הכול מסודר');
+          ctx.feedback(true, 'כל הכבוד!').then(function () {
             actions.innerHTML = '';
             if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
             ctx.next('הבנתי, ממשיכים', actions).then(nextRound); return; // not counted: the reason stays until a tap

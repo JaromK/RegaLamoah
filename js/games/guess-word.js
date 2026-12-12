@@ -460,11 +460,11 @@
           // the word, its picture (when there is one) and what it means, so the round ends with something to keep
           if (item.photo && !pic) addPic(false);
           clueEl.textContent = item.desc; clueEl.hidden = false;
-          ctx.setStatus(ok ? 'נכון! המילה היא: ' + word : showAll ? 'המילה היא: ' + word : 'גיליתם את המילה, עם הרבה טעויות');
+          ctx.setStatus(ok ? 'נכון! המילה היא: ' + word : showAll ? 'המילה היא: ' + word : 'כל הכבוד, גיליתם את המילה: ' + word);
           kbd.remove();
           acts.innerHTML = '';
           setTimeout(fit, 0);
-          ctx.feedback(ok, ok ? undefined : 'המילה: ' + word).then(function () {
+          ctx.feedback(ok || (showAll ? false : 'fixed'), ok ? undefined : showAll ? 'המילה: ' + word : 'כל הכבוד, גיליתם! 👏').then(function () { // found after many wrong letters: a success all the same (user)
             if (!showAll) { ctx.wait(ctx.SOLVED_MS).then(next); return; } // a found word moves on by itself
             var go = ctx.next(round >= ROUNDS ? 'לסיכום' : 'למילה הבאה', acts);
             fit();

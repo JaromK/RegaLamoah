@@ -316,6 +316,12 @@
             : mistakes ? 'הצלחתם להחליף צד! באמצע החיות נתקעו, ותיקנתם. בפעם הבאה נסו בלי להיתקע.'
             : hints > 1 ? 'הצלחתם להחליף צד, בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.'
             : 'הצלחתם להחליף צד ב-' + hist.length + ' צעדים. אפשר היה ב-' + P.opt + '.';
+          if (!ok) { // done, but not counted: said warmly with the happy sound (user), no pop-up (it would cover the button)
+            ctx.cheer('כל הכבוד, החלפתם צד! 👏 ' + (mistakes ? 'בפעם הבאה ננסה בלי להיתקע' : hints > 1 ? 'בפעם הבאה ננסה עם רמז אחד לכל היותר' : 'אפשר היה גם ב-' + P.opt + ' צעדים. בפעם הבאה ננסה') + ', כדי שייספר');
+            acts.hidden = true;
+            ctx.next('ממשיכים ←', waitRow).then(nextRound);
+            return;
+          }
           ctx.setStatus(msg);
           // a success: praise and on by itself ("אפשר גם ב-" long enough to read); not counted: no pop-up, the reason
           // stays in the status line until the button

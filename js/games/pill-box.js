@@ -233,8 +233,9 @@
           done = true;
           if (ok) good++;
           Object.keys(cells).forEach(function (k) { cells[k].disabled = true; });
-          ctx.setStatus(msg || (ok ? 'הקופסה מוכנה ומדויקת!' : 'הקופסה מוכנה, אחרי תיקון'));
-          ctx.feedback(ok, msg).then(function () {
+          var fixed = !ok && !msg; // fixed after a check that was not right: a success all the same (user: gentle, a happy sound)
+          if (fixed) ctx.cheer('כל הכבוד, תיקנתם, והקופסה מוכנה! 👏'); else ctx.setStatus(msg || 'הקופסה מוכנה ומדויקת!');
+          (fixed ? Promise.resolve() : ctx.feedback(ok, msg)).then(function () {
             actions.innerHTML = '';
             if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },

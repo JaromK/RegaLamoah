@@ -497,8 +497,9 @@
           cards.forEach(function (c) { c.disabled = true; c.setAttribute('aria-pressed', 'false'); });
           Object.keys(cells).forEach(function (k) { cells[k].disabled = true; });
           pos.forEach(function (p) { cells[p.d + ',' + p.t].classList.add('is-good'); });
-          ctx.setStatus(msg || (ok ? 'כל הכללים מתקיימים!' : 'עכשיו כל הכללים מתקיימים'));
-          ctx.feedback(ok, msg).then(function () {
+          var fixed = !ok && !msg; // fixed after a check that was not right: a success all the same (user: gentle, a happy sound)
+          if (fixed) ctx.cheer('כל הכבוד, תיקנתם, ועכשיו כל הכללים מתקיימים! 👏'); else ctx.setStatus(msg || 'כל הכללים מתקיימים!');
+          (fixed ? Promise.resolve() : ctx.feedback(ok, msg)).then(function () {
             actions.innerHTML = '';
             if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
             var nb = el('button', { class: 'btn btn-primary ap-check', type: 'button', onclick: function () { nb.disabled = true; nextRound(); } },

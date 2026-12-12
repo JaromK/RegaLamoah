@@ -668,12 +668,16 @@
           var best = used <= P.opt;
           if (mistakes) {
             // mistakes on the way, but the riddle was finished: said, and on to the next one (user: no need to replay it)
-            var again = 'כולם עברו! בדרך ' + (mistakes === 1 ? 'היה ניסיון שיוט אחד ששובר את הכלל' : 'היו ' + mistakes + ' ניסיונות שיוט ששוברים את הכלל') + '. בפעם הבאה נסו בלי טעויות.';
-            ctx.setStatus(again);
-            (ctx.sound('bad'), Promise.resolve()).then(function () { // not counted: no pop-up (it flashed before the button, user); the reason stays in the status line
-              acts.hidden = true;
-              ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound);
-            });
+            // said warmly with the happy sound (user: be gentle after a fix), no pop-up (it would cover the button)
+            ctx.cheer('כל הכבוד, כולם עברו! 👏 בפעם הבאה ננסה בלי לשבור את הכלל, כדי שייספר');
+            acts.hidden = true;
+            ctx.next('ממשיכים ←', waitRow).then(nextRound);
+            return;
+          }
+          if (!ok) { // over with hints or a long way: the same warm words
+            ctx.cheer('כל הכבוד, כולם עברו! 👏 ' + (hints > 1 ? 'בפעם הבאה ננסה עם רמז אחד לכל היותר' : 'אפשר היה גם ב-' + P.opt + ' ' + unit + '. בפעם הבאה ננסה') + ', כדי שייספר');
+            acts.hidden = true;
+            ctx.next('ממשיכים ←', waitRow).then(nextRound);
             return;
           }
           ctx.setStatus(ok ? (best ? 'מצוין! כולם עברו, בדרך הכי קצרה' : 'כל הכבוד! כולם עברו ב-' + used + ' ' + unit + '. אפשר גם ב-' + P.opt + '.') : 'כולם עברו' + (hints > 1 ? ', בעזרת רמזים' : '') + '. ' + unit + ': ' + used + ', ואפשר ב-' + P.opt);

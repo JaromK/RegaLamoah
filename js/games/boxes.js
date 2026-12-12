@@ -336,10 +336,12 @@
           if (ok) good++;
           var msg = pushes <= P.need ? 'כל הארגזים במקום, ב-' + pushes + ' דחיפות: הכי מעט שאפשר!' : 'כל הארגזים במקום, ב-' + pushes + ' דחיפות. אפשר ' + (ok ? 'גם' : 'היה') + ' ב-' + P.need + '.';
           if (!ok && !over) msg += ' (בעזרת ' + hints + ' רמזים)';
+          // not counted, but solved: said warmly with the happy sound (user), and on after a tap
+          if (!ok) { ctx.cheer('כל הכבוד, כל הארגזים במקום! 👏 ' + (over ? 'אפשר היה גם ב-' + P.need + ' דחיפות. בפעם הבאה ננסה, כדי שייספר' : 'בפעם הבאה ננסה עם פחות רמזים, כדי שייספר')); ctx.next('ממשיכים ←', acts).then(nextRound); return; }
           ctx.setStatus(msg);
-          ctx.feedback(ok, ok ? undefined : over ? 'יותר מדי דחיפות' : 'פתרתם, בעזרת רמזים').then(function () {
-            // the fewest: on at once; more: 'אפשר גם ב-' long enough to read; not counted: explained, and on after a tap
-            return !ok ? ctx.next('הבנתי, ממשיכים', acts) : ctx.wait(pushes <= P.need ? 1500 : ctx.readMs(msg) + 1500);
+          ctx.feedback(true).then(function () {
+            // the fewest: on at once; more: 'אפשר גם ב-' long enough to read
+            return ctx.wait(pushes <= P.need ? 1500 : ctx.readMs(msg) + 1500);
           }).then(nextRound);
         }
         /* a hint: a stuck box first; else the box to push next on a shortest way (not from where) */

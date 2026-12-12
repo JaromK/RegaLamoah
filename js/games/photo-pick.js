@@ -270,14 +270,15 @@
             if (r.targets.indexOf(x.o) !== -1 && found.indexOf(x.o) === -1) x.b.classList.add('is-missed');
             if (!ok) x.b.appendChild(el('span', { class: 'pp-name' }, x.o.w)); // the names help after a miss only
           });
-          var why = misses ? 'מצאתם את כולן, אבל עם ' + (misses === 1 ? 'טעות אחת' : misses + ' טעויות') + ' בדרך' : 'בחרתם: ' + last.w;
-          ctx.setStatus(ok ? 'מצוין!' : misses ? why : 'התמונה הנכונה מסומנת במסגרת ירוקה');
-          ctx.feedback(ok, ok ? undefined : why).then(function () {
+          var fixed = !ok && misses && found.length >= find; // all found after a mistake on the way: a success all the same (user)
+          var why = 'בחרתם: ' + last.w;
+          if (fixed) ctx.cheer('כל הכבוד, מצאתם את כולן! 👏'); else ctx.setStatus(ok ? 'מצוין!' : 'התמונה הנכונה מסומנת במסגרת ירוקה');
+          (fixed ? Promise.resolve() : ctx.feedback(ok, ok ? undefined : why)).then(function () {
             if (ok) return ctx.wait(1200).then(nextRound);
             // after a miss the player looks at the names as long as they like
             // the button takes the place of the words (every photo now shows its name), so nothing moves down
             var next = el('button', { class: 'btn btn-primary', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
-              'הבנתי, ממשיכים'); // the same words as every game after a mistake
+              fixed ? 'ממשיכים ←' : 'הבנתי, ממשיכים'); // the same words as every game after a mistake
             root.querySelector('.pp-words').replaceWith(next);
             try { next.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
           });

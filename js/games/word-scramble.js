@@ -525,10 +525,12 @@
               ? 'גם "' + shown + '" היא מילה נכונה! (חשבנו על "' + word.w + '")'
               : 'נכון! המילה היא "' + word.w + '"' + (hints > 0 ? ' (בעזרת ' + (hints === 1 ? 'רמז אחד' : hints + ' רמזים') + ')' : '') + '.';
             if (attempts) { // fixed after a wrong try: said, not counted, and the player goes on when ready
-              explain.className = 'ws-explain is-bad';
-              explain.textContent = 'נכון, המילה היא "' + word.w + '"! אבל קודם ' + (attempts === 1 ? 'היה ניסיון אחד לא נכון' : 'היו ' + attempts + ' ניסיונות לא נכונים') + ', ולכן היא לא נספרת. בפעם הבאה נסו לחשוב על המילה לפני שממלאים את כל האותיות.';
+              // said warmly with the happy sound (user: be gentle after a fix)
+              explain.className = 'ws-explain is-good';
+              explain.textContent = 'כל הכבוד, תיקנתם! המילה היא "' + word.w + '" 👏 בפעם הבאה ננסה לחשוב על המילה לפני שממלאים, כדי שייספר.';
+              ctx.sound('fixed');
               wrapUp();
-              ctx.next(round >= ROUNDS ? 'לסיכום' : 'הבנתי, ממשיכים').then(nextRound);
+              ctx.next(round >= ROUNDS ? 'לסיכום' : 'ממשיכים ←').then(nextRound);
               return;
             }
             ctx.feedback(true).then(function () { return ctx.wait(800); }).then(nextRound);

@@ -431,6 +431,11 @@
           var best = hist.length <= P.opt;
           var msg = ok ? (best ? 'מצוין! בדיוק ' + T + ' ליטר, במספר המהלכים הקטן ביותר' : 'כל הכבוד! ' + T + ' ליטר ב-' + hist.length + ' מהלכים. אפשר גם ב-' + P.opt + '.')
             : hints > 1 ? 'הגעתם ל-' + T + ' ליטר, בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.' : 'הגעתם ל-' + T + ' ליטר ב-' + hist.length + ' מהלכים. אפשר היה ב-' + P.opt + '.';
+          if (!ok) { // not counted, but reached: said warmly with the happy sound (user), and on after a tap
+            actions.innerHTML = ''; if (tapRow) tapRow.remove();
+            ctx.cheer('כל הכבוד, הגעתם ל-' + T + ' ליטר! 👏 ' + (hints > 1 ? 'בפעם הבאה ננסה עם רמז אחד לכל היותר, כדי שייספר' : 'אפשר היה גם ב-' + P.opt + ' מהלכים. בפעם הבאה ננסה, כדי שייספר'));
+            ctx.next('ממשיכים ←', actions).then(nextRound); return;
+          }
           ctx.setStatus(msg);
           ctx.feedback(ok, ok && best ? undefined : msg).then(function () {
             actions.innerHTML = '';

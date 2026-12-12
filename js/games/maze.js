@@ -360,7 +360,7 @@
           var ok = !helped && steps <= P.best * sp.slack;
           if (ok) solved++;
           ctx.setStatus(ok ? 'הגעתם הביתה! ' + steps + ' צעדים' : helped ? 'הגעתם הביתה, בעזרת הקו הצהוב' : 'הגעתם הביתה, בדרך ארוכה (' + steps + ' צעדים, הקצרה: ' + P.best + ')');
-          ctx.feedback(ok, ok ? undefined : 'הגעתם! בפעם הבאה נסו דרך קצרה יותר').then(function () {
+          ctx.feedback(ok || 'fixed', ok ? undefined : helped ? 'כל הכבוד, הגעתם הביתה! 👏' : 'כל הכבוד, הגעתם! 👏 בפעם הבאה: דרך קצרה יותר').then(function () {
             pad.remove();
             var hintP = root.querySelector('.mz-keys'); if (hintP) hintP.remove();
             { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself

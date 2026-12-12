@@ -247,10 +247,10 @@
           var over = limit && taps > limit;
           var ok = hints <= 2 && !over;
           if (ok) good++;
-          ctx.setStatus(over ? 'המים הגיעו לכל הבתים, ב-' + taps + ' סיבובים (אפשר היה ' + need + ')' : 'המים הגיעו לכל הבתים!');
-          ctx.feedback(ok, ok ? undefined : over ? 'יותר מדי סיבובים' : 'פתרתם, בעזרת רמזים').then(function () {
-            return over ? ctx.next('הבנתי, ממשיכים', acts) : ctx.wait(ctx.SOLVED_MS); // too many turns: read why, then go on
-          }).then(nextRound);
+          // too many turns: said warmly with the happy sound (user), and on after a tap
+          if (over) { ctx.cheer('כל הכבוד, המים הגיעו לכל הבתים! 👏 אפשר היה גם ב-' + need + ' סיבובים. בפעם הבאה ננסה, כדי שייספר'); ctx.next('ממשיכים ←', acts).then(nextRound); return; }
+          ctx.setStatus('המים הגיעו לכל הבתים!');
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         /* a hint shows a piece to look at and why; it does not turn it */
         function hint() {

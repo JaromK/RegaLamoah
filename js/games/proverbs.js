@@ -605,12 +605,13 @@
           var ok = !asked && !wrongs && hints <= 1;
           if (ok) correct++;
           explain.innerHTML = '';
-          explain.className = 'pv-explain ' + (ok ? 'is-good' : 'is-bad');
-          explain.appendChild(ctx.el('strong', { text: ok ? 'נכון! הפירוש:' : asked ? 'זה הפתגם. הפירוש:'
-            : 'סידרתם את הפתגם, אבל ' + (wrongs ? 'אחרי ' + (wrongs === 1 ? 'ניסיון לא נכון' : wrongs + ' ניסיונות לא נכונים') : 'בעזרת ' + hints + ' רמזים') + ', ולכן הוא לא נספר. הפירוש:' }));
+          explain.className = 'pv-explain ' + (asked ? 'is-bad' : 'is-good'); // fixed by the player: green too (user: gentle after a fix)
+          explain.appendChild(ctx.el('strong', { text: ok ? 'נכון! הפירוש:' : asked ? 'זה הפתגם. הפירוש:' : 'כל הכבוד, סידרתם את הפתגם! 👏 הפירוש:' }));
           explain.appendChild(document.createTextNode(item.m));
           explain.hidden = false;
-          ctx.setStatus(ok ? 'יפה!' : 'בפעם הבאה: חשבו על הפתגם כולו לפני שמסדרים');
+          if (ok) ctx.setStatus('יפה!');
+          else if (asked) ctx.setStatus('בפעם הבאה: חשבו על הפתגם כולו לפני שמסדרים');
+          else { ctx.cheer('תיקנתם והצלחתם! בפעם הבאה ננסה ' + (wrongs ? 'בלי טעויות' : 'עם רמז אחד לכל היותר') + ', כדי שייספר'); nextBtn.textContent = 'ממשיכים ←'; }
           if (ok) { ctx.sound('good'); ctx.wait(Math.max(2200, ctx.readMs(item.m))).then(function () { if (!nextBtn.disabled) { nextBtn.disabled = true; nextRound(); } }); }
           else { nextBtn.hidden = false; nextBtn.focus(); }
         }

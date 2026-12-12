@@ -291,7 +291,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('הכול מואר!');
-          ctx.feedback(ok, ok ? undefined : 'פתרתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         function undo() { if (done || !past.length) return; st = past.pop(); tip = -1; ctx.sound('tap'); draw(); ctx.setStatus(START); }
         function clearAll() { if (done || !st.some(Boolean)) return; past.push(st.slice()); st = st.map(function () { return 0; }); tip = -1; ctx.sound('tap'); draw(); ctx.setStatus('הלוח נוקה (אפשר "בטלו")'); }

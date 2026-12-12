@@ -644,7 +644,7 @@
           clueText.innerHTML = '';
           clueText.appendChild(document.createTextNode(shownAll ? 'הנה הפתרון' : 'התשבץ פתור!'));
           ctx.setStatus(shownAll ? 'זה הפתרון המלא' : ok ? 'כל הכבוד, פתרתם את התשבץ!' : 'פתרתם, בעזרת כמה רמזים');
-          ctx.feedback(ok, shownAll ? 'הנה הפתרון' : undefined).then(function () {
+          ctx.feedback(shownAll ? false : ok || 'fixed', shownAll ? 'הנה הפתרון' : ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () {
             kbd.remove();
             acts.innerHTML = ''; acts.hidden = false;
             if (!shownAll) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself

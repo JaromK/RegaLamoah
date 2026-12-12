@@ -638,8 +638,14 @@
           var msg = ok ? (copy ? 'מצוין! זו הצורה' : 'מצוין! יש ' + many(P.K)) + (retry ? ' (בניסיון השני)' : '')
             : mistakes ? 'פתרתם! אבל בדרך ' + (mistakes === 1 ? 'הייתה טעות אחת' : 'היו ' + mistakes + ' טעויות') + ', ותיקנתם. בפעם הבאה נסו בלי טעויות.'
             : 'פתרתם, בעזרת ' + hints + ' רמזים. בפעם הבאה נסו עם רמז אחד לכל היותר.';
+          if (!ok) { // solved, but not counted: said warmly with the happy sound (user), no pop-up (it would cover the button)
+            ctx.cheer('כל הכבוד, פתרתם! 👏 בפעם הבאה ננסה ' + (mistakes ? 'בלי טעויות' : 'עם רמז אחד לכל היותר') + ', כדי שייספר');
+            acts.hidden = true;
+            ctx.next('ממשיכים ←', waitRow).then(nextRound);
+            return;
+          }
           ctx.setStatus(msg);
-          (ok ? ctx.feedback(true) : (ctx.sound('bad'), Promise.resolve())).then(function () { // not counted: no pop-up (it flashed before the button, user); the reason stays in the status line
+          (ok ? ctx.feedback(true) : (ctx.sound('bad'), Promise.resolve())).then(function () {
             if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a success moves on by itself
             acts.hidden = true;
             // mistakes on the way: the same riddle again until it is done without (user); the score counts the first try only

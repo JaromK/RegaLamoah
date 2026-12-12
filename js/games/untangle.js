@@ -242,7 +242,7 @@
             if (ok) good++;
             ctx.setStatus('התרתם את הקשר!');
             ctx.sound('good');
-            ctx.feedback(ok, ok ? undefined : 'התרתם, בעזרת רמזים').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+            ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, התרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
           } else ctx.setStatus(sel >= 0 ? 'לחצו על המקום שאליו הנקודה תעבור' : 'הזיזו נקודות עד שלא נשאר קו אדום');
         }
         function pointAt(e) {
