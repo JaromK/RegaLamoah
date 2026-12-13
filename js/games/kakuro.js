@@ -195,7 +195,7 @@
 
   var css = [
     /* the grid is a size container: cell text scales with the real cell size (100cqw / columns) */
-    '.kk-grid{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:2px;width:var(--kw, min(100%,30rem,max(calc(100svh - 22.3rem), min(82vw, 22rem))));',
+    '.kk-grid{touch-action:none;user-select:none;-webkit-user-select:none;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:2px;width:var(--kw, min(100%,30rem,max(calc(100svh - 22.3rem), min(82vw, 22rem))));',
     'direction:rtl;background:var(--ink);border:3px solid var(--ink);border-radius:var(--radius-sm);overflow:hidden;container-type:inline-size;}',
     '.kk-cell{aspect-ratio:1;min-width:0;padding:0;border:0;background:var(--surface);color:var(--c-blue);font-family:var(--font-display);font-weight:900;',
     'font-size:calc(100cqw / var(--c) * .58);line-height:1;cursor:pointer;display:grid;place-items:center;}',
@@ -246,6 +246,7 @@
       'במשבצות הכהות כתובים סכומים. החץ מראה לאן הסכום שייך: ◂ למשבצות שמשמאלו באותה שורה, ▾ למשבצות שמתחתיו באותו טור.',
       'מלאו מספרים במשבצות הלבנות כך שכל שורה וכל טור יגיעו לסכום שלהם.',
       'אסור לחזור על אותו מספר באותה שורה או באותו טור. לחצו על משבצת ואז על מספר.',
+      'אפשר לבחור כמה משבצות יחד: גוררים את האצבע עליהן, ואז לוחצים על מספר (או על ⌫) והוא נכתב בכולן.',
       'רוצים לרשום אפשרויות? לחצו "✏️ טיוטה" ואז על מספרים, והם ייכתבו קטן במשבצת. "↶ בטלו" מבטל את הצעד האחרון.',
       'תקועים? "רמז" מסמן משבצת ומסביר איך לחשוב עליה, בלי לגלות את התשובה. אין שעון.'
     ],
@@ -287,6 +288,7 @@
       function play(P) {
         root.innerHTML = '';
         var val = Object.assign({}, P.fixed), sel = -1, hints = 0, done = false;
+        var more = {}; // more cells picked with sel, by dragging over them: a number goes in all of them
         var notes = {}, noteMode = false, focus = null; // focus = the hinted cell { k, step, bad }
         var undoStack = []; // { val, notes, sel } before each change, for "בטלו"
         var across = {}, down = {};
@@ -380,7 +382,7 @@
             if (clueNum[run.clue + run.dir]) clueNum[run.clue + run.dir].classList.toggle('is-ok', ok && !done);
           });
           var runCells = {};
-          if (sel >= 0 && !done) P.map[sel].forEach(function (ri) { P.runs[ri].cells.forEach(function (x) { runCells[x] = true; }); });
+          if (sel >= 0 && !done && !Object.keys(more).length) P.map[sel].forEach(function (ri) { P.runs[ri].cells.forEach(function (x) { runCells[x] = true; }); });
           var focusRun = {};
           if (focus && !done) P.map[focus.k].forEach(function (ri) { P.runs[ri].cells.forEach(function (x) { focusRun[x] = true; }); });
           P.cells.forEach(function (k) {
@@ -394,7 +396,7 @@
             b.classList.toggle('is-focus', !!focus && focus.k === k && !done);
             b.classList.toggle('is-focus-run', !!focusRun[k] && !(focus && focus.k === k) && k !== sel);
             b.classList.toggle('is-bad', !!focus && !!focus.bad && focus.k === k && !done);
-            b.classList.toggle('is-sel', k === sel && !done);
+            b.classList.toggle('is-sel', (k === sel || !!more[k]) && !done);
             b.classList.toggle('is-run', !!runCells[k] && k !== sel);
             b.classList.toggle('is-clash', clash(k));
             b.classList.toggle('is-sumok', !!okCells[k] && !done);
@@ -414,34 +416,81 @@
         move = function (dx, dy) {
           if (done) return;
           var isCell = function (r, c) { var k = r * P.C + c; return P.cells.indexOf(k) !== -1 && !P.fixed[k]; };
+          more = {};
           if (sel < 0) { sel = P.cells.filter(function (k) { return !P.fixed[k]; })[0]; render(); return; }
           var to = stepTo(Math.floor(sel / P.C), sel % P.C, dy, -dx, P.R, P.C, isCell); // the board reads right to left
           if (to >= 0) { sel = to; render(); }
         };
         root.__kk = P; // (for tests)
-        function pick(k) { if (done || P.fixed[k]) return; ctx.sound('tap'); sel = k; hideTip(); render(); }
+        function pick(k) {
+          if (done || P.fixed[k]) return;
+          if (dragged) { dragged = false; return; } // the end of a drag, not a tap
+          ctx.sound('tap'); sel = k; more = {}; hideTip(); render();
+        }
+        // dragging a finger (or the mouse) from cell to cell picks them all
+        var dragging = false, dragged = false, startK = -1;
+        function cellAt(e) {
+          var t = document.elementFromPoint(e.clientX, e.clientY), b = t && t.closest ? t.closest('.kk-cell') : null;
+          if (!b) return -1;
+          for (var k in btn) if (btn[k] === b) return Number(k);
+          return -1;
+        }
+        if (!ctx.tutorial) {
+          grid.addEventListener('pointerdown', function (e) {
+            var k = cellAt(e);
+            dragging = !done && k >= 0 && !P.fixed[k]; dragged = false; startK = k;
+          });
+          grid.addEventListener('pointermove', function (e) {
+            if (dragging && e.pointerType === 'mouse' && !e.buttons) dragging = false; // let go outside the board
+            if (!dragging) return;
+            var k = cellAt(e);
+            if (k < 0 || P.fixed[k] || k === sel || more[k]) return;
+            if (!dragged) { // the drag starts: the cell it started on is the first picked
+              dragged = true; more = {}; hideTip();
+              sel = startK;
+            }
+            if (k !== sel) more[k] = true;
+            ctx.sound('tap'); render();
+          });
+          var stopDrag = function () {
+            dragging = false;
+            if (dragged) setTimeout(function () { dragged = false; }, 0); // a click that follows the drag is ignored once
+            if (dragged && Object.keys(more).length) ctx.setStatus('נבחרו ' + (Object.keys(more).length + 1) + ' משבצות: לחצו על מספר כדי לכתוב בכולן');
+          };
+          grid.addEventListener('pointerup', stopDrag); grid.addEventListener('pointercancel', stopDrag);
+        }
+        function picked() { return sel < 0 ? [] : [sel].concat(Object.keys(more).map(Number).filter(function (x) { return x !== sel && !P.fixed[x]; })); }
         function put(v) {
           if (done || sel < 0) return;
           ctx.sound('tap');
-          undoStack.push({ val: Object.assign({}, val), notes: JSON.parse(JSON.stringify(notes)), sel: sel });
-          if (noteMode && !val[sel]) { // small numbers: write or erase one, or clear them all with ⌫
-            if (!v) delete notes[sel];
-            else { notes[sel] = notes[sel] || {}; notes[sel][v] = !notes[sel][v]; }
-            render(); return;
+          undoStack.push({ val: Object.assign({}, val), notes: JSON.parse(JSON.stringify(notes)), sel: sel, more: Object.assign({}, more) });
+          var ks = picked();
+          if (noteMode) { // small numbers (in the cells with no big number): write or erase one in all, or clear them with ⌫
+            var empty = ks.filter(function (k) { return !val[k]; });
+            if (empty.length) {
+              var all = v && empty.every(function (k) { return notes[k] && notes[k][v]; }); // in all of them already: erase it
+              empty.forEach(function (k) {
+                if (!v) delete notes[k];
+                else { notes[k] = notes[k] || {}; notes[k][v] = !all; }
+              });
+              render(); return;
+            }
           }
           if (!tipBox.hidden) { focus = null; hideTip(); } // a number written: the hint goes
-          if (v) val[sel] = v; else delete val[sel];
-          if (v) { // the number is now used in this row and column: drop it from their small numbers
-            P.map[sel].forEach(function (ri) { P.runs[ri].cells.forEach(function (x) { if (notes[x]) notes[x][v] = false; }); });
-          }
-          // the same cell stays picked: the player chooses where to go next
+          ks.forEach(function (k) {
+            if (v) val[k] = v; else delete val[k];
+            if (v) { // the number is now used in this row and column: drop it from their small numbers
+              P.map[k].forEach(function (ri) { P.runs[ri].cells.forEach(function (x) { if (notes[x]) notes[x][v] = false; }); });
+            }
+          });
+          // the same cells stay picked: the player chooses where to go next
           render(); check();
         }
         // every number and small number the player wrote goes; the given numbers stay (can be undone)
         function clearAll() {
           if (done) return;
           ctx.sound('tap');
-          undoStack.push({ val: Object.assign({}, val), notes: JSON.parse(JSON.stringify(notes)), sel: sel });
+          undoStack.push({ val: Object.assign({}, val), notes: JSON.parse(JSON.stringify(notes)), sel: sel, more: Object.assign({}, more) });
           val = Object.assign({}, P.fixed); notes = {};
           focus = null; hideTip();
           ctx.setStatus('הלוח נוקה. אפשר להתחיל מחדש (או "בטלו")');
@@ -451,7 +500,7 @@
           if (done || !undoStack.length) return;
           ctx.sound('tap');
           var u = undoStack.pop();
-          val = u.val; notes = u.notes; sel = u.sel;
+          val = u.val; notes = u.notes; sel = u.sel; more = u.more || {};
           if (focus && val[focus.k] && !focus.bad) { focus = null; hideTip(); }
           render();
         }
@@ -493,7 +542,7 @@
           var bad = P.cells.filter(function (x) { return val[x] && val[x] !== P.sol[x]; })[0];
           if (bad !== undefined) {
             hints++;
-            focus = { k: bad, step: 1, bad: true }; sel = bad;
+            focus = { k: bad, step: 1, bad: true }; sel = bad; more = {};
             var dup = P.map[bad].some(function (ri) { return P.runs[ri].cells.some(function (x) { return x !== bad && val[x] === val[bad]; }); });
             showTip('המספר ' + val[bad] + ' במשבצת המסומנת באדום לא מתאים. ' +
               (dup ? 'הוא כבר מופיע באותה שורה או באותו טור.' : 'בדקו שוב את הסכום של השורה ושל הטור שלה.') + ' מחקו אותו (⌫) ונסו מספר אחר.');
@@ -528,7 +577,7 @@
           });
           if (bestK < 0) return;
           hints++;
-          focus = { k: bestK, step: 1 }; sel = bestK;
+          focus = { k: bestK, step: 1 }; sel = bestK; more = {};
           var infos = P.map[bestK].map(function (ri) { return runOptions(ri, bestK); });
           var one = infos.filter(function (o) { return o.empty === 1; })[0];
           var text;
