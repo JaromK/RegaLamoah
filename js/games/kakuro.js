@@ -219,7 +219,7 @@
     'font-family:var(--font-body);font-weight:800;font-size:calc(100cqw / var(--c) * .24);line-height:1;color:var(--ink-soft);}',
     '.kk-notes span{display:grid;place-items:center;}',
     '.kk-cell.is-sel .kk-notes{color:var(--c-on-yellow);}',
-    /* a small number that its row or column rules out (user): red */
+    /* a small number already written big in its row or column (user): red */
     '.kk-notes span.is-no,.kk-cell.is-sel .kk-notes span.is-no{color:var(--c-red);}',
     '.kk-cell.is-focus{box-shadow:inset 0 0 0 4px var(--c-purple);}',
     '.kk-cell.is-focus-run{background:var(--c-purple-soft);}',
@@ -345,25 +345,9 @@
             return full && run.cells.reduce(function (s, x) { return s + val[x]; }, 0) !== run.sum;
           });
         }
-        // can d still go in the empty cell k? not if its row or column already has d, or if no different numbers
-        // in the other empty cells can make up the rest of the sum
+        // d is red in the small numbers of k when the same big number is already in its row or column (user: no more than that)
         function canBe(k, d) {
-          if (d > P.dmax) return false;
-          return P.map[k].every(function (ri) {
-            var run = P.runs[ri], used = {}, left = run.sum - d, free = 0;
-            used[d] = true;
-            for (var i = 0; i < run.cells.length; i++) {
-              var x = run.cells[i];
-              if (x === k) continue;
-              if (val[x]) { if (used[val[x]]) return false; used[val[x]] = true; left -= val[x]; } else free++;
-            }
-            return reach(free, left, 1, used);
-          });
-        }
-        function reach(n, sum, from, used) { // n different numbers, from `from` up, not used, adding up to sum
-          if (!n) return sum === 0;
-          for (var v = from; v <= P.dmax && v <= sum; v++) if (!used[v] && reach(n - 1, sum - v, v + 1, used)) return true;
-          return false;
+          return !P.map[k].some(function (ri) { return P.runs[ri].cells.some(function (x) { return x !== k && val[x] === d; }); });
         }
         function runOk(run) {
           var seen = {}, sum = 0;
