@@ -219,6 +219,8 @@
     'font-family:var(--font-body);font-weight:800;font-size:calc(100cqw / var(--c) * .24);line-height:1;color:var(--ink-soft);}',
     '.kk-notes span{display:grid;place-items:center;}',
     '.kk-cell.is-sel .kk-notes{color:var(--c-on-yellow);}',
+    /* a small number that its row or column rules out (user): red */
+    '.kk-notes span.is-no,.kk-cell.is-sel .kk-notes span.is-no{color:var(--c-red);text-decoration:line-through;}',
     '.kk-cell.is-focus{box-shadow:inset 0 0 0 4px var(--c-purple);}',
     '.kk-cell.is-focus-run{background:var(--c-purple-soft);}',
     '.kk-cell.is-bad{box-shadow:inset 0 0 0 4px var(--c-red);}',
@@ -341,6 +343,26 @@
             return full && run.cells.reduce(function (s, x) { return s + val[x]; }, 0) !== run.sum;
           });
         }
+        // can d still go in the empty cell k? not if its row or column already has d, or if no different numbers
+        // in the other empty cells can make up the rest of the sum
+        function canBe(k, d) {
+          if (d > P.dmax) return false;
+          return P.map[k].every(function (ri) {
+            var run = P.runs[ri], used = {}, left = run.sum - d, free = 0;
+            used[d] = true;
+            for (var i = 0; i < run.cells.length; i++) {
+              var x = run.cells[i];
+              if (x === k) continue;
+              if (val[x]) { if (used[val[x]]) return false; used[val[x]] = true; left -= val[x]; } else free++;
+            }
+            return reach(free, left, 1, used);
+          });
+        }
+        function reach(n, sum, from, used) { // n different numbers, from `from` up, not used, adding up to sum
+          if (!n) return sum === 0;
+          for (var v = from; v <= P.dmax && v <= sum; v++) if (!used[v] && reach(n - 1, sum - v, v + 1, used)) return true;
+          return false;
+        }
         function runOk(run) {
           var seen = {}, sum = 0;
           for (var i = 0; i < run.cells.length; i++) {
@@ -366,7 +388,7 @@
             b.textContent = val[k] ? String(val[k]) : '';
             if (!val[k] && notes[k] && !done) {
               var box = el('span', { class: 'kk-notes', 'aria-hidden': 'true' });
-              for (var d = 1; d <= 9; d++) box.appendChild(el('span', null, notes[k][d] ? String(d) : ''));
+              for (var d = 1; d <= 9; d++) box.appendChild(el('span', notes[k][d] && !canBe(k, d) ? { class: 'is-no' } : null, notes[k][d] ? String(d) : ''));
               b.appendChild(box);
             }
             b.classList.toggle('is-focus', !!focus && focus.k === k && !done);
