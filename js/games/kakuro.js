@@ -220,7 +220,7 @@
     '.kk-notes span{display:grid;place-items:center;}',
     '.kk-cell.is-sel .kk-notes{color:var(--c-on-yellow);}',
     /* a small number that its row or column rules out (user): red */
-    '.kk-notes span.is-no,.kk-cell.is-sel .kk-notes span.is-no{color:var(--c-red);text-decoration:line-through;}',
+    '.kk-notes span.is-no,.kk-cell.is-sel .kk-notes span.is-no{color:var(--c-red);}',
     '.kk-cell.is-focus{box-shadow:inset 0 0 0 4px var(--c-purple);}',
     '.kk-cell.is-focus-run{background:var(--c-purple-soft);}',
     '.kk-cell.is-bad{box-shadow:inset 0 0 0 4px var(--c-red);}',
