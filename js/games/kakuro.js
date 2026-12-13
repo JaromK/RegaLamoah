@@ -280,8 +280,8 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        var P = ctx.tutorial ? tutorialBoard() : null; // the guided round's own board
-        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 20); // not a riddle played lately
+        var P = ctx.tutorial ? tutorialBoard() // the guided round's own board
+          : ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 20); // not a riddle played lately
         play(P);
       }
 
