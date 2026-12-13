@@ -1103,6 +1103,8 @@
       finished: function () {
         finished = true;
         if (phase === 'why' && lastWhy) { say(text.textContent, 'המשך ←'); return; }
+        // a look step on screen (e.g. a closing remark after the last move) is read first: "המשך" then ends it
+        if (phase === 'say' && steps[i] && !steps[i].tap) return;
         if (phase !== 'why') end();
       },
       stop: stop
