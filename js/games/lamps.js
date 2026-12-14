@@ -153,6 +153,9 @@
     '.lm-cell.is-wall.is-over{color:#ff8a80;}',
     '.lm-cell.is-tip{box-shadow:inset 0 0 0 4px var(--c-purple);}',
     '.lm-cell.is-wall.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
+    /* the hint's reason (a square that would stay dark, a number that would not work out): blue */
+    '.lm-cell.is-why{box-shadow:inset 0 0 0 4px var(--c-blue);}',
+    '.lm-cell.is-wall.is-why{box-shadow:0 0 0 4px var(--c-blue);}',
     '.lm-count{flex:none;align-self:center;padding:.3rem .6rem;border-radius:999px;background:var(--c-blue-soft);font-weight:800;font-size:1rem;white-space:nowrap;}',
     '.lm-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:27rem;}.lm-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}'
   ].join('');
@@ -225,7 +228,7 @@
         var n = P.n, N = n * n, wall = P.wall, num = P.num;
         var st = []; for (var i = 0; i < N; i++) st.push(0); // 0 empty, 1 lamp, 2 ✕
         var R = []; for (i = 0; i < N; i++) R.push(wall[i] ? null : rays(n, wall, i));
-        var past = [], done = false, hints = 0, tip = -1;
+        var past = [], done = false, hints = 0, tip = -1, why = -1; // the hint's marks: tip purple (act here), why blue (the reason)
         var cells = [];
         for (i = 0; i < N; i++) (function (i) {
           cells.push(el('button', { class: 'lm-cell' + (wall[i] ? ' is-wall' : ''), type: 'button', 'data-i': i,
@@ -251,6 +254,7 @@
           var L = litSet(), C = clashes(), dark = 0;
           cells.forEach(function (b, i) {
             b.classList.toggle('is-tip', i === tip);
+            b.classList.toggle('is-why', i === why && i !== tip);
             b.disabled = done || wall[i];
             if (wall[i]) {
               if (num[i] >= 0) { var a = around(i); b.classList.toggle('is-full', num[i] > 0 && a.on === num[i]); b.classList.toggle('is-over', a.on > num[i]); }
@@ -273,7 +277,7 @@
         }
         function tap(i) {
           if (done || wall[i]) return;
-          past.push(st.slice()); tip = -1;
+          past.push(st.slice()); tip = -1; why = -1;
           st[i] = (st[i] + 1) % 3;
           ctx.sound('tap');
           var s = draw();
@@ -293,19 +297,20 @@
           ctx.setStatus('הכול מואר!');
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
-        function undo() { if (done || !past.length) return; st = past.pop(); tip = -1; ctx.sound('tap'); draw(); ctx.setStatus(START); }
-        function clearAll() { if (done || !st.some(Boolean)) return; past.push(st.slice()); st = st.map(function () { return 0; }); tip = -1; ctx.sound('tap'); draw(); ctx.setStatus('הלוח נוקה (אפשר "בטלו")'); }
+        function undo() { if (done || !past.length) return; st = past.pop(); tip = -1; why = -1; ctx.sound('tap'); draw(); ctx.setStatus(START); }
+        function clearAll() { if (done || !st.some(Boolean)) return; past.push(st.slice()); st = st.map(function () { return 0; }); tip = -1; why = -1; ctx.sound('tap'); draw(); ctx.setStatus('הלוח נוקה (אפשר "בטלו")'); }
 
-        /* a hint teaches the next deduction; it never places a lamp */
+        /* a hint teaches the next deduction; it never places a lamp. It always says what to do in the purple square,
+           and the blue mark shows why (user: the old hint on a big board was not useful) */
         function hint() {
           if (done) return;
           hints++;
-          function show(i, msg) { tip = i; draw(); ctx.setStatus('רמז: ' + msg); }
+          function show(i, msg, w) { tip = i; why = w === undefined ? -1 : w; draw(); ctx.setStatus('רמז: ' + msg); }
           var C = clashes(), k;
           for (k in C) { show(Number(k), 'המנורה המסומנת מאירה מנורה אחרת באותה שורה או טור. אחת מהן צריכה לזוז'); return; }
           var isSol = {}; P.sol.forEach(function (x) { isSol[x] = 1; });
-          for (var i = 0; i < N; i++) if (st[i] === 1 && !isSol[i]) { show(i, 'המנורה המסומנת לא במקום הנכון. בדקו את הקירות עם המספרים שלידה, ואם כל המשבצות שהיא מאירה צריכות אותה'); return; }
-          for (i = 0; i < N; i++) if (st[i] === 2 && isSol[i]) { show(i, 'במשבצת המסומנת סימנתם ✕, אבל אולי בכל זאת צריך שם מנורה. בדקו שוב'); return; }
+          for (var i = 0; i < N; i++) if (st[i] === 1 && !isSol[i]) { show(i, 'המנורה המסומנת לא במקום הנכון: הורידו אותה. בדקו את הקירות עם המספרים שלידה, ואם כל המשבצות שהיא מאירה צריכות אותה'); return; }
+          for (i = 0; i < N; i++) if (st[i] === 2 && isSol[i]) { show(i, 'במשבצת המסומנת סימנתם ✕, אבל דווקא בה יש מנורה'); return; }
           var L = litSet();
           var can = function (j) { return !wall[j] && st[j] === 0 && !L[j] && nb4(n, j).every(function (w) { return !wall[w] || num[w] < 0 || around(w).on < num[w]; }); };
           // a number that already has its lamps: the other squares beside it get ✕
@@ -314,15 +319,77 @@
             var a = around(w), empty = a.open.filter(function (j) { return st[j] === 0 && !L[j]; });
             if (a.on === num[w] && empty.length) { show(w, num[w] === 0 ? 'ליד ה-0 המסומן אין אף מנורה: סמנו ✕ בכל המשבצות שצמודות אליו' : 'ל-' + num[w] + ' המסומן כבר יש את כל המנורות שלו: במשבצות האחרות שצמודות אליו אין מנורה (✕)'); return; }
             var room = a.open.filter(can);
-            if (room.length && a.on + room.length === num[w]) { show(w, 'ל-' + num[w] + ' המסומן חסרות ' + (num[w] - a.on) + ' מנורות, ויש לו בדיוק ' + room.length + ' משבצות שבהן אפשר לשים מנורה. אז בכולן יש מנורה'); return; }
+            if (room.length && a.on + room.length === num[w]) { show(w, room.length === 1
+              ? 'ל-' + num[w] + ' המסומן חסרה מנורה אחת, ויש לו רק משבצת אחת שבה אפשר לשים אותה. שימו בה מנורה'
+              : 'ל-' + num[w] + ' המסומן חסרות ' + room.length + ' מנורות, ויש לו בדיוק ' + room.length + ' משבצות שבהן אפשר לשים מנורה. שימו מנורה בכולן'); return; }
           }
-          // a dark square that only one place can light
+          // a dark square that only one place can light: both are marked
           for (i = 0; i < N; i++) {
             if (wall[i] || L[i]) continue;
             var from = R[i].filter(can);
-            if (from.length === 1) { show(from[0], from[0] === i ? 'המשבצת המסומנת חשוכה, ואף משבצת אחרת לא יכולה להאיר אותה: המנורה חייבת לעמוד בה עצמה' : 'יש משבצת חשוכה שרק מנורה במשבצת המסומנת יכולה להאיר'); return; }
+            if (from.length === 1) {
+              if (from[0] === i) show(i, 'המשבצת המסומנת חשוכה, ואף משבצת אחרת לא יכולה להאיר אותה: שימו בה מנורה');
+              else show(from[0], 'המשבצת הכחולה חשוכה, ורק מנורה במשבצת הסגולה יכולה להאיר אותה. שימו מנורה בסגולה', i);
+              return;
+            }
           }
-          for (i = 0; i < P.sol.length; i++) if (st[P.sol[i]] !== 1) { show(P.sol[i], 'חשבו על המשבצת המסומנת: מה קורה לשכנות שלה אם אין בה מנורה?'); return; }
+          // "what if": a lamp (or no lamp) in one square leads to a square nobody can light or to a number that cannot work out
+          var best = null;
+          for (i = 0; i < N && !(best && best.steps === 0); i++) {
+            if (!can(i)) continue;
+            [1, 2].forEach(function (v) {
+              var s = st.slice(); s[i] = v;
+              var r = follow(s);
+              if (r && (!best || r.steps < best.steps)) best = { i: i, v: v, bad: r, steps: r.steps };
+            });
+          }
+          if (best) {
+            var b = best.bad, then = best.steps ? ', ואחרי הצעדים שזה מכריח' : '';
+            var what = b.kind === 'dark' ? 'המשבצת הכחולה תישאר חשוכה, ואף מנורה לא תוכל להאיר אותה'
+              : b.kind === 'clash' ? 'יהיו שתי מנורות שמאירות זו את זו (אחת מהן בכחול)'
+              : b.kind === 'over' ? 'לקיר הכחול (' + num[b.at] + ') יהיו יותר מדי מנורות צמודות'
+              : 'לקיר הכחול (' + num[b.at] + ') לא יהיו מספיק מנורות צמודות';
+            show(best.i, best.v === 1
+              ? 'נסו לחשוב: אם תהיה מנורה במשבצת הסגולה' + then + ', ' + what + '. לכן בסגולה אין מנורה: סמנו בה ✕'
+              : 'נסו לחשוב: אם לא תהיה מנורה במשבצת הסגולה' + then + ', ' + what + '. לכן בסגולה יש מנורה', b.at);
+            return;
+          }
+          for (i = 0; i < P.sol.length; i++) if (st[P.sol[i]] !== 1) { show(P.sol[i], 'זה צעד קשה, אז הנה הוא: במשבצת המסומנת יש מנורה'); return; }
+        }
+        /* from s (0 empty, 1 lamp, 2 ✕), make the moves that are forced until none is left; return the first thing that
+           goes wrong ({ kind: 'dark' | 'over' | 'under', at, steps }) or null if nothing does */
+        function follow(s) {
+          for (var steps = 0; steps < N; steps++) {
+            var L = {}, i, w;
+            for (i = 0; i < N; i++) if (s[i] === 1) R[i].forEach(function (j) { L[j] = 1; });
+            for (i = 0; i < N; i++) if (s[i] === 1 && R[i].some(function (j) { return j !== i && s[j] === 1; })) return { kind: 'clash', at: i, steps: steps };
+            var free = function (j) { return !wall[j] && s[j] === 0 && !L[j]; };
+            var nums = [];
+            for (w = 0; w < N; w++) {
+              if (!wall[w] || num[w] < 0) continue;
+              var on = 0, open = [];
+              nb4(n, w).forEach(function (j) { if (wall[j]) return; if (s[j] === 1) on++; else if (free(j)) open.push(j); });
+              if (on > num[w]) return { kind: 'over', at: w, steps: steps };
+              if (on + open.length < num[w]) return { kind: 'under', at: w, steps: steps };
+              nums.push({ on: on, open: open, w: w });
+            }
+            var full = {}; nums.forEach(function (x) { if (x.on === num[x.w]) x.open.forEach(function (j) { full[j] = 1; }); });
+            var src = function (j) { return free(j) && !full[j]; };
+            for (i = 0; i < N; i++) if (!wall[i] && !L[i] && !R[i].some(src)) return { kind: 'dark', at: i, steps: steps };
+            // the forced moves
+            var moved = false;
+            nums.forEach(function (x) {
+              if (x.on === num[x.w]) x.open.forEach(function (j) { if (s[j] === 0) { s[j] = 2; moved = true; } });
+              else if (x.on + x.open.length === num[x.w]) x.open.forEach(function (j) { if (s[j] === 0) { s[j] = 1; moved = true; } });
+            });
+            if (!moved) for (i = 0; i < N && !moved; i++) {
+              if (wall[i] || L[i]) continue;
+              var f = R[i].filter(src);
+              if (f.length === 1) { s[f[0]] = 1; moved = true; }
+            }
+            if (!moved) return null;
+          }
+          return null;
         }
       }
 
