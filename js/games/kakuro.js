@@ -223,6 +223,8 @@
     '.kk-notes span.is-no,.kk-cell.is-sel .kk-notes span.is-no{color:var(--c-red);}',
     '.kk-cell.is-focus{box-shadow:inset 0 0 0 4px var(--c-purple);}',
     '.kk-cell.is-focus-run{background:var(--c-purple-soft);}',
+    /* the hint's reason: the square that would be left with no number (blue) */
+    '.kk-cell.is-why{box-shadow:inset 0 0 0 4px var(--c-blue);}',
     '.kk-cell.is-bad{box-shadow:inset 0 0 0 4px var(--c-red);}',
     '.kk-pad.is-notes .g-choice{font-size:1rem;color:var(--ink-soft);border-style:dashed;}',
     '.kk-note-btn[aria-pressed="true"]{background:var(--c-purple-soft);border-color:var(--c-purple);color:var(--ink);}',
@@ -378,6 +380,7 @@
               b.appendChild(box);
             }
             b.classList.toggle('is-focus', !!focus && focus.k === k && !done);
+            b.classList.toggle('is-why', !!focus && focus.why === k && !done);
             b.classList.toggle('is-focus-run', !!focusRun[k] && !(focus && focus.k === k) && k !== sel);
             b.classList.toggle('is-bad', !!focus && !!focus.bad && focus.k === k && !done);
             b.classList.toggle('is-sel', (k === sel || !!more[k]) && !done);
@@ -491,10 +494,11 @@
         /* ---------- hints that teach: point at one cell and explain how to work it out, never fill it in ---------- */
         var NAME = { a: 'בשורה', d: 'בטור' };
         // digits that can still go in cell k as far as one run is concerned (only correct numbers count as placed)
-        function runOptions(ri, k) {
+        function runOptions(ri, k, sup) {
           var run = P.runs[ri], used = [], empty = 0, rest = run.sum;
           run.cells.forEach(function (x) {
-            if (x !== k && val[x] && val[x] === P.sol[x]) { used.push(val[x]); rest -= val[x]; } else empty++;
+            var v = sup && sup[x] ? sup[x] : val[x] && val[x] === P.sol[x] ? val[x] : 0;
+            if (x !== k && v) { used.push(v); rest -= v; } else empty++;
           });
           var out = [];
           for (var d = 1; d <= P.dmax; d++) {
@@ -548,19 +552,27 @@
             }
             render(); return;
           }
-          // 3. a new cell: the empty cell with the fewest possible numbers
+          // 3. a new cell: one whose row and column leave a single number, if there is one
           var bestK = -1, bestN = 99;
           P.cells.forEach(function (x) {
             if (val[x]) return;
-            var set = null;
-            P.map[x].forEach(function (ri) {
-              var o = runOptions(ri, x).opts;
-              set = set ? set.filter(function (d) { return o.indexOf(d) !== -1; }) : o;
-            });
-            if (set.length < bestN) { bestN = set.length; bestK = x; }
+            var n = fits(x).length;
+            if (n < bestN) { bestN = n; bestK = x; }
           });
           if (bestK < 0) return;
           hints++;
+          if (bestN > 1) { // no such cell: a number the row (or column) must have, then one step ahead
+            var mh = mustHere();
+            if (mh) {
+              var run = P.runs[mh.ri];
+              focus = { k: mh.k, step: 3 }; sel = mh.k; more = {};
+              showTip(NAME[run.dir] + ' של המשבצת המסומנת, ' + (mh.ways.length === 1 ? 'הדרך היחידה להגיע לסכום היא ' + mh.ways[0].join(' + ')
+                  : 'כל הדרכים להגיע לסכום' + (mh.ways.length <= 3 ? ' (' + mh.ways.map(function (w) { return w.join('+'); }).join(', ') + ')' : '') + ' כוללות ' + mh.d) +
+                '. בדקו איפה בה יכול לעמוד ' + mh.d + ': רק במשבצת המסומנת, כי בשאר המשבצות שלה הוא לא מתאים לכיוון השני.');
+              render(); return;
+            }
+            whatIf(); return;
+          }
           focus = { k: bestK, step: 1 }; sel = bestK; more = {};
           var infos = P.map[bestK].map(function (ri) { return runOptions(ri, bestK); });
           var one = infos.filter(function (o) { return o.empty === 1; })[0];
@@ -577,11 +589,94 @@
                 ', ויש לזה רק דרך אחת: ' + c.join(' + ') + '.' +
                 (other ? ' עכשיו בדקו את ' + (other.run.dir === 'a' ? 'השורה' : 'הטור') + ' שלה: איזה מהמספרים האלה מתאים גם שם?' : '');
             } else {
-              text = 'נסו את המשבצת המסומנת. חשבו אילו מספרים מתאימים לשורה שלה ואילו לטור שלה. רק מעט מספרים מתאימים לשניהם.' +
+              text = 'נסו את המשבצת המסומנת. חשבו אילו מספרים מתאימים לשורה שלה ואילו לטור שלה: רק מספר אחד מתאים לשניהם.' +
                 ' (לחיצה נוספת על "רמז" תראה את האפשרויות)';
             }
           }
           showTip(text);
+          render();
+        }
+        // the numbers that fit cell k in both its row and its column (sup: numbers supposed in other cells)
+        function fits(k, sup) {
+          var set = null;
+          P.map[k].forEach(function (ri) {
+            var o = runOptions(ri, k, sup).opts;
+            set = set ? set.filter(function (d) { return o.indexOf(d) !== -1; }) : o;
+          });
+          return set;
+        }
+        /* a number every way to reach a run's sum uses, which only one empty cell of the run can take:
+           { k, d, ri } or null */
+        function mustHere(sup) {
+          for (var ri = 0; ri < P.runs.length; ri++) {
+            var run = P.runs[ri], used = [], rest = run.sum, empty = [];
+            run.cells.forEach(function (x) {
+              var v = sup && sup[x] ? sup[x] : val[x] && val[x] === P.sol[x] ? val[x] : 0;
+              if (v) { used.push(v); rest -= v; } else empty.push(x);
+            });
+            if (empty.length < 2) continue;
+            var ways = [];
+            (function all(n, sum, from, acc) {
+              if (!n) { if (!sum) ways.push(acc.slice()); return; }
+              for (var d = from; d <= P.dmax && d <= sum; d++) if (used.indexOf(d) === -1) { acc.push(d); all(n - 1, sum - d, d + 1, acc); acc.pop(); }
+            })(empty.length, rest, 1, []);
+            if (!ways.length) continue;
+            var F = empty.map(function (x) { return fits(x, sup); });
+            for (var d = 1; d <= P.dmax; d++) {
+              if (!ways.every(function (w) { return w.indexOf(d) !== -1; })) continue;
+              var at = empty.filter(function (x, i) { return F[i].indexOf(d) !== -1; });
+              if (at.length === 1 && F[empty.indexOf(at[0])].length > 1) return { k: at[0], d: d, ri: ri, ways: ways };
+            }
+          }
+          return null;
+        }
+        /* suppose d in cell k and fill in every cell that then has a single number: the first cell left with no number
+           at all (or null if none is) */
+        function stuckIf(k, d) {
+          var sup = {}; sup[k] = d;
+          for (var guard = 0; guard < P.cells.length; guard++) {
+            var single = -1, sd = 0;
+            for (var i = 0; i < P.cells.length; i++) {
+              var x = P.cells[i];
+              if (sup[x] || (val[x] && val[x] === P.sol[x])) continue;
+              var f = fits(x, sup);
+              if (!f.length) return { at: x, steps: guard };
+              if (f.length === 1 && single < 0) { single = x; sd = f[0]; }
+            }
+            if (single < 0) { var mh = mustHere(sup); if (!mh) return null; single = mh.k; sd = mh.d; }
+            sup[single] = sd;
+          }
+          return null;
+        }
+        /* no cell is settled by its own row and column: a cell where every number but one leads to a cell with no
+           number left ("what if"); if there is none, the number is said (the hint never goes round in a loop) */
+        function whatIf() {
+          var best = null;
+          P.cells.forEach(function (x) {
+            if (val[x] && val[x] === P.sol[x]) return;
+            if (val[x]) return;
+            var f = fits(x);
+            if (f.length < 2 || f.length > 3) return;
+            var outs = [], steps = 0, why = -1;
+            for (var i = 0; i < f.length; i++) {
+              if (f[i] === P.sol[x]) continue;
+              var r = stuckIf(x, f[i]);
+              if (!r) return;
+              outs.push(f[i]); steps += r.steps; if (why < 0) why = r.at;
+            }
+            var score = f.length * 100 + steps;
+            if (!best || score < best.score) best = { k: x, f: f, outs: outs, why: why, score: score };
+          });
+          if (best) {
+            focus = { k: best.k, step: 3, why: best.why }; sel = best.k; more = {};
+            var rightN = P.sol[best.k];
+            showTip('במשבצת המסומנת מתאימים לשורה ולטור רק ' + best.f.join(' או ') + '. נסו לחשוב: אם יהיה בה ' + best.outs.join(' או ') +
+              ', אז אחרי המשבצות שזה מכריח, למשבצת הכחולה לא יישאר אף מספר שמתאים לשורה ולטור שלה. לכן במשבצת המסומנת: ' + rightN + '.');
+            render(); return;
+          }
+          var k = P.cells.filter(function (x) { return !val[x]; }).sort(function (a, b) { return fits(a).length - fits(b).length; })[0];
+          focus = { k: k, step: 3 }; sel = k; more = {};
+          showTip('זה צעד קשה, אז הנה הוא: במשבצת המסומנת כתבו ' + P.sol[k] + '.');
           render();
         }
         // a hint under the board takes the place of the number pad and the buttons (no room for all on a phone);
