@@ -133,8 +133,8 @@
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'מצאתם את כל האוצרות ב-' + good + ' מתוך ' + ROUNDS + ' לוחות' }); return; }
         ctx.setProgress(round, ROUNDS);
-        var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own board
-        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 60); // not a riddle played lately
+        var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) // the guided round's own board
+          : ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 60); // not a riddle played lately
         play(P);
       }
 

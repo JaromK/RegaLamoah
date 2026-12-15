@@ -170,7 +170,7 @@
         ctx.setProgress(round, ROUNDS);
         var P = null;
         if (ctx.tutorial) P = JSON.parse(JSON.stringify(ctx.tutorial.puzzle)); // the guided round's own board
-        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 20); // not a riddle played lately
+        else P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 20); // not a riddle played lately
         play(P);
       }
 

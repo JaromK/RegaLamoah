@@ -302,8 +302,8 @@
           return;
         }
         ctx.setProgress(round, ROUNDS);
-        var pz = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own board
-        pz = ctx.noRepeat(function () { return makePuzzle(spec, ctx); }, null, 20); // not a riddle played lately
+        var pz = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) // the guided round's own board
+          : ctx.noRepeat(function () { return makePuzzle(spec, ctx); }, null, 20); // not a riddle played lately
         play(pz);
       }
 
