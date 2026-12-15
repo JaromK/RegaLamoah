@@ -111,6 +111,7 @@
     '.sk-cell.is-bad .num{color:var(--c-red);}',
     '.sk-cell.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
     '.sk-cell.is-wrong{box-shadow:0 0 0 4px var(--c-red);}',
+    '.sk-cell.is-why{box-shadow:0 0 0 4px var(--c-blue);}', /* the hint's reason */
     '.sk-clue{display:grid;place-items:center;font-weight:900;font-size:calc(var(--cs) * .37);color:var(--c-red);line-height:1;}',
     '.sk-clue small{display:none;}', // the narrow strip leaves no room for the little arrows; the number is what matters
     '.sk-clue.is-ok{color:var(--c-green);}',
@@ -165,8 +166,8 @@
         round++;
         if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'בניתם ' + good + ' מתוך ' + ROUNDS + ' ערים' }); return; }
         ctx.setProgress(round, ROUNDS);
-        var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) : null; // the guided round's own city
-        P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 30); // not a riddle played lately
+        var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) // the guided round's own city
+          : ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 30); // not a riddle played lately
         play(P);
       }
 
@@ -226,7 +227,7 @@
               b.appendChild(el('span', { class: 'num' }, String(g[i])));
             }
             b.className = 'sk-cell' + (P.fixed[i] ? ' is-fixed' : '') + (i === sel && !done ? ' is-sel' : '') + (dup(i) ? ' is-bad' : '') +
-              (tip && tip.i === i ? (tip.wrong ? ' is-wrong' : ' is-tip') : '');
+              (tip && tip.i === i ? (tip.wrong ? ' is-wrong' : ' is-tip') : tip && tip.why === i ? ' is-why' : '');
             b.setAttribute('aria-label', g[i] ? 'בניין בגובה ' + g[i] : 'משבצת ריקה');
             b.disabled = done;
           });
@@ -308,7 +309,98 @@
             for (var j = 0; j < n; j++) { if (!g[r * n + j]) rowOpen++; if (!g[j * n + c]) colOpen++; }
             if (rowOpen === 1 || colOpen === 1) { tip = { i: i }; sel = i; ctx.setStatus('רמז: ב' + (rowOpen === 1 ? 'שורה' : 'טור') + ' של המשבצת המסומנת חסר רק גובה אחד. איזה?'); draw(); return; }
           }
-          ctx.setStatus('רמז: חפשו מספר קטן בשוליים: 2 אומר שהבניין הכי גבוה הוא השני או אחריו. ליד מספר גדול הבניינים הראשונים נמוכים');
+          deeper();
+        }
+        /* ---------- deeper hints: what the edge numbers and the buildings standing leave for a square ---------- */
+        var PERMS = (function perms(a) { if (a.length < 2) return [a]; var o = []; a.forEach(function (x, i) { perms(a.slice(0, i).concat(a.slice(i + 1))).forEach(function (p) { o.push([x].concat(p)); }); }); return o; })(
+          Array.apply(null, { length: n }).map(function (_, i) { return i + 1; }));
+        function lineCells(dir, k) { var o = []; for (var j = 0; j < n; j++) o.push(dir === 'row' ? k * n + j : j * n + k); return o; }
+        function known(i, sup) { return sup && sup[i] ? sup[i] : g[i] && g[i] === P.sol[i] ? g[i] : 0; }
+        // the heights square i can have as far as its row (or column) goes: its edge numbers and the right buildings in it
+        function lineFits(dir, k, i, sup) {
+          var cells = lineCells(dir, k), a = P.clues[dir === 'row' ? 'left' : 'top'][k], b = P.clues[dir === 'row' ? 'right' : 'bottom'][k];
+          var at = cells.indexOf(i), out = {};
+          PERMS.forEach(function (p) {
+            for (var j = 0; j < n; j++) { var v = known(cells[j], sup); if (v && v !== p[j]) return; }
+            if (a && seen(p) !== a) return;
+            if (b && seen(p.slice().reverse()) !== b) return;
+            out[p[at]] = 1;
+          });
+          return Object.keys(out).map(Number);
+        }
+        function fits(i, sup) {
+          var r = Math.floor(i / n), c = i % n, A = lineFits('row', r, i, sup), B = lineFits('col', c, i, sup);
+          return A.filter(function (v) { return B.indexOf(v) !== -1; });
+        }
+        // a height that, in some row or column, only one empty square can take: { i, v, dir } or null
+        function onlyPlace(sup) {
+          for (var t = 0; t < 2 * n; t++) {
+            var dir = t < n ? 'row' : 'col', cells = lineCells(dir, t % n);
+            var empty = cells.filter(function (i) { return !known(i, sup); });
+            if (empty.length < 2) continue;
+            var F = empty.map(function (i) { return fits(i, sup); });
+            for (var v = 1; v <= n; v++) {
+              if (cells.some(function (i) { return known(i, sup) === v; })) continue;
+              var at = empty.filter(function (i, j) { return F[j].indexOf(v) !== -1; });
+              if (at.length === 1 && F[empty.indexOf(at[0])].length > 1) return { i: at[0], v: v, dir: dir };
+            }
+          }
+          return null;
+        }
+        // suppose height v in square i, fill in what is then forced: the first square left with no height (or null)
+        function stuckIf(i, v) {
+          var sup = {}; sup[i] = v;
+          for (var guard = 0; guard < n * n; guard++) {
+            var one = -1, ov = 0;
+            for (var x = 0; x < n * n; x++) {
+              if (known(x, sup)) continue;
+              var f = fits(x, sup);
+              if (!f.length) return { at: x, steps: guard };
+              if (f.length === 1 && one < 0) { one = x; ov = f[0]; }
+            }
+            if (one < 0) { var op = onlyPlace(sup); if (!op) return null; one = op.i; ov = op.v; }
+            sup[one] = ov;
+          }
+          return null;
+        }
+        function say(i, msg, why) { tip = { i: i, why: why === undefined ? -1 : why }; sel = i; ctx.setStatus('רמז: ' + msg); draw(); }
+        function deeper() {
+          var empty = []; for (var i = 0; i < n * n; i++) if (!g[i]) empty.push(i);
+          if (!empty.length) return;
+          // a square that its row and column leave one height
+          for (var e = 0; e < empty.length; e++) {
+            var x = empty[e], r = Math.floor(x / n), c = x % n;
+            var A = lineFits('row', r, x), B = lineFits('col', c, x), both = A.filter(function (v) { return B.indexOf(v) !== -1; });
+            if (both.length !== 1) continue;
+            if (A.length === 1 || B.length === 1) say(x, 'בדקו את ה' + (A.length === 1 ? 'שורה' : 'טור') + ' של המשבצת המסומנת: לפי המספרים בשוליים והבניינים שכבר עומדים בה, רק גובה אחד מתאים כאן. איזה?');
+            else say(x, 'במשבצת המסומנת: לפי השורה שלה אפשר רק ' + A.join(' או ') + ', ולפי הטור שלה רק ' + B.join(' או ') + '. איזה גובה מתאים לשניהם?');
+            return;
+          }
+          // a height with one place in its row or column
+          var op = onlyPlace();
+          if (op) { say(op.i, 'ב' + (op.dir === 'row' ? 'שורה' : 'טור') + ' של המשבצת המסומנת חייב לעמוד בניין בגובה ' + op.v + ', וזו המשבצת היחידה בה שבה הוא מתאים (בדקו את המספרים בשוליים של כל אחת). שימו בה ' + op.v + '.'); return; }
+          // what if: every height but the right one leaves some square with none
+          var best = null;
+          empty.forEach(function (x) {
+            var f = fits(x);
+            if (f.length < 2 || f.length > 3) return;
+            var outs = [], steps = 0, why = -1;
+            for (var j = 0; j < f.length; j++) {
+              if (f[j] === P.sol[x]) continue;
+              var res = stuckIf(x, f[j]);
+              if (!res) return;
+              outs.push(f[j]); steps += res.steps; if (why < 0) why = res.at;
+            }
+            var score = f.length * 100 + steps;
+            if (!best || score < best.score) best = { i: x, f: f, outs: outs, why: why, score: score };
+          });
+          if (best) {
+            say(best.i, 'במשבצת המסומנת אפשר רק ' + best.f.join(' או ') + '. נסו לחשוב: אם יהיה בה ' + best.outs.join(' או ') +
+              ', אז אחרי מה שזה מכריח, למשבצת הכחולה לא יישאר אף גובה שמתאים. לכן כאן ' + P.sol[best.i] + '.', best.why);
+            return;
+          }
+          var k = empty.slice().sort(function (a, b) { return fits(a).length - fits(b).length; })[0];
+          say(k, 'זה צעד קשה, אז הנה הוא: במשבצת המסומנת בניין בגובה ' + P.sol[k] + '.');
         }
       }
 
