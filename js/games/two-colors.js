@@ -129,7 +129,7 @@
       'מלאו כל משבצת באדום ● או בכחול ■. לחיצה על משבצת מחליפה: אדום, כחול, ריקה.',
       'כלל 1: אף פעם לא שלוש משבצות באותו צבע ברצף (לרוחב או לאורך).',
       'כלל 2: בכל שורה ובכל טור יש אותו מספר של אדומות ושל כחולות.',
-      'שבירת כלל מסומנת בצהוב. יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
+      'שבירת כלל מסומנת בצהוב. יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
     ],
     css: css,
     /* "לימוד הכללים": a small board where each move shows one rule */
@@ -188,7 +188,7 @@
         var rule = el('p', { class: 'tc-rule' }, [el('b', null, 'לא 3 ברצף.'), ' ', el('b', null, ['בכל שורה וטור חצי ',
           el('span', { style: { background: 'var(--c-red)' } }, '●'), ' חצי ', el('span', { style: { background: 'var(--c-blue)' } }, '■')])]);
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
         var acts = el('div', { class: 'g-actions tc-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
@@ -257,7 +257,7 @@
           if (done) return;
           ctx.sound('tap'); snapshot(); tip = null;
           g = P.given.map(function (r) { return r.slice(); });
-          ctx.setStatus('הלוח נוקה (אפשר "בטלו")');
+          ctx.setStatus('הלוח נוקה (אפשר "בטל")');
           draw();
         }
         function check() {

@@ -138,7 +138,7 @@
       'באמצע הלוח יש ברז מים 💧. לחיצה על משבצת מסובבת את הצינור שבה רבע סיבוב.',
       'סובבו את הצינורות כך שהמים יגיעו לכל הבתים 🏠. צינור שהמים מגיעים אליו נצבע כחול.',
       'הלוח פתור כשכל הצינורות כחולים ואין אף צינור פתוח שמוביל לשום מקום.',
-      'טיפ: צינור בקצה הלוח לא יכול לפנות החוצה. יש "רמז" ו"↶ בטלו". אין שעון.'
+      'טיפ: צינור בקצה הלוח לא יכול לפנות החוצה. יש "רמז" ו"↶ בטל". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -199,7 +199,7 @@
         var grid = el('div', { class: 'pip-grid', style: { '--n': n } }, cells);
         var countEl = el('span', { class: 'pip-count' }); // beside the buttons, so the board keeps the height
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var acts = el('div', { class: 'g-actions pip-acts' }, [countEl, hintBtn, undoBtn]);
         root.classList.add('g-split');
         root.appendChild(grid);
@@ -232,7 +232,7 @@
         function turn(i) {
           if (done || P.sol[i] === 15) return;
           ctx.sound('tap');
-          past.push(i); tip = -1; taps++; // "בטלו" does not give a turn back
+          past.push(i); tip = -1; taps++; // "בטל" does not give a turn back
           ang[i] += 90; // the piece turns clockwise on the screen
           r[i] = (r[i] + 3) % 4; // …which brings it a quarter turn nearer (or further) to its place
           if ((P.sol[i] === 5 || P.sol[i] === 10) && r[i] >= 2) r[i] -= 2;

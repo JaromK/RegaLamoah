@@ -1,7 +1,7 @@
 /* מלאו שורות — place coloured blocks (each with a symbol) on a board, with no clock and nothing falling. A full row or
    column is cleared. The goal names which lines count: any full line, a line of one colour, a line of one symbol, or a
    line that is one colour AND one symbol. New blocks keep coming until the goal is reached or no block fits any more
-   (then "בטלו" can try another way). Planning, flexible thinking. */
+   (then "בטל" can try another way). Planning, flexible thinking. */
 (function () {
   'use strict';
 
@@ -127,7 +127,7 @@
       'בחרו חלק למטה ולחצו על הלוח: יופיע צל של החלק. לחיצה נוספת על הצל מניחה אותו. אפשר גם לגרור.',
       'שורה או טור שמתמלאים נמחקים, ומפנים מקום. אין שעון, שום דבר לא נופל, והחלקים לא נגמרים: ממשיכים עד שמשיגים את המטרה, או עד שאין מקום לאף חלק.',
       'המטרה כתובה למעלה: למשל "שורה בצבע אחד" או "שורה עם סימן אחד". רק שורות כאלה נספרות.',
-      '"סובבו" מסובב את החלק, ו"בטלו" מחזיר את הצעד האחרון.'
+      '"סובבו" מסובב את החלק, ו"בטל" מחזיר את הצעד האחרון.'
     ],
     css: css,
     _model: { spec: spec, SHAPES: SHAPES, turn: turn, meets: meets },
@@ -200,7 +200,7 @@
         });
         var trayEl = el('div', { class: 'br-tray' }, slots);
         var turnBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: rotate }, 'סובבו ↻');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var stuckBtn = el('button', { class: 'btn btn-primary', type: 'button', hidden: true, onclick: giveUp }, round >= ROUNDS ? 'לסיכום' : 'ללוח הבא');
         var acts = el('div', { class: 'g-actions br-acts' }, [turnBtn, stuckBtn, leftEl, undoBtn]);
         root.appendChild(goalRow); root.appendChild(board); root.appendChild(trayEl); root.appendChild(acts);
@@ -383,7 +383,7 @@
           // blocked: no block fits anywhere. Say so plainly, and let the player undo or go on
           if (!tray.some(function (b) { return fitsAnywhere(b); })) {
             stuck = true; ctx.sound('bad');
-            ctx.setStatus('הלוח נחסם: אין מקום לאף חלק'); // the red blocks show it; "בטלו" tries another way
+            ctx.setStatus('הלוח נחסם: אין מקום לאף חלק'); // the red blocks show it; "בטל" tries another way
           }
           draw();
         }

@@ -138,7 +138,7 @@
       'חלקו את כל הלוח למלבנים (גם ריבוע הוא מלבן). בכל מלבן יש בדיוק מספר אחד.',
       'המספר אומר מכמה משבצות המלבן בנוי: 4 יכול להיות שורה של 4, טור של 4, או ריבוע 2 על 2.',
       'לציור מלבן: גררו באצבע (או בעכבר) מפינה לפינה, או לחצו על פינה אחת ואחר כך על הפינה שמולה. לחיצה על מלבן מוחקת אותו.',
-      'מלבן שלא מתאים מסומן בפסים אדומים. יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
+      'מלבן שלא מתאים מסומן בפסים אדומים. יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -192,7 +192,7 @@
         var layer = el('div', { 'aria-hidden': 'true' });
         var wrap = el('div', { class: 'rc-wrap' }, [grid, layer]);
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
         var acts = el('div', { class: 'g-actions rc-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
@@ -283,7 +283,7 @@
           var k = owner(i);
           if (k >= 0) {
             snapshot(); rects.splice(k, 1); tip = null; ctx.sound('tap'); draw();
-            ctx.setStatus('המלבן נמחק (אפשר "בטלו")');
+            ctx.setStatus('המלבן נמחק (אפשר "בטל")');
             return;
           }
           pend = i; tip = null; ctx.sound('tap'); draw();
@@ -315,7 +315,7 @@
         cells.forEach(function (b, i) { b.addEventListener('click', function () { if (Date.now() - dragEnd < 400) return; tap(i); }); });
 
         function undo() { if (done || !past.length) return; rects = past.pop(); pend = -1; tip = null; ctx.sound('tap'); draw(); }
-        function clearAll() { if (done || !rects.length) return; snapshot(); rects = []; pend = -1; tip = null; ctx.sound('tap'); draw(); ctx.setStatus('הלוח נוקה (אפשר "בטלו")'); }
+        function clearAll() { if (done || !rects.length) return; snapshot(); rects = []; pend = -1; tip = null; ctx.sound('tap'); draw(); ctx.setStatus('הלוח נוקה (אפשר "בטל")'); }
         function same(a, b) { return a.r === b.r && a.c === b.c && a.h === b.h && a.w === b.w; }
         /* a hint: a wrong rectangle first; else a number with only one way left, or the one with the fewest; never draws */
         function hint() {

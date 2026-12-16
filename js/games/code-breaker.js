@@ -115,7 +115,7 @@
       'המחשב בחר קוד סודי של צבעים. לכל צבע יש גם סימן משלו.',
       'בחרו צבעים לשורה ולחצו "בדיקה". ליד השורה יופיעו נקודות קטנות: ✓ ירוקה לכל צבע נכון במקום הנכון, ↔ צהובה לכל צבע נכון שנמצא במקום אחר.',
       'השתמשו בנקודות כדי לנחש טוב יותר, עד שכל הנקודות ירוקות. בהמשך הקוד ארוך יותר, ואפשר שצבע יופיע פעמיים.',
-      'לחיצה על עיגול בשורה מוחקת אותו. יש "רמז" ו"↶ בטלו". אין שעון.'
+      'לחיצה על עיגול בשורה מוחקת אותו. יש "רמז" ו"↶ בטל". אין שעון.'
     ],
     css: css,
     _model: { spec: spec, score: score, allCodes: allCodes },
@@ -154,7 +154,7 @@
         }));
         var checkBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: check }, 'בדיקה');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var delBtn = el('button', { class: 'btn btn-quiet', type: 'button', 'aria-label': 'מחיקה', onclick: function () { if (cur.length) { past.push(cur.slice()); cur.pop(); draw(); } } }, '⌫');
         var acts = el('div', { class: 'g-actions cb-acts' }, [checkBtn, hintBtn, undoBtn, delBtn]);
         // on a computer the colours and buttons sit beside the board (shared .g-split layout); on a phone below it

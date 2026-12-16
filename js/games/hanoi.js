@@ -160,7 +160,7 @@
       'יש שלושה עמודים ועליהם דיסקים בגדלים שונים.',
       'לחצו על עמוד כדי להרים את הדיסק העליון שלו, ואז על עמוד אחר כדי להניח אותו שם.',
       'אסור להניח דיסק גדול על דיסק קטן ממנו.',
-      'סדרו את הדיסקים כמו בתמונה הקטנה. כל סידור נכון הוא הצלחה; אם תצליחו בכמה שפחות מהלכים, עוד יותר יפה. אין שעון, ויש "בטלו" ו"רמז".'
+      'סדרו את הדיסקים כמו בתמונה הקטנה. כל סידור נכון הוא הצלחה; אם תצליחו בכמה שפחות מהלכים, עוד יותר יפה. אין שעון, ויש "בטל" ו"רמז".'
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, moves: moves, apply: apply, slack: slack, riddleKey: riddleKey },
@@ -211,7 +211,7 @@
             style: { height: pegH + 'px', '--lift': (up + dh) + 'px' }, 'aria-label': 'עמוד ' + (p + 1), onclick: function () { tapPeg(p); } }));
         })(p);
         var board = el('div', { class: 'hn-board' }, pegs);
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, 'בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, 'בטל');
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'התחלה מחדש');
         var hintBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: hint }, 'רמז');
         var actions = el('div', { class: 'hn-row hn-actions' }, [undoBtn, resetBtn, hintBtn]);

@@ -130,7 +130,7 @@
       'על השולחן ערימה של אריחים עם תמונות. לחצו על שני אריחים עם אותה תמונה, והם יורדים מהשולחן.',
       'אפשר לקחת רק אריח פנוי: אין עליו אריח אחר, והצד הימני או השמאלי שלו פתוח.',
       'כשיש כמה אריחים עם אותה תמונה, חשבו איזה זוג לקחת קודם: אריח שמסתיר אחרים כדאי לפנות מוקדם.',
-      'אריח שאינו פנוי נראה אפור וחיוור. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
+      'אריח שאינו פנוי נראה אפור וחיוור. יש "רמז", "↶ בטל" ו"מההתחלה". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -188,7 +188,7 @@
         var wrap = el('div', { class: 'tp-wrap', style: { '--w': P.W, '--h': P.H, '--z': P.Z - 1 } }, tiles);
         var countEl = el('span', { class: 'tp-count' });
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'מההתחלה');
         var acts = el('div', { class: 'g-actions tp-acts' }, [countEl, hintBtn, undoBtn, resetBtn]);
         root.classList.add('g-split');
@@ -241,7 +241,7 @@
           draw();
           if (alive.indexOf(true) === -1) { solved(); return; }
           var F = freeList(T, at, alive), seen = {}, any = F.some(function (j) { if (seen[T[j].p]) return true; seen[T[j].p] = 1; return false; });
-          if (!any) { stuckSaid = true; ctx.setStatus('אין עכשיו זוג פנוי. לחצו "↶ בטלו" ונסו לקחת זוג אחר קודם'); }
+          if (!any) { stuckSaid = true; ctx.setStatus('אין עכשיו זוג פנוי. לחצו "↶ בטל" ונסו לקחת זוג אחר קודם'); }
           else ctx.setStatus(START);
         }
         function undo() {
@@ -269,7 +269,7 @@
           var r = solve(P, alive, 40000);
           if (r === false) {
             tip = -1; draw();
-            ctx.setStatus('רמז: מכאן כבר אי אפשר לפנות את כל השולחן: אריח נשאר מתחת לבן הזוג שלו. לחצו "↶ בטלו" כמה פעמים ובחרו זוג אחר');
+            ctx.setStatus('רמז: מכאן כבר אי אפשר לפנות את כל השולחן: אריח נשאר מתחת לבן הזוג שלו. לחצו "↶ בטל" כמה פעמים ובחרו זוג אחר');
             return;
           }
           var pair = r && r.length ? r : null;

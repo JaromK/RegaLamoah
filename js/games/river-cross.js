@@ -357,7 +357,7 @@
       'צריך להעביר את כולם מהגדה הימנית לגדה השמאלית. בכל שלב יש כלל אחר, והוא כתוב למעלה.',
       'לחצו על מי שעולה לסירה (לחיצה נוספת מורידה), ואז על "שוטו". הסירה לא שטה לבד, ומותר גם להחזיר מישהו.',
       'השלבים: איכר עם חיות ואוכל (לפעמים עם כלב שמירה), משפחה וסירה שנושאת משקל מוגבל, חתולים ועכברים (או שועלים ותרנגולות), כלבים ובעליהם, וגשר בלילה עם פנס אחד.',
-      'כתוב בכמה שיוטים (על הגשר: בכמה דקות) אפשר לעבור. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
+      'כתוב בכמה שיוטים (על הגשר: בכמה דקות) אפשר לעבור. יש "רמז", "↶ בטל" ו"מההתחלה". אין שעון.'
     ],
     css: css,
     tutorial: BrainGames.followTutorial('צריך להעביר את כולם לגדה השמאלית. רק 👨‍🌾 האיכר חותר, ובסירה יש מקום לו ועוד אחד.',
@@ -480,7 +480,7 @@
         });
         root.__rvT = tokens;
         var goBtn = el('button', { class: 'btn btn-primary rv-go', type: 'button', onclick: sail }, bridge ? '🔦 עברו' : '⛵ שוטו');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'מההתחלה');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var acts = el('div', { class: 'rv-acts' }, [goBtn, undoBtn, resetBtn, hintBtn]);

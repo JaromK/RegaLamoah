@@ -229,7 +229,7 @@
       'משהו קרה בשכונה, ויש כמה חשודים. כל חשוד היה במקום אחר (ובהמשך גם החזיק חפץ אחר).',
       'הרמז הגדול אומר איפה היה מי שעשה את זה. הרמזים הקטנים מספרים על החשודים.',
       'לחצו על "איפה?" בכרטיס של כל חשוד ובחרו מקום. כשכולם במקום, לחצו "בדיקה".',
-      'מי שנמצא במקום של הרמז הגדול, הוא עשה את זה! ברמות הגבוהות יש גם רמזים כמו "בגינה הייתה אישה". יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
+      'מי שנמצא במקום של הרמז הגדול, הוא עשה את זה! ברמות הגבוהות יש גם רמזים כמו "בגינה הייתה אישה". יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
     ],
     css: css,
     _model: { spec: spec, makeCase: makeCase, holds: holds, answerIn: answerIn, hardSteps: hardSteps },
@@ -305,7 +305,7 @@
         var clueList = el('ul', { class: 'my-clues' + (C.clues.length >= 6 ? ' is-many' : '') }, clueEls);
         var checkBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: check }, 'בדיקה');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () { hint(); fitClues(); } }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
         var acts = el('div', { class: 'g-actions my-acts' }, [checkBtn, hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
@@ -440,7 +440,7 @@
           draw();
         }
         function undo() { if (done || !past.length) return; ctx.sound('tap'); var p = JSON.parse(past.pop()); pl = p.pl; it = p.it; bad = {}; broken = -1; draw(); }
-        function clearAll() { if (done) return; ctx.sound('tap'); snapshot(); pl = pl.map(function () { return -1; }); it = it.map(function () { return -1; }); bad = {}; broken = -1; ctx.setStatus('הכרטיסים נוקו (אפשר "בטלו")'); draw(); }
+        function clearAll() { if (done) return; ctx.sound('tap'); snapshot(); pl = pl.map(function () { return -1; }); it = it.map(function () { return -1; }); bad = {}; broken = -1; ctx.setStatus('הכרטיסים נוקו (אפשר "בטל")'); draw(); }
         function world() { return { pl: pl.slice(), it: C.items ? it.slice() : pl.slice() }; }
         function check() {
           if (done) return;

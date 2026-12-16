@@ -117,7 +117,7 @@
       'מלאו בכל שורה ובכל טור את המספרים מ-1 עד המספר הגדול, כל מספר פעם אחת.',
       'בין חלק מהמשבצות יש סימן: < או > (ולמעלה-למטה ∧ או ∨). הפה הפתוח פונה תמיד למספר הגדול יותר.',
       'לחצו על משבצת ואז על מספר. אפשר גם להקליד במקלדת.',
-      'יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
+      'יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -182,7 +182,7 @@
         for (var v = 1; v <= n; v++) (function (v) { pad.appendChild(el('button', { class: 'g-choice', type: 'button', onclick: function () { put(v); } }, String(v))); })(v);
         pad.appendChild(el('button', { class: 'g-choice', type: 'button', 'aria-label': 'מחיקה', onclick: function () { put(0); } }, '⌫'));
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
         var acts = el('div', { class: 'g-actions gl-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
@@ -230,7 +230,7 @@
           draw(); check();
         }
         function undo() { if (done || !past.length) return; ctx.sound('tap'); g = past.pop(); tip = null; draw(); }
-        function clearAll() { if (done) return; ctx.sound('tap'); past.push(g.slice()); g = P.fixed.slice(); tip = null; ctx.setStatus('הלוח נוקה (אפשר "בטלו")'); draw(); }
+        function clearAll() { if (done) return; ctx.sound('tap'); past.push(g.slice()); g = P.fixed.slice(); tip = null; ctx.setStatus('הלוח נוקה (אפשר "בטל")'); draw(); }
         function check() {
           if (g.some(function (v) { return !v; })) return;
           if (g.some(function (_, i) { return bad(i); })) { ctx.setStatus('הלוח מלא, אבל יש מספר שלא מתאים (באדום)'); return; }

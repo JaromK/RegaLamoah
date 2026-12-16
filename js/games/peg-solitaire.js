@@ -158,7 +158,7 @@
       'כדור קופץ מעל כדור שצמוד אליו, אל חור ריק שמאחוריו (בשורה או בטור, לא באלכסון). הכדור שקפצו מעליו יוצא מהלוח.',
       'לחצו על כדור, ואז על אחד החורים הירוקים.',
       'המטרה: שיישאר כדור אחד בלבד. כל לוח אפשר לפתור.',
-      'טעיתם? "↶ בטלו" או "מההתחלה". יש "רמז". אין שעון.'
+      'טעיתם? "↶ בטל" או "מההתחלה". יש "רמז". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -209,7 +209,7 @@
         var grid = el('div', { class: 'ps-board', style: { '--c': B.C, '--r': B.R, '--cs': cs } }, cells);
         var left = el('p', { class: 'ps-left' });
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'מההתחלה');
         var acts = el('div', { class: 'g-actions ps-acts' }, [hintBtn, undoBtn, resetBtn]);
         root.classList.add('g-split');
@@ -258,7 +258,7 @@
           if (n === 1) { win(); return; }
           if (!moves(B, peg).length) {
             ctx.sound('bad');
-            ctx.setStatus('אין יותר קפיצות, ונשארו ' + n + ' כדורים. לחצו "↶ בטלו" כדי לנסות דרך אחרת');
+            ctx.setStatus('אין יותר קפיצות, ונשארו ' + n + ' כדורים. לחצו "↶ בטל" כדי לנסות דרך אחרת');
             draw(); showGiveUp(); return;
           }
           ctx.setStatus('נשארו ' + n + ' כדורים');
@@ -295,7 +295,7 @@
           }
           for (var back = 1; back <= hist.length; back++) {
             if (solve(B, hist[hist.length - back])) {
-              ctx.setStatus('רמז: מכאן כבר אי אפשר להגיע לכדור אחד. לחצו "↶ בטלו" ' + (back === 1 ? 'פעם אחת' : back + ' פעמים') + ', ונסו קפיצה אחרת');
+              ctx.setStatus('רמז: מכאן כבר אי אפשר להגיע לכדור אחד. לחצו "↶ בטל" ' + (back === 1 ? 'פעם אחת' : back + ' פעמים') + ', ונסו קפיצה אחרת');
               return;
             }
           }

@@ -177,7 +177,7 @@
       'על כל אי כתוב כמה גשרים יוצאים ממנו. גשרים עוברים רק ישר: לרוחב או לאורך.',
       'הקווים המקווקווים מראים איפה אפשר לבנות גשר. לחצו על קו: גשר. עוד לחיצה: גשר כפול. עוד לחיצה: הגשר נמחק. (אפשר גם ללחוץ על אי ואז על אי מודגש.)',
       'גשרים לא חוצים זה את זה, ובסוף כל האיים מחוברים יחד. אי נצבע ירוק כשיש לו בדיוק מספיק גשרים.',
-      'יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
+      'יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -227,7 +227,7 @@
         svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'איים וגשרים');
         wrap.appendChild(svg);
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
         var acts = el('div', { class: 'g-actions br2-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
@@ -298,7 +298,7 @@
           draw(); check();
         }
         function undo() { if (done || !past.length) return; ctx.sound('tap'); val = past.pop(); sel = -1; tip = -1; draw(); }
-        function clearAll() { if (done) return; ctx.sound('tap'); past.push(val.slice()); val = val.map(function () { return 0; }); sel = -1; tip = -1; ctx.setStatus('כל הגשרים נמחקו (אפשר "בטלו")'); draw(); }
+        function clearAll() { if (done) return; ctx.sound('tap'); past.push(val.slice()); val = val.map(function () { return 0; }); sel = -1; tip = -1; ctx.setStatus('כל הגשרים נמחקו (אפשר "בטל")'); draw(); }
         function check() {
           var s = sums();
           if (!I.every(function (isl, i) { return s[i] === isl.need; })) return;

@@ -154,7 +154,7 @@
       'בים מסתתרות הצוללות שמצוירות מתחת ללוח (צוללת של 3 משבצות, של 2, של 1…). כל צוללת היא קו ישר, לרוחב או לאורך.',
       'המספר ליד כל שורה ומעל כל טור אומר כמה משבצות של צוללת יש בה. צוללות לא נוגעות זו בזו, גם לא בפינה.',
       'לחיצה על משבצת: פעם אחת צוללת, פעם שנייה ים פתוח ≈, פעם שלישית ריקה. מספר נהיה ירוק כשהשורה נכונה.',
-      'יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
+      'יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -208,7 +208,7 @@
           return el('span', { class: 'sh2-boat' }, Array.apply(null, { length: len }).map(function () { return el('span'); }));
         }));
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
         var acts = el('div', { class: 'g-actions sh2-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.appendChild(el('div', { class: 'sh2-sea' }, grid));
@@ -264,7 +264,7 @@
           draw(); check();
         }
         function undo() { if (done || !past.length) return; ctx.sound('tap'); m = past.pop(); tip = null; draw(); }
-        function clearAll() { if (done) return; ctx.sound('tap'); past.push(m.slice()); m = m.map(function (_, i) { return P.shown[i] || 0; }); tip = null; ctx.setStatus('הים נוקה (אפשר "בטלו")'); draw(); }
+        function clearAll() { if (done) return; ctx.sound('tap'); past.push(m.slice()); m = m.map(function (_, i) { return P.shown[i] || 0; }); tip = null; ctx.setStatus('הים נוקה (אפשר "בטל")'); draw(); }
         function check() {
           for (var i = 0; i < N; i++) if ((m[i] === 1) !== !!P.ship[i]) return;
           done = true; draw();

@@ -249,7 +249,7 @@
       'מלאו מספרים במשבצות הלבנות כך שכל שורה וכל טור יגיעו לסכום שלהם.',
       'אסור לחזור על אותו מספר באותה שורה או באותו טור. לחצו על משבצת ואז על מספר.',
       'אפשר לבחור כמה משבצות יחד: גוררים את האצבע עליהן, ואז לוחצים על מספר (או על ⌫) והוא נכתב בכולן.',
-      'רוצים לרשום אפשרויות? לחצו "✏️ טיוטה" ואז על מספרים, והם ייכתבו קטן במשבצת. "↶ בטלו" מבטל את הצעד האחרון.',
+      'רוצים לרשום אפשרויות? לחצו "✏️ טיוטה" ואז על מספרים, והם ייכתבו קטן במשבצת. "↶ בטל" מבטל את הצעד האחרון.',
       'תקועים? "רמז" מסמן משבצת ומסביר איך לחשוב עליה, בלי לגלות את התשובה. אין שעון.'
     ],
     css: css,
@@ -292,7 +292,7 @@
         var val = Object.assign({}, P.fixed), sel = -1, hints = 0, done = false;
         var more = {}; // more cells picked with sel, by dragging over them: a number goes in all of them
         var notes = {}, noteMode = false, focus = null; // focus = the hinted cell { k, step, bad }
-        var undoStack = []; // { val, notes, sel } before each change, for "בטלו"
+        var undoStack = []; // { val, notes, sel } before each change, for "בטל"
         var across = {}, down = {};
         P.runs.forEach(function (run) { (run.dir === 'a' ? across : down)[run.clue] = run.sum; });
         var btn = {}, kids = [], clueNum = {}; // clueNum[clue + dir]: the number's span
@@ -323,7 +323,7 @@
         } }, '✏️ טיוטה');
         var hintBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button', onclick: hint }, 'רמז');
         var showBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: reveal }, 'פתרון');
-        var undoBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', 'aria-label': 'נקו הכול', onclick: clearAll }, 'נקו');
         var actions = el('div', { class: 'g-actions kk-actions' }, [undoBtn, clearBtn, noteBtn, hintBtn, showBtn]);
         ctx.lastResort(showBtn, hintBtn); // the solution only after trying (two hints)
@@ -480,7 +480,7 @@
           undoStack.push({ val: Object.assign({}, val), notes: JSON.parse(JSON.stringify(notes)), sel: sel, more: Object.assign({}, more) });
           val = Object.assign({}, P.fixed); notes = {};
           focus = null; hideTip();
-          ctx.setStatus('הלוח נוקה. אפשר להתחיל מחדש (או "בטלו")');
+          ctx.setStatus('הלוח נוקה. אפשר להתחיל מחדש (או "בטל")');
           render();
         }
         function undo() {

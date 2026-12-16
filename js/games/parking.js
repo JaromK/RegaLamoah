@@ -180,7 +180,7 @@
       'המטרה: להוציא את המכונית האדומה (עם החץ) דרך היציאה שבצד הלוח.',
       'כל רכב נוסע רק קדימה ואחורה, בכיוון שבו הוא עומד. רכבים לא עוברים זה דרך זה.',
       'גררו רכב באצבע, או לחצו על אחד הקצוות שלו כדי להזיז אותו משבצת אחת לכיוון הזה.',
-      'כתוב בכמה צעדים אפשר לפתור. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
+      'כתוב בכמה צעדים אפשר לפתור. יש "רמז", "↶ בטל" ו"מההתחלה". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -242,7 +242,7 @@
         var wrap = el('div', { class: 'pk-wrap' }, [sign, board]);
         var countEl = el('span', { class: 'pk-count' });
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'מההתחלה');
         var acts = el('div', { class: 'g-actions pk-acts' }, [countEl, hintBtn, undoBtn, resetBtn]);
         root.classList.add('g-split');

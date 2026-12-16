@@ -399,7 +399,7 @@
       'על הלוח יש צורה מגפרורים. למעלה כתוב מה לעשות: להזיז כמה גפרורים כך שיהיו מספר ריבועים (או משולשים), להוריד גפרורים, או לבנות את הצורה שבתמונה.',
       'להזזה: לחצו על גפרור, ואז על מקום ריק (קו מקווקו). להורדה: לחצו על הגפרור. לחיצה על מקום ריק שבו היה גפרור מחזירה אותו.',
       'כל גפרור צריך להיות צלע של ריבוע (או משולש). מספר הגפרורים להזיז הוא תמיד הכי קטן שאפשר. טעיתם? רואים את הפתרון, וממשיכים ללוח חדש.',
-      'מרמה 51 סופרים צורות בכל הגדלים: ארבעה ריבועים קטנים יוצרים גם ריבוע גדול. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
+      'מרמה 51 סופרים צורות בכל הגדלים: ארבעה ריבועים קטנים יוצרים גם ריבוע גדול. יש "רמז", "↶ בטל" ו"מההתחלה". אין שעון.'
     ],
     css: css,
     _model: MODEL,
@@ -483,7 +483,7 @@
           if (e !== null) tap(+e);
         });
 
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'מההתחלה');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var acts = el('div', { class: 'mt-acts' }, [undoBtn, resetBtn, hintBtn]);
@@ -546,7 +546,7 @@
             if (e === lifted) { lifted = -1; ctx.setStatus(baseStatus); ctx.sound('tap'); draw(); return; } // put it down again
             // lifting a match still in its first place moves one more: not past the number allowed
             if (has(P.start, e) && moved() >= P.N) {
-              ctx.setStatus('כבר הזזתם ' + nTxt + '. אפשר להזיז שוב גפרור שכבר הזזתם, או ללחוץ "בטלו"');
+              ctx.setStatus('כבר הזזתם ' + nTxt + '. אפשר להזיז שוב גפרור שכבר הזזתם, או ללחוץ "בטל"');
               lifted = -1; draw(); return;
             }
             lifted = e; ctx.sound('tap');
@@ -591,7 +591,7 @@
           }
           var G = nearestGoal(P, cur), bad = toList(cur, E).filter(function (e) { return !has(G, e); });
           var back = remove ? toList(G, E).filter(function (e) { return !has(cur, e); }) : [];
-          if (back.length) { ctx.setStatus('רמז: אחד הגפרורים שהורדתם צריך לחזור. לחצו "בטלו"'); draw(); return; }
+          if (back.length) { ctx.setStatus('רמז: אחד הגפרורים שהורדתם צריך לחזור. לחצו "בטל"'); draw(); return; }
           var e = bad[(hints - 2) % bad.length];
           marks[e] = 'is-tip';
           ctx.setStatus(remove ? 'רמז: את הגפרור המסומן בסגול כדאי להוריד. חשבו למה' : 'רמז: את הגפרור המסומן בסגול כדאי להזיז. לאן?');
@@ -611,8 +611,8 @@
           /* a wrong move is explained and the board stays in play: undo, move a moved match again, or a hint
              (user: "tell me this is a wrong move and explain why and afterwards allow me to undo, or try again") */
           ctx.sound('bad');
-          ctx.setStatus(msg + (remove ? ' לחצו "↶ בטלו" כדי להחזיר את הגפרור האחרון שהורדתם, ונסו גפרור אחר.'
-            : ' לחצו "↶ בטלו" כדי להחזיר את הגפרור האחרון, או הזיזו שוב גפרור שכבר הזזתם.'));
+          ctx.setStatus(msg + (remove ? ' לחצו "↶ בטל" כדי להחזיר את הגפרור האחרון שהורדתם, ונסו גפרור אחר.'
+            : ' לחצו "↶ בטל" כדי להחזיר את הגפרור האחרון, או הזיזו שוב גפרור שכבר הזזתם.'));
           draw();
           if (mistakes >= 2) solRow.hidden = false;
         }

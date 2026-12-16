@@ -304,7 +304,7 @@
         var at = [];   // at[x] = house of entity x, or -1
         for (var x = 0; x < E; x++) at.push(-1);
         var wrong = 0, hints = 0, done = false, marks = {}, showWrong = false, open = null;
-        var past = []; // earlier states of `at`, for "בטלו"
+        var past = []; // earlier states of `at`, for "בטל"
 
         var street = el('div', { class: 'wl-street', style: { '--n': n } });
         street._wl = { sol: P.sol, n: n, clues: P.clues.length }; // read by automated tests only
@@ -317,7 +317,7 @@
         var checkBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: check }, 'בדיקה');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () { hint(); fitClues(); } }, 'רמז');
         var showBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reveal }, 'פתרון');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו הכול');
         var actions = el('div', { class: 'g-actions wl-acts' }, [checkBtn, hintBtn, undoBtn, clearBtn, showBtn]);
         ctx.lastResort(showBtn, hintBtn); // the solution only after trying (two hints, or checks that were not right)
@@ -399,7 +399,7 @@
           root.appendChild(sheet);
           render();
         }
-        // "בטלו" goes back one step; "נקו הכול" empties every house (and can be undone too)
+        // "בטל" goes back one step; "נקו הכול" empties every house (and can be undone too)
         function undo() {
           if (done || !past.length) return;
           ctx.sound('tap'); closeSheet();
@@ -412,7 +412,7 @@
           ctx.sound('tap'); closeSheet();
           past.push(at.slice());
           at = at.map(function () { return -1; }); showWrong = false;
-          ctx.setStatus('כל הבתים ריקים. אפשר להתחיל מחדש (או "בטלו")');
+          ctx.setStatus('כל הבתים ריקים. אפשר להתחיל מחדש (או "בטל")');
           render();
         }
         function place(x, h) {

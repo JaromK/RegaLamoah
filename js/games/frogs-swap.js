@@ -132,7 +132,7 @@
     instructions: [
       '🐸 הצפרדעים בצד אחד, 🐇 הארנבים בצד השני, ויש אבנים ריקות. המטרה: שיחליפו צד, כלומר שכל הארנבים יעברו את כל הצפרדעים.',
       'כל חיה הולכת רק קדימה, לכיוון החץ שלה: צעד לאבן ריקה שממש לפניה, או קפיצה מעל חיה אחת לאבן ריקה שאחריה. לחצו על החיה כדי להזיז אותה.',
-      'אם שתי חיות מאותו סוג נתקעות זו מול זו, אי אפשר להמשיך: "↶ בטלו" מחזיר צעדים אחורה. כתוב בכמה צעדים אפשר.',
+      'אם שתי חיות מאותו סוג נתקעות זו מול זו, אי אפשר להמשיך: "↶ בטל" מחזיר צעדים אחורה. כתוב בכמה צעדים אפשר.',
       'בכל לוח האבנים הריקות במקום אחר: באמצע, בין החיות או בקצוות. ככל שהרמה עולה יש יותר חיות. אין שעון.'
     ],
     css: css,
@@ -184,7 +184,7 @@
             [el('span', { class: 'fr-e' }, NAME[ch][2]), el('span', { class: 'fr-dir' }, '')]) };
           animals.push(a); pond.appendChild(a.el);
         }
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'מההתחלה');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var acts = el('div', { class: 'fr-acts' }, [undoBtn, resetBtn, hintBtn]);
@@ -274,7 +274,7 @@
             if (wrongB) parts.push(wrongB === 1 ? 'ארנב אחד' : wrongB + ' ארנבים');
             var who = parts.reduce(function (acc, x, k) { return k ? acc + (/^[0-9]/.test(x) ? ' ו-' : ' ו') + x : x; }, '');
             ctx.sound('bad');
-            ctx.setStatus('נתקעתם: אף חיה לא יכולה לזוז. ' + who + ' (באדום) עוד לא ' + (wrongA + wrongB === 1 ? 'בצד שלה' : 'בצד שלהם') + '. לחצו "↶ בטלו" כדי לחזור צעדים אחורה.');
+            ctx.setStatus('נתקעתם: אף חיה לא יכולה לזוז. ' + who + ' (באדום) עוד לא ' + (wrongA + wrongB === 1 ? 'בצד שלה' : 'בצד שלהם') + '. לחצו "↶ בטל" כדי לחזור צעדים אחורה.');
             draw();
           }
         }
@@ -297,7 +297,7 @@
           if (done || busy) return;
           hints++; tip = null; bad = {};
           var r = solve(cur);
-          if (!r) ctx.setStatus('רמז: מכאן כבר אי אפשר להחליף צד, כי חיות נתקעו זו מול זו. לחצו "↶ בטלו" כמה צעדים אחורה ונסו צעד אחר.');
+          if (!r) ctx.setStatus('רמז: מכאן כבר אי אפשר להחליף צד, כי חיות נתקעו זו מול זו. לחצו "↶ בטל" כמה צעדים אחורה ונסו צעד אחר.');
           else if (hints === 1) ctx.setStatus('רמז: קפיצה מעל חיה מהסוג השני מקדמת את שתיהן. והיזהרו: שתי חיות מאותו סוג צמודות זו מול זו חוסמות זו את זו.');
           else {
             tip = r.first;

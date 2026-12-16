@@ -323,7 +323,7 @@
           colBtns.push(b); pal.appendChild(b);
         })(k);
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
         var acts = el('div', { class: 'g-actions mapc-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
@@ -387,7 +387,7 @@
           if (done) return;
           past.push(col.slice());
           col = col.map(function (c, r) { return M.given[r] != null ? c : -1; });
-          tip = -1; ctx.sound('tap'); draw(); ctx.setStatus('המפה נוקתה (אפשר "בטלו")');
+          tip = -1; ctx.sound('tap'); draw(); ctx.setStatus('המפה נוקתה (אפשר "בטל")');
         }
         function around(g) {
           var seen = {};

@@ -154,6 +154,20 @@
     return best;
   }
 
+  /* the porter, seen from the side: leaning forward, both arms stretched out, the hands at the square's edge
+     (so they touch a box beside him). Faces right; .is-left turns him round */
+  var MAN_SVG = '<svg class="bx-man" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<path d="M27 40 L17 52 L13 60" stroke="#37474f" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M29 40 L38 50 L37 60" stroke="#455a64" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<ellipse cx="11" cy="60" rx="5" ry="3" fill="#3e2723"/><ellipse cx="40" cy="60" rx="5" ry="3" fill="#3e2723"/>' +
+    '<path d="M27 40 L37 25" stroke="#1a5fd6" stroke-width="14" stroke-linecap="round"/>' +
+    '<path d="M37 30 L50 34" stroke="#1a5fd6" stroke-width="6" stroke-linecap="round"/><path d="M50 34 L57 35" stroke="#f2c29b" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M38 25 L50 26" stroke="#1647a8" stroke-width="6" stroke-linecap="round"/><path d="M50 26 L57 26" stroke="#f2c29b" stroke-width="5" stroke-linecap="round"/>' +
+    '<circle cx="59" cy="26" r="4.5" fill="#f2c29b" stroke="#c98d63" stroke-width="1.5"/><circle cx="59" cy="35" r="4.5" fill="#f2c29b" stroke="#c98d63" stroke-width="1.5"/>' +
+    '<circle cx="40" cy="14" r="8.5" fill="#f2c29b" stroke="#c98d63" stroke-width="1.5"/>' +
+    '<path d="M32 12 a8.5 8.5 0 0 1 16 -2 q-6 -1 -9 3 q-3 -2 -7 -1z" fill="#5d4037"/>' +
+    '<circle cx="44" cy="13" r="1.4" fill="#222"/></svg>';
+
   var css = [
     '.bx-grid{--cell:3.2rem;display:grid;grid-template-columns:repeat(var(--c),var(--cell));gap:0;padding:0;flex:none;',
     'border:6px solid #6d4c41;border-radius:10px;background:#efe4cf;direction:ltr;}',
@@ -169,7 +183,7 @@
     '.bx-box.is-home::after{background:none;content:"✓";display:grid;place-items:center;inset:0;color:#fff;font-weight:900;font-size:calc(var(--cell) * .5);}',
     '.bx-box.is-stuck{background:#c94b3f;border-color:#7d1d14;}',
     '.bx-box.is-tip{outline:5px solid var(--c-purple);outline-offset:2px;}',
-    '.bx-man{position:relative;z-index:1;pointer-events:none;}',
+    '.bx-man{position:relative;z-index:1;pointer-events:none;width:100%;height:100%;display:block;}.bx-man.is-left{transform:scaleX(-1);}',
     '.bx-cell.is-way{background:rgba(26,95,214,.12);}',
     '.bx-count{flex:none;align-self:center;padding:.3rem .6rem;border-radius:999px;background:var(--c-blue-soft);font-weight:800;font-size:1rem;white-space:nowrap;}',
     '.bx-count.is-over{background:var(--c-red-soft);color:var(--c-red);}',
@@ -189,7 +203,7 @@
       'לחצו על משבצת ריקה כדי ללכת אליה. לחצו על ארגז שצמוד אליכם כדי לדחוף אותו משבצת אחת, הרחק מכם.',
       'במחשב אפשר גם עם החצים במקלדת: כל לחיצה על חץ מזיזה משבצת אחת, ואל תוך ארגז היא דוחפת אותו.',
       'אפשר רק לדחוף, לא למשוך! ארגז שנדחף לפינה נשאר תקוע. חשבו לפני שדוחפים.',
-      'כתוב בכמה דחיפות אפשר לפתור. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
+      'כתוב בכמה דחיפות אפשר לפתור. יש "רמז", "↶ בטל" ו"מההתחלה". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -198,7 +212,7 @@
       puzzle: { C: 6, Rr: 5, wall: [true, true, true, true, true, true, true, false, false, false, false, true, true, false, false, false, false, true, true, false, false, false, false, true, true, true, true, true, true, true],
         targets: [16], boxes: [14], porter: 7, need: 2 },
       steps: [
-        { say: 'אתם הסבל 🧑. המטרה: להביא את הארגז 📦 לעיגול הירוק. אפשר רק לדחוף ארגז, לא למשוך אותו.', show: '.bx-grid' },
+        { say: 'אתם הסבל (בחולצה הכחולה). המטרה: להביא את הארגז 📦 לעיגול הירוק. אפשר רק לדחוף ארגז, לא למשוך אותו.', show: '.bx-grid' },
         { say: 'כדי לדחוף ימינה צריך לעמוד משמאל לארגז. לחצו על המשבצת המסומנת כדי ללכת אליה.',
           tap: function (b) { return b.querySelector('.bx-cell[data-i="13"]'); },
           wait: function (b) { return b.__bx && b.__bx.porter === 13; } },
@@ -231,7 +245,7 @@
         var C = P.C, Rr = P.Rr, R = { C: C, Rr: Rr, wall: P.wall, targets: P.targets };
         var S = { boxes: P.boxes.slice(), porter: P.porter };
         root.__bx = S; // read by the guided round and the automated tests
-        var goal = setOf(P.targets), past = [], stepping = false, pushes = 0, done = false, hints = 0, tip = -1, walking = 0, overSaid = false;
+        var goal = setOf(P.targets), past = [], stepping = false, face = 1, pushes = 0, done = false, hints = 0, tip = -1, walking = 0, overSaid = false;
         var live = liveSquares(R); // squares from which a box can still reach a mark
         var limit = 0; // no push limit: every warehouse put in order is a success, in any number of pushes (user)
         var cells = {}, list = [];
@@ -244,7 +258,7 @@
         var grid = el('div', { class: 'bx-grid', style: { '--c': C - 2 } }, list);
         var countEl = el('span', { class: 'bx-count' });
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'מההתחלה');
         var acts = el('div', { class: 'g-actions bx-acts' }, [countEl, hintBtn, undoBtn, resetBtn]);
         root.classList.add('g-split');
@@ -266,7 +280,7 @@
             b.innerHTML = '';
             var bi = S.boxes.indexOf(i);
             if (bi !== -1) b.appendChild(el('span', { class: 'bx-box' + (goal[i] ? ' is-home' : stuck(i) ? ' is-stuck' : '') + (i === tip ? ' is-tip' : '') }));
-            if (i === S.porter) b.appendChild(el('span', { class: 'bx-man', 'aria-hidden': 'true' }, '🧑'));
+            if (i === S.porter) { b.insertAdjacentHTML('beforeend', MAN_SVG); if (face < 0) b.lastChild.classList.add('is-left'); }
             b.setAttribute('aria-label', P.wall[i] ? 'קיר' : bi !== -1 ? 'ארגז' + (goal[i] ? ' במקום' : '') : i === S.porter ? 'הסבל' : goal[i] ? 'מקום מסומן' : 'רצפה');
             b.disabled = done || P.wall[i];
           });
@@ -301,11 +315,12 @@
             var to = i + d;
             if (P.wall[to] || S.boxes.indexOf(to) !== -1) { ctx.sound('bad'); ctx.setStatus(P.wall[to] ? 'מאחורי הארגז יש קיר, אי אפשר לדחוף אותו לשם' : 'מאחורי הארגז עומד ארגז אחר: אפשר לדחוף רק ארגז אחד בכל פעם'); return; }
             save();
+            if (d === 1 || d === -1) face = d; // he turns to the box he pushes
             S.boxes[bi] = to; S.porter = i; pushes++;
             ctx.sound('tap');
             draw();
             if (limit && pushes > limit && !overSaid) { overSaid = true; ctx.setStatus('עברתם את ' + limit + ' הדחיפות. סיימו את המחסן, אבל הפעם הוא לא ייחשב'); }
-            else if (stuck(to)) ctx.setStatus('הארגז האדום תקוע: ממנו הוא כבר לא יגיע למקום מסומן. לחצו "↶ בטלו"');
+            else if (stuck(to)) ctx.setStatus('הארגז האדום תקוע: ממנו הוא כבר לא יגיע למקום מסומן. לחצו "↶ בטל"');
             else ctx.setStatus(START);
             if (S.boxes.every(function (b) { return goal[b]; })) solved();
             return;
@@ -317,6 +332,7 @@
           walking = 1;
           (function stepAlong(k) {
             if (!root.isConnected) return;
+            var dx = way[k] - S.porter; if (dx === 1 || dx === -1) face = dx;
             S.porter = way[k]; draw();
             if (k + 1 < way.length) setTimeout(function () { stepAlong(k + 1); }, 70); else walking = 0;
           })(0);
@@ -327,9 +343,9 @@
           var j = S.porter + dx + dy * C;
           if (P.wall[j]) return;
           if (S.boxes.indexOf(j) !== -1) { tap(j); return; }
-          // steps in a row between pushes are one walk: "בטלו" takes back the whole walk, not one step
+          // steps in a row between pushes are one walk: "בטל" takes back the whole walk, not one step
           if (!stepping) save();
-          stepping = true; tip = -1; S.porter = j; draw();
+          stepping = true; tip = -1; if (dx) face = dx; S.porter = j; draw();
         });
         function undo() {
           if (done || !past.length || walking) return;
@@ -361,9 +377,9 @@
           if (done || walking) return;
           hints++;
           var bad = S.boxes.filter(stuck);
-          if (bad.length) { tip = bad[0]; draw(); ctx.setStatus('רמז: הארגז המסומן תקוע ולא יגיע למקום מסומן. לחצו "↶ בטלו" עד שהוא חוזר'); return; }
+          if (bad.length) { tip = bad[0]; draw(); ctx.setStatus('רמז: הארגז המסומן תקוע ולא יגיע למקום מסומן. לחצו "↶ בטל" עד שהוא חוזר'); return; }
           var res = solve(R, S.boxes, S.porter, 150000);
-          if (res === null) { tip = -1; draw(); ctx.setStatus('רמז: מכאן כבר אי אפשר לסדר את כל הארגזים: ארגזים חוסמים זה את זה. לחצו "↶ בטלו" כמה פעמים'); return; }
+          if (res === null) { tip = -1; draw(); ctx.setStatus('רמז: מכאן כבר אי אפשר לסדר את כל הארגזים: ארגזים חוסמים זה את זה. לחצו "↶ בטל" כמה פעמים'); return; }
           if (!res || !res.first) { ctx.setStatus('רמז: חשבו איזה ארגז צריך להגיע לאיזה עיגול, ומאיזה צד דוחפים אותו'); return; }
           tip = res.first[0]; draw();
           var side = { '-1': 'מימין לו', '1': 'משמאל לו' }[res.first[1]] || (res.first[1] < 0 ? 'מתחתיו' : 'מעליו');

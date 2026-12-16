@@ -159,7 +159,7 @@
       'לחצו על שני מספרים שהם זוג, והם נמחקים: מספרים שווים (8 ו-8), או מספרים שיחד הם 10 (3 ו-7).',
       'הזוג צריך לעמוד באותה שורה או באותו טור, אחד ליד השני. משבצות שכבר נמחקו לא מפריעות: מעליהם "קופצים".',
       'המטרה: לנקות את כל הלוח. לפעמים כמה זוגות אפשריים, ורק סדר נכון מנקה הכול.',
-      'מרמה 51 רק זוגות שיחד הם 10. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
+      'מרמה 51 רק זוגות שיחד הם 10. יש "רמז", "↶ בטל" ו"מההתחלה". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -209,7 +209,7 @@
         var grid = el('div', { class: 'tn-grid', style: { '--c': P.C } }, cells);
         var countEl = el('span', { class: 'tn-count' });
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'מההתחלה');
         var acts = el('div', { class: 'g-actions tn-acts' }, [countEl, hintBtn, undoBtn, resetBtn]);
         root.classList.add('g-split');
@@ -259,7 +259,7 @@
           v[a] = v[b] = 0; sel = -1;
           ctx.sound('good'); draw();
           if (!v.some(Boolean)) { solved(); return; }
-          if (!moves(P, v).length) ctx.setStatus('אין עוד זוג על הלוח. לחצו "↶ בטלו" ונסו למחוק זוג אחר קודם');
+          if (!moves(P, v).length) ctx.setStatus('אין עוד זוג על הלוח. לחצו "↶ בטל" ונסו למחוק זוג אחר קודם');
           else ctx.setStatus(said + '. ' + START);
         }
         function undo() {
@@ -287,7 +287,7 @@
           var r = solve(P, v, 250000);
           if (r === false) {
             tip = -1; draw();
-            ctx.setStatus('רמז: מכאן כבר אי אפשר לנקות את כל הלוח: יישאר מספר בלי זוג. לחצו "↶ בטלו" כמה פעמים ומחקו זוג אחר');
+            ctx.setStatus('רמז: מכאן כבר אי אפשר לנקות את כל הלוח: יישאר מספר בלי זוג. לחצו "↶ בטל" כמה פעמים ומחקו זוג אחר');
             return;
           }
           var pair = r && r.length ? r : moves(P, v)[0];

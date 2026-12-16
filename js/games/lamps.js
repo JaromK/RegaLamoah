@@ -172,7 +172,7 @@
       'מנורה מאירה את כל השורה ואת כל הטור שלה, עד הקיר השחור הקרוב.',
       'הציבו מנורות כך שכל המשבצות הלבנות יוארו (צהוב). אסור שמנורה תאיר מנורה אחרת.',
       'מספר על קיר אומר כמה מנורות צמודות אליו מהצד: למעלה, למטה, מימין ומשמאל. מנורה באלכסון לקיר לא נחשבת. 0 = אף אחת.',
-      'לחיצה על משבצת: 💡 מנורה, לחיצה נוספת: ✕ (בטוח שאין כאן מנורה), ועוד אחת: ריק. יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
+      'לחיצה על משבצת: 💡 מנורה, לחיצה נוספת: ✕ (בטוח שאין כאן מנורה), ועוד אחת: ריק. יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -237,7 +237,7 @@
         var grid = el('div', { class: 'lm-grid', style: { '--n': n } }, cells);
         var countEl = el('span', { class: 'lm-count' });
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
         var acts = el('div', { class: 'g-actions lm-acts' }, [countEl, hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
@@ -298,7 +298,7 @@
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         function undo() { if (done || !past.length) return; st = past.pop(); tip = -1; why = -1; ctx.sound('tap'); draw(); ctx.setStatus(START); }
-        function clearAll() { if (done || !st.some(Boolean)) return; past.push(st.slice()); st = st.map(function () { return 0; }); tip = -1; why = -1; ctx.sound('tap'); draw(); ctx.setStatus('הלוח נוקה (אפשר "בטלו")'); }
+        function clearAll() { if (done || !st.some(Boolean)) return; past.push(st.slice()); st = st.map(function () { return 0; }); tip = -1; why = -1; ctx.sound('tap'); draw(); ctx.setStatus('הלוח נוקה (אפשר "בטל")'); }
 
         /* a hint teaches the next deduction; it never places a lamp. It always says what to do in the purple square,
            and the blue mark shows why (user: the old hint on a big board was not useful) */

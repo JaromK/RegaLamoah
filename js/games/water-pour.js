@@ -167,7 +167,7 @@
       'יש כדים בגדלים שונים. המטרה: להגיע בדיוק לכמות המים שכתובה למעלה.',
       'גררו כד אל כד אחר כדי למזוג אליו, או לחצו על כד ואז על כד אחר. מוזגים עד שהכד הראשון מתרוקן או שהשני מתמלא.',
       'אפשר גם למלא כד מהברז או לרוקן אותו לכיור, בכפתורים שמתחת לכדים (או לגרור כד אל "רוקנו לכיור").',
-      'אין שעון. יש "בטלו", "התחלה מחדש" ו"רמז".'
+      'אין שעון. יש "בטל", "התחלה מחדש" ו"רמז".'
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, moves: moves, apply: apply, isGoal: isGoal },
@@ -227,7 +227,7 @@
         var fillBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () { tapTap('fill'); } }, 'מלאו מהברז');
         var emptyBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () { tapTap('empty'); } }, 'רוקנו לכיור');
         var tapRow = P.tap ? el('div', { class: 'wtp-row' }, [fillBtn, emptyBtn]) : null;
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, 'בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, 'בטל');
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'התחלה מחדש');
         var hintBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: hint }, 'רמז');
         var actions = el('div', { class: 'wtp-row wtp-actions' }, [undoBtn, resetBtn, hintBtn]);

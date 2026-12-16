@@ -341,11 +341,11 @@
         pad.appendChild(el('button', { class: 'g-choice', type: 'button', 'aria-label': 'מחיקה', onclick: function () { put(0); } }, '⌫'));
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var showBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reveal }, 'פתרון');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו הכול');
         var actions = el('div', { class: 'g-actions mc-actions' }, [hintBtn, undoBtn, clearBtn, showBtn]);
         ctx.lastResort(showBtn, hintBtn); // the solution only after trying (two hints)
-        var past = []; // earlier boards, for "בטלו"
+        var past = []; // earlier boards, for "בטל"
         var tip = el('p', { class: 'mc-tip', 'aria-live': 'polite', hidden: true });
         root.appendChild(grid);
         root.appendChild(tip);
@@ -406,7 +406,7 @@
           snapshot();
           g = g.map(function (row, r) { return row.map(function (v, c) { return pz.fixed[r][c] ? v : 0; }); });
           focus = null; tip.hidden = true;
-          ctx.setStatus('הלוח נוקה. אפשר להתחיל מחדש (או "בטלו")');
+          ctx.setStatus('הלוח נוקה. אפשר להתחיל מחדש (או "בטל")');
           render();
         }
 

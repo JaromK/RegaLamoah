@@ -298,11 +298,11 @@
         ]);
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () { hint(); fitCells(false); } }, 'רמז');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו הכול');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var showBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reveal }, 'פתרון');
         var actions = el('div', { class: 'g-actions ng-actions' }, [hintBtn, undoBtn, clearBtn, showBtn]);
         ctx.lastResort(showBtn, hintBtn); // the solution only after trying (two hints)
-        var past = []; // earlier boards, for "בטלו"
+        var past = []; // earlier boards, for "בטל"
         root.appendChild(wrap);
         root.appendChild(actions);
         ctx.setStatus('צבעו את המשבצות לפי המספרים');
@@ -414,9 +414,9 @@
         function clearAll() {
           if (done) return;
           ctx.sound('tap'); clearTip();
-          snapshot(); // "בטלו" brings the board back
+          snapshot(); // "בטל" brings the board back
           state.forEach(function (row) { for (var c = 0; c < C; c++) row[c] = 0; });
-          ctx.setStatus('הלוח נוקה. אפשר להתחיל מחדש (או "בטלו")');
+          ctx.setStatus('הלוח נוקה. אפשר להתחיל מחדש (או "בטל")');
           render();
         }
 

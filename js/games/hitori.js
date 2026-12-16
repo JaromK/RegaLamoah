@@ -120,7 +120,7 @@
       'השחירו משבצות כך שבכל שורה ובכל טור אף מספר לא יופיע פעמיים (מספרים כפולים נצבעים אדום).',
       'שתי משבצות שחורות לא נוגעות זו בזו מהצד. כל המשבצות הלבנות נשארות מחוברות יחד.',
       'לחיצה על משבצת: פעם אחת שחורה, פעם שנייה עיגול ירוק (בטוח נשארת), פעם שלישית רגילה.',
-      'יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
+      'יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -172,7 +172,7 @@
         var grid = el('div', { class: 'hi-grid' + (n >= 6 ? ' hi-big' : ''), style: { '--n': n } }, cells);
         var rule = el('p', { class: 'hi-rule' }, 'בלי מספר כפול בשורה או בטור. שחורות לא נוגעות מהצד, והלבנות מחוברות.');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
         var acts = el('div', { class: 'g-actions hi-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
@@ -213,7 +213,7 @@
           draw(); check();
         }
         function undo() { if (done || !past.length) return; ctx.sound('tap'); m = past.pop(); tip = null; draw(); }
-        function clearAll() { if (done) return; ctx.sound('tap'); past.push(m.slice()); m = m.map(function () { return 0; }); tip = null; ctx.setStatus('הלוח נוקה (אפשר "בטלו")'); draw(); }
+        function clearAll() { if (done) return; ctx.sound('tap'); past.push(m.slice()); m = m.map(function () { return 0; }); tip = null; ctx.setStatus('הלוח נוקה (אפשר "בטל")'); draw(); }
         function check() {
           var sh = shadeArr();
           for (var i = 0; i < N; i++) if ((sh[i] === 1) !== !!P.shade[i]) {

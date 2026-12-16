@@ -120,7 +120,7 @@
       'על הלוח זוגות של נקודות צבעוניות עם מספר. חברו כל זוג (1 עם 1, 2 עם 2…) בקו שעובר במשבצות.',
       'הקווים לא חוצים זה את זה, ובסוף כל משבצות הלוח מלאות.',
       'לציור: גררו באצבע מנקודה, או לחצו על נקודה ואחר כך על המשבצות אחת אחרי השנייה. לחיצה על קו מקצרת אותו עד שם.',
-      'קו שמצויר דרך קו אחר חותך אותו. יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
+      'קו שמצויר דרך קו אחר חותך אותו. יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -171,7 +171,7 @@
         var wrap = el('div', { class: 'cp-wrap', style: { '--n': n } }, [grid, svg]);
         var countEl = el('span', { class: 'cp-count' });
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
         var acts = el('div', { class: 'g-actions cp-acts' }, [countEl, hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
@@ -252,7 +252,7 @@
           else ctx.setStatus(START);
         }
         function undo() { if (done || !past.length) return; lines = past.pop(); tip = -1; ctx.sound('tap'); draw(); ctx.setStatus(START); }
-        function clearAll() { if (done) return; snap(); lines = lines.map(function () { return []; }); active = -1; tip = -1; ctx.sound('tap'); draw(); ctx.setStatus('הלוח נוקה (אפשר "בטלו")'); }
+        function clearAll() { if (done) return; snap(); lines = lines.map(function () { return []; }); active = -1; tip = -1; ctx.sound('tap'); draw(); ctx.setStatus('הלוח נוקה (אפשר "בטל")'); }
         function solved() {
           done = true; draw();
           var ok = hints <= 2;

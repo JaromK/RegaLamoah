@@ -118,7 +118,7 @@
       'הנקודות מחוברות בקווים, וחלק מהקווים חוצים זה את זה (הם אדומים).',
       'הזיזו נקודות עד שאף קו לא חוצה קו אחר וכל הקווים ירוקים. הקווים נשארים מחוברים לנקודות שלהם.',
       'אפשר לגרור נקודה באצבע, או ללחוץ על נקודה ואז על המקום שאליו היא תעבור.',
-      'יש "רמז" ו"↶ בטלו". אין שעון.'
+      'יש "רמז" ו"↶ בטל". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -170,7 +170,7 @@
         if (ctx.tutorial) { spot = el('div', { class: 'ut-spot', style: { left: '10%', top: '50%' } }); board.insertBefore(spot, dots[0]); }
         var countEl = el('span', { class: 'ut-count' });
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var acts = el('div', { class: 'g-actions ut-acts' }, [countEl, hintBtn, undoBtn]);
         root.appendChild(board);
         root.appendChild(acts);

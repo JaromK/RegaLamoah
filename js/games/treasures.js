@@ -102,7 +102,7 @@
       'במשבצות הירוקות מוסתרים אוצרות. מספר במשבצת פתוחה אומר כמה אוצרות נוגעים בה (גם באלכסון).',
       'לחיצה על משבצת ירוקה: פעם אחת 💎 (יש כאן אוצר), פעם שנייה ✗ (אין), פעם שלישית ריקה.',
       'מספר נצבע ירוק כשסביבו בדיוק מספיק אוצרות, ואדום כשיש יותר מדי. למעלה כתוב כמה אוצרות יש בסך הכול.',
-      'שום דבר לא מתפוצץ. יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
+      'שום דבר לא מתפוצץ. יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -151,7 +151,7 @@
         var grid = el('div', { class: 'ts-grid', style: { '--n': n } }, cells);
         var countEl = el('p', { class: 'ts-count' });
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
         var acts = el('div', { class: 'g-actions ts-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
@@ -190,7 +190,7 @@
           draw(); check();
         }
         function undo() { if (done || !past.length) return; ctx.sound('tap'); m = past.pop(); tip = null; draw(); }
-        function clearAll() { if (done) return; ctx.sound('tap'); past.push(m.slice()); m = m.map(function () { return 0; }); tip = null; ctx.setStatus('הלוח נוקה (אפשר "בטלו")'); draw(); }
+        function clearAll() { if (done) return; ctx.sound('tap'); past.push(m.slice()); m = m.map(function () { return 0; }); tip = null; ctx.setStatus('הלוח נוקה (אפשר "בטל")'); draw(); }
         function check() {
           for (var i = 0; i < N; i++) if (!P.opens[i] && (m[i] === 1) !== !!P.treasure[i]) {
             if (m.filter(function (v) { return v === 1; }).length === P.total) ctx.setStatus('סימנתם ' + P.total + ' אוצרות, אבל לא כולם במקום. בדקו את המספרים');

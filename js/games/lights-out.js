@@ -152,7 +152,7 @@
       'לחיצה על מנורה מדליקה או מכבה אותה, וגם את המנורות שצמודות אליה: למעלה, למטה, ימין ושמאל.',
       'המטרה: לכבות את כל האורות. כל פתרון הוא הצלחה; בכמה שפחות לחיצות, עוד יותר יפה.',
       'בהמשך יש לוחות שבהם השכנות הן באלכסון. הכלל כתוב תמיד מעל הלוח.',
-      'אין שעון. יש "בטלו", "התחלה מחדש" ו"רמז".'
+      'אין שעון. יש "בטל", "התחלה מחדש" ו"רמז".'
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, press: press, effect: effect, riddleKey: riddleKey },
@@ -190,7 +190,7 @@
           lamps.push(el('button', { class: 'lo-lamp', type: 'button', 'aria-label': 'מנורה ' + (i + 1), onclick: function () { tap(i); } }));
         })(i);
         var grid = el('div', { class: 'lo-grid', style: { '--c': C, '--r': R } }, lamps);
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, 'בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, 'בטל');
         var resetBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reset }, 'התחלה מחדש');
         var hintBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: hint }, 'רמז');
         var actions = el('div', { class: 'lo-row lo-actions' }, [undoBtn, resetBtn, hintBtn]);

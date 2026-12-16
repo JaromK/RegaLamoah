@@ -87,7 +87,7 @@
       'הלוח מחולק לאזורים צבעוניים. שימו כתר 👑 אחד בכל שורה, בכל טור ובכל אזור.',
       'שני כתרים לא נוגעים זה בזה, גם לא באלכסון.',
       'לחיצה על משבצת: פעם אחת ✗ (אין כאן כתר), פעם שנייה 👑, פעם שלישית ריקה.',
-      'כלל שנשבר מסומן בצהוב. יש "רמז", "↶ בטלו" ו"נקו". אין שעון.'
+      'כלל שנשבר מסומן בצהוב. יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -147,7 +147,7 @@
         var grid = el('div', { class: 'cr-grid', style: { '--n': n } }, cells);
         var rule = el('p', { class: 'cr-rule' }, 'כתר 👑 אחד בכל שורה, בכל טור ובכל אזור צבע. כתרים לא נוגעים, גם לא באלכסון.');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטלו');
+        var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
         var acts = el('div', { class: 'g-actions cr-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
@@ -198,7 +198,7 @@
           draw(); check();
         }
         function undo() { if (done || !past.length) return; ctx.sound('tap'); m = past.pop(); tip = null; draw(); }
-        function clearAll() { if (done) return; ctx.sound('tap'); past.push(m.slice()); m = m.map(function () { return 0; }); tip = null; ctx.setStatus('הלוח נוקה (אפשר "בטלו")'); draw(); }
+        function clearAll() { if (done) return; ctx.sound('tap'); past.push(m.slice()); m = m.map(function () { return 0; }); tip = null; ctx.setStatus('הלוח נוקה (אפשר "בטל")'); draw(); }
         function check() {
           var cs = crowns();
           if (cs.length < n) { ctx.setStatus('שמתם ' + cs.length + ' מתוך ' + n + ' כתרים'); return; }
