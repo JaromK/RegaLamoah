@@ -221,6 +221,7 @@
     '.bx-how{display:flex;align-items:center;gap:.5rem;max-width:27rem;font-weight:700;font-size:1rem;line-height:1.3;}',
     '.bx-how-pic{direction:ltr;display:flex;align-items:center;flex:none;}.bx-how-pic .bx-man{width:2.3rem;height:2.3rem;}',
     '.bx-how-box{position:relative;display:block;width:2.1rem;height:2.1rem;}.bx-how-box .bx-box{inset:4%;border-width:2px;border-radius:6px;}',
+    '.bx-how-keys{display:none;}@media (hover:hover) and (pointer:fine){.bx-how-keys{display:inline;}}', // a mouse: a computer, with arrow keys
     '.bx-how-arrow{font-size:1.4rem;color:var(--c-green);font-weight:900;margin-inline-start:.15rem;}',
     '.bx-cell.is-way{background:rgba(26,95,214,.12);}',
     '.bx-count{flex:none;align-self:center;padding:.3rem .6rem;border-radius:999px;background:var(--c-blue-soft);font-weight:800;font-size:1rem;white-space:nowrap;}',
@@ -304,7 +305,8 @@
         // a reminder that stays (the elderly forget how a push goes): a small picture and one line
         var how = el('div', { class: 'bx-how' }, [
           el('span', { class: 'bx-how-pic', 'aria-hidden': 'true', html: MAN_SVG + '<span class="bx-how-box"><span class="bx-box"></span></span><span class="bx-how-arrow">➜</span>' }),
-          el('span', null, 'איך דוחפים? עמדו צמוד לארגז, בצד שממנו דוחפים, ולחצו עליו.')]);
+          el('span', null, ['איך דוחפים? עמדו צמוד לארגז, בצד שממנו דוחפים, ולחצו עליו.',
+            el('span', { class: 'bx-how-keys' }, ' במחשב אפשר גם עם החצים במקלדת.')])]);
         root.appendChild(el('div', { class: 'g-side' }, [how, acts]));
         ctx.setStatus(START + '. אפשר ב-' + P.need + ' דחיפות' + (limit ? ' (עד ' + limit + ' נחשב)' : ''));
         draw();
