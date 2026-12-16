@@ -83,7 +83,109 @@
       if (count(n, fixed, rest, 2).n === 1) signs = rest;
     });
     // still more signs than wanted: a given number can stand in for several of them
-    return { n: n, sol: sol, fixed: fixed, signs: signs };
+    var P = { n: n, sol: sol, fixed: fixed, signs: signs };
+    /* the hint's own logic must solve it: where it gets stuck (or after 4 'what if'), that number is given */
+    for (var pass = 0; pass < 4; pass++) { // a given number can change the way the hints go: check again until none is added
+      var K = fixed.slice(), ifs = 0, added = false;
+      for (var t = 0; t < n * n && K.some(function (v) { return !v; }); t++) {
+        var st = nextStep(P, K.slice());
+        if (st && st.kind === 'if') ifs++;
+        if (!st || (st.kind === 'if' && ifs > 4)) { var j = st ? st.i : K.findIndex(function (v) { return !v; }); fixed[j] = K[j] = sol[j]; added = true; continue; }
+        K[st.i] = st.v;
+      }
+      if (!added) break;
+    }
+    return P;
+  }
+
+  /* ---------- the hint's logic. K: the numbers known (0 = empty) ---------- */
+  function lineOf(n, i, dir) { var r = Math.floor(i / n), c = i % n, o = []; for (var k = 0; k < n; k++) o.push(dir === 'r' ? r * n + k : k * n + c); return o; }
+  // the numbers square i can take by its row and column alone
+  function rcCands(P, K, i) {
+    if (K[i]) return [K[i]];
+    var n = P.n, out = [], seen = {};
+    lineOf(n, i, 'r').concat(lineOf(n, i, 'c')).forEach(function (j) { if (K[j]) seen[K[j]] = true; });
+    for (var v = 1; v <= n; v++) if (!seen[v]) out.push(v);
+    return out;
+  }
+  // every square's numbers by its row and column and by the signs (a chain of signs too); null when a square has none
+  function cands(P, K) {
+    var C = K.map(function (_, i) { return rcCands(P, K, i); });
+    for (var moved = true; moved;) {
+      moved = false;
+      for (var k = 0; k < P.signs.length; k++) {
+        var s = P.signs[k], ca = C[s.a], cb = C[s.b];
+        if (!ca.length || !cb.length) { cands.bad = !ca.length ? s.a : s.b; return null; }
+        var hiB = Math.max.apply(null, cb), loA = Math.min.apply(null, ca);
+        var na = ca.filter(function (v) { return v < hiB; }), nb = cb.filter(function (v) { return v > loA; });
+        if (na.length !== ca.length || nb.length !== cb.length) { C[s.a] = na; C[s.b] = nb; moved = true; }
+      }
+    }
+    var e = C.findIndex(function (c) { return !c.length; });
+    if (e >= 0) { cands.bad = e; return null; }
+    return C;
+  }
+  // a number missing in a row or column that only one empty square there can take: { i, v, dir } (C: the candidates)
+  function onlyPlace(P, K, C) {
+    var n = P.n;
+    for (var t = 0; t < 2 * n; t++) {
+      var dir = t < n ? 'r' : 'c', cells = lineOf(n, dir === 'r' ? t * n : t - n, dir);
+      for (var v = 1; v <= n; v++) {
+        if (cells.some(function (i) { return K[i] === v; })) continue;
+        var at = cells.filter(function (i) { return !K[i] && C[i].indexOf(v) !== -1; });
+        if (at.length === 1) return { i: at[0], v: v, dir: dir, line: cells };
+      }
+    }
+    return null;
+  }
+  // put what is forced (a square with one number, a number with one place) until stuck; { bad: square } on a contradiction
+  function force(P, K) {
+    var n = P.n;
+    for (var steps = 0; steps < n * n; steps++) {
+      var C = cands(P, K);
+      if (!C) return { bad: cands.bad, steps: steps };
+      // a number with no place left in a line
+      for (var t = 0; t < 2 * n; t++) {
+        var dir = t < n ? 'r' : 'c', cells = lineOf(n, dir === 'r' ? t * n : t - n, dir);
+        for (var v = 1; v <= n; v++) if (!cells.some(function (i) { return K[i] === v || (!K[i] && C[i].indexOf(v) !== -1); })) return { bad: null, line: cells, v: v, steps: steps };
+      }
+      var one = K.findIndex(function (k, i) { return !k && C[i].length === 1; });
+      if (one >= 0) { K[one] = C[one][0]; continue; }
+      var op = onlyPlace(P, K, C);
+      if (op) { K[op.i] = op.v; continue; }
+      return { steps: steps };
+    }
+    return { steps: n * n };
+  }
+  /* the next step as the hint teaches it: { i, v, kind, ... } — kind 'rc' (row and column leave one number),
+     'place' (a number with one place in a row or column), 'sign' (the signs too), 'if' (what if), or null */
+  function nextStep(P, K) {
+    var n = P.n, N = n * n, i;
+    for (i = 0; i < N; i++) if (!K[i]) { var rc = rcCands(P, K, i); if (rc.length === 1) return { i: i, v: rc[0], kind: 'rc' }; }
+    var RC = K.map(function (_, j) { return rcCands(P, K, j); });
+    var op = onlyPlace(P, K, RC);
+    if (op) return { i: op.i, v: op.v, kind: 'place', dir: op.dir, line: op.line, signs: false };
+    var C = cands(P, K);
+    if (!C) return null;
+    for (i = 0; i < N; i++) if (!K[i] && C[i].length === 1) return { i: i, v: C[i][0], kind: 'sign', C: C };
+    op = onlyPlace(P, K, C);
+    if (op) return { i: op.i, v: op.v, kind: 'place', dir: op.dir, line: op.line, signs: true };
+    var best = null;
+    for (i = 0; i < N; i++) {
+      if (K[i] || C[i].length > 3) continue;
+      var right = P.sol[i], outs = [], steps = 0, why = null, ok = true;
+      for (var k = 0; k < C[i].length && ok; k++) {
+        if (C[i][k] === right) continue;
+        var T = K.slice(); T[i] = C[i][k];
+        var f = force(P, T);
+        if (f.bad === undefined && !f.line) { ok = false; break; }
+        outs.push(C[i][k]); steps += f.steps; if (!why) why = f;
+      }
+      if (!ok) continue;
+      var score = C[i].length * 100 + steps;
+      if (!best || score < best.score) best = { i: i, v: right, kind: 'if', opts: C[i], outs: outs, why: why, score: score };
+    }
+    return best;
   }
 
   var css = [
@@ -91,10 +193,12 @@
     '.gl-cell{width:var(--cs);height:var(--cs);border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--c-blue);',
     'font-family:var(--font-display);font-weight:900;font-size:calc(var(--cs) * .5);display:grid;place-items:center;padding:0;cursor:pointer;line-height:1;}',
     '.gl-cell.is-fixed{color:var(--ink);background:var(--surface-2);cursor:default;}',
-    '.gl-cell.is-sel{border-color:var(--c-yellow);box-shadow:0 0 0 3px var(--c-yellow);}',
+    /* the rings are drawn inside the square, so they never hide a sign between two squares */
+    '.gl-cell.is-sel{border-color:var(--c-yellow);box-shadow:inset 0 0 0 3px var(--c-yellow);}',
     '.gl-cell.is-bad{color:var(--c-red);}',
-    '.gl-cell.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
-    '.gl-cell.is-wrong{box-shadow:0 0 0 4px var(--c-red);}',
+    '.gl-cell.is-tip{border-color:var(--c-purple);box-shadow:inset 0 0 0 4px var(--c-purple);}',
+    '.gl-cell.is-wrong{border-color:var(--c-red);box-shadow:inset 0 0 0 4px var(--c-red);}',
+    '.gl-cell.is-why{border-color:var(--c-blue);box-shadow:inset 0 0 0 4px var(--c-blue);}',
     '.gl-sign{width:.6rem;height:var(--cs);display:grid;place-items:center;font-weight:900;font-size:1.15rem;color:var(--c-red);}',
     '.gl-vsign{width:var(--cs);height:.85rem;display:grid;place-items:center;font-weight:900;font-size:1.05rem;color:var(--c-red);line-height:1;}',
     '.gl-gap{width:.6rem;height:.85rem;}',
@@ -103,6 +207,9 @@
     '.gl-pad{display:grid;grid-template-columns:repeat(calc(var(--n) + 1),minmax(0,1fr));gap:.4rem;width:100%;max-width:24rem;}',
     '.gl-pad .g-choice{min-height:3.2rem;font-size:1.5rem;padding:.2rem;}',
     '.gl-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:24rem;}.gl-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
+    '.gl-c1 .gl-pad{gap:.3rem;}.gl-c1 .gl-pad .g-choice{min-height:2.6rem;font-size:1.3rem;}',
+    '.gl-c2 .gl-acts .btn{min-height:2.6rem;padding-block:.2rem;}',
+    '.gl-c3 .gl-vsign,.gl-c3 .gl-gap{height:.7rem;}',
     '.gl-tip{margin:0;max-width:24rem;font-size:1rem;font-weight:700;text-align:center;}'
   ].join('');
 
@@ -133,7 +240,7 @@
           'נכון! 1 < 2, והלוח פתור.')
       ]
     },
-    _model: { spec: spec, makePuzzle: makePuzzle, count: count },
+    _model: { spec: spec, makePuzzle: makePuzzle, count: count, nextStep: nextStep, cands: cands, force: force },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
@@ -190,7 +297,15 @@
         ctx.setStatus('לחצו על משבצת ריקה, ואז על מספר');
         draw();
         // the squares as big as the screen allows (they follow the status line when a hint makes it longer)
-        setTimeout(function () { ctx.fitSize(grid, '--cs', csMax, 34); }, 0);
+        /* the squares as big as the screen allows; when they are at their smallest and the page is still too tall (a 6 × 6
+           board on a phone, a long hint), the number pad and then the buttons get a little lower */
+        function fit() {
+          setTimeout(function () {
+            root.classList.remove('gl-c1', 'gl-c2', 'gl-c3');
+            if (ctx.fitSize(grid, '--cs', csMax, 30) <= 30.5) { ctx.fitSteps(root, ['gl-c1', 'gl-c2', 'gl-c3']); ctx.fitSize(grid, '--cs', csMax, 30); }
+          }, 0);
+        }
+        fit();
 
         function bad(i) {
           var v = g[i]; if (!v) return false;
@@ -202,7 +317,7 @@
           cellEls.forEach(function (b, i) {
             b.textContent = g[i] ? String(g[i]) : '';
             b.className = 'gl-cell' + (P.fixed[i] ? ' is-fixed' : '') + (i === sel && !done ? ' is-sel' : '') + (bad(i) ? ' is-bad' : '') +
-              (tip && tip.i === i ? (tip.wrong ? ' is-wrong' : ' is-tip') : '');
+              (tip && tip.i === i ? (tip.wrong ? ' is-wrong' : ' is-tip') : tip && tip.why && tip.why.indexOf(i) !== -1 ? ' is-why' : '');
             b.disabled = done;
           });
           [].forEach.call(pad.children, function (b) { b.disabled = done || sel < 0; });
@@ -240,34 +355,65 @@
           ctx.setStatus('מצוין! הלוח פתור');
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
-        /* a hint: a wrong number first; else the square with the fewest possible numbers, and why */
-        function hint() {
+        /* a hint: a wrong number first (red); else the next step and why (purple: the square, blue: the squares that
+           decide it): the row and column leave one number; a number with one place in a row or column; the signs too;
+           'what if'; only then the step itself */
+        function list(a) { return a.length === 1 ? String(a[0]) : a.slice(0, -1).join(', ') + ' ו-' + a[a.length - 1]; }
+        function hint() { hint0(); fit(); } // a long hint: the squares shrink a little
+        function hint0() {
           if (done) return;
           hints++;
           var wrong = g.map(function (v, i) { return v && v !== P.sol[i] ? i : -1; }).filter(function (i) { return i >= 0; })[0];
-          if (wrong !== undefined) { tip = { i: wrong, wrong: true }; sel = wrong; ctx.setStatus('רמז: המספר במשבצת המסומנת לא נכון'); draw(); return; }
-          var right = function (i) { return g[i] && g[i] === P.sol[i]; };
-          var best = null;
-          for (var i = 0; i < n * n; i++) {
-            if (g[i]) continue;
-            var r = Math.floor(i / n), c = i % n, opts = [];
-            for (var v = 1; v <= n; v++) {
-              var okv = true;
-              for (var k = 0; k < n && okv; k++) { if (right(r * n + k) && g[r * n + k] === v) okv = false; if (right(k * n + c) && g[k * n + c] === v) okv = false; }
-              P.signs.forEach(function (s) {
-                if (!okv) return;
-                if (s.a === i) { if (v === n || (right(s.b) && v >= g[s.b])) okv = false; }
-                if (s.b === i) { if (v === 1 || (right(s.a) && v <= g[s.a])) okv = false; }
-              });
-              if (okv) opts.push(v);
-            }
-            if (!best || opts.length < best.opts.length) best = { i: i, opts: opts };
+          if (wrong !== undefined) { tip = { i: wrong, wrong: true }; sel = wrong; draw(); ctx.setStatus('רמז: המספר במשבצת המסומנת באדום לא נכון. היא כבר בחורה: לחצו על ⌫ כדי למחוק אותו'); return; }
+          var st = nextStep(P, g.slice());
+          if (!st) {
+            var k = g.findIndex(function (v) { return !v; }); if (k < 0) return;
+            tip = { i: k }; sel = k; draw(); ctx.setStatus('רמז: זה צעד קשה, אז הנה הוא: במשבצת המסומנת ' + P.sol[k] + '. היא כבר בחורה: לחצו על ' + P.sol[k]); return;
           }
-          if (!best) return;
-          tip = { i: best.i }; sel = best.i;
-          ctx.setStatus(best.opts.length === 1 ? 'רמז: במשבצת המסומנת מתאים רק מספר אחד. בדקו את השורה, הטור והסימנים שלה'
-            : 'רמז: במשבצת המסומנת מתאימים רק ' + best.opts.join(' או ') + '. בדקו את הסימנים שלידה');
-          draw();
+          var i = st.i, put = ' לחצו על ' + st.v + '.', why = [], text;
+          var lineCells = function (dir) { var r = Math.floor(i / n), c = i % n, o = []; for (var q = 0; q < n; q++) o.push(dir === 'r' ? r * n + q : q * n + c); return o; };
+          var seenIn = lineCells('r').concat(lineCells('c')).filter(function (j) { return j !== i && g[j]; });
+          if (st.kind === 'rc') {
+            var have = {}; seenIn.forEach(function (j) { have[g[j]] = true; });
+            why = seenIn;
+            text = 'בשורה ובטור של המשבצת המסומנת כבר יש ' + list(Object.keys(have).map(Number).sort()) + ' (בכחול). נשאר לה רק ' + st.v + '.';
+          } else if (st.kind === 'place') {
+            var others = st.line.filter(function (j) { return j !== i && !g[j]; });
+            why = st.line.filter(function (j) { return j !== i; });
+            text = 'ב' + (st.dir === 'r' ? 'שורה הכחולה' : 'טור הכחול') + ' חסר ' + st.v + ', והוא יכול להיות רק במשבצת המסומנת: ' +
+              (st.signs ? 'בשאר המשבצות הריקות שם יש כבר ' + st.v + ' ב' + (st.dir === 'r' ? 'טור' : 'שורה') + ' שלהן, או שהסימנים לא מאפשרים.'
+                : 'בכל משבצת ריקה אחרת שם יש כבר ' + st.v + ' ב' + (st.dir === 'r' ? 'טור' : 'שורה') + ' שלה.');
+            if (!others.length) text = 'ב' + (st.dir === 'r' ? 'שורה הכחולה' : 'טור הכחול') + ' חסר רק ' + st.v + '.';
+          } else if (st.kind === 'sign') {
+            var rcs = (function () { var have = {}; seenIn.forEach(function (j) { have[g[j]] = true; }); var o = []; for (var v = 1; v <= n; v++) if (!have[v]) o.push(v); return o; })();
+            // the strongest sign on each side: 'bigger than' (a lowest number) and 'smaller than' (a highest number)
+            var lo = null, hi = null;
+            P.signs.forEach(function (sg) {
+              if (sg.a !== i && sg.b !== i) return;
+              var j = sg.a === i ? sg.b : sg.a, small = sg.a === i, cj = st.C[j];
+              var bound = small ? Math.max.apply(null, cj) : Math.min.apply(null, cj);
+              if (small && (!hi || bound < hi.bound)) hi = { j: j, bound: bound };
+              if (!small && (!lo || bound > lo.bound)) lo = { j: j, bound: bound };
+            });
+            var where = function (j) { var dr = Math.floor(j / n) - Math.floor(i / n), dc = j % n - i % n; return dr < 0 ? 'שמעליה' : dr > 0 ? 'שמתחתיה' : dc > 0 ? 'שמימין לה' : 'שמשמאל לה'; };
+            var parts = [];
+            [lo, hi].forEach(function (x, k) {
+              if (!x) return;
+              var cut = rcs.filter(function (v) { return k ? v >= x.bound : v <= x.bound; });
+              if (!cut.length) return;
+              why.push(x.j);
+              parts.push((k ? 'פחות מ-' : 'יותר מ-') + x.bound);
+            });
+            parts = ['לפי ' + (why.length > 1 ? 'הסימנים מול המשבצות הכחולות' : 'הסימן מול המשבצת הכחולה') + ' היא ' + parts.join(' ו')];
+            text = (rcs.length < n ? 'לפי השורה והטור, במסומנת אפשר ' + list(rcs).replace(/ ו-(\d+)$/, ' או $1') + '. ' : '') + parts.join('. ') + ':';
+            if (rcs.length === n) text = text.replace(' היא ', ' המסומנת ');
+          } else {
+            why = st.why && st.why.bad != null ? [st.why.bad] : st.why && st.why.line ? st.why.line : [];
+            text = 'במשבצת המסומנת אפשר רק ' + st.opts.join(' או ') + '. נסו לחשוב: אם יהיה בה ' + st.outs.join(' או ') + ', אז אחרי מה שזה מכריח, ' +
+              (st.why && st.why.line ? 'ל-' + st.why.v + ' לא יישאר מקום ב' + (st.why.line[1] - st.why.line[0] === 1 ? 'שורה הכחולה' : 'טור הכחול') : 'למשבצת הכחולה לא יישאר אף מספר שמתאים') + '. לכן ' + st.v + '.';
+          }
+          tip = { i: i, why: why }; sel = i; draw();
+          ctx.setStatus('רמז: ' + text + put);
         }
       }
 
