@@ -127,7 +127,7 @@
   }
 
   var css = [
-    '.dm-grid{--cell:3.4rem;position:relative;display:grid;grid-template-columns:repeat(var(--c),var(--cell));grid-auto-rows:var(--cell);gap:6px;direction:ltr;flex:none;}',
+    '.dm-grid{--cell:3.4rem;position:relative;display:grid;grid-template-columns:repeat(var(--c),var(--cell));grid-auto-rows:var(--cell);gap:var(--gap,6px);direction:ltr;flex:none;}',
     '.dm-cell{position:relative;z-index:1;width:var(--cell);height:var(--cell);padding:0;margin:0;border-radius:10px;border:2px solid var(--line);',
     'background:var(--surface);cursor:pointer;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;',
     'font-size:calc(var(--cell) * .55);line-height:1;color:var(--ink);}',
@@ -153,7 +153,7 @@
     '.dm-set{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem;max-width:27rem;direction:ltr;}',
     '.dm-pair{min-width:2.3rem;padding:.05rem .25rem;border-radius:7px;border:2px solid var(--line);background:var(--surface);font-weight:800;font-size:.95rem;text-align:center;line-height:1.15;}',
     /* a phone: the 28 pairs of the biggest set in 3 short rows */
-    '@media (max-width:600px){.dm-set.is-big{gap:.15rem;}.dm-set.is-big .dm-pair{min-width:0;flex:0 0 calc(10% - .15rem);padding:.02rem 0;font-size:.85rem;border-width:1.5px;}}',
+    '@media (max-width:600px){.dm-set.is-big{gap:.15rem;}.dm-set.is-big .dm-pair{min-width:0;flex:0 0 calc(10% - .15rem);padding:0;font-size:.85rem;line-height:1.2;border-width:1.5px;}}',
     '.dm-pair.is-done{background:var(--c-green-soft);border-color:var(--c-green);color:var(--c-green);}',
     '.dm-pair.is-twice{background:var(--c-red-soft);border-color:var(--c-red);color:var(--c-red);}',
     '.dm-pair.is-why{box-shadow:0 0 0 3px var(--c-blue);}',
@@ -238,7 +238,8 @@
         root.appendChild(el('div', { class: 'g-side' }, [setEl, acts]));
         ctx.setStatus(START);
         draw();
-        setTimeout(function () { ctx.fitSize(grid, '--cell', 'min(calc((100vw - 1.8rem - ' + (C - 1) * 6 + 'px) / ' + C + '), ' + (C <= 5 ? 5.5 : 4.8) + 'rem)', 28, 34); }, 0); // 34: room for a longer hint
+        setTimeout(function () { var gap = n >= 5 && window.innerWidth <= 600 ? 4 : 6; grid.style.setProperty('--gap', gap + 'px'); // a big board on a phone: thinner gaps, bigger squares
+          ctx.fitSize(grid, '--cell', 'min(calc((100vw - 1.8rem - ' + (C - 1) * gap + 'px) / ' + C + '), ' + (C <= 5 ? 5.5 : 4.8) + 'rem)', 28, 34); }, 0); // 34: room for a longer hint
 
         function counts() { var k = {}; for (var i = 0; i < N; i++) if (S.mate[i] > i) { var p = pid(g[i], g[S.mate[i]]); k[p] = (k[p] || 0) + 1; } return k; }
         function tileEl(x, y, cls) {
