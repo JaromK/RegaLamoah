@@ -123,28 +123,28 @@
   }
 
   var css = [
-    '.sp-grid{--cell:3.4rem;display:grid;grid-template-columns:repeat(var(--m),var(--cell));gap:4px;direction:rtl;flex:none;}',
-    '.sp-cell{position:relative;width:var(--cell);height:var(--cell);padding:0;margin:0;border-radius:10px;border:2px solid var(--line);',
+    '.su-grid{--cell:3.4rem;display:grid;grid-template-columns:repeat(var(--m),var(--cell));gap:4px;direction:rtl;flex:none;}',
+    '.su-cell{position:relative;width:var(--cell);height:var(--cell);padding:0;margin:0;border-radius:10px;border:2px solid var(--line);',
     'background:var(--surface);cursor:pointer;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;',
     'font-size:calc(var(--cell) * .55);line-height:1;color:var(--ink);}',
-    '.sp-cell:focus-visible{outline:4px solid var(--focus);outline-offset:-4px;}',
+    '.su-cell:focus-visible{outline:4px solid var(--focus);outline-offset:-4px;}',
     /* crossed out: grey, the number faint, a red ✕ over it */
-    '.sp-cell.is-out{background:var(--c-black-soft);color:var(--ink-soft);opacity:.85;}',
-    '.sp-cell.is-out::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:var(--c-red);font-size:calc(var(--cell) * .8);font-weight:900;opacity:.8;}',
-    '.sp-cell.is-keep{box-shadow:inset 0 0 0 4px var(--c-green);border-radius:50%;}',
-    '.sp-sum{width:var(--cell);height:var(--cell);border-radius:10px;background:#3b3a36;color:#fff;display:grid;place-items:center;',
+    '.su-cell.is-out{background:var(--c-black-soft);color:var(--ink-soft);opacity:.85;}',
+    '.su-cell.is-out::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:var(--c-red);font-size:calc(var(--cell) * .8);font-weight:900;opacity:.8;}',
+    '.su-cell.is-keep{box-shadow:inset 0 0 0 4px var(--c-green);border-radius:50%;}',
+    '.su-sum{width:var(--cell);height:var(--cell);border-radius:10px;background:#3b3a36;color:#fff;display:grid;place-items:center;',
     'font-family:var(--font-display);font-weight:900;font-size:calc(var(--cell) * .5);line-height:1;}',
-    '.sp-sum.is-ok{background:var(--c-green);}',
-    '.sp-sum.is-low{background:var(--c-red);}',
-    '.sp-sum.is-why{box-shadow:0 0 0 4px var(--c-blue);}',
-    '.sp-cell.is-line{background:var(--c-blue-soft);}',
-    '.sp-cell.is-line.is-out{background:var(--c-black-soft);}',
-    '.sp-cell.is-tip{box-shadow:0 0 0 4px var(--c-purple);z-index:1;}',
-    '.sp-cell.is-keep.is-tip{box-shadow:inset 0 0 0 4px var(--c-green),0 0 0 4px var(--c-purple);}',
-    '.sp-cell.is-wrong{box-shadow:0 0 0 4px var(--c-red);z-index:1;}',
-    '.sp-corner{width:var(--cell);height:var(--cell);}',
-    '.sp-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:27rem;}.sp-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
-    '.sp-rule{margin:0;font-weight:700;font-size:1rem;text-align:center;max-width:26rem;line-height:1.35;}'
+    '.su-sum.is-ok{background:var(--c-green);}',
+    '.su-sum.is-low{background:var(--c-red);}',
+    '.su-sum.is-why{box-shadow:0 0 0 4px var(--c-blue);}',
+    '.su-cell.is-line{background:var(--c-blue-soft);}',
+    '.su-cell.is-line.is-out{background:var(--c-black-soft);}',
+    '.su-cell.is-tip{box-shadow:0 0 0 4px var(--c-purple);z-index:1;}',
+    '.su-cell.is-keep.is-tip{box-shadow:inset 0 0 0 4px var(--c-green),0 0 0 4px var(--c-purple);}',
+    '.su-cell.is-wrong{box-shadow:0 0 0 4px var(--c-red);z-index:1;}',
+    '.su-corner{width:var(--cell);height:var(--cell);}',
+    '.su-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:27rem;}.su-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
+    '.su-rule{margin:0;font-weight:700;font-size:1rem;text-align:center;max-width:26rem;line-height:1.35;}'
   ].join('');
 
   BrainGames.register({
@@ -170,19 +170,19 @@
       //  9 5 11
       puzzle: { n: 3, g: [3, 5, 2, 4, 1, 6, 2, 7, 5], rs: [8, 10, 7], cs: [9, 5, 11], keep: [1, 1, 0, 1, 0, 1, 1, 0, 1] },
       steps: [
-        { say: 'בקצה כל שורה וכל טור יש סכום. מוחקים מספרים עד שהמספרים שנשארו שווים לסכום שבקצה.', show: '.sp-grid' },
+        { say: 'בקצה כל שורה וכל טור יש סכום. מוחקים מספרים עד שהמספרים שנשארו שווים לסכום שבקצה.', show: '.su-grid' },
         { say: 'בשורה העליונה צריך לצאת 8. רק 3+5 נותנים 8, אז את ה-2 מוחקים. לחצו עליו.',
-          mark: function (b) { var c = b.querySelectorAll('.sp-cell'); return { boxes: [[c[0], c[1], c[2]]] }; },
-          tap: function (b) { return b.querySelectorAll('.sp-cell')[2]; },
-          wait: function (b) { return b.querySelectorAll('.sp-cell')[2].classList.contains('is-out'); },
+          mark: function (b) { var c = b.querySelectorAll('.su-cell'); return { boxes: [[c[0], c[1], c[2]]] }; },
+          tap: function (b) { return b.querySelectorAll('.su-cell')[2]; },
+          wait: function (b) { return b.querySelectorAll('.su-cell')[2].classList.contains('is-out'); },
           why: 'נכון! נשארו 3+5=8, והסכום של השורה נהיה ירוק.' },
         { say: 'בשורה האמצעית צריך לצאת 10: זה 4+6. מחקו את ה-1.',
-          mark: function (b) { var c = b.querySelectorAll('.sp-cell'); return { boxes: [[c[3], c[4], c[5]]] }; },
-          tap: function (b) { return b.querySelectorAll('.sp-cell')[4]; },
-          wait: function (b) { return b.querySelectorAll('.sp-cell')[4].classList.contains('is-out'); } },
+          mark: function (b) { var c = b.querySelectorAll('.su-cell'); return { boxes: [[c[3], c[4], c[5]]] }; },
+          tap: function (b) { return b.querySelectorAll('.su-cell')[4]; },
+          wait: function (b) { return b.querySelectorAll('.su-cell')[4].classList.contains('is-out'); } },
         { say: 'בשורה התחתונה צריך 7. אפשר 2+5, אבל גם 7 לבד! איך יודעים? בטור האמצעי צריך 5, וה-5 שלמעלה כבר נותן 5. לכן מוחקים את ה-7.',
-          mark: function (b) { var c = b.querySelectorAll('.sp-cell'); return { boxes: [[c[1], c[4], c[7]]] }; },
-          tap: function (b) { return b.querySelectorAll('.sp-cell')[7]; },
+          mark: function (b) { var c = b.querySelectorAll('.su-cell'); return { boxes: [[c[1], c[4], c[7]]] }; },
+          tap: function (b) { return b.querySelectorAll('.su-cell')[7]; },
           why: 'כל הכבוד! כל הסכומים ירוקים. כך עובדים: בודקים אילו מספרים יכולים לתת את הסכום, ושורה וטור עוזרים זה לזה. טיפ: לחיצה נוספת על מספר מסמנת עיגול: בטוח נשאר.' }
       ]
     },
@@ -210,18 +210,18 @@
         var cells = [], sums = [], kids = [];
         for (var r = 0; r <= n; r++) for (var c = 0; c <= n; c++) {
           if (r < n && c < n) (function (i) {
-            var b = el('button', { class: 'sp-cell', type: 'button', onclick: function () { tap(i); } }, String(g[i]));
+            var b = el('button', { class: 'su-cell', type: 'button', onclick: function () { tap(i); } }, String(g[i]));
             cells.push(b); kids.push(b);
           })(r * n + c);
-          else if (r === n && c === n) kids.push(el('span', { class: 'sp-corner', 'aria-hidden': 'true' }));
-          else { var s = el('span', { class: 'sp-sum' }, String(c === n ? P.rs[r] : P.cs[c])); sums.push({ el: s, line: c === n ? L[r] : L[n + c], sum: c === n ? P.rs[r] : P.cs[c] }); kids.push(s); }
+          else if (r === n && c === n) kids.push(el('span', { class: 'su-corner', 'aria-hidden': 'true' }));
+          else { var s = el('span', { class: 'su-sum' }, String(c === n ? P.rs[r] : P.cs[c])); sums.push({ el: s, line: c === n ? L[r] : L[n + c], sum: c === n ? P.rs[r] : P.cs[c] }); kids.push(s); }
         }
-        var grid = el('div', { class: 'sp-grid', style: { '--m': n + 1 } }, kids);
+        var grid = el('div', { class: 'su-grid', style: { '--m': n + 1 } }, kids);
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקה');
-        var acts = el('div', { class: 'g-actions sp-acts' }, [hintBtn, undoBtn, clearBtn]);
-        var rule = el('p', { class: 'sp-rule' }, 'בכל שורה ובכל טור: המספרים שלא נמחקו = הסכום שבקצה.');
+        var acts = el('div', { class: 'g-actions su-acts' }, [hintBtn, undoBtn, clearBtn]);
+        var rule = el('p', { class: 'su-rule' }, 'בכל שורה ובכל טור: המספרים שלא נמחקו = הסכום שבקצה.');
         root.classList.add('g-split');
         root.appendChild(grid);
         root.appendChild(el('div', { class: 'g-side' }, [rule, acts]));
@@ -233,14 +233,14 @@
         function draw() {
           var hl = tip && tip.line ? tip.line.cells : [];
           cells.forEach(function (b, i) {
-            b.className = 'sp-cell' + (m[i] === 1 ? ' is-out' : m[i] === 2 ? ' is-keep' : '') + (hl.indexOf(i) !== -1 ? ' is-line' : '') +
+            b.className = 'su-cell' + (m[i] === 1 ? ' is-out' : m[i] === 2 ? ' is-keep' : '') + (hl.indexOf(i) !== -1 ? ' is-line' : '') +
               (tip && tip.i === i ? (tip.wrong ? ' is-wrong' : ' is-tip') : '');
             b.setAttribute('aria-label', g[i] + (m[i] === 1 ? ', מחוק' : m[i] === 2 ? ', נשאר' : ''));
             b.disabled = done;
           });
           sums.forEach(function (s) {
             var now = lineSum(s.line);
-            s.el.className = 'sp-sum' + (now === s.sum ? ' is-ok' : now < s.sum ? ' is-low' : '') + (tip && tip.line === s.line ? ' is-why' : '');
+            s.el.className = 'su-sum' + (now === s.sum ? ' is-ok' : now < s.sum ? ' is-low' : '') + (tip && tip.line === s.line ? ' is-why' : '');
           });
           undoBtn.disabled = done || !past.length;
           clearBtn.disabled = done || !m.some(Boolean);

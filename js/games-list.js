@@ -114,5 +114,6 @@ BrainGames.listGames([
     ['frogs-swap', "צפרדעים וארנבים", 'executive'],
     ['hidden-groups', "מה הקשר?", 'language'],
     ['sumplete', "מחיקה לסכום", 'math'],
-    ['mosaic', "פסיפס", 'logic']
+    ['mosaic', "פסיפס", 'logic'],
+    ['signpost', "שרשרת חצים", 'logic']
 ]);
