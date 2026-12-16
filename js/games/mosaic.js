@@ -12,8 +12,8 @@
     if (L <= 10) return { R: 5, C: 5, keep: 0.55, rounds: 3 };
     if (L <= 25) return { R: 6, C: 6, keep: L <= 18 ? 0.45 : 0.35, rounds: 2 };
     if (L <= 50) return { R: 7, C: 7, keep: L <= 38 ? 0.3 : 0, rounds: 2 };
-    if (L <= 75) return { R: 7, C: 7, keep: 0, deep: true, rounds: 2 };
-    return { R: 8, C: 8, keep: 0, deep: true, rounds: 1 };
+    if (L <= 75) return { R: 7, C: 7, keep: 0, deep: true, ifs: 4, rounds: 2 };
+    return { R: 8, C: 8, keep: 0, deep: true, ifs: 6, rounds: 1 };
   }
 
   function around(R, C, i) {
@@ -44,14 +44,15 @@
       if (!moved) return { steps: steps };
     }
   }
-  // solve as far as logic goes (with 'what if' when deep): true when every square is decided
+  /* solve as far as logic goes (with 'what if' when deep, at most `deep` of them when it is a number): true when
+     every square is decided. A board's hints then need no more 'what if' than that */
   function solves(P, W, deep) {
-    var K = P.clue.map(function () { return 0; });
+    var K = P.clue.map(function () { return 0; }), ifs = 0;
     for (;;) {
       if (simple(P, K, W).bad !== undefined) return false;
       if (K.every(Boolean)) return true;
-      if (!deep) return false;
-      var moved = false;
+      if (!deep || (typeof deep === 'number' && ifs >= deep)) return false;
+      var moved = false; ifs++;
       for (var i = 0; i < K.length && !moved; i++) if (!K[i]) for (var v = 1; v <= 2 && !moved; v++) {
         var T = K.slice(); T[i] = v;
         if (simple(P, T, W).bad !== undefined) { K[i] = 3 - v; moved = true; }
@@ -71,13 +72,13 @@
       if (on < N * 0.3 || on > N * 0.7) continue;
       var full = sol.map(function (_, i) { var s = 0; W[i].forEach(function (j) { s += sol[j]; }); return s; });
       var P = { R: R, C: C, sol: sol, clue: full.slice() };
-      if (!solves(P, W, !!sp.deep)) continue; // even with every number, logic must solve it
+      if (!solves(P, W, sp.deep ? sp.ifs : false)) continue; // even with every number, logic must solve it
       // take numbers away while logic still solves the board
       var order = rnd.shuffle(sol.map(function (_, i) { return i; })), left = N, keepMin = Math.round(N * sp.keep);
       for (var k = 0; k < order.length && left > keepMin; k++) {
         var x = order[k], was = P.clue[x];
         P.clue[x] = -1;
-        if (solves(P, W, false) || (sp.deep && solves(P, W, true))) left--; else P.clue[x] = was;
+        if (solves(P, W, false) || (sp.deep && solves(P, W, sp.ifs))) left--; else P.clue[x] = was;
       }
       if (sp.deep && solves(P, W, false)) { if (attempt < 30) continue; } // 51–100: a board that needs a 'what if'
       return P;
@@ -266,7 +267,10 @@
           for (i = 0; i < N; i++) if (!K[i]) for (var v2 = 1; v2 <= 2; v2++) {
             var T = K.slice(); T[i] = v2;
             var f = simple(P, T, W);
-            if (f.bad !== undefined && (!pick || f.steps < pick.f.steps)) pick = { i: i, v: v2, f: f, T: T };
+            if (f.bad === undefined) continue;
+            // prefer a square whose answer at once lets a number decide more squares (then plain steps follow), then the shorter way
+            var A = K.slice(); A[i] = 3 - v2; var opens = (simple(P, A, W).steps > 0) ? 1 : 0;
+            if (!pick || opens > pick.opens || (opens === pick.opens && f.steps < pick.f.steps)) pick = { i: i, v: v2, f: f, T: T, opens: opens };
           }
           if (pick) {
             var b = pick.f.bad, k2 = 0; W[b].forEach(function (j) { if (pick.T[j] === 1) k2++; });
