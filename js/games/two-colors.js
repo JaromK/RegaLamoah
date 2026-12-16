@@ -69,13 +69,129 @@
     }
     return g.every(function (r) { return r.every(Boolean); });
   }
+  /* ---------- the hint's logic. g: rows of 0 empty, 1 red, 2 blue ---------- */
+  function linesOf(n) {
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      out.push({ dir: 'r', cells: Array.apply(null, { length: n }).map(function (_, j) { return i * n + j; }) });
+      out.push({ dir: 'c', cells: Array.apply(null, { length: n }).map(function (_, j) { return j * n + i; }) });
+    }
+    return out;
+  }
+  function at(g, n, i) { return g[Math.floor(i / n)][i % n]; }
+  // the ways to fill a line's empty squares: half of each colour, never three in a row; [] when none
+  function fillings(vals, n) {
+    var out = [], v = vals.slice();
+    (function go(k, red, blue) {
+      if (out.length > 300) return;
+      if (k === n) { out.push(v.slice()); return; }
+      var fixed = vals[k];
+      for (var c = 1; c <= 2; c++) {
+        if (fixed && fixed !== c) continue;
+        if (k >= 2 && v[k - 1] === c && v[k - 2] === c) continue;
+        var r2 = red + (c === 1), b2 = blue + (c === 2);
+        if (r2 > n / 2 || b2 > n / 2) continue;
+        v[k] = c; go(k + 1, r2, b2);
+      }
+      v[k] = vals[k];
+    })(0, 0, 0);
+    return out;
+  }
+  /* the next step as the hint teaches it: { i, v, kind, why: [squares] } — kind 'pair' (two in a row next to it),
+     'between', 'half' (a line has half of one colour), 'line' (every filling of a line agrees), or null */
+  function simpleStep(g, n, L) {
+    var best = null;
+    for (var i = 0; i < n * n && !best; i++) {
+      if (at(g, n, i)) continue;
+      var r = Math.floor(i / n), c = i % n;
+      [[0, 1], [1, 0]].forEach(function (d) {
+        for (var v = 1; v <= 2 && !best; v++) {
+          var q = function (k) { var rr = r + d[0] * k, cc = c + d[1] * k; return rr >= 0 && cc >= 0 && rr < n && cc < n ? rr * n + cc : -1; };
+          var is = function (k) { var x = q(k); return x >= 0 && at(g, n, x) === v; };
+          if (is(1) && is(2)) best = { i: i, v: 3 - v, kind: 'pair', col: v, why: [q(1), q(2)] };
+          else if (is(-1) && is(-2)) best = { i: i, v: 3 - v, kind: 'pair', col: v, why: [q(-1), q(-2)] };
+          else if (is(-1) && is(1)) best = { i: i, v: 3 - v, kind: 'between', col: v, why: [q(-1), q(1)] };
+        }
+      });
+    }
+    if (best) return best;
+    for (var k = 0; k < L.length; k++) for (var v2 = 1; v2 <= 2; v2++) {
+      var cells = L[k].cells, have = cells.filter(function (x) { return at(g, n, x) === v2; }).length;
+      var open = cells.filter(function (x) { return !at(g, n, x); });
+      if (have === n / 2 && open.length) return { i: open[0], v: 3 - v2, kind: 'half', col: v2, line: L[k], why: cells };
+    }
+    return null;
+  }
+  function lineStep(g, n, L) {
+    var best = null;
+    L.forEach(function (ln) {
+      var vals = ln.cells.map(function (x) { return at(g, n, x); }), open = vals.filter(function (x) { return !x; }).length;
+      if (!open || (best && open >= best.open)) return;
+      var F = fillings(vals, n);
+      if (!F.length) return;
+      for (var k = 0; k < n; k++) if (!vals[k] && F.every(function (f) { return f[k] === F[0][k]; })) {
+        best = { i: ln.cells[k], v: F[0][k], kind: 'line', line: ln, why: ln.cells, open: open,
+          red: n / 2 - vals.filter(function (x) { return x === 1; }).length, blue: n / 2 - vals.filter(function (x) { return x === 2; }).length };
+        return;
+      }
+    });
+    return best;
+  }
+  // put what is forced until stuck; { bad: line } when a line can no longer be filled
+  function force(g, n, L) {
+    for (var steps = 0; steps < n * n; steps++) {
+      for (var k = 0; k < L.length; k++) if (!fillings(L[k].cells.map(function (x) { return at(g, n, x); }), n).length) return { bad: L[k], steps: steps };
+      var st = simpleStep(g, n, L) || lineStep(g, n, L);
+      if (!st) return { steps: steps };
+      g[Math.floor(st.i / n)][st.i % n] = st.v;
+    }
+    return { steps: n * n };
+  }
+  function nextStep(P, g) {
+    var n = P.n, L = linesOf(n);
+    var st = simpleStep(g, n, L) || lineStep(g, n, L);
+    if (st) return st;
+    var best = null;
+    for (var i = 0; i < n * n; i++) {
+      if (at(g, n, i)) continue;
+      var right = P.sol[Math.floor(i / n)][i % n], T = g.map(function (r) { return r.slice(); });
+      T[Math.floor(i / n)][i % n] = 3 - right;
+      var f = force(T, n, L);
+      if (!f.bad) continue;
+      if (!best || f.steps < best.steps) best = { i: i, v: right, kind: 'if', why: f.bad.cells, line: f.bad, steps: f.steps };
+      if (!f.steps) break;
+    }
+    return best;
+  }
+  // the hint's own logic must solve it: where it gets stuck (or after 4 'what if'), that square is given
+  function settle(P) {
+    var n = P.n;
+    for (var pass = 0; pass < 4; pass++) {
+      var g = P.given.map(function (r) { return r.slice(); }), ifs = 0, added = false;
+      for (var t = 0; t < n * n; t++) {
+        var open = -1; for (var x = 0; x < n * n; x++) if (!at(g, n, x)) { open = x; break; }
+        if (open < 0) break;
+        var st = nextStep(P, g);
+        if (st && st.kind === 'if') ifs++;
+        if (!st || (st.kind === 'if' && ifs > 4)) {
+          var j = st ? st.i : open, r = Math.floor(j / n), c = j % n;
+          P.given[r][c] = g[r][c] = P.sol[r][c]; added = true; continue;
+        }
+        g[Math.floor(st.i / n)][st.i % n] = st.v;
+      }
+      if (!added) break;
+    }
+    return P;
+  }
+
   function makePuzzle(sp, rnd) {
     var wantHard = rnd.randInt(1, 100) <= (sp.hard || 0) * 100;
     for (var tries = 0; tries < 40; tries++) {
       var P = makeOne(sp, rnd);
-      if (P && (!wantHard || !obvious(P.given, P.n))) return P;
+      if (P && (!wantHard || !obvious(P.given, P.n))) return settle(P);
     }
-    return makeOne(sp, rnd);
+    var Q = makeOne(sp, rnd);
+    return Q && settle(Q);
   }
   function makeOne(sp, rnd) {
     var n = sp.n, g = empty(n);
@@ -111,6 +227,8 @@
     '.tc-cell.is-bad{outline:4px solid var(--c-yellow);outline-offset:-4px;}',
     '.tc-cell.is-tip{outline:5px solid var(--c-purple);outline-offset:1px;}',
     '.tc-cell.is-wrong{outline:5px dashed var(--c-black);outline-offset:-5px;}',
+    /* why (the squares that decide it): a green frame, since the squares themselves are red and blue */
+    '.tc-cell.is-why{outline:4px solid var(--c-green);outline-offset:1px;}',
     '.tc-rule{margin:0;font-weight:700;font-size:1rem;text-align:center;max-width:26rem;line-height:1.35;}.tc-rule b{white-space:nowrap;}',
     '.tc-rule span{display:inline-block;width:1.1rem;height:1.1rem;border-radius:4px;vertical-align:-.15rem;color:#fff;font-size:.75rem;line-height:1.1rem;}',
     '.tc-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:26rem;}.tc-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
@@ -157,7 +275,7 @@
           why: 'נכון! אדומה, כדי שיהיו שתיים מכל צבע. הלוח פתור.' }
       ]
     },
-    _model: { spec: spec, makePuzzle: makePuzzle, count: count, fits: fits, obvious: obvious },
+    _model: { nextStep: nextStep, settle: settle, spec: spec, makePuzzle: makePuzzle, count: count, fits: fits, obvious: obvious },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
@@ -235,7 +353,7 @@
           cells.forEach(function (b, i) {
             var v = g[Math.floor(i / n)][i % n];
             b.className = 'tc-cell' + (v ? ' v' + v : '') + (given(i) ? ' is-given' : '') + (bad[i] ? ' is-bad' : '') +
-              (tip && tip.i === i ? (tip.wrong ? ' is-wrong' : ' is-tip') : '');
+              (tip && tip.i === i ? (tip.wrong ? ' is-wrong' : ' is-tip') : tip && tip.why && tip.why.indexOf(i) !== -1 ? ' is-why' : '');
             b.textContent = v === 1 ? '●' : v === 2 ? '■' : '';
             b.setAttribute('aria-label', (v === 1 ? 'אדום' : v === 2 ? 'כחול' : 'ריקה') + (given(i) ? ', נתונה' : ''));
             b.disabled = done;
@@ -269,36 +387,39 @@
           ctx.setStatus('מצוין! הלוח פתור');
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
-        /* a hint names the rule that decides one square, and marks it; it does not colour it */
+        /* a hint: a wrong colour first; else the next step, its colour and why (purple: the square, green frame: why):
+           two in a row next to it, between two, half of a line, every way to fill a line, 'what if', and only then the
+           step itself */
         function hint() {
           if (done) return;
           hints++;
-          // a wrong colour first
+          var NAME = { 1: 'אדומה ●', 2: 'כחולה ■' }, NAMES = { 1: 'אדומות ●', 2: 'כחולות ■' };
+          var taps = function (from, to) { var k = 0, v = from; while (v !== to && k < 3) { v = (v + 1) % 3; k++; } return k === 1 ? 'לחצו עליה פעם אחת' : 'לחצו עליה פעמיים'; };
           for (var i = 0; i < n * n; i++) {
             var r = Math.floor(i / n), c = i % n;
-            if (g[r][c] && g[r][c] !== P.sol[r][c]) { tip = { i: i, wrong: true }; ctx.setStatus('רמז: הצבע במשבצת המסומנת לא נכון. נסו את הצבע השני'); draw(); fitGrid(false); return; }
-          }
-          var NM = { 1: 'אדומות', 2: 'כחולות' };
-          var best = null;
-          for (i = 0; i < n * n && !best; i++) {
-            r = Math.floor(i / n); c = i % n;
-            if (g[r][c]) continue;
-            for (var v = 1; v <= 2 && !best; v++) {
-              var why = null;
-              if ((c >= 2 && g[r][c - 1] === v && g[r][c - 2] === v) || (c + 2 < n && g[r][c + 1] === v && g[r][c + 2] === v) ||
-                  (r >= 2 && g[r - 1][c] === v && g[r - 2][c] === v) || (r + 2 < n && g[r + 1][c] === v && g[r + 2][c] === v)) why = 'לידה שתי ' + NM[v] + ' ברצף';
-              else if ((c >= 1 && c + 1 < n && g[r][c - 1] === v && g[r][c + 1] === v) || (r >= 1 && r + 1 < n && g[r - 1][c] === v && g[r + 1][c] === v)) why = 'היא בין שתי ' + NM[v];
-              else {
-                var rowN = 0, colN = 0;
-                for (var j = 0; j < n; j++) { if (g[r][j] === v) rowN++; if (g[j][c] === v) colN++; }
-                if (rowN === n / 2) why = 'בשורה שלה כבר יש ' + n / 2 + ' ' + NM[v];
-                else if (colN === n / 2) why = 'בטור שלה כבר יש ' + n / 2 + ' ' + NM[v];
-              }
-              if (why) best = { i: i, why: why };
+            if (g[r][c] && g[r][c] !== P.sol[r][c]) {
+              tip = { i: i, wrong: true }; draw();
+              ctx.setStatus('רמז: הצבע במשבצת המסומנת לא נכון. ' + taps(g[r][c], P.sol[r][c]) + ': היא תהיה ' + NAME[P.sol[r][c]]); fitGrid(false); return;
             }
           }
-          if (best) { tip = { i: best.i }; ctx.setStatus('רמז: במשבצת המסומנת: ' + best.why + '. איזה צבע חייב להיות בה?'); draw(); fitGrid(false); return; }
-          ctx.setStatus('רמז: חפשו שורה או טור שחסרים בהם מעט צבעים, ובדקו איזה סידור לא יוצר שלוש ברצף'); fitGrid(false);
+          var st = nextStep(P, g.map(function (row) { return row.slice(); }));
+          if (!st) {
+            for (i = 0; i < n * n && g[Math.floor(i / n)][i % n]; i++);
+            if (i >= n * n) return;
+            var v0 = P.sol[Math.floor(i / n)][i % n];
+            tip = { i: i }; draw(); ctx.setStatus('רמז: זה צעד קשה, אז הנה הוא: המשבצת הסגולה ' + NAME[v0] + '. ' + taps(0, v0)); fitGrid(false); return;
+          }
+          var lineName = st.line ? (st.line.dir === 'r' ? 'בשורה' : 'בטור') + ' המסומנת בירוק' : '';
+          if (st.line) lineName = st.line.dir === 'r' ? 'בשורה המסומנת בירוק' : 'בטור המסומן בירוק';
+          var end = ' ' + taps(0, st.v) + '.', text;
+          if (st.kind === 'pair') text = 'ליד המשבצת הסגולה יש שתי ' + NAMES[st.col] + ' ברצף (בירוק). שלוש ברצף אסור, אז היא ' + NAME[st.v] + ':';
+          else if (st.kind === 'between') text = 'המשבצת הסגולה בין שתי ' + NAMES[st.col] + ' (בירוק). שלוש ברצף אסור, אז היא ' + NAME[st.v] + ':';
+          else if (st.kind === 'half') text = lineName + ' כבר יש ' + n / 2 + ' ' + NAMES[st.col] + ', חצי. אז כל השאר שם ' + NAMES[st.v] + ', גם הסגולה:';
+          else if (st.kind === 'line') text = lineName + ' חסרות עוד ' + (st.red === 1 ? 'אדומה ● אחת' : st.red + ' אדומות ●') + ' ו' + (st.blue === 1 ? 'כחולה ■ אחת' : '-' + st.blue + ' כחולות ■') +
+            '. בכל סידור שלהן בלי שלוש ברצף, המשבצת הסגולה יוצאת ' + NAME[st.v] + ':';
+          else text = 'נסו לחשוב: אם המשבצת הסגולה תהיה ' + NAME[3 - st.v] + ', אחרי מה שזה מכריח, ' + lineName.replace(/^ב/, 'ל') + ' לא יהיה סידור בלי שלוש ברצף. לכן היא ' + NAME[st.v] + ':';
+          tip = { i: st.i, why: st.why }; draw();
+          ctx.setStatus('רמז: ' + text + end); fitGrid(false);
         }
       }
 
