@@ -216,8 +216,12 @@
     '.bx-cell.is-goal::before{content:"";position:absolute;inset:8%;border-radius:50%;border:4px dashed var(--c-green);background:rgba(19,137,58,.12);}',
     '.bx-box{position:absolute;inset:7%;border-radius:8px;background:#d08b3a;border:3px solid #8a5418;box-shadow:inset 0 0 0 3px #e9b46f;}',
     '.bx-box::after{content:"";position:absolute;inset:18%;background:linear-gradient(45deg,transparent 45%,#8a5418 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#8a5418 45% 55%,transparent 55%);}',
-    '.bx-box.is-home{background:#4caf6a;border-color:#1b6b34;box-shadow:inset 0 0 0 3px #8fd6a4;}',
-    '.bx-box.is-home::after{background:none;content:"✓";display:grid;place-items:center;inset:0;color:#fff;font-weight:900;font-size:calc(var(--cell) * .5);}',
+    /* a box in its place: still a box (it can be pushed again), painted green, with a small ✓ in the corner */
+    '.bx-box.is-home{background:#5dbb76;border-color:#1b6b34;box-shadow:inset 0 0 0 3px #a5e0b5;}',
+    '.bx-box.is-home::after{background:linear-gradient(45deg,transparent 45%,#1b6b34 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#1b6b34 45% 55%,transparent 55%);}',
+    '.bx-box.is-home::before{content:"✓";position:absolute;top:-14%;inset-inline-end:-14%;width:42%;height:42%;border-radius:50%;background:#fff;border:2px solid #1b6b34;',
+    'color:#1b6b34;display:grid;place-items:center;font-weight:900;font-size:calc(var(--cell) * .24);line-height:1;z-index:1;}',
+    '.bx-how2{margin:0;max-width:27rem;font-weight:700;font-size:.95rem;line-height:1.3;color:var(--ink-soft);}',
     '.bx-box.is-stuck{background:#c94b3f;border-color:#7d1d14;}',
     '.bx-cell.is-stand::after{content:"";position:absolute;inset:6%;border:4px solid var(--c-blue);border-radius:10px;background:rgba(26,95,214,.12);}',
     '.bx-stand-arrow{position:absolute;inset:0;display:grid;place-items:center;color:var(--c-blue);font-weight:900;font-size:calc(var(--cell) * .45);z-index:2;pointer-events:none;}',
@@ -244,6 +248,7 @@
     benefit: 'תכנון קדימה, דמיון מרחבי וסבלנות',
     instructions: [
       'במחסן יש ארגזים 📦 ומקומות מסומנים בעיגול ירוק. הביאו כל ארגז למקום מסומן.',
+      'ארגז שהגיע לעיגול נצבע ירוק (עם ✓), אבל עדיין אפשר לדחוף אותו הלאה אם צריך. מותר גם ללכת ולעמוד על עיגול ירוק.',
       'לחצו על משבצת ריקה כדי ללכת אליה. לחצו על ארגז שצמוד אליכם כדי לדחוף אותו משבצת אחת, הרחק מכם.',
       'במחשב אפשר גם עם החצים במקלדת: כל לחיצה על חץ מזיזה משבצת אחת, ואל תוך ארגז היא דוחפת אותו.',
       'אפשר רק לדחוף, לא למשוך! ארגז שנדחף לפינה נשאר תקוע. חשבו לפני שדוחפים.',
@@ -312,7 +317,8 @@
           el('span', { class: 'bx-how-pic', 'aria-hidden': 'true', html: MAN_SVG + '<span class="bx-how-box"><span class="bx-box"></span></span><span class="bx-how-arrow">➜</span>' }),
           el('span', null, ['איך דוחפים? עמדו צמוד לארגז, בצד שממנו דוחפים, ולחצו עליו.',
             el('span', { class: 'bx-how-keys' }, ' במחשב אפשר גם עם החצים במקלדת.')])]);
-        root.appendChild(el('div', { class: 'g-side' }, [how, acts]));
+        var how2 = el('p', { class: 'bx-how2' }, 'מותר לעמוד על עיגול ירוק. גם ארגז ירוק אפשר לדחוף.');
+        root.appendChild(el('div', { class: 'g-side' }, [how, how2, acts]));
         ctx.setStatus(START + '. אפשר ב-' + P.need + ' דחיפות' + (limit ? ' (עד ' + limit + ' נחשב)' : ''));
         draw();
         setTimeout(function () { ctx.fitSize(grid, '--cell', 'min(calc((100vw - 1.8rem - 12px) / ' + (C - 2) + '), 5.4rem)', 30); }, 0);
