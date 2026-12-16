@@ -5,8 +5,8 @@
 
   // area colours: soft fills (the crowns stay clear on them) with thick borders between areas
   var FILL = ['var(--c-red-soft)', 'var(--c-blue-soft)', 'var(--c-yellow-soft)', 'var(--c-green-soft)', 'var(--c-purple-soft)',
-    'var(--c-black-soft)', 'var(--perception-soft)', 'var(--executive-soft)'];
-  var AREA = ['האדום', 'הכחול', 'הצהוב', 'הירוק', 'הסגול', 'האפור', 'הוורוד', 'הכתום'];
+    'var(--c-black-soft)', 'var(--perception-soft)', 'var(--executive-soft)', 'var(--cr-brown)'];
+  var AREA = ['האדום', 'הכחול', 'הצהוב', 'הירוק', 'הסגול', 'האפור', 'הוורוד', 'הכתום', 'החום']; // 9 for the 9 × 9 boards
 
   /* Level 1–50: n = board side (and number of crowns). */
   function spec(level) {
@@ -55,25 +55,134 @@
         var e = rnd.pick(edge); area[e[0]][e[1]] = a; left--;
       }
       if (left > 0) continue;
-      if (solve(area, n, 2).length === 1) return { n: n, area: area, sol: col };
+      // a second answer: move one of its squares into a neighbouring area, until the crowns have one answer only
+      for (var fix = 0; fix < 80; fix++) {
+        var sols = solve(area, n, 2);
+        if (sols.length === 1) break;
+        var alt = sols[0].join() === col.join() ? sols[1] : sols[0];
+        if (!moveOne(area, n, col, alt, rnd)) break;
+      }
+      if (solve(area, n, 2).length !== 1) continue;
+      var P = { n: n, area: area, sol: col };
+      if (hardSteps(P) > (sp.hard === undefined ? 3 : sp.hard)) continue; // the hint's own logic solves it, with few long 'what if'
+      return P;
     }
+    return null;
+  }
+  // move a square of the other answer's crowns (not one of the answer's) into a neighbouring area; false when none can
+  function moveOne(area, n, col, alt, rnd) {
+    var rows = rnd.shuffle(alt.map(function (_, r) { return r; }).filter(function (r) { return alt[r] !== col[r]; }));
+    for (var k = 0; k < rows.length; k++) {
+      var r = rows[k], c = alt[r], a = area[r][c];
+      if (col[r] === c) continue;
+      if (col.some(function (cc, rr) { return rr === r && cc === c; })) continue;
+      var nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(function (q) { return q[0] >= 0 && q[1] >= 0 && q[0] < n && q[1] < n && area[q[0]][q[1]] !== a; });
+      if (!nb.length) continue;
+      area[r][c] = -2; // is the old area still in one piece without it?
+      var cells = [], seen = {}, start = null;
+      for (var rr = 0; rr < n; rr++) for (var cc = 0; cc < n; cc++) if (area[rr][cc] === a) { cells.push(rr * n + cc); if (!start) start = [rr, cc]; }
+      var stack = start ? [start] : [], cnt = 0; if (start) seen[start[0] * n + start[1]] = 1;
+      while (stack.length) { var q = stack.pop(); cnt++; [[q[0] - 1, q[1]], [q[0] + 1, q[1]], [q[0], q[1] - 1], [q[0], q[1] + 1]].forEach(function (x) {
+        if (x[0] >= 0 && x[1] >= 0 && x[0] < n && x[1] < n && area[x[0]][x[1]] === a && !seen[x[0] * n + x[1]]) { seen[x[0] * n + x[1]] = 1; stack.push(x); } }); }
+      if (!cells.length || cnt !== cells.length) { area[r][c] = a; continue; }
+      var to = rnd.pick(nb); area[r][c] = area[to[0]][to[1]];
+      return true;
+    }
+    return false;
+  }
+  // how many steps the hint can only give as a long 'what if' (or say), solving from an empty board
+  function hardSteps(P) {
+    var G = groupsOf(P), K = P.sol.map(function () { return 0; }).concat(Array(P.n * P.n - P.n).fill(0)), hard = 0;
+    for (var t = 0; t < 400; t++) {
+      if (K.filter(function (v) { return v === 2; }).length === P.n) return hard;
+      var st = nextStep(P, K.slice(), G);
+      if (!st) { hard += 2; var j = P.sol.map(function (c, r) { return r * P.n + c; }).filter(function (x) { return K[x] !== 2; })[0]; K[j] = 2; continue; }
+      if (st.kind === 'deep') hard++;
+      K[st.i] = st.v;
+    }
+    return 99;
+  }
+
+  /* the hint's logic. K[i]: 0 open, 1 ✗, 2 crown. Groups: the rows, the columns and the areas */
+  function groupsOf(P) {
+    var n = P.n, out = [];
+    for (var r = 0; r < n; r++) out.push({ kind: 'r', cells: Array.apply(null, { length: n }).map(function (_, c) { return r * n + c; }) });
+    for (var c = 0; c < n; c++) out.push({ kind: 'c', cells: Array.apply(null, { length: n }).map(function (_, rr) { return rr * n + c; }) });
+    for (var a = 0; a < n; a++) {
+      var cs = []; for (var k = 0; k < n * n; k++) if (P.area[Math.floor(k / n)][k % n] === a) cs.push(k);
+      out.push({ kind: 'a', a: a, cells: cs });
+    }
+    return out;
+  }
+  function clashOf(P, i, j) {
+    var n = P.n, ri = Math.floor(i / n), ci = i % n, rj = Math.floor(j / n), cj = j % n;
+    return ri === rj || ci === cj || P.area[ri][ci] === P.area[rj][cj] || (Math.abs(ri - rj) <= 1 && Math.abs(ci - cj) <= 1);
+  }
+  // squares where a crown can still go: open, and no crown rules them out
+  function freeOf(P, K, i) {
+    if (K[i]) return false;
+    for (var j = 0; j < K.length; j++) if (K[j] === 2 && clashOf(P, i, j)) return false;
+    return true;
+  }
+  function openGroups(P, K, G) {
+    return G.filter(function (g) { return !g.cells.some(function (i) { return K[i] === 2; }); });
+  }
+  /* put the crowns that must go (a group with one free square) until none is left; { bad: group } when a group
+     has no free square left; steps: the crowns put. K is changed in place */
+  function follow(P, K, G) {
+    var steps = 0;
+    for (;;) {
+      var og = openGroups(P, K, G), put = -1;
+      for (var k = 0; k < og.length; k++) {
+        var fr = og[k].cells.filter(function (i) { return freeOf(P, K, i); });
+        if (!fr.length) return { bad: og[k], steps: steps };
+        if (fr.length === 1 && put < 0) put = fr[0];
+      }
+      if (put < 0) return { steps: steps };
+      K[put] = 2; steps++;
+    }
+  }
+  /* the next step, as the hint teaches it: { i, v (1 ✗ / 2 crown), kind: 'one' | 'if' | 'deep' | 'said', g (the
+     group that decides it) }. Assumes every mark in K is right */
+  function nextStep(P, K, G) {
+    var og = openGroups(P, K, G);
+    for (var k = 0; k < og.length; k++) {
+      var fr = og[k].cells.filter(function (i) { return freeOf(P, K, i); });
+      if (fr.length === 1) return { i: fr[0], v: 2, kind: 'one', g: og[k] };
+    }
+    // what if a crown were here: a group would be left with no free square (at once, or after the crowns that must follow)
+    var best = null;
+    for (var i = 0; i < K.length; i++) if (freeOf(P, K, i)) for (var v = 2; v >= 1; v--) {
+      var T = K.slice(); T[i] = v;
+      var f = follow(P, T, G);
+      if (f.bad === undefined) continue;
+      var A = K.slice(); A[i] = 3 - v; // the answer: does a group then have one square left (a plain step next)?
+      var opens = openGroups(P, A, G).some(function (g) { return g.cells.filter(function (x) { return freeOf(P, A, x); }).length === 1; }) ? 1 : 0;
+      var score = (f.steps ? 0 : 4) + opens * 2 + (v === 2 ? 1 : 0);
+      if (!best || score > best.score || (score === best.score && f.steps < best.steps)) best = { i: i, v: 3 - v, kind: f.steps ? 'deep' : 'if', g: f.bad, steps: f.steps, score: score, tried: v };
+    }
+    if (best) return best;
     return null;
   }
 
   var css = [
-    '.cr-grid{--n:6;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));width:min(100%,calc(100svh - 18rem),28rem);direction:ltr;',
+    ':root{--cr-brown:#dcc2a0;}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--cr-brown:#4a3622;}}:root[data-theme="dark"]{--cr-brown:#4a3622;}',
+    /* the square's side (--cell) is set by ctx.fitSize to the room the screen has */
+    '.cr-grid{--n:6;--cell:3rem;display:grid;grid-template-columns:repeat(var(--n),var(--cell));grid-auto-rows:var(--cell);direction:ltr;flex:none;',
     'border:3px solid var(--ink);border-radius:8px;overflow:hidden;}',
-    '.cr-cell{aspect-ratio:1;min-width:0;border:1px solid rgba(0,0,0,.12);padding:0;cursor:pointer;display:grid;place-items:center;',
-    'font-size:calc(min(100vw - 3rem,28rem) / var(--n) * .52);line-height:1;color:var(--ink);}',
+    '.cr-cell{width:var(--cell);height:var(--cell);min-width:0;border:1px solid rgba(0,0,0,.12);padding:0;cursor:pointer;display:grid;place-items:center;',
+    'font-size:calc(var(--cell) * .52);line-height:1;color:var(--ink);}',
     '.cr-cell.bt{border-top:3px solid var(--ink);}.cr-cell.bb{border-bottom:3px solid var(--ink);}.cr-cell.bl{border-left:3px solid var(--ink);}.cr-cell.br{border-right:3px solid var(--ink);}',
-    '.cr-cell.is-x{color:var(--ink-soft);font-size:calc(min(100vw - 1.8rem,28rem) / var(--n) * .4);}',
+    '.cr-cell.is-x{color:var(--ink-soft);font-size:calc(var(--cell) * .4);}',
     '.cr-cell.is-auto{opacity:.85;}',
     '.cr-cell.is-bad{box-shadow:inset 0 0 0 4px var(--c-yellow);}',
     '.cr-cell.is-tip{box-shadow:inset 0 0 0 4px var(--c-purple);}',
     '.cr-cell.is-wrong{box-shadow:inset 0 0 0 4px var(--c-red);}',
+    '.cr-cell.is-why{box-shadow:inset 0 0 0 4px var(--c-blue);}',
     '.cr-rule{margin:0;font-weight:700;font-size:1rem;text-align:center;max-width:28rem;line-height:1.35;}',
-    '.cr-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:28rem;}.cr-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
-    '@media (min-width:900px){.g-split .cr-grid{width:min(calc(100svh - 12.5rem),36rem);flex:none;}.g-split .cr-cell{font-size:calc(min(100svh - 12.5rem,36rem) / var(--n) * .52);}}'
+    /* a phone: the rule in one short line, so the 9 × 9 board and a three-line hint fit */
+    '.cr-short{display:none;}@media (max-width:600px){.cr-long{display:none;}.cr-short{display:inline;}}',
+    '.cr-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:28rem;}.cr-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}'
   ].join('');
 
   BrainGames.register({
@@ -113,7 +222,7 @@
           why: 'נכון! ארבעה כתרים: אחד בכל שורה, טור ואזור.' }
       ]
     },
-    _model: { spec: spec, makePuzzle: makePuzzle, solve: solve },
+    _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, hardSteps: hardSteps, groupsOf: groupsOf, nextStep: nextStep, follow: follow, freeOf: freeOf },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
@@ -145,7 +254,8 @@
           cells.push(el('button', { class: cls, type: 'button', style: { background: FILL[colorOf[a]] }, onclick: function () { tap(i); } }));
         })(i);
         var grid = el('div', { class: 'cr-grid', style: { '--n': n } }, cells);
-        var rule = el('p', { class: 'cr-rule' }, 'כתר 👑 אחד בכל שורה, בכל טור ובכל אזור צבע. כתרים לא נוגעים, גם לא באלכסון.');
+        var rule = el('p', { class: 'cr-rule' }, [el('span', { class: 'cr-long' }, 'כתר 👑 אחד בכל שורה, בכל טור ובכל אזור צבע. כתרים לא נוגעים, גם לא באלכסון.'),
+          el('span', { class: 'cr-short' }, 'כתר 👑 אחד בכל שורה, טור ואזור. לא נוגעים.')]);
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקה');
@@ -155,6 +265,9 @@
         root.appendChild(el('div', { class: 'g-side' }, [rule, acts]));
         ctx.setStatus('שימו ' + n + ' כתרים');
         draw();
+        // the board as big as the screen allows; again after a hint (a long one takes 3 lines: the squares shrink a little)
+        function fit() { setTimeout(function () { ctx.fitSize(grid, '--cell', 'min(calc((100vw - 1.6rem - 6px) / ' + n + '), ' + (n <= 6 ? 4.6 : 4) + 'rem)', 28, 30); }, 0); }
+        fit();
 
         function crowns() { var out = []; m.forEach(function (v, i) { if (v === 2) out.push(i); }); return out; }
         function clash(i, j) {
@@ -176,6 +289,7 @@
             b.classList.toggle('is-bad', !!bad[i]);
             b.classList.toggle('is-tip', !!tip && !tip.wrong && (tip.i === i || (!!tip.cells && tip.cells.indexOf(i) !== -1)));
             b.classList.toggle('is-wrong', !!tip && tip.i === i && !!tip.wrong);
+            b.classList.toggle('is-why', !!tip && !!tip.why && tip.why.indexOf(i) !== -1 && tip.i !== i);
             b.textContent = m[i] === 2 ? '👑' : m[i] === 1 || ax[i] ? '✗' : '';
             b.setAttribute('aria-label', 'שורה ' + (Math.floor(i / n) + 1) + ', טור ' + (i % n + 1) + (m[i] === 2 ? ': כתר' : m[i] === 1 ? ': אין כתר' : ''));
             b.disabled = done;
@@ -210,36 +324,38 @@
           ctx.setStatus('מצוין! כל הכתרים במקום');
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
-        /* a hint points at a line or an area with one place left, or at a crown in the wrong place; never puts a crown */
-        function hint() {
+        /* a hint: a wrong mark (red) first; else the next step and why (purple: the square, blue: the row, column
+           or area that decides it): a group with one square left, a crown that would leave a group no room ('what if'),
+           and only when none helps, the step itself */
+        function gname(g) {
+          return g.kind === 'r' ? 'בשורה הכחולה' : g.kind === 'c' ? 'בטור הכחול' : 'באזור ' + AREA[colorOf[g.a]] + ' (מוקף בכחול)';
+        }
+        function hint() { hint0(); fit(); }
+        function hint0() {
           if (done) return;
           hints++;
           var right = {};
           P.sol.forEach(function (c, r) { right[r * n + c] = true; });
-          var wrong = crowns().filter(function (i) { return !right[i]; })[0];
-          if (wrong !== undefined) { tip = { i: wrong, wrong: true }; ctx.setStatus('רמז: הכתר המסומן באדום לא במקום הנכון'); draw(); return; }
-          // the squares where a crown can still go, given the right crowns already placed
-          var good0 = crowns();
-          var free = function (i) { return m[i] !== 2 && !good0.some(function (j) { return clash(i, j); }); };
-          var groups = [];
-          for (var r = 0; r < n; r++) groups.push({ name: 'בשורה ' + (r + 1), cells: Array.apply(null, { length: n }).map(function (_, c) { return r * n + c; }) });
-          for (var c = 0; c < n; c++) groups.push({ name: 'בטור ' + (c + 1), cells: Array.apply(null, { length: n }).map(function (_, rr) { return rr * n + c; }) });
-          for (var a = 0; a < n; a++) {
-            var cs = []; for (var k = 0; k < n * n; k++) if (A[Math.floor(k / n)][k % n] === a) cs.push(k);
-            groups.push({ name: 'באזור ' + AREA[colorOf[a]], cells: cs });
+          for (var i = 0; i < n * n; i++) {
+            if (m[i] === 2 && !right[i]) { tip = { i: i, wrong: true }; draw(); ctx.setStatus('רמז: הכתר המסומן באדום לא במקום הנכון. לחצו עליו פעם אחת: הוא יורד'); return; }
+            if (m[i] === 1 && right[i]) { tip = { i: i, wrong: true }; draw(); ctx.setStatus('רמז: דווקא במשבצת המסומנת באדום יש כתר. לחצו עליה פעם אחת: יהיה בה כתר'); return; }
           }
-          var done1 = function (g) { return g.cells.some(function (i) { return m[i] === 2; }); };
-          var one = groups.filter(function (g) { return !done1(g) && g.cells.filter(free).length === 1; })[0];
-          if (one) { tip = { i: one.cells.filter(free)[0] }; ctx.setStatus('רמז: ' + one.name + ' נשאר רק מקום אחד לכתר (מסומן)'); draw(); return; }
-          // else the smallest area or line still open
-          var small = groups.filter(function (g) { return !done1(g); }).sort(function (x, y) { return x.cells.filter(free).length - y.cells.filter(free).length; })[0];
-          if (small) {
-            var opts = small.cells.filter(free);
-            tip = { cells: opts }; // every place still possible there, not one of them
-            ctx.setStatus('רמז: ' + small.name + ' יש רק ' + opts.length + ' מקומות לכתר. נסו לבדוק כל אחד מהם');
-            draw(); return;
+          var G = groupsOf(P), st = nextStep(P, m.slice(), G);
+          if (!st) { // (no step found: say one crown)
+            var j = P.sol.map(function (c, r) { return r * n + c; }).filter(function (x) { return m[x] !== 2; })[0];
+            if (j === undefined) return;
+            tip = { i: j }; draw(); ctx.setStatus('רמז: זה צעד קשה, אז הנה הוא: במשבצת הסגולה יש כתר. לחצו עליה פעמיים'); return;
           }
-          ctx.setStatus('רמז: סמנו ✗ במשבצות שנוגעות בכתרים, וחפשו אזור שנשאר בו מקום אחד');
+          var left = st.g.cells.filter(function (x) { return freeOf(P, m, x); });
+          var blue = left.filter(function (x) { return x !== st.i; });
+          tip = { i: st.i, why: st.kind === 'one' || !blue.length ? st.g.cells : blue }; draw();
+          var where = st.g.kind === 'a' ? 'באזור ' + AREA[colorOf[st.g.a]] : st.g.kind === 'r' ? 'בשורה שלהן' : 'בטור שלהן';
+          var crown = 'שם הכתר. לחצו עליה פעמיים', noCrown = 'אין בה כתר: סמנו בה ✗ (לחיצה אחת)';
+          if (st.kind === 'one' && st.g.cells.length === 1) ctx.setStatus('רמז: המשבצת הסגולה היא אזור שלם לבד, אז הכתר של האזור הזה חייב להיות בה. לחצו עליה פעמיים');
+          else if (st.kind === 'one') ctx.setStatus('רמז: ' + gname(st.g) + ' נשארה רק משבצת אחת בלי ✗ (הסגולה): ' + crown);
+          else if (st.kind === 'if') ctx.setStatus('רמז: כתר בסגולה יפסול את כל המקומות (בכחול) שנשארו לכתר ' + where + '. סמנו בה ✗');
+          else ctx.setStatus('רמז: נסו לחשוב: ' + (st.tried === 2 ? 'אם יהיה כתר במשבצת הסגולה' : 'אם לא יהיה כתר במשבצת הסגולה') +
+            ', יבואו עוד כתרים שאין להם מקום אחר, ובסוף לא יישאר מקום לכתר ' + (st.g.kind === 'a' ? where : st.g.kind === 'r' ? 'בשורה של המשבצות הכחולות' : 'בטור של המשבצות הכחולות') + '. לכן ' + (st.v === 2 ? 'יש בה כתר: לחצו עליה פעמיים' : noCrown));
         }
       }
 
