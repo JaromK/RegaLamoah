@@ -116,5 +116,6 @@ BrainGames.listGames([
     ['sumplete', "מחיקה לסכום", 'math'],
     ['mosaic', "פסיפס", 'logic'],
     ['signpost', "שרשרת חצים", 'logic'],
-    ['dominosa', "דומינו נסתר", 'logic']
+    ['dominosa', "דומינו נסתר", 'logic'],
+    ['tracks', "פסי רכבת", 'logic']
 ]);
