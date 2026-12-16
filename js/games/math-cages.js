@@ -198,6 +198,105 @@
     return count;
   }
 
+  /* ---------- the hint's logic. K: n × n of known numbers (0 = empty) ---------- */
+  function lineCands(P, K, k) {
+    var n = P.n, r = Math.floor(k / n), c = k % n, out = [];
+    for (var d = 1; d <= n; d++) {
+      var used = false;
+      for (var i = 0; i < n; i++) if ((i !== c && K[r][i] === d) || (i !== r && K[i][c] === d)) used = true;
+      if (!used) out.push(d);
+    }
+    return out;
+  }
+  /* per empty square: line = what its row and column leave, cage = what its cage's sum/product allows (with the other
+     squares of the cage taking numbers their own rows and columns leave), both = the two together */
+  function candsOf(P, K, withCage) { // (withCage: also the cage alone, for the hint's words only)
+    var n = P.n, line = [], cage = [], both = [];
+    for (var k = 0; k < n * n; k++) line.push(K[Math.floor(k / n)][k % n] ? [] : lineCands(P, K, k));
+    P.cages.forEach(function (cg) {
+      var cs = cg.cells, opts = cs.map(function (x) { var v = K[Math.floor(x / n)][x % n]; return v ? [v] : line[x]; });
+      var all = cs.map(function (x) { var v = K[Math.floor(x / n)][x % n]; return v ? [v] : [1, 2, 3, 4, 5, 6].slice(0, n); });
+      (withCage ? [[opts, both], [all, cage]] : [[opts, both]]).forEach(function (pair) {
+        var o = pair[0], seen = cs.map(function () { return {}; }), cur = [];
+        (function walk(i) {
+          if (i === cs.length) { if (cageOk(cg, cur)) cur.forEach(function (v, j) { seen[j][v] = 1; }); return; }
+          o[i].forEach(function (d) {
+            for (var j = 0; j < i; j++) if (cur[j] === d && (Math.floor(cs[j] / n) === Math.floor(cs[i] / n) || cs[j] % n === cs[i] % n)) return;
+            cur[i] = d;
+            if (i < cs.length - 1 && !cageOk(cg, cur.slice(0, i + 1).concat(cs.slice(i + 1).map(function () { return 0; })))) return;
+            walk(i + 1);
+          });
+          cur.length = i;
+        })(0);
+        cs.forEach(function (x, j) { if (!K[Math.floor(x / n)][x % n]) pair[1][x] = Object.keys(seen[j]).map(Number).sort(function (a, b) { return a - b; }); });
+      });
+    });
+    return { line: line, cage: cage, both: both };
+  }
+  /* a step: { kind 'single' (one number left for square k) | 'place' (number v has one square in a line), k, v, ... }
+     or { bad: { kind 'none' (square k has no number) | 'line' (number v has no square in line L) } } */
+  function plainStep(P, K, withCage) {
+    var n = P.n, C = candsOf(P, K, withCage), k, L, v;
+    for (k = 0; k < n * n; k++) if (!K[Math.floor(k / n)][k % n] && !C.both[k].length) return { bad: { kind: 'none', k: k } };
+    for (L = 0; L < 2 * n; L++) for (v = 1; v <= n; v++) {
+      var cells = []; for (var j = 0; j < n; j++) cells.push(L < n ? L * n + j : j * n + (L - n));
+      if (cells.some(function (x) { return K[Math.floor(x / n)][x % n] === v; })) continue;
+      var at = cells.filter(function (x) { return !K[Math.floor(x / n)][x % n] && C.both[x].indexOf(v) !== -1; });
+      if (!at.length) return { bad: { kind: 'line', L: L, v: v } };
+    }
+    for (k = 0; k < n * n; k++) if (!K[Math.floor(k / n)][k % n] && C.both[k].length === 1)
+      return { kind: 'single', k: k, v: C.both[k][0], line: C.line[k], cage: C.cage[k] };
+    for (L = 0; L < 2 * n; L++) for (v = 1; v <= n; v++) {
+      cells = []; for (j = 0; j < n; j++) cells.push(L < n ? L * n + j : j * n + (L - n));
+      if (cells.some(function (x) { return K[Math.floor(x / n)][x % n] === v; })) continue;
+      at = cells.filter(function (x) { return !K[Math.floor(x / n)][x % n] && C.both[x].indexOf(v) !== -1; });
+      if (at.length === 1) return { kind: 'place', k: at[0], v: v, L: L, others: cells.filter(function (x) { return x !== at[0] && !K[Math.floor(x / n)][x % n]; }) };
+    }
+    return null;
+  }
+  function setK(K, n, k, v) { var T = K.map(function (row) { return row.slice(); }); T[Math.floor(k / n)][k % n] = v; return T; }
+  function follow(P, K) {
+    for (var t = 0; t < 60; t++) {
+      var st = plainStep(P, K);
+      if (!st) return { steps: t };
+      if (st.bad) return { bad: st.bad, steps: t };
+      K = setK(K, P.n, st.k, st.v);
+    }
+    return { steps: t };
+  }
+  // the next hint (K holds only right numbers): a plain step, else 'what if' on a square with two numbers left
+  function nextStep(P, K, words) {
+    var st = plainStep(P, K, words);
+    if (st && !st.bad) return st;
+    var n = P.n, C = candsOf(P, K), order = [];
+    for (var k = 0; k < n * n; k++) if (!K[Math.floor(k / n)][k % n]) order.push(k);
+    order.sort(function (a, b) { return C.both[a].length - C.both[b].length; });
+    for (var q = 0; q < order.length; q++) {
+      k = order[q]; if (C.both[k].length > 2) break;
+      var right = P.sol[Math.floor(k / n)][k % n], wrong = C.both[k].filter(function (d) { return d !== right; })[0];
+      var f = follow(P, setK(K, n, k, wrong));
+      if (f.bad) return { kind: 'if', k: k, v: right, wrong: wrong, bad: f.bad, steps: f.steps };
+    }
+    return null;
+  }
+  // the hint's own logic solves the board: where it gets stuck, or after 4 'what if', that square is given
+  function settle(P) {
+    var n = P.n;
+    for (var pass = 0; pass < 6; pass++) {
+      var K = P.fixed.map(function (row) { return row.slice(); }), ifs = 0, added = false;
+      for (var t = 0; t < n * n; t++) {
+        var open = -1; for (var k = 0; k < n * n && open < 0; k++) if (!K[Math.floor(k / n)][k % n]) open = k;
+        if (open < 0) break;
+        var st = nextStep(P, K);
+        if (st && st.kind === 'if') ifs++;
+        if (!st || (st.kind === 'if' && ifs > 4)) { var j = st ? st.k : open, r = Math.floor(j / n), c = j % n; P.fixed[r][c] = K[r][c] = P.sol[r][c]; added = true; continue; }
+        K = setK(K, n, st.k, st.v);
+      }
+      if (!added) break;
+    }
+    return P;
+  }
+
   /* for "לימוד הכללים": one step = tap the square, then the number (the ring moves to the number once the square is picked) */
   function fillStep(cellCls, padSel, i, v, say, why) {
     function shown(c) { var lab = c.querySelector('.mc-lab'); var t = c.textContent; return (lab ? t.slice(lab.textContent.length) : t).trim(); }
@@ -223,22 +322,23 @@
       }
       // needed too many extra givens: try other cages (the last try is kept whatever it needed)
       if (g > spec.given + (n >= 5 ? 2 : 1) && attempt < 59) continue;
-      return { n: n, sol: sol, cages: cg.cages, owner: cg.owner, fixed: fixed };
+      return settle({ n: n, sol: sol, cages: cg.cages, owner: cg.owner, fixed: fixed });
     }
     return null;
   }
   function fixedCells(n) { var a = []; for (var i = 0; i < n * n; i++) a.push(i); return a; }
 
   var css = [
-    '.mc-grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));width:min(100%,calc(var(--n) * 4.6rem),max(calc(100svh - 20rem), min(82vw, 22rem)));',
+    '.mc-grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));width:var(--mcw,min(100%,calc(var(--n) * 4.6rem),max(calc(100svh - 20rem), min(82vw, 22rem))));',
     'aspect-ratio:1;direction:rtl;border:3px solid var(--ink);border-radius:var(--radius-sm);overflow:hidden;background:var(--ink);gap:0;}',
     '.mc-cell{position:relative;min-height:0;min-width:0;padding:0;border:0;background:var(--surface);color:var(--ink);font-family:var(--font-display);',
-    'font-weight:900;font-size:clamp(1.5rem,7vw,2.1rem);cursor:pointer;display:grid;place-items:center;',
+    'font-weight:900;font-size:min(clamp(1.5rem,7vw,2.1rem),calc(var(--mcw,100vw) / var(--n) * .5));cursor:pointer;display:grid;place-items:center;',
     'box-shadow:inset 0 0 0 1px var(--line);}',
     '.mc-cell.bt{border-top:3px solid var(--ink);}',
     '.mc-cell.bb{border-bottom:3px solid var(--ink);}',
     '.mc-cell.br{border-right:3px solid var(--ink);}',
     '.mc-cell.bl{border-left:3px solid var(--ink);}',
+    '.mc-cell{padding-top:calc(min(4.6rem,var(--mcw,100vw) / var(--n)) * .16);}', // the number sits a little low: the cage label is above it
     '.mc-cell.is-fixed{color:var(--ink-soft);cursor:default;background:var(--surface-2);}',
     /* a cage reached exactly (as in קאקורו): full, its calculation gives the number, no digit clashes - its squares go
        green and its label gets a green mark */
@@ -247,14 +347,19 @@
     '.mc-cell.is-sel{background:var(--sun-soft);box-shadow:inset 0 0 0 3px var(--sun);}',
     '.mc-cell.is-focus{box-shadow:inset 0 0 0 4px var(--c-purple);}',
     '.mc-cell.is-bad{box-shadow:inset 0 0 0 4px var(--c-red);}',
+    '.mc-cell.is-why{box-shadow:inset 0 0 0 4px var(--c-blue);}',
     '.mc-tip{margin:0;max-width:30rem;font-size:1.05rem;font-weight:700;line-height:1.35;text-align:center;background:var(--c-purple-soft);',
     'border:2px solid var(--c-purple);border-radius:var(--radius-sm);padding:.4rem .7rem;}',
     '.mc-cell.is-clash{color:var(--bad);}',
-    '.mc-lab{position:absolute;top:2px;right:4px;font-family:var(--font-body);font-size:clamp(1.05rem,5vw,1.35rem);font-weight:900;',
+    '.mc-lab{position:absolute;top:2px;right:4px;font-family:var(--font-body);font-size:min(clamp(1.05rem,5vw,1.35rem),calc(var(--mcw,100vw) / var(--n) * .34));font-weight:900;',
     'color:var(--logic);line-height:1;direction:ltr;}',
     '.mc-done .mc-cell{background:var(--good-soft);}',
     '.mc-pad{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:.45rem;width:100%;max-width:24rem;}',
     '.mc-pad .g-choice{min-height:3.5rem;font-size:1.6rem;padding:.2rem;}',
+    /* a phone: the board is sized to the room left (squares of 40px at least); when that is not enough, the number pad
+       and the buttons get lower */
+    '.mc-c1 .mc-pad .g-choice{min-height:2.9rem;font-size:1.45rem;}.mc-c1 .mc-pad{gap:.35rem;}.play-board:has(.mc-c1){gap:.4rem;}',
+    '.mc-c2 .mc-actions .btn{min-height:2.6rem;padding-block:.2rem;}',
     '.mc-actions{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:26rem;}.mc-actions .btn{flex:1 1 auto;min-width:0;padding-inline:.45rem;font-size:.95rem;white-space:nowrap;}'
   ].join('');
 
@@ -285,7 +390,7 @@
         fillStep('.mc-cell', '.mc-pad .g-choice', 2, 3, '2 כפול כמה הם 6?', 'נכון! 2×3=6, ובשורה 1, 2, 3. ובכלוב עם − או ÷ מחסרים או מחלקים את הגדול בקטן.')
       ]
     },
-    _model: { makePuzzle: makePuzzle, countSolutions: countSolutions, calc: calc, cageOk: cageOk, LEVELS: LEVELS },
+    _model: { nextStep: nextStep, setK: setK, makePuzzle: makePuzzle, countSolutions: countSolutions, calc: calc, cageOk: cageOk, LEVELS: LEVELS },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
@@ -379,6 +484,7 @@
             b.classList.toggle('is-clash', clash(r, c));
             b.classList.toggle('is-focus', !!focus && focus.k === k && !done);
             b.classList.toggle('is-bad', !!focus && !!focus.bad && focus.k === k && !done);
+            b.classList.toggle('is-why', !!focus && !!focus.why && focus.why.indexOf(k) !== -1 && focus.k !== k && !done);
             b.disabled = done;
           });
           [].forEach.call(pad.children, function (b) { b.disabled = done || sel < 0; });
@@ -475,65 +581,86 @@
           return cg.hidden ? cg.target + '?' : cg.op ? cg.target + cg.op : String(cg.target);
         }
         function listOrAsk(name, list) { return list.length === 1 ? name + ' מתאים רק מספר אחד. איזה?' : name + ' אפשר: ' + list.join(', '); }
+        /* a hint: a wrong number first (red, and the right one); else the next number and why (purple: the square,
+           blue: the squares that decide): one number left by the row and column, by the cage, or by both together; a
+           number with one place left in a row or column; 'what if' (a square with two numbers left); only then the
+           number itself. Each says how to write it. */
         function hint() {
           if (done) return;
-          // 1. a wrong number comes first: mark it, without saying what is right
-          for (var b = 0; b < n * n; b++) if (val(b) && !right(b)) {
-            hints++;
-            focus = { k: b, step: 1, bad: true }; sel = b;
-            var br = Math.floor(b / n), bc = b % n;
-            showTip('המספר ' + val(b) + ' במשבצת המסומנת באדום לא מתאים. ' +
-              (clash(br, bc) ? 'הוא כבר מופיע באותה שורה או באותו טור.' : 'בדקו שוב את החשבון של הכלוב שלה (' + cageLabel(b) + ').') + ' מחקו אותו (⌫) ונסו מספר אחר.');
-            render(); return;
-          }
-          // 2. pressing again on the same cell: what fits the row and column, and what fits the cage
-          if (focus && !focus.bad && !val(focus.k) && focus.step === 1) {
-            hints++;
-            focus.step = 2;
-            var lo2 = lineOpts(focus.k), co2 = cageOpts(focus.k);
-            showTip(lo2.length === 1 || co2.length === 1
-              ? (co2.length === 1 ? listOrAsk('לכלוב ' + cageLabel(focus.k), co2) : listOrAsk('לשורה ולטור', lo2))
-              : listOrAsk('לפי השורה והטור', lo2) + '. ' + listOrAsk('לפי הכלוב ' + cageLabel(focus.k), co2) + '. איזה מספר מתאים לשניהם?');
-            render(); return;
-          }
-          // 3. a new cell: the empty cell with the fewest possible numbers
-          var bestK = -1, bestN = 99;
-          for (var k = 0; k < n * n; k++) {
-            if (val(k)) continue;
-            var lo = lineOpts(k), co = cageOpts(k);
-            var both = lo.filter(function (d) { return co.indexOf(d) !== -1; }).length;
-            if (both < bestN) { bestN = both; bestK = k; }
-          }
-          if (bestK < 0) return;
           hints++;
-          focus = { k: bestK, step: 1 }; sel = bestK;
-          var r = Math.floor(bestK / n), c = bestK % n, emptyRow = 0, emptyCol = 0;
-          for (var i = 0; i < n; i++) { if (!right(r * n + i)) emptyRow++; if (!right(i * n + c)) emptyCol++; }
-          var cg = pz.cages[pz.owner[bestK]];
-          var emptyCage = cg.cells.filter(function (x) { return !right(x); }).length;
-          var text;
-          if (cg.cells.length === 1) {
-            text = 'נסו את המשבצת המסומנת: היא כלוב של משבצת אחת. במשבצת כזאת כותבים בדיוק את המספר של הכלוב.';
-          } else if (emptyRow === 1 || emptyCol === 1) {
-            text = 'נסו את המשבצת המסומנת: ' + (emptyRow === 1 ? 'בשורה' : 'בטור') + ' שלה חסר רק מספר אחד. איזה מספר מ-1 עד ' + n + ' עוד לא כתוב שם?';
-          } else if (emptyCage === 1 && cg.cells.length > 1) {
-            text = 'נסו את המשבצת המסומנת: בכלוב שלה (' + cageLabel(bestK) + ') חסר רק מספר אחד. חשבו איזה מספר משלים את החשבון.';
-          } else {
-            text = 'נסו את המשבצת המסומנת. חשבו אילו מספרים מתאימים לכלוב שלה (' + cageLabel(bestK) + '), ואילו עוד חסרים בשורה ובטור שלה.' +
-              ' (לחיצה נוספת על "רמז" תראה את האפשרויות)';
+          var lst = function (a) { return a.length === 1 ? String(a[0]) : a.slice(0, -1).join(', ') + ' או ' + a[a.length - 1]; };
+          var and = function (a) { return a.length === 1 ? String(a[0]) : a.slice(0, -1).join(', ') + ' ו-' + a[a.length - 1]; };
+          var write = function (v) { return 'לחצו עליה ואז על ' + v; };
+          var rowOf = function (k) { var r = Math.floor(k / n), o = []; for (var i = 0; i < n; i++) o.push(r * n + i); return o; };
+          var colOf = function (k) { var c = k % n, o = []; for (var i = 0; i < n; i++) o.push(i * n + c); return o; };
+          for (var b = 0; b < n * n; b++) if (val(b) && !right(b)) {
+            var br = Math.floor(b / n), bc = b % n, rv = pz.sol[br][bc];
+            focus = { k: b, bad: true }; sel = b;
+            showTip('המספר ' + val(b) + ' במשבצת המסומנת באדום לא נכון' + (clash(br, bc) ? ': הוא כבר מופיע בשורה או בטור שלה' : '') + '. שם צריך ' + rv + ': ' + write(rv) + '.');
+            render(); return;
           }
+          var K = g.map(function (row, r) { return row.map(function (v, c) { return v && v === pz.sol[r][c] ? v : 0; }); });
+          var st = nextStep(pz, K, true);
+          if (!st) {
+            for (var k0 = 0; k0 < n * n && val(k0); k0++);
+            if (k0 >= n * n) return;
+            var v0 = pz.sol[Math.floor(k0 / n)][k0 % n];
+            focus = { k: k0, why: [] }; sel = k0;
+            showTip('זה צעד קשה, אז הנה הוא: במשבצת הסגולה ' + v0 + '. ' + write(v0) + '.');
+            render(); return;
+          }
+          var k = st.k, v = st.v, text, why = [];
+          var filled = function (cs) { return cs.filter(function (x) { return x !== k && right(x); }); };
+          var cg = pz.cages[pz.owner[k]], lab = '\u200e' + cageLabel(k) + '\u200e'; // (left-to-right marks around it keep the sign on the right, as on the board: 72?)
+          if (st.kind === 'single') {
+            var rowLeft = lineCands(pz, K.map(function (row, r) { return r === Math.floor(k / n) ? row : row.map(function () { return 0; }); }), k);
+            var colLeft = lineCands(pz, K.map(function (row) { return row.map(function (x, c) { return c === k % n ? x : 0; }); }), k);
+            if (rowLeft.length === 1) { why = filled(rowOf(k)); text = 'בשורה הכחולה חסר רק ' + v + '. ' + write(v) + '.'; }
+            else if (colLeft.length === 1) { why = filled(colOf(k)); text = 'בטור הכחול חסר רק ' + v + '. ' + write(v) + '.'; }
+            else if (st.line.length === 1) {
+              why = filled(rowOf(k).concat(colOf(k)));
+              var seen = []; why.forEach(function (x) { if (seen.indexOf(val(x)) === -1) seen.push(val(x)); }); seen.sort();
+              text = 'בשורה ובטור של המשבצת הסגולה כבר יש ' + and(seen) + ' (בכחול). חסר רק ' + v + '. ' + write(v) + '.';
+            } else if (st.cage.length === 1) {
+              why = filled(cg.cells);
+              text = 'בכלוב ' + lab + (why.length ? ' כבר יש ' + and(why.map(val)) + ' (בכחול)' : '') + '. רק ' + v + ' במשבצת הסגולה משלים את החשבון. ' + write(v) + '.';
+            } else {
+              var common = st.line.filter(function (d) { return st.cage.indexOf(d) !== -1; });
+              if (common.length === 1) {
+                why = filled(cg.cells);
+                text = 'לפי השורה והטור, במשבצת הסגולה אפשר ' + lst(st.line) + '. לפי הכלוב ' + lab + (why.length ? ' (עם מה שבכחול)' : '') + ' אפשר ' + lst(st.cage) +
+                  '. רק ' + v + ' מתאים לשניהם: ' + write(v) + '.';
+              } else { // the cage's other squares cannot take what their own rows and columns have
+                why = cg.cells.filter(function (x) { return x !== k; });
+                text = 'בכלוב ' + lab + ' (הסגולה והכחולות): בכל דרך לקבל ' + cg.target + ' בלי מספר שכבר יש בשורה או בטור, בסגולה יוצא ' + v + '. ' + write(v) + '.';
+              }
+            }
+          } else if (st.kind === 'place') {
+            var isRow = st.L < n; why = st.others;
+            text = (isRow ? 'בשורה' : 'בטור') + ' של המשבצת הסגולה חסר עוד ' + v + '. במשבצות הריקות האחרות (בכחול) הוא לא יכול להיות: לפי ' + (isRow ? 'הטור' : 'השורה') + ' או לפי הכלוב שלהן. אז הוא בסגולה: ' + write(v) + '.';
+          } else {
+            var bd = st.bad;
+            why = bd.kind === 'none' ? [bd.k] : [];
+            var badTxt = bd.kind === 'none' ? 'למשבצת הכחולה לא יישאר שום מספר' : (bd.L < n ? 'בשורה ' + (bd.L + 1) : 'בטור ' + (bd.L - n + 1)) + ' לא יהיה מקום ל-' + bd.v;
+            if (bd.kind === 'line') for (var j = 0; j < n; j++) why.push(bd.L < n ? bd.L * n + j : j * n + (bd.L - n));
+            text = 'נסו לחשוב: במשבצת הסגולה אפשר רק ' + lst([st.wrong, v].sort()) + '. אם יהיה בה ' + st.wrong + ', ' + (st.steps ? 'אחרי מה שזה מכריח, ' : '') +
+              badTxt + (bd.kind === 'line' ? ' (בכחול)' : '') + '. אז ' + v + ': ' + write(v) + '.';
+          }
+          focus = { k: k, why: why }; sel = k;
           showTip(text);
           render();
         }
-        function showTip(t) {
-          tip.textContent = t; tip.hidden = false; ctx.setStatus('רמז');
-          tipRoom();
+        // the hint is said in the line above the board (as in the other games), and the board fits again
+        function showTip(t) { tip.hidden = true; ctx.setStatus('רמז: ' + t); setTimeout(fit, 0); }
+        var gridMax = 'min(100%, calc(' + n + ' * 4.6rem))';
+        function fit() {
+          if (!grid.isConnected) return;
+          root.classList.remove('mc-c1', 'mc-c2');
+          if (ctx.fitSize(grid, '--mcw', gridMax, n * 40 + 6) > n * 40 + 6.5) return;
+          ctx.fitSteps(root, ['mc-c1', 'mc-c2']);
+          ctx.fitSize(grid, '--mcw', gridMax, n * 36 + 6); // (36px squares only when a long hint needs the room)
         }
-        ctx.onScreenChange(grid, function () { grid.style.width = ''; if (!tip.hidden) tipRoom(); }, 'mc-tip');
-        function tipRoom() {
-          var over = document.documentElement.scrollHeight - window.innerHeight; // the hint line stays on the screen
-          if (over > 0) grid.style.width = Math.max(200, Math.floor(grid.getBoundingClientRect().width - over - 2)) + 'px';
-        }
+        setTimeout(fit, 0);
 
         function reveal() {
           if (done) return;
