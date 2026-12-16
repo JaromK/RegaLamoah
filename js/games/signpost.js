@@ -90,6 +90,69 @@
     return found;
   }
 
+  function whatIfM(P, rays, at, used0, w, n) {
+    var N = P.R * P.C;
+    var used = {}; for (var q in used0) used[q] = 1;
+    used[w] = 1;
+    var cur = w, k = n, steps = 0;
+    for (var guard = 0; guard < N; guard++) {
+      if (k === N) return null;
+      for (var y = 0; y < N; y++) {
+        if (used[y]) continue;
+        var can = false;
+        for (var x = 0; x < N && !can; x++) if ((!used[x] || x === cur) && x !== y && rays[x].indexOf(y) !== -1) can = true;
+        if (!can) return { kind: 'lonely', at: y, k: k, steps: steps };
+      }
+      var nx;
+      if (at[k + 1] !== undefined) {
+        if (rays[cur].indexOf(at[k + 1]) === -1) return { kind: 'given', at: at[k + 1], k: k, steps: steps };
+        nx = at[k + 1];
+      } else {
+        var c2 = rays[cur].filter(function (j) { return !used[j] && !P.given[j] && (P.dir[j] >= 0 || k + 1 === N); });
+        if (!c2.length) return { kind: 'stuck', at: cur, k: k, steps: steps };
+        var only = c2.filter(function (j) { for (var x = 0; x < N; x++) if (x !== cur && !used[x] && rays[x].indexOf(j) !== -1) return false; return true; });
+        if (only.length > 1) return { kind: 'lonely', at: only[1], k: k, steps: steps };
+        nx = only.length ? only[0] : c2.length === 1 ? c2[0] : -1;
+        if (nx < 0) return null;
+      }
+      used[nx] = 1; cur = nx; k++; steps++;
+    }
+    return null;
+  }
+
+  /* the hint's own way to solve: from 1, the next number goes where only one square is left in the arrow's way, where
+     only this arrow reaches, or where every other square is ruled out by a 'what if'. Given numbers join by
+     themselves. Returns { ok } or { at: the number whose place it could not find } */
+  function logicSolve(P) {
+    var R = P.R, C = P.C, N = R * C, at = {}, rays = [];
+    for (var i = 0; i < N; i++) { if (P.given[i]) at[P.given[i]] = i; rays.push(P.dir[i] < 0 ? [] : ray(R, C, i, P.dir[i])); }
+    var chain = [at[1]], used = {}; used[at[1]] = 1;
+    for (var guard = 0; guard < N; guard++) {
+      while (chain.length < N && at[chain.length + 1] !== undefined && rays[chain[chain.length - 1]].indexOf(at[chain.length + 1]) !== -1 && !used[at[chain.length + 1]]) {
+        var g = at[chain.length + 1]; chain.push(g); used[g] = 1;
+      }
+      if (chain.length === N) return { ok: true };
+      var L = chain[chain.length - 1], n = chain.length + 1;
+      var cand = rays[L].filter(function (j) { return !used[j] && (!P.given[j] || P.given[j] === n) && (P.dir[j] >= 0 || n === N); });
+      var nx = -1;
+      if (cand.length === 1) nx = cand[0];
+      else {
+        for (var a = 0; a < cand.length && nx < 0; a++) {
+          var others = 0;
+          for (var x = 0; x < N; x++) if (x !== L && !used[x] && rays[x].indexOf(cand[a]) !== -1) others++;
+          if (!others) nx = cand[a];
+        }
+        if (nx < 0) {
+          var live = cand.filter(function (w) { return !whatIfM(P, rays, at, used, w, n); });
+          if (live.length === 1) nx = live[0];
+        }
+      }
+      if (nx < 0) return { at: n };
+      chain.push(nx); used[nx] = 1;
+    }
+    return { at: chain.length + 1 };
+  }
+
   function makePuzzle(sp, rnd) {
     var R = sp.R, C = sp.C, N = R * C;
     for (var attempt = 0; attempt < 20; attempt++) {
@@ -110,11 +173,17 @@
         given[cell] = num[cell];
       }
       if (solve(P, 2).length !== 1) continue;
+      // the hint must be able to explain every step: where its logic gets stuck, give that number
+      for (guard = 0; guard < N; guard++) {
+        var ls = logicSolve(P);
+        if (ls.ok) break;
+        var c3 = path[ls.at - 1]; given[c3] = num[c3];
+      }
       // take away givens that are not needed, then add a few back on the easier levels
       rnd.shuffle(path.slice(1, N - 1)).forEach(function (x) {
         if (!given[x]) return;
         given[x] = 0;
-        if (solve(P, 2).length !== 1) given[x] = num[x];
+        if (solve(P, 2).length !== 1 || !logicSolve(P).ok) given[x] = num[x];
       });
       var free = path.slice(1, N - 1).filter(function (x) { return !given[x]; });
       rnd.shuffle(free).slice(0, Math.round(free.length * sp.extra)).forEach(function (x) { given[x] = num[x]; });
@@ -185,7 +254,7 @@
           why: 'כל הכבוד! השרשרת שלמה: 1 עד 9. כך פותרים: מכל מספר הולכים בכיוון החץ, ובודקים איזו משבצת מתאימה.' }
       ]
     },
-    _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, ray: ray },
+    _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, ray: ray, logicSolve: logicSolve },
     start: function (root, ctx) {
       var el = ctx.el;
       var sp = spec(ctx.level);
@@ -204,7 +273,7 @@
         var R = P.R, C = P.C, N = R * C;
         var at = {}; for (var i = 0; i < N; i++) if (P.given[i]) at[P.given[i]] = i;
         var S = { chain: [at[1]] }; // squares in number order, from 1
-        root.__sn = S; // read by the guided round and the automated tests
+        root.__sn = S; root.__snP = P; // read by the guided round and the automated tests
         var past = [], done = false, hints = 0, tip = null; // tip: { i (purple), why (blue), wrong }
         var ruled = { key: '', out: {} }; // squares a hint already ruled out for the next number (so it moves on)
         var rays = []; for (i = 0; i < N; i++) rays.push(P.dir[i] < 0 ? [] : ray(R, C, i, P.dir[i]));
@@ -297,41 +366,14 @@
         /* put number n at square w (the chain so far: used), then follow what must come: the next number is
            forced when it is on the board, when one square is left in the arrow's way, or when a square only this
            arrow reaches. Returns the first thing that breaks { kind: stuck | lonely | given, at, k, steps } or null */
-        function whatIf(used0, w, n) {
-          var used = {}; for (var q in used0) used[q] = 1;
-          used[w] = 1;
-          var cur = w, k = n, steps = 0;
-          for (var guard = 0; guard < N; guard++) {
-            if (k === N) return null;
-            for (var y = 0; y < N; y++) {
-              if (used[y]) continue;
-              var can = false;
-              for (var x = 0; x < N && !can; x++) if ((!used[x] || x === cur) && x !== y && rays[x].indexOf(y) !== -1) can = true;
-              if (!can) return { kind: 'lonely', at: y, k: k, steps: steps };
-            }
-            var nx;
-            if (at[k + 1] !== undefined) {
-              if (rays[cur].indexOf(at[k + 1]) === -1) return { kind: 'given', at: at[k + 1], k: k, steps: steps };
-              nx = at[k + 1];
-            } else {
-              var c2 = rays[cur].filter(function (j) { return !used[j] && !P.given[j] && (P.dir[j] >= 0 || k + 1 === N); });
-              if (!c2.length) return { kind: 'stuck', at: cur, k: k, steps: steps };
-              var only = c2.filter(function (j) { for (var x = 0; x < N; x++) if (x !== cur && !used[x] && rays[x].indexOf(j) !== -1) return false; return true; });
-              if (only.length > 1) return { kind: 'lonely', at: only[1], k: k, steps: steps };
-              nx = only.length ? only[0] : c2.length === 1 ? c2[0] : -1;
-              if (nx < 0) return null;
-            }
-            used[nx] = 1; cur = nx; k++; steps++;
-          }
-          return null;
-        }
+        function whatIf(used0, w, n) { return whatIfM(P, rays, at, used0, w, n); }
         function hint() {
           if (done) return;
           hints++;
           for (var p = 1; p < S.chain.length; p++) if (P.num[S.chain[p]] !== p + 1) {
-            tip = { i: S.chain[p], wrong: true }; draw();
+            tip = { i: S.chain[p], wrong: true, why: S.chain[p - 1] }; draw();
             var back = S.chain.length - p;
-            ctx.setStatus('רמז: ה-' + (p + 1) + ' המסומן באדום לא במקום הנכון. לחצו על ה-' + p + ' כדי לחזור אליו' + (back > 1 ? ' (או "↶ בטל")' : ''));
+            ctx.setStatus('רמז: ה-' + (p + 1) + ' המסומן באדום לא במקום הנכון. לחצו על ה-' + p + ' (כחול) כדי לחזור אליו' + (back > 1 ? ' (או "↶ בטל")' : ''));
             return;
           }
           var L = last(), n = k() + 1, right = P.num.indexOf(n);
