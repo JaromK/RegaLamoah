@@ -268,12 +268,12 @@
 
         /* a hint: a wrong mark first; else one number that a row or a column decides (the ways to its sum are said
            when there are few); else 'what if'; else it is said. Never fills the board. */
-        function name(line) { return line.kind === 'row' ? 'בשורה המסומנת' : 'בטור המסומן'; }
+        function name(line) { return line.kind === 'row' ? 'בשורה הכחולה' : 'בטור הכחול'; }
         function waysText(line, ws) {
           var seen = {}, out = [];
           ws.forEach(function (mask) {
             var parts = []; line.cells.forEach(function (x, j) { if ((mask >> j) & 1) parts.push(g[x]); });
-            var t = parts.join('+'), k = parts.slice().sort().join('+'); if (!seen[k]) { seen[k] = 1; out.push(t); } // the same numbers once
+            var t = parts.join('+'), k = parts.slice().sort().join('+'); if (!seen[k]) { seen[k] = 1; out.push('\u2066' + t + '\u2069'); } // the same numbers once; kept left to right inside Hebrew
           });
           return out;
         }
@@ -308,7 +308,8 @@
           hints++;
           for (var i = 0; i < N; i++) if ((m[i] === 1 && P.keep[i]) || (m[i] === 2 && !P.keep[i])) {
             tip = { i: i, wrong: true }; draw();
-            ctx.setStatus(m[i] === 1 ? 'רמז: את המספר המסומן באדום לא צריך למחוק' : 'רמז: דווקא את המספר המסומן באדום צריך למחוק');
+            ctx.setStatus(m[i] === 1 ? 'רמז: את ה-' + g[i] + ' המסומן באדום לא צריך למחוק. לחצו עליו פעם אחת: הוא יסומן בעיגול'
+              : 'רמז: דווקא את ה-' + g[i] + ' המסומן באדום צריך למחוק. לחצו עליו פעמיים: הוא יימחק');
             return;
           }
           var K = m.slice();
@@ -338,7 +339,7 @@
             var then = pick.f.steps ? 'זה יחייב עוד מחיקות, ובסוף ' : '';
             say(pick.i, pick.f.line, 'נסו לחשוב: ' + (pick.v === 1 ? 'אם נמחק את ה-' + g[pick.i] + ' המסומן, ' : 'אם ה-' + g[pick.i] + ' המסומן יישאר, ') + then +
               (pick.f.line.kind === 'row' ? 'בשורה הכחולה' : 'בטור הכחול') + ' כבר לא יהיה אפשר להגיע ל-' + sumOf(pick.f.line) + '. ' +
-              (pick.v === 1 ? 'לכן הוא נשאר: סמנו אותו בעיגול.' : 'לכן מוחקים אותו.'));
+              (pick.v === 1 ? 'לכן הוא נשאר: סמנו אותו בעיגול (שתי לחיצות).' : 'לכן מוחקים אותו: לחצו עליו.'));
             return;
           }
           for (i = 0; i < N; i++) if (!K[i]) {
