@@ -49,7 +49,8 @@
     return live;
   }
 
-  /* the least number of pushes from (boxes, porter): breadth-first over pushes. Returns { n, first: [box, dir] } or
+  /* the least number of pushes from (boxes, porter): breadth-first over pushes. Returns { n, first: [box, dir], path }
+     (path: every push [box, dir] in order) or
      null (no way) or false (gave up). A position is the boxes plus the area the porter can walk in (named by its
      smallest square), so walking is free. */
   function solve(R, boxes, porter, cap) {
@@ -71,7 +72,8 @@
     function key(bx, m) { return bx.slice().sort(function (a, b) { return a - b; }).join(',') + ':' + m; }
     if (boxes.every(function (b) { return T[b]; })) return { n: 0, first: null };
     var seen = {}; seen[key(boxes, area(boxes, porter))] = 1;
-    var fr = [{ bx: boxes.slice(), p: porter, first: null }], size = 1;
+    var fr = [{ bx: boxes.slice(), p: porter, first: null, par: null, push: null }], size = 1;
+    function pathOf(n) { var out = []; for (; n && n.push; n = n.par) out.unshift(n.push); return out; }
     for (var depth = 1; fr.length; depth++) {
       var nx = [];
       for (var f = 0; f < fr.length; f++) {
@@ -90,8 +92,9 @@
             seen[k] = 1;
             if (++size > cap) return false;
             var first = S.first || [b, d];
-            if (nb.every(function (x) { return T[x]; })) return { n: depth, first: first };
-            nx.push({ bx: nb, p: b, first: first });
+            var node = { bx: nb, p: b, first: first, par: S, push: [b, d] };
+            if (nb.every(function (x) { return T[x]; })) return { n: depth, first: first, path: pathOf(node) };
+            nx.push(node);
           }
         }
       }
@@ -216,6 +219,8 @@
     '.bx-box.is-home{background:#4caf6a;border-color:#1b6b34;box-shadow:inset 0 0 0 3px #8fd6a4;}',
     '.bx-box.is-home::after{background:none;content:"✓";display:grid;place-items:center;inset:0;color:#fff;font-weight:900;font-size:calc(var(--cell) * .5);}',
     '.bx-box.is-stuck{background:#c94b3f;border-color:#7d1d14;}',
+    '.bx-cell.is-stand::after{content:"";position:absolute;inset:6%;border:4px solid var(--c-blue);border-radius:10px;background:rgba(26,95,214,.12);}',
+    '.bx-stand-arrow{position:absolute;inset:0;display:grid;place-items:center;color:var(--c-blue);font-weight:900;font-size:calc(var(--cell) * .45);z-index:2;pointer-events:none;}',
     '.bx-box.is-tip{outline:5px solid var(--c-purple);outline-offset:2px;}',
     '.bx-man{position:relative;z-index:1;pointer-events:none;width:100%;height:100%;display:block;}.bx-man.is-left{transform:scaleX(-1);}',
     '.bx-how{display:flex;align-items:center;gap:.5rem;max-width:27rem;font-weight:700;font-size:1rem;line-height:1.3;}',
@@ -284,7 +289,7 @@
         var C = P.C, Rr = P.Rr, R = { C: C, Rr: Rr, wall: P.wall, targets: P.targets };
         var S = { boxes: P.boxes.slice(), porter: P.porter };
         root.__bx = S; // read by the guided round and the automated tests
-        var goal = setOf(P.targets), past = [], stepping = false, face = 1, hface = 1, pushes = 0, done = false, hints = 0, tip = -1, walking = 0, overSaid = false;
+        var goal = setOf(P.targets), past = [], stepping = false, face = 1, hface = 1, pushes = 0, done = false, hints = 0, tip = -1, stand = -1, sdir = 0, runLeft = 0, walking = 0, overSaid = false;
         var live = liveSquares(R); // squares from which a box can still reach a mark
         var limit = 0; // no push limit: every warehouse put in order is a success, in any number of pushes (user)
         var cells = {}, list = [];
@@ -324,6 +329,10 @@
             b.innerHTML = '';
             var bi = S.boxes.indexOf(i);
             if (bi !== -1) b.appendChild(el('span', { class: 'bx-box' + (goal[i] ? ' is-home' : stuck(i) ? ' is-stuck' : '') + (i === tip ? ' is-tip' : '') }));
+            // the hint's square to stand on: blue, with an arrow the way the box goes
+            b.classList.toggle('is-stand', tip !== -1 && i === stand);
+            if (tip !== -1 && i === stand) b.appendChild(el('span', { class: 'bx-stand-arrow', 'aria-hidden': 'true',
+              style: { transform: 'rotate(' + (sdir === 1 ? 0 : sdir === -1 ? 180 : sdir > 0 ? 90 : -90) + 'deg)' } }, '➜'));
             if (i === S.porter) {
               // a box beside him (the way he last went first): he turns to it and leans in, hands on it; else he stands
               var lean = [face, 1, -1, -C, C].filter(function (d) { return S.boxes.indexOf(i + d) !== -1; })[0] || 0;
@@ -358,7 +367,7 @@
         }
         function tap(i) {
           if (done || P.wall[i] || walking) return;
-          tip = -1; stepping = false;
+          stepping = false; // the hint's marks stay while walking to the blue square
           var bi = S.boxes.indexOf(i);
           if (bi !== -1) {
             var d = i - S.porter;
@@ -367,10 +376,14 @@
             if (P.wall[to] || S.boxes.indexOf(to) !== -1) { ctx.sound('bad'); ctx.setStatus(P.wall[to] ? 'מאחורי הארגז יש קיר, אי אפשר לדחוף אותו לשם' : 'מאחורי הארגז עומד ארגז אחר: אפשר לדחוף רק ארגז אחד בכל פעם'); return; }
             save();
             face = d; // he turns to the box he pushes
+            // the hinted box pushed the hinted way: the marks go along while the hint's pushes last
+            var onHint = tip === i && d === sdir && --runLeft > 0;
+            if (onHint) { tip = to; stand = i; } else tip = -1;
             S.boxes[bi] = to; S.porter = i; pushes++;
             ctx.sound('tap');
             draw();
-            if (limit && pushes > limit && !overSaid) { overSaid = true; ctx.setStatus('עברתם את ' + limit + ' הדחיפות. סיימו את המחסן, אבל הפעם הוא לא ייחשב'); }
+            if (onHint) ctx.setStatus('יפה! דחפו אותו עוד ' + (runLeft === 1 ? 'פעם אחת' : runLeft + ' פעמים'));
+            else if (limit && pushes > limit && !overSaid) { overSaid = true; ctx.setStatus('עברתם את ' + limit + ' הדחיפות. סיימו את המחסן, אבל הפעם הוא לא ייחשב'); }
             else if (stuck(to)) ctx.setStatus('הארגז האדום תקוע: ממנו הוא כבר לא יגיע למקום מסומן. לחצו "↶ בטל"');
             else ctx.setStatus(START);
             if (S.boxes.every(function (b) { return goal[b]; })) solved();
@@ -396,7 +409,7 @@
           if (S.boxes.indexOf(j) !== -1) { tap(j); return; }
           // steps in a row between pushes are one walk: "בטל" takes back the whole walk, not one step
           if (!stepping) save();
-          stepping = true; tip = -1; face = dx + dy * C; if (dx) hface = dx; S.porter = j; draw();
+          stepping = true; face = dx + dy * C; if (dx) hface = dx; S.porter = j; draw();
         });
         function undo() {
           if (done || !past.length || walking) return;
@@ -423,18 +436,39 @@
             return ctx.wait(pushes <= P.need ? 1500 : ctx.readMs(msg) + 1500);
           }).then(nextRound);
         }
-        /* a hint: a stuck box first; else the box to push next on a shortest way (not from where) */
+        /* a hint: a stuck box, or no way on from here: how many times to press "בטל"; else the next push on a shortest
+           way, all of it: the box (purple), the square to stand on (blue, an arrow the way it goes), and how many times */
+        function times(k) { return k === 1 ? 'פעם אחת' : k + ' פעמים'; }
+        // the fewest "בטל" presses back to a room that can still be put in order (0: none in reach)
+        function undosNeeded() {
+          for (var k = 1; k <= Math.min(past.length, 40); k++) {
+            var st = past[past.length - k];
+            if (st.boxes.some(stuck)) continue;
+            var r = solve(R, st.boxes, st.porter, 150000);
+            if (r || r === false) return k;
+          }
+          return 0;
+        }
         function hint() {
           if (done || walking) return;
-          hints++;
-          var bad = S.boxes.filter(stuck);
-          if (bad.length) { tip = bad[0]; draw(); ctx.setStatus('רמז: הארגז המסומן תקוע ולא יגיע למקום מסומן. לחצו "↶ בטל" עד שהוא חוזר'); return; }
-          var res = solve(R, S.boxes, S.porter, 150000);
-          if (res === null) { tip = -1; draw(); ctx.setStatus('רמז: מכאן כבר אי אפשר לסדר את כל הארגזים: ארגזים חוסמים זה את זה. לחצו "↶ בטל" כמה פעמים'); return; }
-          if (!res || !res.first) { ctx.setStatus('רמז: חשבו איזה ארגז צריך להגיע לאיזה עיגול, ומאיזה צד דוחפים אותו'); return; }
-          tip = res.first[0]; draw();
-          var side = { '-1': 'מימין לו', '1': 'משמאל לו' }[res.first[1]] || (res.first[1] < 0 ? 'מתחתיו' : 'מעליו');
-          ctx.setStatus('רמז: עכשיו דוחפים את הארגז המסומן. ' + (hints > 1 ? 'עמדו ' + side + ' ודחפו. ' : 'מאיזה צד צריך לעמוד? ') + '(מכאן עוד לפחות ' + res.n + ' דחיפות)');
+          hints++; tip = -1;
+          var bad = S.boxes.filter(stuck), res = bad.length ? null : solve(R, S.boxes, S.porter, 150000);
+          if (res === null) {
+            var k = undosNeeded();
+            var back = k ? 'לחצו "↶ בטל" ' + times(k) + '.' : 'לחצו "מההתחלה".';
+            if (bad.length) tip = bad[0];
+            draw();
+            ctx.setStatus('רמז: ' + (bad.length ? 'הארגז המסומן תקוע ולא יגיע למקום מסומן. ' : 'מכאן כבר אי אפשר לסדר את כל הארגזים: הם חוסמים זה את זה. ') + back);
+            return;
+          }
+          if (!res || !res.first) { draw(); ctx.setStatus('רמז: חשבו איזה ארגז צריך להגיע לאיזה עיגול, ומאיזה צד דוחפים אותו'); return; }
+          var b = res.first[0], d = res.first[1], run = 1;
+          while (run < res.path.length && res.path[run][1] === d && res.path[run][0] === b + run * d) run++;
+          tip = b; sdir = d; stand = b - d; runLeft = run;
+          draw();
+          var way = d === 1 ? 'ימינה' : d === -1 ? 'שמאלה' : d < 0 ? 'למעלה' : 'למטה';
+          ctx.setStatus('רמז: דחפו את הארגז המסומן ' + way + ', ' + (run === 1 ? 'משבצת אחת' : times(run)) + '. ' +
+            (S.porter === stand ? 'אתם כבר עומדים במקום: לחצו על הארגז.' : 'עמדו במשבצת הכחולה ולחצו על הארגז.'));
         }
       }
 
