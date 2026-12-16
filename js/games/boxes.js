@@ -187,6 +187,7 @@
     instructions: [
       'במחסן יש ארגזים 📦 ומקומות מסומנים בעיגול ירוק. הביאו כל ארגז למקום מסומן.',
       'לחצו על משבצת ריקה כדי ללכת אליה. לחצו על ארגז שצמוד אליכם כדי לדחוף אותו משבצת אחת, הרחק מכם.',
+      'במחשב אפשר גם עם החצים במקלדת: כל לחיצה על חץ מזיזה משבצת אחת, ואל תוך ארגז היא דוחפת אותו.',
       'אפשר רק לדחוף, לא למשוך! ארגז שנדחף לפינה נשאר תקוע. חשבו לפני שדוחפים.',
       'כתוב בכמה דחיפות אפשר לפתור. יש "רמז", "↶ בטלו" ו"מההתחלה". אין שעון.'
     ],
@@ -230,7 +231,7 @@
         var C = P.C, Rr = P.Rr, R = { C: C, Rr: Rr, wall: P.wall, targets: P.targets };
         var S = { boxes: P.boxes.slice(), porter: P.porter };
         root.__bx = S; // read by the guided round and the automated tests
-        var goal = setOf(P.targets), past = [], pushes = 0, done = false, hints = 0, tip = -1, walking = 0, overSaid = false;
+        var goal = setOf(P.targets), past = [], stepping = false, pushes = 0, done = false, hints = 0, tip = -1, walking = 0, overSaid = false;
         var live = liveSquares(R); // squares from which a box can still reach a mark
         var limit = 0; // no push limit: every warehouse put in order is a success, in any number of pushes (user)
         var cells = {}, list = [];
@@ -292,7 +293,7 @@
         }
         function tap(i) {
           if (done || P.wall[i] || walking) return;
-          tip = -1;
+          tip = -1; stepping = false;
           var bi = S.boxes.indexOf(i);
           if (bi !== -1) {
             var d = i - S.porter;
@@ -325,17 +326,20 @@
           if (done || walking) return;
           var j = S.porter + dx + dy * C;
           if (P.wall[j]) return;
-          if (S.boxes.indexOf(j) !== -1) tap(j);
-          else { save(); S.porter = j; draw(); }
+          if (S.boxes.indexOf(j) !== -1) { tap(j); return; }
+          // steps in a row between pushes are one walk: "בטלו" takes back the whole walk, not one step
+          if (!stepping) save();
+          stepping = true; tip = -1; S.porter = j; draw();
         });
         function undo() {
           if (done || !past.length || walking) return;
+          stepping = false;
           var s = past.pop(); S.boxes = s.boxes; S.porter = s.porter; pushes = s.pushes; root.__bx = S; tip = -1;
           ctx.sound('tap'); draw(); ctx.setStatus(START);
         }
         function reset() {
           if (done || !past.length || walking) return;
-          past = []; S.boxes = P.boxes.slice(); S.porter = P.porter; pushes = 0; tip = -1;
+          past = []; stepping = false; S.boxes = P.boxes.slice(); S.porter = P.porter; pushes = 0; tip = -1;
           ctx.sound('tap'); draw(); ctx.setStatus('מתחילים מההתחלה. אפשר לפתור ב-' + P.need + ' דחיפות');
         }
         function solved() {
