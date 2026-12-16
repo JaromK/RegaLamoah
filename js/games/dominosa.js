@@ -143,10 +143,11 @@
     '.dm-tile.is-twice{background:var(--c-red-soft);border-color:var(--c-red);}.dm-tile.is-twice::after{background:var(--c-red);}',
     '.dm-tile.is-tip{border-color:var(--c-purple);box-shadow:0 0 0 3px var(--c-purple);}',
     '.dm-tile.is-wrong{border-color:var(--c-red);box-shadow:0 0 0 3px var(--c-red);}',
-    '.dm-tile.is-ghost{background:transparent;border:4px dashed var(--c-purple);}.dm-tile.is-ghost::after{content:none;}',
+    '.dm-tile.is-ghost{z-index:2;background:transparent;border:4px dashed var(--c-purple);}.dm-tile.is-ghost::after{content:none;}',
     /* a place a 'what if' ruled out: red dashes and a ✕ */
     '.dm-tile.is-ghost.is-no{border-color:var(--c-red);}',
-    '.dm-tile.is-ghost.is-no::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;background:none;color:var(--c-red);font-size:calc(var(--cell) * .5);font-weight:900;z-index:2;}',
+    '.dm-tile.is-ghost.is-no::after{content:"";position:absolute;left:50%;top:50%;width:1.05rem;height:1.05rem;transform:translate(-50%,-50%);border-radius:50%;z-index:2;',
+    'background:linear-gradient(45deg,transparent 42%,var(--c-red) 42% 58%,transparent 58%) center/72% 72% no-repeat,linear-gradient(-45deg,transparent 42%,var(--c-red) 42% 58%,transparent 58%) center/72% 72% no-repeat,#fff;box-shadow:0 0 0 2px var(--c-red);}',
     '.dm-cell.is-why{box-shadow:0 0 0 4px var(--c-blue);}',
     '.dm-grid.is-solved .dm-tile{background:var(--c-green-soft);border-color:var(--c-green);}.dm-grid.is-solved .dm-tile::after{background:var(--c-green);}',
     '.dm-set{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem;max-width:27rem;direction:ltr;}',
@@ -237,7 +238,7 @@
         root.appendChild(el('div', { class: 'g-side' }, [setEl, acts]));
         ctx.setStatus(START);
         draw();
-        setTimeout(function () { ctx.fitSize(grid, '--cell', 'min(calc((100vw - 1.8rem - ' + (C - 1) * 6 + 'px) / ' + C + '), ' + (C <= 5 ? 5.5 : 4.8) + 'rem)', 30); }, 0);
+        setTimeout(function () { ctx.fitSize(grid, '--cell', 'min(calc((100vw - 1.8rem - ' + (C - 1) * 6 + 'px) / ' + C + '), ' + (C <= 5 ? 5.5 : 4.8) + 'rem)', 28, 34); }, 0); // 34: room for a longer hint
 
         function counts() { var k = {}; for (var i = 0; i < N; i++) if (S.mate[i] > i) { var p = pid(g[i], g[S.mate[i]]); k[p] = (k[p] || 0) + 1; } return k; }
         function tileEl(x, y, cls) {
@@ -299,7 +300,7 @@
         /* a hint: a domino in the wrong place first; else a pair with one place left, or a square with one partner
            left (the other neighbours are taken, or their pair is already used); else 'what if'; else it is said.
            The place is shown dashed (purple); the hint never lays the domino itself. */
-        function name(a, b) { return Math.min(a, b) + '|' + Math.max(a, b); }
+        function name(a, b) { return '\u2066' + Math.min(a, b) + '|' + Math.max(a, b) + '\u2069'; } // kept left to right inside Hebrew
         function show(x, y, why, pair, msg) { sel = -1; tip = { cells: [x, y], ghost: true, why: why || [], pair: pair }; draw(); ctx.setStatus('רמז: ' + msg); }
         function hint() {
           if (done) return;
@@ -337,15 +338,19 @@
             if (j < i || !free(i, j) || P.mate[i] === j) return;
             var K = S.mate.slice(); K[i] = j; K[j] = i;
             var f = deduce(P, K, n, ban);
-            if (f.bad && (!pick || f.steps < pick.f.steps)) pick = { i: i, j: j, f: f };
+            if (!f.bad) return;
+            // better: one whose ✕ at once leaves a square with one partner or a pair with one place (a domino to lay)
+            var ban2 = {}; for (var q in ban) ban2[q] = 1; ban2[i + ',' + j] = 1;
+            var opens = deduce(P, S.mate.slice(), n, ban2).steps > 0 ? 1 : 0;
+            if (!pick || opens > pick.opens || (opens === pick.opens && f.steps < pick.f.steps)) pick = { i: i, j: j, f: f, opens: opens };
           });
           if (pick) {
-            var f = pick.f, then = f.steps ? 'זה יחייב עוד אבנים, ובסוף ' : '';
+            var f = pick.f;
             ban[pick.i + ',' + pick.j] = 1;
             sel = -1; tip = { cells: [pick.i, pick.j], ghost: true, no: true, why: f.bad.kind === 'cell' ? [f.bad.at] : [], pair: f.bad.kind === 'pair' ? pid(f.bad.at[0], f.bad.at[1]) : undefined };
             draw();
-            ctx.setStatus('רמז: נסו לחשוב: אם תהיה אבן ' + name(g[pick.i], g[pick.j]) + ' במקום המסומן ב-✕, ' + then +
-              (f.bad.kind === 'cell' ? 'למשבצת הכחולה לא יישאר שכן להתחבר אליו' : 'לזוג ' + name(f.bad.at[0], f.bad.at[1]) + ' (כחול ברשימה) לא יישאר מקום') +
+            ctx.setStatus('רמז: נסו לחשוב: אם תהיה אבן ' + name(g[pick.i], g[pick.j]) + ' ב-✕, ' + (f.steps ? 'יבואו עוד אבנים, ובסוף ' : '') +
+              (f.bad.kind === 'cell' ? 'למשבצת הכחולה לא יישאר שכן' : 'לזוג ' + name(f.bad.at[0], f.bad.at[1]) + ' (כחול ברשימה) לא יישאר מקום') +
               '. לכן אין שם אבן.');
             return;
           }
