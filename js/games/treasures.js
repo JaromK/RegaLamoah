@@ -72,23 +72,109 @@
       delete opens[i];
       if (count(n, opens, nums, total, 2) === 1) shown--; else opens[i] = true;
     });
-    return { n: n, treasure: treasure, opens: opens, nums: nums, total: total };
+    return settle({ n: n, treasure: treasure, opens: opens, nums: nums, total: total }, rnd);
+  }
+
+  /* ---------- the hint's logic. K[i]: 0 unknown, 1 treasure, 2 none (closed squares only) ---------- */
+  function consOf(P, K) { // every open number with closed squares around it: what it still needs
+    var out = [];
+    for (var i = 0; i < P.n * P.n; i++) if (P.opens[i]) {
+      var nb = around(P.n, i).filter(function (x) { return !P.opens[x]; });
+      var have = nb.filter(function (x) { return K[x] === 1; }).length, free = nb.filter(function (x) { return !K[x]; });
+      out.push({ at: i, k: P.nums[i], need: P.nums[i] - have, free: free });
+    }
+    return out;
+  }
+  function closedFree(P, K) { var o = []; for (var i = 0; i < P.n * P.n; i++) if (!P.opens[i] && !K[i]) o.push(i); return o; }
+  function leftOf(P, K) { return P.total - K.filter(function (v) { return v === 1; }).length; }
+  /* a step: { cells, v (1 treasure / 2 none), kind, a (a number), b (a second number) } or null; { bad } on a contradiction */
+  function plainStep(P, K) {
+    var C = consOf(P, K), k, j;
+    for (k = 0; k < C.length; k++) if (C[k].need < 0 || C[k].need > C[k].free.length) return { bad: C[k].at, over: C[k].need < 0 };
+    var left = leftOf(P, K), cf = closedFree(P, K);
+    if (left < 0 || left > cf.length) return { bad: -1 };
+    for (k = 0; k < C.length; k++) {
+      if (!C[k].free.length) continue;
+      if (C[k].need === 0) return { cells: C[k].free, v: 2, kind: 'full', a: C[k] };
+      if (C[k].need === C[k].free.length) return { cells: C[k].free, v: 1, kind: 'fill', a: C[k] };
+    }
+    // two numbers: all of A's closed squares touch B too
+    for (k = 0; k < C.length; k++) for (j = 0; j < C.length; j++) {
+      var A = C[k], B = C[j];
+      if (k === j || !A.free.length || A.free.length >= B.free.length) continue;
+      if (!A.free.every(function (x) { return B.free.indexOf(x) !== -1; })) continue;
+      var rest = B.free.filter(function (x) { return A.free.indexOf(x) === -1; }), d = B.need - A.need;
+      if (d === 0) return { cells: rest, v: 2, kind: 'pair0', a: A, b: B };
+      if (d === rest.length) return { cells: rest, v: 1, kind: 'pairAll', a: A, b: B, d: d };
+    }
+    if (cf.length && left === 0) return { cells: cf, v: 2, kind: 'total0' };
+    if (cf.length && left === cf.length) return { cells: cf, v: 1, kind: 'totalAll' };
+    return null;
+  }
+  function follow(P, K) {
+    for (var steps = 0; steps < 400; steps++) {
+      var st = plainStep(P, K);
+      if (!st) return { steps: steps };
+      if (st.bad !== undefined) return { bad: st.bad, over: st.over, steps: steps };
+      st.cells.forEach(function (x) { K[x] = st.v; });
+    }
+    return { steps: 400 };
+  }
+  function nextStep(P, K) {
+    var st = plainStep(P, K);
+    if (st && st.bad === undefined) return st;
+    if (st) return null;
+    var best = null, cf = closedFree(P, K);
+    for (var q = 0; q < cf.length; q++) {
+      var i = cf[q], right = P.treasure[i] ? 1 : 2, T = K.slice();
+      T[i] = 3 - right;
+      var f = follow(P, T);
+      if (f.bad === undefined) continue;
+      var A2 = K.slice(); A2[i] = right; var p = plainStep(P, A2), opens = p && p.bad === undefined ? 1 : 0;
+      var score = opens * 1000 - f.steps;
+      if (!best || score > best.score) best = { cells: [i], v: right, kind: 'if', bad: f.bad, over: f.over, steps: f.steps, score: score };
+    }
+    return best;
+  }
+  // the hint's own logic must solve the board: where it gets stuck (or after 4 'what if'), a square there is opened
+  function settle(P, rnd) {
+    var n = P.n, N = n * n;
+    for (var pass = 0; pass < 6; pass++) {
+      var K = []; for (var i = 0; i < N; i++) K.push(0);
+      var ifs = 0, added = false;
+      for (var t = 0; t < N; t++) {
+        var cf = closedFree(P, K); if (!cf.length) break;
+        var st = nextStep(P, K);
+        if (st && st.kind === 'if') ifs++;
+        if (!st || (st.kind === 'if' && ifs > 4)) {
+          var near = (st ? st.cells : cf).concat(cf), j = -1;
+          for (var q = 0; q < near.length && j < 0; q++) { var x = near[q]; if (!P.treasure[x]) j = x; else { var nb = around(n, x).filter(function (y) { return !P.opens[y] && !P.treasure[y] && !K[y]; }); if (nb.length) j = nb[0]; } }
+          if (j < 0) break;
+          P.opens[j] = true; added = true; break;
+        }
+        st.cells.forEach(function (x) { K[x] = st.v; });
+      }
+      if (!added) break;
+    }
+    return P;
   }
 
   var css = [
-    '.ts-grid{--n:6;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;width:min(100%,calc(100svh - 18rem),27rem);direction:ltr;}',
-    '.ts-cell{aspect-ratio:1;min-width:0;border-radius:8px;border:2px solid var(--line);background:var(--c-green-soft);padding:0;cursor:pointer;',
-    'display:grid;place-items:center;font-size:calc(min(100vw - 3rem,27rem) / var(--n) * .48);line-height:1;color:var(--ink);font-family:var(--font-display);font-weight:900;}',
+    /* the square's side (--cell) is set by ctx.fitSize to the room the screen has (again after a long hint) */
+    '.ts-grid{--n:6;--cell:3rem;display:grid;grid-template-columns:repeat(var(--n),var(--cell));grid-auto-rows:var(--cell);gap:3px;direction:ltr;flex:none;}',
+    '.ts-cell{width:var(--cell);height:var(--cell);min-width:0;border-radius:8px;border:2px solid var(--line);background:var(--c-green-soft);padding:0;cursor:pointer;',
+    'display:grid;place-items:center;font-size:calc(var(--cell) * .55);line-height:1;color:var(--ink);font-family:var(--font-display);font-weight:900;}',
     '.ts-cell.is-open{background:var(--surface);border-color:var(--surface-2);cursor:default;color:var(--c-blue);}',
     '.ts-cell.is-open.n0{color:var(--ink-soft);}',
-    '.ts-cell.is-x{color:var(--ink-soft);font-size:calc(min(100vw - 3rem,27rem) / var(--n) * .38);}',
+    '.ts-cell.is-x{color:var(--ink-soft);font-size:calc(var(--cell) * .44);}',
     '.ts-cell.is-full{color:var(--c-green);}',
     '.ts-cell.is-over{color:var(--c-red);}',
     '.ts-cell.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
     '.ts-cell.is-wrong{box-shadow:0 0 0 4px var(--c-red);}',
+    '.ts-cell.is-why{box-shadow:0 0 0 4px var(--c-blue);}',
     '.ts-count{margin:0;font-weight:800;font-size:1.05rem;}',
+    '.ts-c1 .ts-count{font-size:.92rem;line-height:1.1;}.ts-c1 .g-side{gap:.25rem;}.play-board:has(.ts-c1){gap:.35rem;}',
     '.ts-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:27rem;}.ts-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
-    '@media (min-width:900px){.g-split .ts-grid{width:min(calc(100svh - 12.5rem),36rem);flex:none;}.g-split .ts-cell{font-size:calc(min(100svh - 12.5rem,36rem) / var(--n) * .48);}}'
   ].join('');
 
   BrainGames.register({
@@ -122,7 +208,7 @@
           why: 'נכון! מצאתם את שני האוצרות.' }
       ]
     },
-    _model: { spec: spec, makePuzzle: makePuzzle, count: count },
+    _model: { spec: spec, makePuzzle: makePuzzle, count: count, nextStep: nextStep },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
@@ -159,6 +245,13 @@
         root.appendChild(el('div', { class: 'g-side' }, [countEl, acts]));
         ctx.setStatus('מצאו ' + P.total + ' אוצרות');
         draw();
+        function fit() {
+          root.classList.remove('ts-c1');
+          var max = 'min(calc((100vw - 1.6rem - ' + (n - 1) * 3 + 'px) / ' + n + '), ' + (n <= 6 ? 4.4 : 4) + 'rem)';
+          // at the smallest squares and still too tall (8 × 8 and a long hint): the count line gets tighter
+          if (ctx.fitSize(grid, '--cell', max, 28, 26) <= 28.5) { ctx.fitSteps(root, ['ts-c1']); ctx.fitSize(grid, '--cell', max, 28, 26); }
+        }
+        fit(); setTimeout(fit, 0);
 
         function draw() {
           var marked = m.filter(function (v) { return v === 1; }).length;
@@ -175,6 +268,7 @@
               b.setAttribute('aria-label', m[i] === 1 ? 'אוצר' : m[i] === 2 ? 'אין אוצר' : 'משבצת סגורה');
             }
             if (tip && (tip.i === i || (tip.cells && tip.cells.indexOf(i) !== -1))) cls += tip.wrong ? ' is-wrong' : ' is-tip';
+            else if (tip && tip.why && tip.why.indexOf(i) !== -1) cls += ' is-why';
             b.className = cls;
             b.disabled = done || open;
           });
@@ -202,34 +296,55 @@
           ctx.setStatus('מצאתם את כל האוצרות!');
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, מצאתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
-        /* a hint: a wrong mark first; else a number that decides its closed neighbours, and why; never marks */
-        function hint() {
+        /* a hint: a wrong mark first (red, and how to fix it); else the next step and why (purple: the squares, blue: the
+           numbers that decide them): one number; two numbers compared; the count of treasures; 'what if'; only then the
+           step itself */
+        function hint() { hint0(); setTimeout(fit, 0); }
+        function hint0() {
           if (done) return;
           hints++;
           for (var i = 0; i < N; i++) if (!P.opens[i] && m[i] && (m[i] === 1) !== !!P.treasure[i]) {
-            tip = { i: i, wrong: true };
-            ctx.setStatus(m[i] === 1 ? 'רמז: במשבצת המסומנת באדום אין אוצר' : 'רמז: דווקא במשבצת המסומנת באדום יש אוצר');
-            draw(); return;
+            tip = { i: i, wrong: true }; draw();
+            ctx.setStatus(m[i] === 1 ? 'רמז: במשבצת המסומנת באדום אין אוצר. לחצו עליה פעם אחת: יהיה בה ✗' : 'רמז: דווקא במשבצת המסומנת באדום יש אוצר. לחצו עליה פעמיים: יהיה בה 💎');
+            return;
           }
-          for (i = 0; i < N; i++) {
-            if (!P.opens[i]) continue;
-            var nb = around(n, i).filter(function (x) { return !P.opens[x]; });
-            var have = nb.filter(function (x) { return m[x] === 1; }).length, free = nb.filter(function (x) { return !m[x]; });
-            var k = P.nums[i];
-            if (!free.length) continue;
-            if (k && have + free.length === k) {
-              tip = { i: i, cells: free };
-              ctx.setStatus('רמז: סביב המספר ' + k + ' המסומן ' + (k === 1 ? 'נשארה רק משבצת אחת שיכול להיות בה אוצר' : 'יש בדיוק ' + k + ' משבצות שיכול להיות בהן אוצר') + '. מה זה אומר?');
-              draw(); return;
-            }
-            if (have === k) {
-              tip = { i: i, cells: free };
-              ctx.setStatus(k ? 'רמז: סביב המספר ' + k + ' המסומן כבר ' + (k === 1 ? 'יש אוצר אחד' : 'יש ' + k + ' אוצרות') + '. מה זה אומר על שאר המשבצות שסביבו?'
-                : 'רמז: המספר 0 המסומן אומר שאין אף אוצר סביבו. מה לסמן במשבצות שמסביב?');
-              draw(); return;
-            }
+          var K = m.map(function (v, x) { return P.opens[x] ? 0 : v; }), st = nextStep(P, K);
+          if (!st) {
+            var j = closedFree(P, K)[0]; if (j === undefined) return;
+            tip = { cells: [j] }; draw();
+            ctx.setStatus('רמז: זה צעד קשה, אז הנה הוא: ' + (P.treasure[j] ? 'במשבצת הסגולה יש אוצר. לחצו עליה' : 'במשבצת הסגולה אין אוצר. סמנו בה ✗ (שתי לחיצות)'));
+            return;
           }
-          ctx.setStatus('רמז: חפשו שני מספרים שכנים ותשוו ביניהם: משבצת שנוגעת רק באחד מהם מגלה משהו');
+          var many = st.cells.length > 1;
+          var act = st.v === 1 ? (many ? 'בכולן אוצר, לחצו על כל אחת' : 'יש בה אוצר, לחצו עליה')
+            : (many ? 'אין בהן אוצר, סמנו ✗ בכל אחת (שתי לחיצות)' : 'אין בה אוצר, סמנו בה ✗ (שתי לחיצות)');
+          // after 'in the squares…': what is there, and how to mark it
+          var actIn = st.v === 1 ? 'יש אוצר: לחצו ' + (many ? 'על כל אחת' : 'עליה') : 'אין אוצר: סמנו ' + (many ? '✗ בכל אחת' : 'בה ✗') + ' (שתי לחיצות)';
+          var sq = many ? 'המשבצות הסגולות' : 'המשבצת הסגולה', T = function (k) { return k === 1 ? 'אוצר אחד' : k + ' אוצרות'; }, text, why = [];
+          if (st.kind === 'full') { why = [st.a.at]; text = (st.a.k ? 'ל-' + st.a.k + ' הכחול כבר יש ' + T(st.a.k) + ' סביבו' : 'ה-0 הכחול: אין אוצר סביבו') + '. ב' + sq.replace(/^ה/, '') + ' שסביבו ' + actIn + '.'; }
+          else if (st.kind === 'fill') { why = [st.a.at]; text = 'ה-' + st.a.k + ' הכחול צריך עוד ' + T(st.a.need) + ', ונשארו סביבו בדיוק ' + (many ? st.cells.length + ' משבצות סגורות' : 'משבצת סגורה אחת') + ' (' + (many ? 'הסגולות' : 'הסגולה') + '): ' + act + '.'; }
+          else if (st.kind === 'pair0' || st.kind === 'pairAll') {
+            why = [st.a.at, st.b.at];
+            var A = 'ה-' + st.a.k, B = 'ה-' + st.b.k, inP = many ? 'בסגולות' : 'בסגולה';
+            if (st.a.k === st.b.k) { // the same number twice: name each by its place
+              var ra = Math.floor(st.a.at / n), rb = Math.floor(st.b.at / n), ca = st.a.at % n, cb = st.b.at % n;
+              if (ra !== rb) { A += ra < rb ? ' העליון' : ' התחתון'; B += rb < ra ? ' העליון' : ' התחתון'; }
+              else { A += ca > cb ? ' הימני' : ' השמאלי'; B += cb > ca ? ' הימני' : ' השמאלי'; }
+            }
+            var inP2 = many ? 'בסגולות' : 'בסגולה';
+            text = 'כל המקומות של ' + A + ' ליד ' + B + ', ' + (st.kind === 'pair0'
+              ? 'ושניהם צריכים עוד ' + T(st.a.need) + '. אז ' + inP2 + ' ' + actIn + '.'
+              : 'ו' + B + ' צריך עוד ' + T(st.d) + ' יותר. אז ' + inP2 + ', שלא ליד ' + A + ', ' + actIn + '.');
+          }
+          else if (st.kind === 'total0') text = 'מצאתם כבר את כל ' + P.total + ' האוצרות. ב' + sq.replace(/^ה/, '') + ' ' + actIn + '.';
+          else if (st.kind === 'totalAll') text = (leftOf(P, K) === 1 ? 'נשאר אוצר אחד, ובדיוק משבצת סגורה אחת (הסגולה)' : 'נשארו ' + T(leftOf(P, K)) + ', ובדיוק ' + st.cells.length + ' משבצות סגורות (הסגולות)') + ': ' + act + '.';
+          else {
+            why = st.bad >= 0 ? [st.bad] : [];
+            var badTxt = st.bad >= 0 ? 'סביב ה-' + P.nums[st.bad] + ' הכחול יהיו ' + (st.over ? 'יותר מדי אוצרות' : 'פחות מדי אוצרות') : 'מספר האוצרות לא יסתדר';
+            text = 'נסו לחשוב: ' + (st.v === 1 ? 'אם במשבצת הסגולה לא יהיה אוצר' : 'אם במשבצת הסגולה יהיה אוצר') + ', ' + (st.steps ? 'אחרי מה שזה מכריח, ' : '') + badTxt + '. לכן ' + act + '.';
+          }
+          tip = { cells: st.cells, why: why }; draw();
+          ctx.setStatus('רמז: ' + text);
         }
       }
 
