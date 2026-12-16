@@ -218,6 +218,10 @@
     '.bx-box.is-stuck{background:#c94b3f;border-color:#7d1d14;}',
     '.bx-box.is-tip{outline:5px solid var(--c-purple);outline-offset:2px;}',
     '.bx-man{position:relative;z-index:1;pointer-events:none;width:100%;height:100%;display:block;}.bx-man.is-left{transform:scaleX(-1);}',
+    '.bx-how{display:flex;align-items:center;gap:.5rem;max-width:27rem;font-weight:700;font-size:1rem;line-height:1.3;}',
+    '.bx-how-pic{direction:ltr;display:flex;align-items:center;flex:none;}.bx-how-pic .bx-man{width:2.3rem;height:2.3rem;}',
+    '.bx-how-box{position:relative;display:block;width:2.1rem;height:2.1rem;}.bx-how-box .bx-box{inset:4%;border-width:2px;border-radius:6px;}',
+    '.bx-how-arrow{font-size:1.4rem;color:var(--c-green);font-weight:900;margin-inline-start:.15rem;}',
     '.bx-cell.is-way{background:rgba(26,95,214,.12);}',
     '.bx-count{flex:none;align-self:center;padding:.3rem .6rem;border-radius:999px;background:var(--c-blue-soft);font-weight:800;font-size:1rem;white-space:nowrap;}',
     '.bx-count.is-over{background:var(--c-red-soft);color:var(--c-red);}',
@@ -297,7 +301,11 @@
         var acts = el('div', { class: 'g-actions bx-acts' }, [countEl, hintBtn, undoBtn, resetBtn]);
         root.classList.add('g-split');
         root.appendChild(grid);
-        root.appendChild(el('div', { class: 'g-side' }, [acts]));
+        // a reminder that stays (the elderly forget how a push goes): a small picture and one line
+        var how = el('div', { class: 'bx-how' }, [
+          el('span', { class: 'bx-how-pic', 'aria-hidden': 'true', html: MAN_SVG + '<span class="bx-how-box"><span class="bx-box"></span></span><span class="bx-how-arrow">➜</span>' }),
+          el('span', null, 'איך דוחפים? עמדו צמוד לארגז, בצד שממנו דוחפים, ולחצו עליו.')]);
+        root.appendChild(el('div', { class: 'g-side' }, [how, acts]));
         ctx.setStatus(START + '. אפשר ב-' + P.need + ' דחיפות' + (limit ? ' (עד ' + limit + ' נחשב)' : ''));
         draw();
         setTimeout(function () { ctx.fitSize(grid, '--cell', 'min(calc((100vw - 1.8rem - 12px) / ' + (C - 2) + '), 5.4rem)', 30); }, 0);
