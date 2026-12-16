@@ -279,7 +279,7 @@
 
       function nextRound() {
         round++;
-        if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'סידרתם ' + good + ' מתוך ' + ROUNDS + ' מחסנים בלי עזרה רבה' }); return; }
+        if (round > ROUNDS && !ctx.endless) { ctx.finish({ correct: good, total: ROUNDS, note: 'סידרתם ' + good + ' מתוך ' + ROUNDS + ' מחסנים בלי עזרה רבה' }); return; }
         ctx.setProgress(round, ROUNDS);
         if (ctx.tutorial) { play(JSON.parse(JSON.stringify(ctx.tutorial.puzzle))); return; }
         if (!sp.min) { play(ctx.noRepeat(function () { return makePuzzle(sp, ctx); })); return; } // not a board played lately
@@ -319,7 +319,7 @@
             el('span', { class: 'bx-how-keys' }, ' במחשב אפשר גם עם החצים במקלדת.')])]);
         var how2 = el('p', { class: 'bx-how2' }, 'מותר לעמוד על עיגול ירוק. גם ארגז ירוק אפשר לדחוף.');
         root.appendChild(el('div', { class: 'g-side' }, [how, how2, acts]));
-        ctx.setStatus(START + '. אפשר ב-' + P.need + ' דחיפות' + (limit ? ' (עד ' + limit + ' נחשב)' : ''));
+        ctx.setStatus(START + '. אפשר ב-' + P.need + ' דחיפות' + (limit && !ctx.endless ? ' (עד ' + limit + ' נחשב)' : ''));
         draw();
         setTimeout(function () { ctx.fitSize(grid, '--cell', 'min(calc((100vw - 1.8rem - 12px) / ' + (C - 2) + '), 5.4rem)', 30); }, 0);
 
@@ -435,6 +435,8 @@
           var msg = pushes <= P.need ? 'כל הארגזים במקום, ב-' + pushes + ' דחיפות: הכי מעט שאפשר!' : 'כל הארגזים במקום, ב-' + pushes + ' דחיפות. אפשר ' + (ok ? 'גם' : 'היה') + ' ב-' + P.need + '.';
           if (!ok && !over) msg += ' (בעזרת ' + hints + ' רמזים)';
           // not counted, but solved: said warmly with the happy sound (user), and on after a tap
+          // free play (after the top level): nothing is counted, so no 'next time'
+          if (!ok && ctx.endless) { ctx.cheer('כל הכבוד! 👏 ' + msg); ctx.next('ממשיכים ←', acts).then(nextRound); return; }
           if (!ok) { ctx.cheer('כל הכבוד, כל הארגזים במקום! 👏 ' + (over ? 'אפשר היה גם ב-' + P.need + ' דחיפות. בפעם הבאה ננסה, כדי שייספר' : 'בפעם הבאה ננסה עם פחות רמזים, כדי שייספר')); ctx.next('ממשיכים ←', acts).then(nextRound); return; }
           ctx.setStatus(msg);
           ctx.feedback(true).then(function () {

@@ -849,7 +849,7 @@
             el('span', { class: 'level-pill' }, 'רמה ' + level + ' מתוך ' + BG.maxLevelOf(game.id)),
             el('span', null, BG.stageOf(level).name)
           ]),
-          !daily && endlessAt(game.id, level) ? el('p', { class: 'level-endless' }, 'משחקים לוח אחרי לוח, בלי סוף. יוצאים בכפתור "יציאה".') : null,
+          !daily && endlessAt(game.id, level) ? el('p', { class: 'level-endless' }, 'משחק חופשי: לוח אחרי לוח, בלי סוף. יוצאים בכפתור "יציאה".') : null,
           el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: function () { openSettings({ gameId: game.id }); } },
             'שינוי רמה')
         ]),
@@ -1482,8 +1482,8 @@
         if (endless) { // board after board: just its number
           session.boards = cur - 1;
           progressBar.parentNode.hidden = true;
-          progressText.setAttribute('aria-label', 'לוח ' + cur);
-          progressText.appendChild(el('span', { 'aria-hidden': 'true' }, 'לוח ' + cur));
+          progressText.setAttribute('aria-label', 'משחק חופשי, לוח ' + cur);
+          progressText.appendChild(el('span', { 'aria-hidden': 'true' }, 'משחק חופשי · לוח ' + cur));
           return;
         }
         progressText.setAttribute('aria-label', 'שלב ' + cur + ' מתוך ' + total);
@@ -1631,7 +1631,7 @@
 
   /* Games that go on for ever at their top level (user): once its top level was won, playing it again (not in the
      daily training) brings board after board with no end, and no more levels or rewards to ask for. */
-  var ENDLESS = { kakuro: true, lamps: true, skyscrapers: true };
+  var ENDLESS = { kakuro: true, lamps: true, skyscrapers: true, boxes: true }; // after the top level: 'משחק חופשי'
   function endlessAt(id, level) {
     var top = BG.maxLevelOf(id);
     return !!ENDLESS[id] && level >= top && !!(BG.state.trophies[id] || {})[trophyForLevel(id, top)];
@@ -1655,7 +1655,7 @@
       el('div', { class: 'trophy-text' }, level >= top ? [
         el('h2', { class: 'trophy-title' }, 'זכיתם ב' + info.label + '!'),
         el('p', null, 'ניצחתם ברמה ' + top + ', הרמה הגבוהה ביותר ב"' + game.name + '". הישג מרשים במיוחד.'),
-        ENDLESS[game.id] ? el('p', { class: 'trophy-call' }, 'מעכשיו ברמה ' + top + ' אפשר לשחק בלי סוף: לוח אחרי לוח, כמה שרוצים.')
+        ENDLESS[game.id] ? el('p', { class: 'trophy-call' }, 'מעכשיו נפתח לכם "משחק חופשי": ברמה ' + top + ', לוח אחרי לוח, כמה שרוצים.')
           : el('p', { class: 'trophy-call' }, 'רוצים עוד רמות? התקשרו לירון.')
       ] : [
         el('h2', { class: 'trophy-title' }, 'זכיתם ב' + info.label + '!'),
@@ -1727,7 +1727,7 @@
       onclick: function () { startGame(game, daily, getLevel(game.id)); } });
     function showPick() {
       var lv = getLevel(game.id);
-      againBtn.textContent = lv > playedLevel ? 'להמשיך לרמה ' + lv : !daily && endlessAt(game.id, lv) ? 'לשחק עוד, לוח אחרי לוח' : 'לשחק שוב (רמה ' + lv + ')';
+      againBtn.textContent = lv > playedLevel ? 'להמשיך לרמה ' + lv : !daily && endlessAt(game.id, lv) ? 'למשחק חופשי' : 'לשחק שוב (רמה ' + lv + ')';
     }
     actions.push(againBtn);
     showPick();
