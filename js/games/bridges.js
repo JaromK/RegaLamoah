@@ -99,10 +99,97 @@
     }
     return val.every(function (v, k) { return v === sol[k]; });
   }
+  /* ---------- the hint's logic: lo[k] = bridges built (or known), hi[k] = the most there can be ---------- */
+  function sumsOf(P, lo) { var s = P.islands.map(function () { return 0; }); P.edges.forEach(function (e, k) { s[e.a] += lo[k]; s[e.b] += lo[k]; }); return s; }
+  // would `lo` with `add` more on edge k close a group of islands that are all full, apart from the rest?
+  function closes(P, lo, k, add) {
+    var I = P.islands, E = P.edges, L = lo.slice(); L[k] += add;
+    var s = sumsOf(P, L), seen = {}, stack = [E[k].a]; seen[E[k].a] = 1;
+    while (stack.length) {
+      var i = stack.pop();
+      E.forEach(function (e, q) { if (!L[q]) return; var j = e.a === i ? e.b : e.b === i ? e.a : -1; if (j >= 0 && !seen[j]) { seen[j] = 1; stack.push(j); } });
+    }
+    var grp = Object.keys(seen).map(Number);
+    return grp.length < I.length && grp.every(function (i) { return s[i] === I[i].need; }) ? grp : null;
+  }
+  // how many more bridges each edge can still take; iso: also not closing a group off
+  function capsOf(P, lo, hi, iso) {
+    var I = P.islands, E = P.edges, s = sumsOf(P, lo);
+    return E.map(function (e, k) {
+      if (!lo[k] && E.some(function (f, q) { return lo[q] && crosses(e, f); })) return 0;
+      var c = Math.max(0, Math.min(hi[k] - lo[k], I[e.a].need - s[e.a], I[e.b].need - s[e.b]));
+      if (iso) while (c > 0 && closes(P, lo, k, c)) c--;
+      return c;
+    });
+  }
+  /* a step: { k, v (bridges on edge k after it), i (the island that decides), kind 'one' | 'all' | 'least', left, rest,
+     iso: { j, to } when a bridge to island j would close a group off } — or { bad } when lo/hi cannot be finished */
+  function plainStep(P, lo, hi, iso) {
+    var I = P.islands, E = P.edges, s = sumsOf(P, lo), cap = capsOf(P, lo, hi, iso), plain = iso ? capsOf(P, lo, hi, false) : cap;
+    for (var i = 0; i < I.length; i++) {
+      var left = I[i].need - s[i]; if (left <= 0) continue;
+      var mine = []; E.forEach(function (e, k) { if (e.a === i || e.b === i) mine.push(k); });
+      var total = mine.reduce(function (t, k) { return t + cap[k]; }, 0);
+      if (left > total) return { bad: { kind: 'short', i: i } };
+    }
+    for (i = 0; i < I.length; i++) {
+      left = I[i].need - s[i]; if (left <= 0) continue;
+      mine = []; E.forEach(function (e, k) { if (e.a === i || e.b === i) mine.push(k); });
+      total = mine.reduce(function (t, k) { return t + cap[k]; }, 0);
+      var open = mine.filter(function (k) { return cap[k] > 0; });
+      for (var t = 0; t < open.length; t++) {
+        var k = open[t], least = left - (total - cap[k]);
+        if (least <= 0) continue;
+        var st = { k: k, v: lo[k] + least, i: i, left: left, rest: total - cap[k], open: open,
+          kind: open.length === 1 ? 'one' : total === left ? 'all' : 'least' };
+        if (iso) { var cut = mine.filter(function (q) { return cap[q] < plain[q]; })[0];
+          if (cut !== undefined) st.iso = { k: cut, j: E[cut].a === i ? E[cut].b : E[cut].a, to: lo[cut] + cap[cut] }; }
+        return st;
+      }
+    }
+    return null;
+  }
+  function follow(P, lo, hi) {
+    lo = lo.slice();
+    for (var n = 0; n < 300; n++) {
+      var st = plainStep(P, lo, hi, false) || plainStep(P, lo, hi, true);
+      if (!st) return { steps: n };
+      if (st.bad) return { bad: st.bad, steps: n };
+      lo[st.k] = st.v;
+    }
+    return { steps: n };
+  }
+  // the next hint for bridges val (none of them wrong): a plain step, else 'what if no more bridges on this line'
+  function nextStep(P, val) {
+    var hi = P.edges.map(function () { return 2; });
+    var st = plainStep(P, val, hi, false) || plainStep(P, val, hi, true);
+    if (st && !st.bad) return st;
+    var best = null;
+    P.edges.forEach(function (e, k) {
+      if (val[k] >= P.sol[k] || (best && !best.steps)) return;
+      var h = hi.slice(); h[k] = val[k];
+      var f = follow(P, val, h);
+      if (f.bad && (!best || f.steps < best.steps)) best = { k: k, v: val[k] + 1, kind: 'if', bad: f.bad, steps: f.steps };
+    });
+    return best;
+  }
+  // the hint's own logic solves the board, with at most `cap` 'what if'
+  function hintSolves(P, cap) {
+    var val = P.edges.map(function () { return 0; }), ifs = 0;
+    for (var t = 0; t < 300; t++) {
+      if (val.every(function (v, k) { return v === P.sol[k]; })) return true;
+      var st = nextStep(P, val);
+      if (!st) return false;
+      if (st.kind === 'if' && ++ifs > cap) return false;
+      val[st.k] = st.v;
+    }
+    return false;
+  }
+
   function makePuzzle(sp, rnd) {
     var n = sp.n;
     var wantHard = rnd.randInt(1, 100) <= (sp.hard || 0) * 100;
-    for (var attempt = 0; attempt < 400; attempt++) {
+    for (var attempt = 0; attempt < 3000; attempt++) { // 51–100 needs many tries (each is a few ms)
       var islands = [{ r: rnd.randInt(0, n - 1), c: rnd.randInt(0, n - 1), need: 0 }];
       var used = {}; used[islands[0].r * n + islands[0].c] = 'I';
       var bridges = [];
@@ -141,7 +228,9 @@
       if (count(islands, E, 2) !== 1) continue;
       var sol = E.map(function (e) { var b = bridges.filter(function (x) { return (x.a === e.a && x.b === e.b) || (x.a === e.b && x.b === e.a); })[0]; return b ? b.w : 0; });
       if (wantHard && obvious(islands, E, sol)) continue;
-      return { n: n, islands: islands, edges: E, sol: sol, hard: wantHard };
+      var P = { n: n, islands: islands, edges: E, sol: sol, hard: wantHard };
+      if (!hintSolves(P, sp.n >= 9 ? 4 : 3)) continue; // the hint can always say why
+      return P;
     }
     return null;
   }
@@ -161,7 +250,8 @@
     '.br2-isl.is-sel circle{fill:var(--c-yellow-soft);stroke:var(--c-yellow);stroke-width:.11;}',
     '.br2-isl.is-ok circle{fill:var(--c-green-soft);stroke:var(--c-green);}',
     '.br2-isl.is-over circle{fill:var(--c-red-soft);stroke:var(--c-red);}',
-    '.br2-isl.is-tip circle{stroke:var(--c-purple);stroke-width:.13;}',
+    '.br2-isl.is-why circle{stroke:var(--c-blue);stroke-width:.14;}',
+    '.br2-tipline{stroke:var(--c-purple);stroke-width:.3;stroke-linecap:round;opacity:.55;pointer-events:none;}.br2-tipline.is-wrong{stroke:var(--c-red);}',
     '.br2-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:30rem;}.br2-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
     '@media (min-width:900px){.g-split .br2-wrap{width:min(calc(100svh - 12.5rem),38rem);flex:none;}}'
   ].join('');
@@ -193,7 +283,7 @@
           why: 'נכון! לכל אי בדיוק המספר שלו, וכולם מחוברים.' }
       ]
     },
-    _model: { spec: spec, makePuzzle: makePuzzle, count: count, edgesOf: edgesOf, obvious: obvious },
+    _model: { spec: spec, makePuzzle: makePuzzle, count: count, edgesOf: edgesOf, obvious: obvious, nextStep: nextStep, hintSolves: hintSolves },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
@@ -210,6 +300,11 @@
           var TI = JSON.parse(JSON.stringify(ctx.tutorial.puzzle.islands));
           P = { n: ctx.tutorial.puzzle.n, islands: TI, edges: edgesOf(ctx.tutorial.puzzle.n, TI) };
           P.sol = P.edges.map(function () { return 0; });
+          (function find(k) { // its few lines: try every way, so the hint knows the answer
+            if (k === P.edges.length) { var sm = sumsOf(P, P.sol); return P.islands.every(function (x, i) { return sm[i] === x.need; }) && connected(P.islands, P.edges, P.sol); }
+            for (var v = 0; v <= 2; v++) { P.sol[k] = v; if (find(k + 1)) return true; }
+            P.sol[k] = 0; return false;
+          })(0);
         }
         else P = ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 20); // not a riddle played lately
         if (!P) P = makePuzzle({ n: sp.n, k: sp.k - 2, loops: Math.max(0, sp.loops - 1) }, ctx) || makePuzzle(spec(8), ctx); // very rare
@@ -220,7 +315,7 @@
         root.innerHTML = '';
         root.__br = P; // read by the automated tests
         var n = P.n, I = P.islands, E = P.edges;
-        var val = E.map(function () { return 0; }), sel = -1, done = false, hints = 0, past = [], tip = -1;
+        var val = E.map(function () { return 0; }), sel = -1, done = false, hints = 0, past = [], tip = null;
         var wrap = el('div', { class: 'br2-wrap' });
         var svg = document.createElementNS(NS, 'svg');
         svg.setAttribute('viewBox', '-0.5 -0.5 ' + n + ' ' + n); svg.setAttribute('class', 'br2-svg');
@@ -248,6 +343,9 @@
             add('line', { x1: g, y1: -0.5, x2: g, y2: n - 0.5, class: 'br2-grid' });
             add('line', { x1: -0.5, y1: g, x2: n - 0.5, y2: g, class: 'br2-grid' });
           }
+          // the hint's line: purple (build here) or red (a wrong bridge), wide and under the bridges
+          if (tip && tip.k >= 0) { var TA = I[E[tip.k].a], TB = I[E[tip.k].b];
+            add('line', { x1: TA.c, y1: TA.r, x2: TB.c, y2: TB.r, class: 'br2-tipline' + (tip.wrong ? ' is-wrong' : '') }); }
           // every place a bridge can go: a faint dashed line (not where it would cross a bridge); the bridges drawn;
           // and over each a wide invisible strip, so a tap anywhere between two islands builds or changes that bridge
           E.forEach(function (e, k) {
@@ -266,7 +364,7 @@
           var s = sums();
           I.forEach(function (isl, i) {
             var reach = sel >= 0 && i !== sel && E.some(function (e) { return (e.a === sel && e.b === i) || (e.b === sel && e.a === i); });
-            var cls = 'br2-isl' + (i === sel ? ' is-sel' : '') + (reach ? ' is-reach' : '') + (s[i] === isl.need ? ' is-ok' : s[i] > isl.need ? ' is-over' : '') + (i === tip ? ' is-tip' : '');
+            var cls = 'br2-isl' + (i === sel ? ' is-sel' : '') + (reach ? ' is-reach' : '') + (s[i] === isl.need ? ' is-ok' : s[i] > isl.need ? ' is-over' : '') + (tip && tip.why && tip.why.indexOf(i) !== -1 ? ' is-why' : '');
             var gEl = add('g', { class: cls, role: 'button', 'aria-label': 'אי ' + isl.need + (s[i] === isl.need ? ', מלא' : '') });
             add('rect', { x: isl.c - 0.5, y: isl.r - 0.5, width: 1, height: 1, fill: 'transparent' }, gEl); // the whole square is the target
             add('circle', { cx: isl.c, cy: isl.r, r: 0.44 }, gEl);
@@ -279,7 +377,7 @@
         }
         function tapIsland(i) {
           if (done) return;
-          ctx.sound('tap'); tip = -1;
+          ctx.sound('tap'); tip = null;
           if (sel < 0 || sel === i) { sel = sel === i ? -1 : i; draw(); return; }
           var k = E.findIndex(function (e) { return (e.a === sel && e.b === i) || (e.a === i && e.b === sel); });
           if (k < 0) { ctx.setStatus('לאי הזה אין קו מקווקו מהאי שבחרתם. בחרו אחד מהאיים המודגשים'); sel = i; draw(); return; }
@@ -289,7 +387,7 @@
         // a tap on the line between two islands: no bridge → bridge → double bridge → none
         function tapEdge(k) {
           if (done) return;
-          ctx.sound('tap'); tip = -1;
+          ctx.sound('tap'); tip = null;
           var nv = (val[k] + 1) % 3;
           if (nv && E.some(function (f, j) { return val[j] && crosses(E[k], f); })) { ctx.setStatus('הגשר הזה היה חוצה גשר אחר'); sel = -1; draw(); return; }
           past.push(val.slice());
@@ -297,8 +395,8 @@
           ctx.setStatus(nv === 2 ? 'גשר כפול' : nv === 1 ? 'גשר' : 'הגשר נמחק');
           draw(); check();
         }
-        function undo() { if (done || !past.length) return; ctx.sound('tap'); val = past.pop(); sel = -1; tip = -1; draw(); }
-        function clearAll() { if (done) return; ctx.sound('tap'); past.push(val.slice()); val = val.map(function () { return 0; }); sel = -1; tip = -1; ctx.setStatus('כל הגשרים נמחקו (אפשר "בטל")'); draw(); }
+        function undo() { if (done || !past.length) return; ctx.sound('tap'); val = past.pop(); sel = -1; tip = null; draw(); }
+        function clearAll() { if (done) return; ctx.sound('tap'); past.push(val.slice()); val = val.map(function () { return 0; }); sel = -1; tip = null; ctx.setStatus('כל הגשרים נמחקו (אפשר "בטל")'); draw(); }
         function check() {
           var s = sums();
           if (!I.every(function (isl, i) { return s[i] === isl.need; })) return;
@@ -309,36 +407,45 @@
           ctx.setStatus('מצוין! כל האיים מחוברים');
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, חיברתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
-        /* a hint: an island whose bridges are already decided by its number and its free neighbours */
+        /* a hint: a wrong bridge first (red, and how to fix it); else the next bridge and why (purple: the line, blue:
+           the islands that decide it): an island with one neighbour left, or with just as much room as it needs, or
+           not enough room without this line (also when a bridge would close a group of islands off); 'what if'; only
+           then the bridge itself */
         function hint() {
           if (done) return;
-          hints++;
-          var s = sums();
-          for (var i = 0; i < I.length; i++) {
-            var left = I[i].need - s[i]; if (left <= 0) continue;
-            // how many more bridges each neighbour could still take
-            var room = 0, nb = 0;
-            E.forEach(function (e, k) {
-              if (e.a !== i && e.b !== i) return;
-              var j = e.a === i ? e.b : e.a;
-              if (val[k] === 0 && E.some(function (f, q) { return val[q] && crosses(e, f); })) return;
-              var r = Math.min(2 - val[k], I[j].need - s[j]);
-              if (r > 0) { room += r; nb++; }
-            });
-            if (room === left) { tip = i; ctx.setStatus('רמז: לאי המסומן חסרים ' + left + ' גשרים, ובדיוק כך הוא עוד יכול לקבל מהשכנים שלו. איפה הם?'); draw(); return; }
-            if (nb === 1) { tip = i; ctx.setStatus('רמז: לאי המסומן נשאר רק שכן אחד שאפשר לבנות אליו גשר. כמה גשרים צריך?'); draw(); return; }
+          hints++; sel = -1;
+          var k, nm = function (i) { return 'ה-' + I[i].need; };
+          var taps = function (k, v) { return ((v - val[k] + 3) % 3) === 1 ? 'לחצו עליו פעם אחת' : 'לחצו עליו פעמיים'; };
+          for (k = 0; k < E.length; k++) if (val[k] > P.sol[k]) {
+            tip = { k: k, wrong: true }; draw();
+            ctx.setStatus(P.sol[k] ? 'רמז: בקו האדום צריך רק גשר אחד, לא כפול. ' + taps(k, P.sol[k]) : 'רמז: הגשר בקו האדום לא צריך להיות שם. ' + taps(k, 0) + ': הוא יימחק');
+            return;
           }
-          // nothing obvious left: look ahead. A bridge of the solution not built yet, and what would go wrong without it
-          var k2 = E.findIndex(function (e, k) { return val[k] < P.sol[k]; });
-          if (k2 >= 0) {
-            var e2 = E[k2];
-            tip = I[e2.a].need <= I[e2.b].need ? e2.a : e2.b;
-            ctx.setStatus('רמז: חשבו קדימה על האי המסומן: אם הוא לא יתחבר לכיוון אחד, האם קבוצה של איים תישאר מנותקת מהשאר? בסוף כולם צריכים להיות מחוברים');
-            draw(); return;
+          var st = nextStep(P, val);
+          if (!st) {
+            k = E.findIndex(function (e, q) { return val[q] < P.sol[q]; }); if (k < 0) return;
+            tip = { k: k, why: [] }; draw();
+            ctx.setStatus('רמז: זה צעד קשה, אז הנה הוא: בקו הסגול צריך ' + (P.sol[k] === 2 ? 'גשר כפול' : 'גשר') + '. ' + taps(k, P.sol[k]));
+            return;
           }
-          var over = E.findIndex(function (e, k) { return val[k] > P.sol[k]; });
-          if (over >= 0) { tip = E[over].a; ctx.setStatus('רמז: יש גשר מיותר ליד האי המסומן'); draw(); return; }
-          ctx.setStatus('רמז: חפשו אי עם מספר גדול ומעט שכנים: 4 עם שני שכנים בלבד = גשר כפול לכל אחד');
+          var goal = st.v === 2 ? 'גשר כפול' : 'גשר', act = taps(st.k, st.v), text, why = [];
+          if (st.kind === 'if') {
+            var b = st.bad;
+            text = 'נסו לחשוב: אם בקו הסגול לא ' + (val[st.k] ? 'יהיה עוד גשר' : 'יהיה גשר') + ', ' + (st.steps ? 'אחרי מה שזה מכריח, ' : '') +
+              'לאי ' + nm(b.i) + ' הכחול לא יהיו מספיק גשרים. לכן בקו הסגול צריך ' + goal + ': ' + act + '.';
+            why = [b.i];
+          } else {
+            var i = st.i, j = E[st.k].a === i ? E[st.k].b : E[st.k].a;
+            var need = st.left === 1 ? 'חסר עוד גשר אחד' : 'חסרים עוד ' + st.left + ' גשרים';
+            var isoTxt = st.iso ? ' ' + (st.iso.to ? 'גשר כפול' : 'גשר') + ' אל ' + nm(st.iso.j) + ' הכחול היה סוגר קבוצת איים לבד, מנותקת מהשאר.' : '';
+            why = st.open.map(function (q) { return E[q].a === i ? E[q].b : E[q].a; }).concat([i]);
+            if (st.iso) why.push(st.iso.j);
+            if (st.kind === 'one') text = 'לאי ' + nm(i) + ' הכחול ' + need + '.' + isoTxt + ' נשאר לו רק שכן אחד שאפשר לחבר אליו: ' + nm(j) + '. אז בקו הסגול צריך ' + goal + ': ' + act + '.';
+            else if (st.kind === 'all') text = 'לאי ' + nm(i) + ' הכחול ' + need + '.' + isoTxt + ' בדיוק כך עוד אפשר לבנות ממנו לשכנים (בכחול), אז בכל מקום צריך כמה שאפשר. בקו הסגול: ' + goal + ', ' + act + '.';
+            else text = 'לאי ' + nm(i) + ' הכחול ' + need + '.' + isoTxt + ' בלי הקו הסגול אפשר לבנות ממנו רק עוד ' + (st.rest === 1 ? 'גשר אחד' : st.rest) + ', אז בקו הסגול צריך ' + (st.v === 2 ? 'גשר כפול' : 'לפחות גשר אחד') + ': ' + act + '.';
+          }
+          tip = { k: st.k, why: why }; draw();
+          ctx.setStatus('רמז: ' + text);
         }
       }
 
