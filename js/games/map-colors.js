@@ -233,6 +233,9 @@
     '.mapc-sym.is-on-yellow{color:#1f1e1b;}',
     '.mapc-sym.is-clash{background:#fff;color:var(--c-red);border:3px solid var(--c-red);box-sizing:border-box;}',
     '.mapc-sym.is-tip{box-shadow:0 0 0 4px var(--c-purple),0 0 0 7px #fff;}',
+    /* the hint: the region to paint (purple), a wrong one (red), the neighbours that decide (black: blue is a map colour) */
+    '.mapc-sym.is-wrong{box-shadow:0 0 0 4px var(--c-red),0 0 0 7px #fff;}',
+    '.mapc-sym.is-why{box-shadow:0 0 0 4px #1f1e1b,0 0 0 7px #fff;}',
     '.mapc-pal{display:flex;justify-content:center;gap:.7rem;}',
     '.mapc-col{width:3.6rem;height:3.6rem;border-radius:50%;border:3px solid ' + LINE + ';padding:0;cursor:pointer;',
     'color:#fff;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.25);}',
@@ -241,7 +244,10 @@
     '.mapc-col:focus-visible{outline:4px solid var(--focus);outline-offset:4px;}',
     '.mapc-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:24rem;}.mapc-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
     '.mapc-side{display:flex;flex-direction:column;align-items:center;gap:.8rem;}',
-    '.mapc-c1 .mapc-col{width:3.1rem;height:3.1rem;}.mapc-c1 .mapc-side{gap:.5rem;}'
+    '.mapc-c1 .mapc-col{width:3.1rem;height:3.1rem;}.mapc-c1 .mapc-side{gap:.5rem;}',
+    /* still too tall (the 8 × 9 map with a two-line hint on a phone): smaller colours and buttons */
+    '.mapc-c2 .mapc-col{width:2.75rem;height:2.75rem;}.mapc-c2 .mapc-col svg{width:1.5rem;height:1.5rem;}.mapc-c2 .mapc-side{gap:.35rem;}',
+    '.mapc-c2 .mapc-acts .btn{min-height:2.6rem;padding-block:.2rem;}.play-board:has(.mapc-c2){gap:.35rem;}'
   ].join('');
 
   // the guided round: 4 × 4, a middle region and four around it; the middle is red and one is blue
@@ -292,7 +298,7 @@
         root.__mapc = M; // read by the automated tests
         var w = M.w, h = M.h, N = w * h, K = M.K, reg = M.reg, adj = M.adj, R = M.R;
         var col = []; for (var k = 0; k < R; k++) col.push(M.given[k] != null ? M.given[k] : -1);
-        var brush = 0, past = [], done = false, hints = 0, tip = -1;
+        var brush = 0, past = [], done = false, hints = 0, tip = null;
         var START = 'בחרו צבע, ואז לחצו על שטח';
 
         // the square nearest the middle of each region carries its shape
@@ -318,7 +324,7 @@
         var colBtns = [];
         for (k = 0; k < K; k++) (function (k) {
           var b = el('button', { class: 'mapc-col' + (k === 2 ? ' is-on-yellow' : ''), type: 'button', 'data-c': k, role: 'radio', 'aria-label': NAMES[k],
-            style: { background: FILL[k] }, onclick: function () { brush = k; tip = -1; ctx.sound('tap'); draw(); } });
+            style: { background: FILL[k] }, onclick: function () { brush = k; tip = null; ctx.sound('tap'); draw(); } });
           b.innerHTML = shape(k);
           colBtns.push(b); pal.appendChild(b);
         })(k);
@@ -354,7 +360,7 @@
             b.setAttribute('aria-label', 'שטח ' + (g + 1) + ': ' + (col[g] === -1 ? 'לא צבוע' : NAMES[col[g]]) + (M.given[g] != null ? ', צבוע מראש' : '') + (C[g] ? ', שכן באותו צבע' : ''));
             if (mid[g] !== i) return;
             var s = syms[i];
-            s.className = 'mapc-sym' + (C[g] ? ' is-clash' : '') + (col[g] === 2 && !C[g] ? ' is-on-yellow' : '') + (g === tip ? ' is-tip' : '');
+            s.className = 'mapc-sym' + (C[g] ? ' is-clash' : '') + (col[g] === 2 && !C[g] ? ' is-on-yellow' : '') + (tip && tip.g === g ? (tip.wrong ? ' is-wrong' : ' is-tip') : tip && tip.why && tip.why.indexOf(g) !== -1 ? ' is-why' : '');
             var want = C[g] ? 'c' : String(col[g]);
             if (s.__k !== want) { s.__k = want; if (C[g]) s.textContent = '!'; else s.innerHTML = col[g] === -1 ? '' : shape(col[g]); }
           });
@@ -367,7 +373,7 @@
         function tap(g) {
           if (done) return;
           if (M.given[g] != null) { ctx.setStatus('השטח עם הפסים נצבע מראש, ואי אפשר לשנות אותו'); return; }
-          past.push(col.slice()); tip = -1;
+          past.push(col.slice()); tip = null;
           col[g] = col[g] === brush ? -1 : brush;
           ctx.sound('tap');
           var s = draw();
@@ -382,12 +388,12 @@
           ctx.setStatus('כל המפה צבועה, ואין שני שכנים באותו צבע!');
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, צבעתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
-        function undo() { if (done || !past.length) return; col = past.pop(); tip = -1; ctx.sound('tap'); draw(); ctx.setStatus(START); }
+        function undo() { if (done || !past.length) return; col = past.pop(); tip = null; ctx.sound('tap'); draw(); ctx.setStatus(START); }
         function clearAll() {
           if (done) return;
           past.push(col.slice());
           col = col.map(function (c, r) { return M.given[r] != null ? c : -1; });
-          tip = -1; ctx.sound('tap'); draw(); ctx.setStatus('המפה נוקתה (אפשר "בטל")');
+          tip = null; ctx.sound('tap'); draw(); ctx.setStatus('המפה נוקתה (אפשר "בטל")');
         }
         function around(g) {
           var seen = {};
@@ -396,22 +402,63 @@
         }
         function list(cs) { return cs.map(function (c) { return NAMES[c] + ' ' + SYMS[c]; }).join(' וב') ; }
 
-        /* a hint teaches the next step; it never paints */
+        // a colouring of the whole map that keeps the regions in `fixed` (null if there is none); 4 colours, small maps
+        function complete(fixed) {
+          var c = fixed.slice(), order = [];
+          for (var r = 0; r < R; r++) if (c[r] === -1) order.push(r);
+          order.sort(function (a, b) { return adj[b].length - adj[a].length; });
+          return (function go(t) {
+            if (t === order.length) return c.slice();
+            var r = order[t];
+            for (var k = 0; k < K; k++) {
+              if (adj[r].some(function (n) { return c[n] === k; })) continue;
+              c[r] = k; var got = go(t + 1); if (got) return got;
+            }
+            c[r] = -1; return null;
+          })(0);
+        }
+        /* a hint: a wrong colour first (red, and what to do); else a region that touches every colour but one (purple;
+           its neighbours in black) gets the last one; on the 4-colour maps, where any good colouring wins, else a
+           colour that still lets the whole map be coloured. It says how to paint. */
         function hint() {
           if (done) return;
           hints++;
-          function show(g, msg) { tip = g; draw(); ctx.setStatus('רמז: ' + msg); }
-          var C = clashSet(), k;
-          for (k in C) { show(Number(k), 'לשטח המסומן יש שכן באותו צבע. אחד מהם צריך צבע אחר'); return; }
-          var r;
-          if (K === 3) {
-            for (r = 0; r < R; r++) if (col[r] !== -1 && col[r] !== M.sol[r]) { show(r, 'הצבע של השטח המסומן לא יתאים בהמשך. בדקו שוב באילו צבעים נוגעים השכנים שלו'); return; }
+          var pick = function (k) { return brush === k ? 'לחצו עליו' : 'בחרו ' + NAMES[k] + ' ' + SYMS[k] + ' ולחצו עליו'; };
+          var show = function (t, msg) { tip = t; draw(); ctx.setStatus('רמז: ' + msg); setTimeout(fit, 0); }; // (a long hint: the map fits again)
+          var C = clashSet(), r, good = null;
+          if (K === 3) good = M.sol;
+          else {
+            good = complete(col);
+            if (!good) { // a dead end: the painted region (not one painted in advance) to change
+              for (r = 0; r < R && !good; r++) if (col[r] !== -1 && M.given[r] == null) {
+                var c2 = col.slice(); c2[r] = -1; var g2 = complete(c2);
+                if (g2) { good = g2; if (g2[r] === col[r]) good = null; }
+              }
+            }
           }
-          for (r = 0; r < R; r++) if (col[r] === -1 && around(r).length === K) { show(r, 'השטח המסומן נוגע בכל ' + K + ' הצבעים, ולא נשאר לו צבע. שנו את הצבע של אחד השכנים שלו'); return; }
-          for (r = 0; r < R; r++) if (col[r] === -1 && around(r).length === K - 1) { show(r, 'השטח המסומן נוגע ב' + list(around(r)) + '. איזה צבע נשאר לו?'); return; }
-          var best = -1, bestN = -1;
-          for (r = 0; r < R; r++) if (col[r] === -1 && adj[r].length > bestN) { best = r; bestN = adj[r].length; }
-          if (best >= 0) show(best, 'כדאי להתחיל בשטח עם הרבה שכנים, כמו המסומן. בדקו באילו צבעים נוגעים השכנים שלו');
+          for (r = 0; r < R; r++) if (col[r] !== -1 && M.given[r] == null && (C[r] || (good && col[r] !== good[r]))) {
+            var right = good ? good[r] : -1;
+            if (C[r] && !good) { show({ g: r, wrong: true }, 'לשטח המסומן באדום יש שכן באותו צבע. לחצו עליו עם ' + NAMES[col[r]] + ' כדי למחוק את הצבע'); return; }
+            if (C[r] && K === 4 && col[r] === good[r]) continue; // the neighbour is the one to change
+            show({ g: r, wrong: true }, (C[r] ? 'לשטח המסומן באדום יש שכן באותו צבע. ' : K === 3 ? 'הצבע של השטח המסומן באדום לא יתאים בהמשך. ' : 'עם הצבע של השטח המסומן באדום אי אפשר לצבוע את כל המפה. ') +
+              'הוא צריך להיות ' + NAMES[right] + ' ' + SYMS[right] + ': ' + pick(right));
+            return;
+          }
+          // a region that touches every colour but one
+          for (r = 0; r < R; r++) if (col[r] === -1 && around(r).length === K - 1) {
+            var seen = around(r), last = 0; while (seen.indexOf(last) !== -1) last++;
+            var why = adj[r].filter(function (n) { return col[n] !== -1; });
+            show({ g: r, why: why }, 'השטח הסגול נוגע ב' + list(seen) + ' (השכנים המסומנים בשחור), אז נשאר לו רק ' + NAMES[last] + ' ' + SYMS[last] + '. ' + pick(last));
+            return;
+          }
+          if (!good) return;
+          // 4 colours: the free region with the most painted neighbours (else the most neighbours), in a colour that works
+          var best = -1, score = -1;
+          for (r = 0; r < R; r++) if (col[r] === -1) { var sc = around(r).length * 10 + adj[r].length; if (sc > score) { best = r; score = sc; } }
+          if (best < 0) return;
+          var k0 = good[best], nbs = around(best);
+          show({ g: best, why: adj[best].filter(function (n) { return col[n] !== -1; }) }, (nbs.length ? 'השטח הסגול נוגע ב' + list(nbs) + ' (בשחור), ' : 'השטח הסגול עוד לא נוגע באף צבע, ') +
+            'ואפשר לצבוע אותו ' + NAMES[k0] + ' ' + SYMS[k0] + ': זה משאיר מקום לצבוע את כל השאר. ' + pick(k0));
         }
 
         // "לימוד הכללים": the next move is a region that touches two colours: first its colour, then the region
@@ -436,16 +483,17 @@
         var maxCell = 'min(calc((100vw - 1.8rem - 6px) / ' + w + '), ' + (w <= 5 ? 5.2 : 4.4) + 'rem)';
         function fit() {
           if (!grid.isConnected) return;
-          root.classList.remove('mapc-c1');
+          root.classList.remove('mapc-c1', 'mapc-c2');
           var keep = ctx.tutorial ? 135 : 0; // "לימוד הכללים": the colours stay above the bubble
           if (ctx.fitSize(grid, '--cell', maxCell, 30, keep) >= 40) return;
           root.classList.add('mapc-c1'); ctx.fitSize(grid, '--cell', maxCell, 28, keep);
+          if (!ctx.tutorial) ctx.fitSteps(root, ['mapc-c2']);
         }
         fit(); setTimeout(fit, 0);
       }
 
       nextRound();
-      return function cleanup() { root.classList.remove('g-split', 'mapc-c1'); };
+      return function cleanup() { root.classList.remove('g-split', 'mapc-c1', 'mapc-c2'); };
     }
   });
 })();
