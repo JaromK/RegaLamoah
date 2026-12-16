@@ -156,6 +156,18 @@
 
   /* the porter, seen from the side: leaning forward, both arms stretched out, the hands at the square's edge
      (so they touch a box beside him). Faces right; .is-left turns him round */
+  // standing upright, arms down: when no box is beside him
+  var STAND_SVG = '<svg class="bx-man" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<path d="M29 40 L27 59" stroke="#37474f" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+    '<path d="M35 40 L37 59" stroke="#455a64" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+    '<ellipse cx="27" cy="60" rx="5" ry="3" fill="#3e2723"/><ellipse cx="39" cy="60" rx="5" ry="3" fill="#3e2723"/>' +
+    '<path d="M32 28 L32 40" stroke="#1a5fd6" stroke-width="14" stroke-linecap="round"/>' +
+    '<path d="M36 28 L38 37" stroke="#1647a8" stroke-width="6" stroke-linecap="round"/><path d="M38 37 L38.5 42" stroke="#f2c29b" stroke-width="5" stroke-linecap="round"/>' +
+    '<circle cx="38.5" cy="44" r="4" fill="#f2c29b" stroke="#c98d63" stroke-width="1.5"/>' +
+    '<circle cx="33" cy="13" r="8.5" fill="#f2c29b" stroke="#c98d63" stroke-width="1.5"/>' +
+    '<path d="M25 11 a8.5 8.5 0 0 1 16 -2 q-6 -1 -9 3 q-3 -2 -7 -1z" fill="#5d4037"/>' +
+    '<circle cx="37" cy="12" r="1.4" fill="#222"/></svg>';
+  // leaning into a push: when a box is beside him, to his right or left
   var MAN_SVG = '<svg class="bx-man" viewBox="0 0 64 64" aria-hidden="true">' +
     '<path d="M27 40 L17 52 L13 60" stroke="#37474f" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<path d="M29 40 L38 50 L37 60" stroke="#455a64" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -280,7 +292,13 @@
             b.innerHTML = '';
             var bi = S.boxes.indexOf(i);
             if (bi !== -1) b.appendChild(el('span', { class: 'bx-box' + (goal[i] ? ' is-home' : stuck(i) ? ' is-stuck' : '') + (i === tip ? ' is-tip' : '') }));
-            if (i === S.porter) { b.insertAdjacentHTML('beforeend', MAN_SVG); if (face < 0) b.lastChild.classList.add('is-left'); }
+            if (i === S.porter) {
+              // a box at his side: he turns to it and leans in, hands on it; else he stands
+              var right = S.boxes.indexOf(i + 1) !== -1, left = S.boxes.indexOf(i - 1) !== -1;
+              if (right && !left) face = 1; else if (left && !right) face = -1;
+              b.insertAdjacentHTML('beforeend', right || left ? MAN_SVG : STAND_SVG);
+              if (face < 0) b.lastChild.classList.add('is-left');
+            }
             b.setAttribute('aria-label', P.wall[i] ? 'קיר' : bi !== -1 ? 'ארגז' + (goal[i] ? ' במקום' : '') : i === S.porter ? 'הסבל' : goal[i] ? 'מקום מסומן' : 'רצפה');
             b.disabled = done || P.wall[i];
           });
