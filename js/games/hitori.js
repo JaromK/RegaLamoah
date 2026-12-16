@@ -90,12 +90,13 @@
   }
 
   var css = [
-    '.hi-grid{--n:5;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;width:min(100%,calc(100svh - 18rem),26rem);direction:ltr;}',
+    /* the square's side (--cell) is set by ctx.fitSize to the room the screen has; the number follows it */
+    '.hi-grid{--n:5;--cell:3.4rem;display:grid;grid-template-columns:repeat(var(--n),var(--cell));grid-auto-rows:var(--cell);gap:4px;direction:ltr;flex:none;}',
     '.hi-cell{aspect-ratio:1;min-width:0;border-radius:10px;border:2px solid var(--line);background:var(--surface);padding:0;cursor:pointer;',
-    'display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:calc(min(100vw - 3rem,26rem) / var(--n) * .5);line-height:1;color:var(--ink);}',
+    'display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:calc(var(--cell) * .55);line-height:1;color:var(--ink);width:var(--cell);height:var(--cell);}',
     /* a phone: the big boards (6 × 6, 7 × 7) take the whole width, with thin margins and gaps, so the squares stay big */
     '@media (max-width:600px){.is-playing .app:has(.hi-big){padding-inline:.45rem;}.play-board:has(.hi-big){padding-inline:.3rem;}',
-    '.hi-grid.hi-big{gap:3px;}.hi-big .hi-cell{border-radius:8px;font-size:calc((100vw - 1.6rem) / var(--n) * .55);}}',
+    '.hi-grid.hi-big{gap:3px;}.hi-big .hi-cell{border-radius:8px;}}',
     '.hi-cell.is-shade{background:var(--c-black);border-color:var(--c-black);color:var(--ink-soft);}',
     '.hi-cell.is-keep{box-shadow:inset 0 0 0 4px var(--c-green);border-radius:50%;}',
     '.hi-cell.is-dup{color:var(--c-red);}',
@@ -106,7 +107,6 @@
     '.hi-cell.is-keep.is-tip{box-shadow:inset 0 0 0 4px var(--c-green),0 0 0 4px var(--c-purple);}',
     '.hi-rule{margin:0;font-weight:700;font-size:1rem;text-align:center;max-width:26rem;line-height:1.35;}',
     '.hi-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:26rem;}.hi-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
-    '@media (min-width:900px){.g-split .hi-grid{width:min(calc(100svh - 12.5rem),34rem);flex:none;}.g-split .hi-cell{font-size:calc(min(100svh - 12.5rem,34rem) / var(--n) * .5);}}'
   ].join('');
 
   BrainGames.register({
@@ -180,6 +180,8 @@
         root.appendChild(el('div', { class: 'g-side' }, [rule, acts]));
         ctx.setStatus('השחירו את המספרים הכפולים');
         draw();
+        var gap = n >= 6 ? 3 : 4;
+        setTimeout(function () { ctx.fitSize(grid, '--cell', 'min(calc((100vw - 1.6rem - ' + (n - 1) * gap + 'px) / ' + n + '), ' + (n <= 5 ? 5.5 : 4.6) + 'rem)', 28, 26); }, 0);
 
         function shadeArr() { return m.map(function (v) { return v === 1 ? 1 : 0; }); }
         function draw() {
@@ -241,7 +243,8 @@
           if (done) return;
           hints++;
           for (var i = 0; i < N; i++) if ((m[i] === 1 && !P.shade[i]) || (m[i] === 2 && P.shade[i])) {
-            tip = { i: i, wrong: true }; ctx.setStatus(m[i] === 1 ? 'רמז: את המשבצת המסומנת באדום לא צריך להשחיר' : 'רמז: דווקא את המשבצת המסומנת באדום צריך להשחיר'); draw(); return;
+            tip = { i: i, wrong: true }; ctx.setStatus(m[i] === 1 ? 'רמז: את המשבצת המסומנת באדום לא צריך להשחיר. לחצו עליה פעם אחת: היא תסומן בעיגול'
+              : 'רמז: דווקא את המשבצת המסומנת באדום צריך להשחיר. לחצו עליה פעמיים: היא תושחר'); draw(); return;
           }
           var S = m.slice(); // 0 open, 1 black, 2 stays (the marks are all right by now)
           var KEEP = ' סמנו אותה בעיגול (שתי לחיצות)', SHADE = ' השחירו אותו';
@@ -293,7 +296,7 @@
               : best.f.kind === 'twice' ? 'ה-' + g[best.f.at[0]] + ' יישאר פעמיים ' + line(best.f.at[0], best.f.at[1]) + ' (בכחול)'
               : (best.f.at.length > 1 ? 'המשבצות הכחולות יהיו מנותקות' : 'המשבצת הכחולה תהיה מנותקת') + ' משאר המשבצות הלבנות';
             say(best.i, best.f.at, 'נסו לחשוב: ' + (best.v === 1 ? 'אם נשחיר את המשבצת המסומנת, ' : 'אם המשבצת המסומנת תישאר, ') + then + bad + '. ' +
-              (best.v === 1 ? 'לכן היא נשארת:' + KEEP : 'לכן צריך להשחיר אותה.'));
+              (best.v === 1 ? 'לכן היא נשארת:' + KEEP : 'לכן צריך להשחיר אותה: לחצו עליה.'));
             return;
           }
           for (i = 0; i < N; i++) if (open(S, i)) {
