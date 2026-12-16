@@ -118,5 +118,6 @@ BrainGames.listGames([
     ['signpost', "שרשרת חצים", 'logic'],
     ['dominosa', "דומינו נסתר", 'logic'],
     ['tracks', "פסי רכבת", 'logic'],
-    ['word-ladder', "סולם מילים", 'language']
+    ['word-ladder', "סולם מילים", 'language'],
+    ['dominoes', "דומינו", 'fun']
 ]);
