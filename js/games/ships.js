@@ -101,9 +101,152 @@
         if (count(n, sp.fleet, rows, cols, shown, 2) !== 1) shown[k] = v;
       });
       for (var e = 0; e < sp.extra && pool.length; e++) { var x = pool.shift(); if (shown[x] === undefined) shown[x] = ship[x] ? 1 : 2; }
-      return { n: n, fleet: sp.fleet, ship: ship, rows: rows, cols: cols, shown: shown };
+      return settle({ n: n, fleet: sp.fleet, ship: ship, rows: rows, cols: cols, shown: shown });
     }
     return null;
+  }
+
+  /* ---------- the hint's logic. K[i]: 0 unknown, 1 ship, 2 water ---------- */
+  function lineCells(n, k) { var o = []; for (var j = 0; j < n; j++) o.push(k < n ? k * n + j : j * n + (k - n)); return o; }
+  /* where a submarine of length len can still go: its squares are not water, nothing next to it (ends, sides, corners)
+     is already a submarine square outside it, and its rows and columns have room */
+  function placements(P, K, len) {
+    var n = P.n, out = [];
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) for (var d = 0; d < (len > 1 ? 2 : 1); d++) {
+      var cs = shipCells(n, r, c, len, d === 1);
+      if (!cs || cs.some(function (x) { return K[x] === 2; })) continue;
+      var inS = {}; cs.forEach(function (x) { inS[x] = 1; });
+      if (cs.some(function (x) { return touching(n, x).some(function (y) { return !inS[y] && K[y] === 1; }); })) continue;
+      var ok = true;
+      for (var k = 0; k < 2 * n && ok; k++) {
+        var line = lineCells(n, k), need = k < n ? P.rows[k] : P.cols[k - n];
+        var add = line.filter(function (x) { return inS[x] && K[x] !== 1; }).length;
+        if (add && line.filter(function (x) { return K[x] === 1; }).length + add > need) ok = false;
+      }
+      if (ok) out.push(cs);
+    }
+    return out;
+  }
+  // the lengths still to place, longest first, each with how many: [{ len, left }]
+  function finishedRuns(P, K) {
+    var n = P.n, N = n * n, seen = {}, have = {};
+    for (var i = 0; i < N; i++) if (K[i] === 1 && !seen[i]) {
+      var stack = [i], run = []; seen[i] = 1;
+      while (stack.length) { var x = stack.pop(); run.push(x); [x - n, x + n, x % n ? x - 1 : -1, x % n < n - 1 ? x + 1 : -1].forEach(function (y) { if (y >= 0 && y < N && K[y] === 1 && !seen[y]) { seen[y] = 1; stack.push(y); } }); }
+      var closed = run.every(function (x) { return [x - n, x + n, x % n ? x - 1 : -1, x % n < n - 1 ? x + 1 : -1].every(function (y) { return y < 0 || y >= N || K[y] === 2 || run.indexOf(y) !== -1; }); });
+      if (closed) have[run.length] = (have[run.length] || 0) + 1;
+    }
+    return have;
+  }
+  // a broken rule in K: { kind, at: [squares], line } or null
+  function broken(P, K) {
+    var n = P.n, N = n * n, maxLen = Math.max.apply(null, P.fleet);
+    for (var k = 0; k < 2 * n; k++) {
+      var cs = lineCells(n, k), need = k < n ? P.rows[k] : P.cols[k - n];
+      var sh = cs.filter(function (x) { return K[x] === 1; }).length, op = cs.filter(function (x) { return !K[x]; }).length;
+      if (sh > need) return { kind: 'over', line: k, at: cs };
+      if (sh + op < need) return { kind: 'under', line: k, at: cs };
+    }
+    for (var i = 0; i < N; i++) if (K[i] === 1) {
+      var r = Math.floor(i / n), c = i % n;
+      var diag = [[1, -1], [1, 1]].map(function (d) { var rr = r + d[0], cc = c + d[1]; return rr < n && cc >= 0 && cc < n && K[rr * n + cc] === 1 ? rr * n + cc : -1; }).filter(function (x) { return x >= 0; });
+      if (diag.length) return { kind: 'touch', at: [i, diag[0]] };
+    }
+    // runs of ship squares: too long, or finished ships of one length more than the fleet has
+    var done = {}, have = {};
+    for (i = 0; i < N; i++) if (K[i] === 1 && !done[i]) {
+      var run = [i], q = i; done[i] = 1;
+      var r0 = Math.floor(i / n), c0 = i % n, horiz = (c0 + 1 < n && K[i + 1] === 1);
+      var step = horiz ? 1 : n;
+      while (true) { var nx = q + step; if ((horiz && nx % n === 0) || nx >= N || K[nx] !== 1) break; run.push(nx); done[nx] = 1; q = nx; }
+      if (run.length > maxLen) return { kind: 'long', at: run };
+      // finished: water or the edge at both ends and along both sides
+      var ends = horiz ? [c0 > 0 ? i - 1 : -1, q % n < n - 1 ? q + 1 : -1] : [r0 > 0 ? i - n : -1, q + n < N ? q + n : -1];
+      var closed = ends.every(function (x) { return x < 0 || K[x] === 2; });
+      if (run.length === 1) { var rr2 = Math.floor(i / n); closed = closed && [rr2 > 0 ? i - n : -1, rr2 < n - 1 ? i + n : -1, c0 > 0 ? i - 1 : -1, c0 < n - 1 ? i + 1 : -1].every(function (x) { return x < 0 || K[x] === 2; }); }
+      if (closed) { have[run.length] = (have[run.length] || 0) + 1;
+        var allow = P.fleet.filter(function (L) { return L === run.length; }).length;
+        if (have[run.length] > allow) return { kind: 'many', len: run.length, at: run }; }
+    }
+    // a submarine that has no room left
+    var fin = finishedRuns(P, K), lens = P.fleet.filter(function (L, k, a) { return a.indexOf(L) === k; }).sort(function (a, b) { return b - a; });
+    for (var q = 0; q < lens.length; q++) {
+      var L = lens[q], left = P.fleet.filter(function (x) { return x === L; }).length - (fin[L] || 0);
+      if (left > 0 && L > 1 && !placements(P, K, L).length) return { kind: 'noroom', len: L, at: [] };
+    }
+    return null;
+  }
+  /* a plain step: { cells, v, kind, why } — 'corner' (the corners of a ship square are water), 'full' (a line has its
+     ship squares: the rest is water), 'all' (a line needs every open square) */
+  function plainStep(P, K) {
+    var n = P.n, N = n * n;
+    for (var i = 0; i < N; i++) if (K[i] === 1) {
+      var r = Math.floor(i / n), c = i % n, cs = [];
+      [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (d) { var rr = r + d[0], cc = c + d[1]; if (rr >= 0 && cc >= 0 && rr < n && cc < n && !K[rr * n + cc]) cs.push(rr * n + cc); });
+      if (cs.length) return { cells: cs, v: 2, kind: 'corner', why: [i] };
+    }
+    for (var k = 0; k < 2 * n; k++) {
+      var line = lineCells(n, k), need = k < n ? P.rows[k] : P.cols[k - n];
+      var sh = line.filter(function (x) { return K[x] === 1; }).length, op = line.filter(function (x) { return !K[x]; });
+      if (!op.length) continue;
+      if (sh === need) return { cells: op, v: 2, kind: 'full', line: k, need: need, why: line };
+      if (sh + op.length === need) return { cells: op, v: 1, kind: 'all', line: k, need: need, left: need - sh, why: line };
+    }
+    // the longest submarine still to place, when there is one of it: the squares every place it fits covers
+    var fin = finishedRuns(P, K), lens = P.fleet.filter(function (L, k, a) { return a.indexOf(L) === k; }).sort(function (a, b) { return b - a; });
+    for (var q = 0; q < lens.length; q++) {
+      var L = lens[q], left = P.fleet.filter(function (x) { return x === L; }).length - (fin[L] || 0);
+      if (left <= 0) continue;
+      if (left === 1 && L > 1) {
+        var pl = placements(P, K, L);
+        if (pl.length) {
+          var common = pl[0].filter(function (x) { return !K[x] && pl.every(function (p2) { return p2.indexOf(x) !== -1; }); });
+          if (common.length) return { cells: common, v: 1, kind: 'fleet', len: L, places: pl.length, why: [] };
+        }
+      }
+      break; // only the longest one still to place
+    }
+    return null;
+  }
+  function follow(P, K) {
+    for (var steps = 0; steps < 200; steps++) {
+      var b = broken(P, K); if (b) return { bad: b, steps: steps };
+      var st = plainStep(P, K); if (!st) return { steps: steps };
+      st.cells.forEach(function (x) { K[x] = st.v; });
+    }
+    return { steps: 200 };
+  }
+  function nextStep(P, K) {
+    var st = plainStep(P, K);
+    if (st) return st;
+    var best = null;
+    for (var i = 0; i < P.n * P.n; i++) {
+      if (K[i]) continue;
+      var right = P.ship[i] ? 1 : 2, T = K.slice(); T[i] = 3 - right;
+      var f = follow(P, T);
+      if (!f.bad) continue;
+      if (!best || f.steps < best.steps) best = { cells: [i], v: right, kind: 'if', bad: f.bad, steps: f.steps, why: f.bad.at.filter(function (x) { return x !== i; }) };
+      if (!f.steps) break;
+    }
+    return best;
+  }
+  /* the hint's own logic must solve it: where it gets stuck (or after 6 'what if', 8 with the bigger fleet of 51–100),
+     that square is shown from the start */
+  function settle(P) {
+    var N = P.n * P.n, cap = P.fleet.length >= 7 ? 8 : 6;
+    for (var pass = 0; pass < 4; pass++) { // a shown square can change the way the hints go: check again until none is added
+      var K = []; for (var i = 0; i < N; i++) K.push(P.shown[i] || 0);
+      var ifs = 0, added = false;
+      for (var t = 0; t < N; t++) {
+        var open = K.indexOf(0); if (open < 0) break;
+        var st = nextStep(P, K);
+        if (st && st.kind === 'if') ifs++;
+        if (!st || (st.kind === 'if' && ifs > cap)) { var j = st ? st.cells[0] : open; P.shown[j] = K[j] = P.ship[j] ? 1 : 2; added = true; continue; }
+        st.cells.forEach(function (x) { K[x] = st.v; });
+      }
+      if (!added) break;
+    }
+    return P;
   }
 
   var css = [
@@ -125,6 +268,7 @@
     '.sh2-cell.is-ship.is-shown{box-shadow:0 0 0 3px #ffd23a;}',
     '.sh2-cell.is-tip{box-shadow:0 0 0 3px var(--c-purple);}',
     '.sh2-cell.is-wrong{box-shadow:0 0 0 3px var(--c-red);}',
+    '.sh2-cell.is-why{outline:3px solid var(--c-blue);outline-offset:1px;z-index:1;}.sh2-num.is-why{box-shadow:0 0 0 3px var(--c-blue);border-radius:6px;}',
     '.sh2-num{display:grid;place-items:center;font-weight:900;font-size:calc(var(--cs) * .46);color:#1d4f80;}',
     '.sh2-num.is-ok{color:var(--c-green);}.sh2-num.is-over{color:var(--c-red);}',
     '.sh2-key{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.15rem .9rem;font-size:1rem;font-weight:700;color:var(--ink);line-height:1.3;}',
@@ -140,6 +284,9 @@
     '.sh2-boat span:first-child{border-top-left-radius:50%;border-bottom-left-radius:50%;}',
     '.sh2-boat span:last-child{border-top-right-radius:50%;border-bottom-right-radius:50%;}',
     '.sh2-boat.is-found span{background:var(--c-green);}',
+    /* a long hint on a phone: first the fleet and the key get smaller, then the buttons, before the sea does */
+    '.sh2-c1 .sh2-boat span{width:.95rem;height:.95rem;}.sh2-c1 .sh2-fleet{gap:.3rem .5rem;}.sh2-c1 .sh2-key{font-size:.92rem;}.sh2-c1 .sh2-sw{width:1.25rem;height:1.25rem;}',
+    '.sh2-c2 .sh2-acts .btn{min-height:2.6rem;padding-block:.2rem;}.play-board:has(.sh2-c2){gap:.35rem;}',
     '.sh2-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:26rem;}.sh2-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}'
   ].join('');
 
@@ -170,7 +317,7 @@
           why: 'נכון! כל המספרים מתאימים, וצוללות לא נוגעות זו בזו. טיפ: לחיצה שנייה על משבצת מסמנת ים פתוח ≈ (בטוח אין שם צוללת).' }
       ]
     },
-    _model: { spec: spec, makePuzzle: makePuzzle, count: count },
+    _model: { nextStep: nextStep, broken: broken, spec: spec, makePuzzle: makePuzzle, count: count },
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
@@ -224,7 +371,9 @@
            the size in the style is only the first guess */
         function fitSea() {
           var byW = 'calc((100vw - 1.5rem - ' + (20 + (n + 1) * 2) + 'px) / ' + (n + 0.62) + ')';
-          ctx.fitSize(grid, '--cs', 'min(' + byW + ', 4.6rem)', 22);
+          var max = 'min(' + byW + ', 4.6rem)';
+          root.classList.remove('sh2-c1', 'sh2-c2');
+          if (ctx.fitSize(grid, '--cs', max, 26) <= 26.5) { ctx.fitSteps(root, ['sh2-c1', 'sh2-c2']); ctx.fitSize(grid, '--cs', max, 22); }
         }
         setTimeout(fitSea, 0);
 
@@ -236,7 +385,7 @@
         function draw() {
           cells.forEach(function (b, i) {
             b.className = 'sh2-cell' + (m[i] === 1 ? ' is-ship' : m[i] === 2 ? ' is-water' : '') + (P.shown[i] ? ' is-shown' : '') +
-              (tip && (tip.i === i || (tip.cells && tip.cells.indexOf(i) !== -1)) ? (tip.wrong ? ' is-wrong' : ' is-tip') : '');
+              (tip && (tip.i === i || (tip.cells && tip.cells.indexOf(i) !== -1)) ? (tip.wrong ? ' is-wrong' : ' is-tip') : tip && tip.why && tip.why.indexOf(i) !== -1 ? ' is-why' : '');
             if (m[i] === 1) {
               var rr = Math.floor(i / n), cc = i % n;
               var L = cc > 0 && m[i - 1] === 1, R = cc < n - 1 && m[i + 1] === 1, U = rr > 0 && m[i - n] === 1, D = rr < n - 1 && m[i + n] === 1;
@@ -250,8 +399,8 @@
           });
           for (var k = 0; k < n; k++) {
             var rs = lineCount(true, k, 1), cs2 = lineCount(false, k, 1);
-            rowEls[k].className = 'sh2-num' + (rs === P.rows[k] ? ' is-ok' : rs > P.rows[k] ? ' is-over' : '');
-            colEls[k].className = 'sh2-num' + (cs2 === P.cols[k] ? ' is-ok' : cs2 > P.cols[k] ? ' is-over' : '');
+            rowEls[k].className = 'sh2-num' + (rs === P.rows[k] ? ' is-ok' : rs > P.rows[k] ? ' is-over' : '') + (tip && tip.line === k ? ' is-why' : '');
+            colEls[k].className = 'sh2-num' + (cs2 === P.cols[k] ? ' is-ok' : cs2 > P.cols[k] ? ' is-over' : '') + (tip && tip.line === n + k ? ' is-why' : '');
           }
           undoBtn.disabled = done || !past.length;
           clearBtn.disabled = done || !m.some(function (v, i) { return v && !P.shown[i]; });
@@ -274,33 +423,47 @@
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, מצאתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         /* a hint: a wrong mark first; else a rule that decides some squares, and where; it never marks them */
+        /* a hint: a wrong mark first (red, and how to fix it); else the next step and why (purple: the squares, blue: what
+           decides them): the corners of a submarine; a row or column that has its submarine squares, or needs every open
+           square; 'what if'; only then the step itself */
         function hint() {
           if (done) return;
           hints++;
           for (var i = 0; i < N; i++) if (m[i] && (m[i] === 1) !== !!P.ship[i]) {
-            tip = { i: i, wrong: true }; ctx.setStatus(m[i] === 1 ? 'רמז: במשבצת המסומנת באדום אין צוללת' : 'רמז: דווקא במשבצת המסומנת באדום יש צוללת'); draw(); return;
+            tip = { i: i, wrong: true }; draw();
+            ctx.setStatus(m[i] === 1 ? 'רמז: במשבצת המסומנת באדום אין צוללת. לחצו עליה פעם אחת: יהיה בה ים ≈' : 'רמז: דווקא במשבצת המסומנת באדום יש צוללת. לחצו עליה פעמיים: תהיה בה צוללת');
+            return;
           }
-          // around a ship square: the corners are always water
-          for (i = 0; i < N; i++) {
-            if (m[i] !== 1) continue;
-            var r = Math.floor(i / n), c = i % n, corners = [];
-            [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (d) {
-              var rr = r + d[0], cc = c + d[1];
-              if (rr >= 0 && rr < n && cc >= 0 && cc < n && !m[rr * n + cc]) corners.push(rr * n + cc);
-            });
-            if (corners.length) { tip = { cells: corners }; ctx.setStatus('רמז: צוללות לא נוגעות בפינות, אז בפינות של משבצת צוללת תמיד יש מים. מה בסימון הסגול?'); draw(); return; }
+          var st = nextStep(P, m.slice());
+          if (!st) {
+            var j = m.indexOf(0); if (j < 0) return;
+            tip = { cells: [j] }; draw();
+            ctx.setStatus('רמז: זה צעד קשה, אז הנה הוא: ' + (P.ship[j] ? 'במשבצת הסגולה יש צוללת. לחצו עליה' : 'במשבצת הסגולה ים. לחצו עליה פעמיים'));
+            return;
           }
-          // a line that is already full (the rest is water) or that needs all its open squares
-          for (var k = 0; k < 2 * n; k++) {
-            var isRow = k < n, idx = isRow ? k : k - n, need = isRow ? P.rows[idx] : P.cols[idx];
-            var line = []; for (var j = 0; j < n; j++) line.push(isRow ? idx * n + j : j * n + idx);
-            var ships = line.filter(function (x) { return m[x] === 1; }).length, open = line.filter(function (x) { return !m[x]; });
-            if (!open.length) continue;
-            var name = isRow ? 'בשורה' : 'בטור';
-            if (ships === need) { tip = { cells: open }; ctx.setStatus('רמז: ' + name + ' המסומנת כבר יש ' + need + ' משבצות צוללת, כמו המספר. מה יש בשאר?'); draw(); return; }
-            if (ships + open.length === need) { tip = { cells: open }; ctx.setStatus('רמז: ' + name + ' המסומנת חסרות ' + (need - ships) + ' משבצות צוללת, ובדיוק כך נשארו פתוחות. מה יש בהן?'); draw(); return; }
+          var many = st.cells.length > 1;
+          var tapTxt = st.v === 1 ? (many ? 'לחצו על כל אחת' : 'לחצו עליה') : (many ? 'לחצו פעמיים על כל אחת' : 'לחצו עליה פעמיים');
+          var act = (st.v === 1 ? (many ? 'בכולן צוללת' : 'יש בה צוללת') : (many ? 'בכולן ים' : 'יש בה ים')) + ', ' + tapTxt;
+          var actIn = (st.v === 1 ? 'צוללת' : 'ים') + ': ' + tapTxt; // after 'in the squares…'
+          var where = st.line !== undefined ? (st.line < n ? 'בשורה' : 'בטור') : '', text;
+          if (st.kind === 'corner') text = 'צוללות לא נוגעות זו בזו, גם לא באלכסון. המשבצת הכחולה היא צוללת, אז ' + (many ? 'בפינות שלה (הסגולות)' : 'בפינה שלה (הסגולה)') + ' ' + actIn + '.';
+          else if (st.kind === 'full') text = where + ' הכחול' + (st.line < n ? 'ה' : '') + ' צריך ' + st.need + ' משבצות צוללת (המספר בצד), וכבר יש. ' + (many ? 'בשאר (הסגולות)' : 'במשבצת שנשארה (הסגולה)') + ' ' + actIn + '.';
+          else if (st.kind === 'fleet') text = 'הצוללת באורך ' + st.len + ' (מתחת ללוח) ' + (st.places === 1 ? 'נכנסת רק במקום אחד: ' + (many ? 'במשבצות הסגולות' : 'במשבצת הסגולה') + '. ' + tapTxt + '.'
+            : 'נכנסת רק ב-' + st.places + ' מקומות, ובכל אחד מהם היא מכסה את ' + (many ? 'המשבצות הסגולות' : 'המשבצת הסגולה') + ': ' + act + '.');
+          else if (st.kind === 'all') text = where + ' הכחול' + (st.line < n ? 'ה' : '') + (st.left === 1 ? ' חסרה עוד משבצת צוללת אחת' : ' חסרות עוד ' + st.left + ' משבצות צוללת') + (many ? ', ונשארו בדיוק ' + st.cells.length + ' פתוחות (הסגולות)' : ', ונשארה רק משבצת פתוחה אחת (הסגולה)') + ': ' + act + '.';
+          else {
+            var b = st.bad, badTxt = b.kind === 'over' ? (b.line < n ? 'בשורה הכחולה' : 'בטור הכחול') + ' יהיו יותר מדי משבצות צוללת'
+              : b.kind === 'under' ? (b.line < n ? 'בשורה הכחולה' : 'בטור הכחול') + ' לא יהיו מספיק משבצות צוללת'
+              : b.kind === 'touch' ? 'שתי צוללות ייגעו באלכסון (בכחול)'
+              : b.kind === 'long' ? 'תהיה צוללת ארוכה מדי (בכחול)'
+              : b.kind === 'noroom' ? 'לצוללת באורך ' + b.len + ' לא יישאר מקום'
+              : 'יהיו יותר מדי צוללות באורך ' + b.len + ' (בכחול)';
+            text = 'נסו לחשוב: ' + (st.v === 1 ? 'אם במשבצת הסגולה יהיה ים' : 'אם במשבצת הסגולה תהיה צוללת') + ', ' + (st.steps ? 'אחרי מה שזה מכריח, ' : '') + badTxt + '. לכן ' + act + '.';
+            st.line = b.line;
           }
-          ctx.setStatus('רמז: התחילו מהצוללת הגדולה ביותר: איפה יש מספיק מקום בשורה או בטור בשבילה?');
+          tip = { cells: st.cells, why: st.why, line: st.line }; draw();
+          ctx.setStatus('רמז: ' + text);
+          setTimeout(fitSea, 0);
         }
       }
 
