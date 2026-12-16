@@ -361,7 +361,7 @@
         root.innerHTML = '';
         var n = P.n, N = n * n, sol = pieces(n, P.path);
         var S = { path: [P.S] };
-        root.__tr = S; // read by the guided round and the automated tests
+        root.__tr = S; root.__trP = P; // read by the guided round and the automated tests
         var past = [], done = false, hints = 0, tip = null; // tip: { i (purple), why: [cells], whyNum: 'r3'|'c2', wrong }
         var ruled = { key: '', out: {} }; // squares a 'what if' hint ruled out for the next step
         // layout: a row of column numbers on top, the row numbers on the right; the entrance ➡ at the left of row S,
@@ -493,8 +493,8 @@
           if (done) return;
           hints++;
           for (var p = 1; p < S.path.length; p++) if (P.path[p] !== S.path[p]) {
-            tip = { i: S.path[p], wrong: true }; draw();
-            ctx.setStatus('רמז: המסילה לא צריכה לעבור במשבצת המסומנת באדום. לחצו על המשבצת שלפניה כדי לחזור');
+            tip = { i: S.path[p], wrong: true, why: [S.path[p - 1]] }; draw();
+            ctx.setStatus('רמז: המסילה לא צריכה לעבור במשבצת המסומנת באדום. לחצו על המשבצת הכחולה (שלפניה) כדי לחזור אליה');
             return;
           }
           var key = S.path.join(','); if (ruled.key !== key) ruled = { key: key, out: {} };
@@ -505,8 +505,13 @@
           var live = cand.filter(function (j) { return !full(j) && (!P.given[j] || (P.given[j] & (1 << dirTo(n, j, end())))); });
           if (live.length === 1 && live[0] === right) {
             var shut = cand.filter(function (j) { return j !== right && full(j); })[0];
-            tip = { i: right, why: [end()], whyNum: shut !== undefined ? full(shut) : undefined }; draw();
-            ctx.setStatus('רמז: ליד קצה המסילה נשארה רק משבצת אחת שמתאימה' + (shut !== undefined ? ' (' + (full(shut)[0] === 'r' ? 'השורה של האחרת כבר מלאה' : 'הטור של האחרת כבר מלא') + ': המספר הכחול)' : Object.keys(ruled.out).length ? ' (את האחרות כבר שללנו)' : '') + ': המסילה ממשיכה למשבצת הסגולה. לחצו עליה.');
+            var turned = shut === undefined ? cand.filter(function (j) { return j !== right && !full(j); })[0] : undefined; // a given piece that faces away
+            tip = { i: right, why: turned !== undefined ? [end(), turned] : [end()], whyNum: shut !== undefined ? full(shut) : undefined }; draw();
+            ctx.setStatus('רמז: ליד קצה המסילה (כחול) נשארה רק משבצת אחת שמתאימה' +
+              (shut !== undefined ? ' (' + (full(shut)[0] === 'r' ? 'השורה של האחרת כבר מלאה' : 'הטור של האחרת כבר מלא') + ': המספר הכחול)'
+                : turned !== undefined ? ' (חלק המסילה הנתון במשבצת הכחולה השנייה לא פונה לכאן)'
+                : Object.keys(ruled.out).length ? ' (את האחרות כבר שללנו)' : '') +
+              ': המסילה ממשיכה למשבצת הסגולה. לחצו עליה.');
             return;
           }
           // what if: lay track on a wrong square and follow what must come
@@ -524,8 +529,8 @@
                 : f.kind === 'exit' ? 'היא תגיע ליציאה לפני שכל המספרים יתמלאו'
                 : f.kind === 'given' ? 'היא לא תוכל לעבור בחלק הנתון הכחול'
                 : f.kind === 'noexit' ? 'היא לא תוכל להגיע ליציאה (הכחולה): הדרך אליה תהיה חסומה'
-                : f.kind === 'short' ? 'לא יישאר מספיק מסילה (לפי המספרים) כדי להגיע ממנה ליציאה'
-                : f.kind === 'cut' ? (f.line[0] === 'r' ? 'השורה' : 'הטור') + ' של המספר הכחול עוד צריך מסילה, אבל המסילה כבר לא תוכל להגיע לשם'
+                : f.kind === 'short' ? 'מהמשבצת הכחולה לא יישאר מספיק מסילה (לפי המספרים) כדי להגיע ליציאה'
+                : f.kind === 'cut' ? (f.line[0] === 'r' ? 'השורה של המספר הכחול עוד צריכה' : 'הטור של המספר הכחול עוד צריך') + ' מסילה, אבל המסילה כבר לא תוכל להגיע לשם'
                 : (f.line[0] === 'r' ? 'בשורה' : 'בטור') + ' של המספר הכחול לא יהיה מספיק מקום למסילה שהוא צריך') +
               '. לכן המסילה לא עוברת שם: ' + (live.length - 1 === 1 ? 'היא ממשיכה למשבצת האחרת.' : 'נסו משבצת אחרת.'));
             return;
