@@ -86,6 +86,119 @@
     return { wet: wet, all: Object.keys(wet).length === N, loose: loose };
   }
 
+  /* ---------- the hint's logic: which way each piece must stand, from the edge of the board and its neighbours ---------- */
+  function orients(m) { var out = []; for (var k = 0; k < 4; k++) { var x = rot(m, k); if (out.indexOf(x) === -1) out.push(x); } return out; }
+  /* narrow the ways each piece can stand (D[i]: masks) until nothing changes: an end may not point off the board, and
+     the shared side of two neighbours is open in both or in neither. done[i] = the step a piece got its one way, with
+     why: { wall: an end would point off the board, nbs: neighbours that had one way then } */
+  function narrow(P, D, done, order) {
+    var n = P.n, N = n * n;
+    for (var again = true; again;) {
+      again = false;
+      for (var i = 0; i < N; i++) {
+        if (D[i].length <= 1) { if (!D[i].length) return { bad: i }; continue; }
+        var r = Math.floor(i / n), c = i % n, wall = false, nbs = [];
+        var keep = D[i].filter(function (x) {
+          return DIRS.every(function (d) {
+            var rr = r + d.dr, cc = c + d.dc, open = !!(x & d.b);
+            if (rr < 0 || rr >= n || cc < 0 || cc >= n) return !open;
+            var j = rr * n + cc;
+            return D[j].some(function (y) { return !!(y & d.o) === open; });
+          });
+        });
+        if (keep.length === D[i].length) continue;
+        // why: the sides that ruled something out
+        D[i].forEach(function (x) {
+          if (keep.indexOf(x) !== -1) return;
+          DIRS.forEach(function (d) {
+            var rr = r + d.dr, cc = c + d.dc, open = !!(x & d.b);
+            if (rr < 0 || rr >= n || cc < 0 || cc >= n) { if (open) wall = true; return; }
+            var j = rr * n + cc;
+            if (!D[j].some(function (y) { return !!(y & d.o) === open; }) && nbs.indexOf(j) === -1) nbs.push(j);
+          });
+        });
+        D[i] = keep; again = true;
+        if (!keep.length) return { bad: i };
+        if (keep.length === 1 && done[i] == null) { done[i] = order.length; order.push({ i: i, v: keep[0], kind: 'plain', wall: wall, nbs: nbs.filter(function (j) { return D[j].length === 1; }) }); }
+      }
+    }
+    return {};
+  }
+  /* the pieces whose way is known: do they close a loop, or close a group off from the rest (every end joined inside
+     it)? The pipes of an answer are one tree, so either is wrong. Returns { kind: 'loop' | 'cut', at: [pieces] } */
+  function closedBad(P, D) {
+    var n = P.n, N = n * n, par = [], i;
+    for (i = 0; i < N; i++) par.push(i);
+    function f(x) { while (par[x] !== x) x = par[x] = par[par[x]]; return x; }
+    for (i = 0; i < N; i++) {
+      if (D[i].length !== 1) continue;
+      var r = Math.floor(i / n), c = i % n;
+      for (var q = 1; q <= 2; q++) { // right and down: each side once
+        var d = DIRS[q], rr = r + d.dr, cc = c + d.dc;
+        if (rr >= n || cc >= n) continue;
+        var j = rr * n + cc;
+        if (D[j].length !== 1 || !(D[i][0] & d.b) || !(D[j][0] & d.o)) continue;
+        var a = f(i), b = f(j);
+        if (a === b) return { kind: 'loop', at: [i, j] };
+        par[a] = b;
+      }
+    }
+    var groups = {};
+    for (i = 0; i < N; i++) if (D[i].length === 1) (groups[f(i)] = groups[f(i)] || []).push(i);
+    for (var g in groups) {
+      var mem = groups[g];
+      if (mem.length === N) continue;
+      var shut = mem.every(function (x) {
+        var r2 = Math.floor(x / n), c2 = x % n;
+        return DIRS.every(function (d) {
+          if (!(D[x][0] & d.b)) return true;
+          var rr = r2 + d.dr, cc = c2 + d.dc;
+          return rr >= 0 && rr < n && cc >= 0 && cc < n && D[rr * n + cc].length === 1 && f(rr * n + cc) === f(x);
+        });
+      });
+      if (shut) return { kind: 'cut', at: mem };
+    }
+    return null;
+  }
+  /* the whole way the hint goes, from the start: plain steps; when none, a piece whose other ways all lead to a piece
+     with no way left ('if'); when none, the answer's way ('said'). The same for every hint of a board. */
+  function plan(P) {
+    var N = P.n * P.n, D = [], done = {}, order = [];
+    for (var i = 0; i < N; i++) { D.push(orients(P.sol[i])); if (D[i].length === 1) done[i] = -1; }
+    narrow(P, D, done, order);
+    for (var guard = 0; guard < N; guard++) {
+      var open = []; for (i = 0; i < N; i++) if (D[i].length > 1) open.push(i);
+      if (!open.length) break;
+      open.sort(function (a, b) { return D[a].length - D[b].length; });
+      var found = null;
+      for (var q = 0; q < open.length && !found; q++) {
+        var k = open[q], ok = [], bad = null;
+        D[k].forEach(function (x) {
+          var T = D.map(function (a) { return a.slice(); }); T[k] = [x];
+          var res = narrow(P, T, Object.assign({}, done), []), cb = res.bad == null ? closedBad(P, T) : null;
+          if (res.bad == null && !cb) ok.push(x);
+          else if (bad == null) bad = cb ? { v: x, kind: cb.kind, at: cb.at } : { v: x, kind: 'none', at: [res.bad] };
+        });
+        if (ok.length === 1) found = { i: k, v: ok[0], kind: 'if', bad: bad };
+      }
+      if (!found) found = { i: open[0], v: P.sol[open[0]], kind: 'said' };
+      D[found.i] = [found.v]; done[found.i] = order.length; order.push(found);
+      narrow(P, D, done, order);
+    }
+    return order;
+  }
+  // a board the hint can always explain: no 'said' step, at most 4 'what if' (boards are cheap: a few tries)
+  function makeBoard(n, rnd, wrongShare) {
+    var P;
+    for (var t = 0; t < 30; t++) {
+      P = makePuzzle(n, rnd, wrongShare);
+      var pl = plan(P), ifs = pl.filter(function (x) { return x.kind === 'if'; }).length;
+      if (!pl.some(function (x) { return x.kind === 'said'; }) && ifs <= 4) return P;
+    }
+    return P;
+  }
+  function tapsTo(from, to) { for (var t = 0; t < 4; t++) if (rot(from, t) === to) return t; return 0; }
+
   var SVGNS = 'http://www.w3.org/2000/svg';
   function pipeSvg(mask) {
     var svg = document.createElementNS(SVGNS, 'svg');
@@ -119,6 +232,7 @@
     '.pip-cell.is-src .pip-ico{filter:none;}',
     '.pip-cell.is-src{background:var(--c-blue-soft);}',
     '.pip-cell.is-tip{box-shadow:inset 0 0 0 4px var(--c-purple);z-index:1;}',
+    '.pip-cell.is-why{box-shadow:inset 0 0 0 4px #1d4ed8;z-index:1;}', // (a deeper blue than the water)
     '.pip-done .pip-cell{cursor:default;}',
     '.pip-count{flex:none;align-self:center;padding:.3rem .6rem;border-radius:999px;background:var(--c-blue-soft);font-weight:800;font-size:1.05rem;white-space:nowrap;direction:ltr;}',
     '.pip-count.is-over{background:var(--c-red-soft);color:var(--c-red);}',
@@ -157,7 +271,7 @@
           why: 'כל הכבוד! המים הגיעו לכל הבתים, ואין צינור פתוח.' }
       ]
     },
-    _model: { spec: spec, makePuzzle: makePuzzle, flow: flow, rot: rot },
+    _model: { spec: spec, makePuzzle: makePuzzle, flow: flow, rot: rot, plan: plan, tapsTo: tapsTo },
     start: function (root, ctx) {
       var el = ctx.el;
       var sp = spec(ctx.level);
@@ -170,7 +284,7 @@
         var P;
         if (ctx.tutorial) {
           P = JSON.parse(JSON.stringify(ctx.tutorial.puzzle)); // two pieces to turn: one needs one tap, the other two
-        } else P = ctx.noRepeat(function () { return makePuzzle(sp.n, ctx, sp.wrong); }); // not a board played lately
+        } else P = ctx.noRepeat(function () { return makeBoard(sp.n, ctx, sp.wrong); }); // not a board played lately
         play(P);
       }
 
@@ -180,7 +294,7 @@
         var n = P.n, N = n * n;
         // r[i] = quarter turns away from the right place (0 = right); the piece shows sol turned back by r
         var r = P.turn.slice(), ang = r.map(function (k) { return -k * 90; }); // ang: how the piece stands on the screen
-        var done = false, hints = 0, past = [], tip = -1;
+        var done = false, hints = 0, past = [], tip = -1, tipWhy = [], PLAN = null;
         // the fewest taps that solve the board (said, not demanded)
         var need = P.turn.reduce(function (a, k, i) { return a + (P.sol[i] === 5 || P.sol[i] === 10 ? k % 2 : P.sol[i] === 15 ? 0 : k); }, 0);
         var limit = 0, taps = 0, overSaid = false; // no turn limit: every board with water in all the houses is a success (user)
@@ -208,7 +322,8 @@
         ctx.setStatus('סובבו את הצינורות: מים לכל ' + houses + ' הבתים' + (limit ? ', בעד ' + limit + ' סיבובים' : ''));
         draw();
         // the board as big as the screen allows (phone: the width; computer: the height)
-        setTimeout(function () { ctx.fitSize(grid, '--cell', 'min(calc((100vw - 1.7rem - 14px) / ' + n + '), ' + (n <= 4 ? 9 : 7.5) + 'rem)', 34); }, 0);
+        function fit() { ctx.fitSize(grid, '--cell', 'min(calc((100vw - 1.7rem - 14px) / ' + n + '), ' + (n <= 4 ? 9 : 7.5) + 'rem)', 34); }
+        setTimeout(fit, 0);
 
         function draw() {
           var cm = P.sol.map(function (x, i) { return cur(i); });
@@ -218,6 +333,7 @@
             spins[i].style.transform = 'rotate(' + ang[i] + 'deg)';
             b.classList.toggle('is-wet', !!F.wet[i]);
             b.classList.toggle('is-tip', i === tip);
+            b.classList.toggle('is-why', tipWhy.indexOf(i) !== -1 && i !== tip);
             b.classList.toggle('is-right', !r[i]);
             if (F.wet[i] && i !== P.src && bits(P.sol[i]) === 1) wetHouses++;
             b.disabled = done;
@@ -232,7 +348,7 @@
         function turn(i) {
           if (done || P.sol[i] === 15) return;
           ctx.sound('tap');
-          past.push(i); tip = -1; taps++; // "בטל" does not give a turn back
+          past.push(i); tip = -1; tipWhy = []; taps++; // "בטל" does not give a turn back
           ang[i] += 90; // the piece turns clockwise on the screen
           r[i] = (r[i] + 3) % 4; // …which brings it a quarter turn nearer (or further) to its place
           if ((P.sol[i] === 5 || P.sol[i] === 10) && r[i] >= 2) r[i] -= 2;
@@ -246,7 +362,7 @@
           ctx.sound('tap');
           ang[i] -= 90; r[i] = (r[i] + 1) % 4;
           if ((P.sol[i] === 5 || P.sol[i] === 10) && r[i] >= 2) r[i] -= 2;
-          tip = -1; draw();
+          tip = -1; tipWhy = []; draw();
         }
         function solved() {
           done = true; draw();
@@ -259,31 +375,35 @@
           ctx.setStatus('המים הגיעו לכל הבתים!');
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
-        /* a hint shows a piece to look at and why; it does not turn it */
+        /* a hint: the next piece the logic decides that does not stand right yet (purple), with why (blue: the pieces
+           already in place that decide it) and how many taps: its other ways point off the board or do not join the
+           pieces around; 'what if' (a piece with no way left, a closed loop, a group cut off from the water); only then
+           the piece itself. The logic works from the board alone, so it holds for every answer. */
         function hint() {
           if (done) return;
           hints++;
-          var cm = P.sol.map(function (x, i) { return cur(i); }), F = flow(P, cm);
-          var wrong = [];
-          for (var i = 0; i < N; i++) if (r[i] && P.sol[i] !== 15) wrong.push(i);
-          if (!wrong.length) return;
-          // first: a wrong piece right next to the water
-          var near = wrong.filter(function (i) {
-            var rr = Math.floor(i / n), cc = i % n;
-            return DIRS.some(function (d) { var a = rr + d.dr, b2 = cc + d.dc; return a >= 0 && a < n && b2 >= 0 && b2 < n && F.wet[a * n + b2] && (P.sol[i] & d.b); });
-          });
-          if (near.length) {
-            tip = near[0]; draw();
-            ctx.setStatus('רמז: המשבצת המסומנת צמודה למים. סובבו אותה כך שהצינור שלה ימשיך את הצינור הכחול');
-            return;
-          }
-          // else a piece at the edge that points out of the board
-          var outward = wrong.filter(function (i) {
-            var rr = Math.floor(i / n), cc = i % n;
-            return DIRS.some(function (d) { var a = rr + d.dr, b2 = cc + d.dc; return (cm[i] & d.b) && (a < 0 || a >= n || b2 < 0 || b2 >= n); });
-          });
-          tip = (outward.length ? outward : wrong)[0]; draw();
-          ctx.setStatus(outward.length ? 'רמז: הצינור במשבצת המסומנת פונה אל מחוץ ללוח, ושם אין כלום. לאן הוא יכול לפנות?' : 'רמז: במשבצת המסומנת הצינור עוד לא במקום. למה הוא צריך להתחבר?');
+          if (!PLAN) PLAN = plan(P);
+          var st = null;
+          for (var q = 0; q < PLAN.length && !st; q++) if (cur(PLAN[q].i) !== PLAN[q].v) st = PLAN[q];
+          if (!st) return;
+          var t = tapsTo(cur(st.i), st.v), act = t === 1 ? 'לחצו עליו פעם אחת' : t === 2 ? 'לחצו עליו פעמיים' : 'לחצו עליו 3 פעמים';
+          var text, why = [], r0 = Math.floor(st.i / n), c0 = st.i % n;
+          var around = DIRS.map(function (d) { var rr = r0 + d.dr, cc = c0 + d.dc; return rr >= 0 && rr < n && cc >= 0 && cc < n ? rr * n + cc : -1; }).filter(function (j) { return j >= 0; });
+          if (st.kind === 'plain') {
+            why = st.nbs.slice();
+            text = st.wall && why.length ? 'בכל כיוון אחר, הצינור הסגול פונה אל מחוץ ללוח או לא מתחבר לצינורות הכחולים'
+              : st.wall ? 'בכל כיוון אחר, הצינור הסגול פונה אל מחוץ ללוח' : why.length ? 'בכל כיוון אחר, הצינור הסגול לא מתחבר לצינורות הכחולים'
+              : 'בכל כיוון אחר, השכנים (בכחול) לא יוכלו להתחבר לצינור הסגול';
+            if (!st.wall && !why.length) why = around;
+            text += '. ' + act + '.';
+          } else if (st.kind === 'if') {
+            var b = st.bad; why = b.at.filter(function (j) { return j !== st.i; });
+            var badTxt = b.kind === 'loop' ? 'הצינורות ייסגרו במעגל (בכחול)' : b.kind === 'cut' ? 'קבוצת צינורות (בכחול) תיסגר לבד, בלי מים' : 'לצינור במשבצת הכחולה לא תהיה דרך להתחבר';
+            text = 'נסו לחשוב: אם הצינור הסגול יעמוד אחרת, אחרי מה שזה מכריח, ' + badTxt + '. אז ' + act + '.';
+          } else text = 'זה צעד קשה, אז הנה הוא: ' + act + '.';
+          tip = st.i; tipWhy = why; draw();
+          ctx.setStatus('רמז: ' + text);
+          setTimeout(fit, 0); // (a longer line: the board fits again)
         }
       }
 
