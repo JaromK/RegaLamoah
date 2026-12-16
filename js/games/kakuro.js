@@ -277,7 +277,7 @@
 
       function nextRound() {
         round++;
-        if (round > ROUNDS) {
+        if (round > ROUNDS && !ctx.endless) {
           ctx.finish({ correct: solved, total: ROUNDS, note: 'פתרתם ' + solved + ' מתוך ' + ROUNDS + (ROUNDS === 1 ? ' לוח' : ' לוחות') });
           return;
         }
@@ -700,7 +700,7 @@
             actions.innerHTML = '';
             if (hints !== 99) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
-              round >= ROUNDS ? 'לסיכום' : 'ללוח הבא');
+              round >= ROUNDS && !ctx.endless ? 'לסיכום' : 'ללוח הבא');
             actions.appendChild(next);
           });
         }

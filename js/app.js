@@ -720,7 +720,7 @@
       var n = BG.all().filter(function (g) { var t = BG.state.trophies[g.id]; return t && t[tr.kind]; }).length;
       return n ? el('span', null, [el('span', { class: 'trophy-icon' + trophyClass(tr.kind), html: rewardSvg(tr.kind) }), tr.label + ': ' + n]) : null;
     });
-    var atTop = won.some(function (g) { return trophyKind(g.id) === trophyForLevel(g.id, BG.maxLevelOf(g.id)); });
+    var atTop = won.some(function (g) { return !ENDLESS[g.id] && trophyKind(g.id) === trophyForLevel(g.id, BG.maxLevelOf(g.id)); });
     return el('section', { class: 'section trophies' }, [
       el('h2', { class: 'section-title' }, 'המדליות והגביעים שלי'),
       el('p', { class: 'trophy-counts' }, counts),
@@ -849,6 +849,7 @@
             el('span', { class: 'level-pill' }, 'רמה ' + level + ' מתוך ' + BG.maxLevelOf(game.id)),
             el('span', null, BG.stageOf(level).name)
           ]),
+          !daily && endlessAt(game.id, level) ? el('p', { class: 'level-endless' }, 'משחקים לוח אחרי לוח, בלי סוף. יוצאים בכפתור "יציאה".') : null,
           el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: function () { openSettings({ gameId: game.id }); } },
             'שינוי רמה')
         ]),
@@ -931,6 +932,12 @@
 
   function endCurrent() {
     if (current) {
+      if (current.endless && current.boards > 0) {
+        var dk = U.dateKey();
+        BG.state.history[dk] = BG.state.history[dk] || {};
+        BG.state.history[dk][current.game.id] = { correct: current.boards, total: current.boards, level: current.level };
+        BG.save();
+      }
       if (current.tutor) current.tutor.stop();
       current.active = false;
       stopTimers(current);
@@ -1122,7 +1129,9 @@
     var realLevel = level;
     if (tutorial) level = game.tutorial.level || 1; // the guided round has its own small puzzle
     var timed = !!BG.state.prefs.timer && !tutorial;
-    var session = { game: game, active: true, daily: daily, cleanup: null, intervals: [], startedAt: Date.now() };
+    var endless = !tutorial && !daily && endlessAt(game.id, realLevel);
+    var session = { game: game, active: true, daily: daily, cleanup: null, intervals: [], startedAt: Date.now(),
+      endless: endless, level: level, boards: 0 };
     current = session;
 
     var clock = el('span', { class: 'play-clock', hidden: !timed, 'aria-label': 'זמן שעבר' }, '0:00');
@@ -1157,7 +1166,7 @@
     var exitBtn = toolBtn(EXIT_SVG, 'יציאה', function () { askLeave('intro'); });
     var homeBtn = toolBtn(document.querySelector('#btn-home svg').outerHTML, 'דף הבית', function () { askLeave('home'); });
     var confirmBox = el('div', { class: 'confirm', hidden: true, role: 'group', 'aria-label': 'יציאה מהמשחק' }, [
-      el('span', null, 'לצאת מהמשחק? הסיבוב הזה לא יישמר.'),
+      el('span', null, endless ? 'לצאת מהמשחק?' : 'לצאת מהמשחק? הסיבוב הזה לא יישמר.'),
       el('span', { class: 'confirm-actions' }, [
         el('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: keepPlaying }, 'להמשיך לשחק'),
         el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: function () { if (leaveTo === 'home') renderHome(); else renderIntro(game, daily); } }, 'כן, לצאת')
@@ -1470,6 +1479,13 @@
       setProgress: guard(function (cur, total) {
         if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' }); // each round starts at the top
         progressText.innerHTML = '';
+        if (endless) { // board after board: just its number
+          session.boards = cur - 1;
+          progressBar.parentNode.hidden = true;
+          progressText.setAttribute('aria-label', 'לוח ' + cur);
+          progressText.appendChild(el('span', { 'aria-hidden': 'true' }, 'לוח ' + cur));
+          return;
+        }
         progressText.setAttribute('aria-label', 'שלב ' + cur + ' מתוך ' + total);
         // a phone shows the short "שלב 2/6" beside the buttons
         progressText.appendChild(el('span', { 'aria-hidden': 'true' }, ['שלב ' + cur, el('span', { class: 'pp-of' }, ' מתוך '),
@@ -1505,6 +1521,7 @@
       },
       cheerWord: function () { return U.pick(FIXED); },
       tutorial: tutorial ? game.tutorial : null,
+      endless: endless, // the game goes on to a new board after each one and never calls finish
       finish: guard(function (result) {
         if (tutorial) { session.tutor.finished(); return; } // the guided round: the runner says "עכשיו אתם"
         session.active = false;
@@ -1612,6 +1629,14 @@
     return r ? r.kind : null;
   }
 
+  /* Games that go on for ever at their top level (user): once its top level was won, playing it again (not in the
+     daily training) brings board after board with no end, and no more levels or rewards to ask for. */
+  var ENDLESS = { kakuro: true, lamps: true, skyscrapers: true };
+  function endlessAt(id, level) {
+    var top = BG.maxLevelOf(id);
+    return !!ENDLESS[id] && level >= top && !!(BG.state.trophies[id] || {})[trophyForLevel(id, top)];
+  }
+
   // the best reward won in a game (a kind from BG.TROPHIES), or null
   function trophyKind(id) {
     var t = BG.state.trophies[id];
@@ -1630,7 +1655,8 @@
       el('div', { class: 'trophy-text' }, level >= top ? [
         el('h2', { class: 'trophy-title' }, 'זכיתם ב' + info.label + '!'),
         el('p', null, 'ניצחתם ברמה ' + top + ', הרמה הגבוהה ביותר ב"' + game.name + '". הישג מרשים במיוחד.'),
-        el('p', { class: 'trophy-call' }, 'רוצים עוד רמות? התקשרו לירון.')
+        ENDLESS[game.id] ? el('p', { class: 'trophy-call' }, 'מעכשיו ברמה ' + top + ' אפשר לשחק בלי סוף: לוח אחרי לוח, כמה שרוצים.')
+          : el('p', { class: 'trophy-call' }, 'רוצים עוד רמות? התקשרו לירון.')
       ] : [
         el('h2', { class: 'trophy-title' }, 'זכיתם ב' + info.label + '!'),
         el('p', null, 'ניצחתם ברמה ' + level + ' ב"' + game.name + '". הישג מרשים!'),
@@ -1701,7 +1727,7 @@
       onclick: function () { startGame(game, daily, getLevel(game.id)); } });
     function showPick() {
       var lv = getLevel(game.id);
-      againBtn.textContent = lv > playedLevel ? 'להמשיך לרמה ' + lv : 'לשחק שוב (רמה ' + lv + ')';
+      againBtn.textContent = lv > playedLevel ? 'להמשיך לרמה ' + lv : !daily && endlessAt(game.id, lv) ? 'לשחק עוד, לוח אחרי לוח' : 'לשחק שוב (רמה ' + lv + ')';
     }
     actions.push(againBtn);
     showPick();

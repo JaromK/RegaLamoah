@@ -164,7 +164,7 @@
 
       function nextRound() {
         round++;
-        if (round > ROUNDS) { ctx.finish({ correct: good, total: ROUNDS, note: 'בניתם ' + good + ' מתוך ' + ROUNDS + ' ערים' }); return; }
+        if (round > ROUNDS && !ctx.endless) { ctx.finish({ correct: good, total: ROUNDS, note: 'בניתם ' + good + ' מתוך ' + ROUNDS + ' ערים' }); return; }
         ctx.setProgress(round, ROUNDS);
         var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) // the guided round's own city
           : ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 30); // not a riddle played lately

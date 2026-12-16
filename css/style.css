@@ -570,6 +570,7 @@ button.path-dot:hover { background: var(--accent-soft); }
 .result-level.is-up { background: var(--good-soft); color: var(--good); font-weight: 800; }
 
 .level-now { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-weight: 700; }
+.level-endless { margin: 0; flex-basis: 100%; font-weight: 700; color: var(--good); }
 .level-box-compact { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; }
 
 /* ---------- settings dialog ---------- */
