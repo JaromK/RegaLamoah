@@ -225,9 +225,14 @@
     '.ng-done .ng-cell.is-x::after{content:"";}',
     '.ng-line-ok{opacity:.45;}',
     '.ng-actions{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:26rem;}.ng-actions .btn{flex:1 1 auto;min-width:0;padding-inline:.45rem;font-size:.95rem;white-space:nowrap;}',
-    '.ng-tip{opacity:1;background:var(--c-purple-soft);outline:3px solid var(--c-purple);border-radius:6px;}',
-    '.ng-cell.is-tipline{box-shadow:0 0 0 2px var(--c-purple);}',
+    /* the hint: the squares to mark purple; the line and its numbers blue (why) */
+    '.ng-tip{opacity:1;background:var(--c-blue-soft);outline:3px solid var(--c-blue);border-radius:6px;}',
+    '.ng-cell.is-tipline{box-shadow:0 0 0 2px var(--c-blue);}',
+    '.ng-cell.is-tip{box-shadow:inset 0 0 0 4px var(--c-purple);}',
     '.ng-cell.is-bad{box-shadow:inset 0 0 0 4px var(--c-red);}',
+    /* a long hint on a short screen (8 × 7, columns with 4 numbers): the numbers and the gaps get tighter, then the buttons */
+    '.ng-c1 .ng-cc{line-height:1;font-size:.98rem;}.ng-c1 .ng-grid,.ng-c1 .ng-rowclues{gap:2px;}.ng-c1 .ng-colclues{gap:2px;}.play-board:has(.ng-c1){gap:.35rem;}',
+    '.ng-c2 .ng-actions .btn{min-height:2.6rem;padding-block:.2rem;}',
     '.ng-hint{margin:0;font-size:1.05rem;color:var(--ink-soft);text-align:center;}'
   ].join('');
 
@@ -268,6 +273,7 @@
       function play(pz) {
         root.innerHTML = '';
         var R = spec.r, C = spec.c, grid = pz.grid;
+        root.__ng = grid; // read by the automated tests
         var state = grid.map(function (row) { return row.map(function () { return 0; }); }); // 0 empty, 1 on, 2 x
         var done = false, hints = 0;
         // on short screens the height limit may not shrink cells below 82% of what the width allows (scroll a little instead)
@@ -320,7 +326,8 @@
           var free = Math.floor(window.innerHeight - (actions.getBoundingClientRect().bottom + window.scrollY) - below);
           var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
           var t = Math.min(wMax, cell + Math.floor(free / R), 4.2 * rem);
-          if (grow ? t > cell : t < cell) wrap.style.setProperty('--ng', Math.max(28, t) + 'px');
+          if (grow ? t > cell : t < cell) wrap.style.setProperty('--ng', Math.max(R >= 8 ? 26 : 28, t) + 'px'); // (8 rows: 26, so a hint fits on a phone)
+          if (!grow) ctx.fitSteps(root, ['ng-c1', 'ng-c2']);
         }
         setTimeout(function () { fitCells(true); }, 0);
         // the screen changed: from the first size again, grown into the room (or smaller when it is short)
@@ -450,46 +457,54 @@
           tip = null;
           rowClues.forEach(function (x) { x.classList.remove('ng-tip'); });
           colClues.forEach(function (x) { x.classList.remove('ng-tip'); });
-          cellBtns.forEach(function (row) { row.forEach(function (b) { b.classList.remove('is-tipline', 'is-bad'); }); });
+          cellBtns.forEach(function (row) { row.forEach(function (b) { b.classList.remove('is-tipline', 'is-bad', 'is-tip'); }); });
         }
+        /* a hint: a wrong mark first (red, and how to fix it); else the squares one row or column decides (purple), with
+           that line and its numbers in blue and why: a 0, the numbers already all painted, numbers that fill the line
+           exactly, or every way to lay out the numbers (with what is marked) agrees there. Painted squares first.
+           (Every picture can be solved one line at a time, so there is always such a line.) */
         function hint() {
           if (done) return;
-          // a cell coloured by mistake comes first: say which one is wrong, not what is right
-          for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) if (state[r][c] === 1 && grid[r][c] === 0) {
-            hints++;
-            clearTip();
+          hints++;
+          clearTip();
+          for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) if (state[r][c] && (state[r][c] === 1) !== (grid[r][c] === 1)) {
             cellBtns[r][c].classList.add('is-bad');
-            ctx.setStatus('רמז: המשבצת המסומנת באדום לא צריכה להיות צבועה. בדקו את המספרים של השורה והטור שלה');
+            ctx.setStatus(state[r][c] === 1 ? 'רמז: המשבצת המסומנת באדום לא צבועה בציור. לחצו עליה פעם אחת: יהיה בה X'
+              : 'רמז: דווקא המשבצת המסומנת באדום צבועה בציור. לחצו עליה פעמיים: היא תיצבע');
             return;
           }
-          // second tap: how many cells are sure in that line
-          if (tip && tip.step === 1 && sureCells(tip.kind, tip.i).length) {
-            hints++;
-            tip.step = 2;
-            var sure = sureCells(tip.kind, tip.i), filled = sure.filter(function (x) { return x.v === 1; }).length;
-            ctx.setStatus('רמז: ב' + (tip.kind === 'r' ? 'שורה' : 'טור') + ' המסומנ' + (tip.kind === 'r' ? 'ת' : '') + ' יש ' + sure.length +
-              (sure.length === 1 ? ' משבצת בטוחה' : ' משבצות בטוחות') + (filled ? ' (' + filled + ' צבועות)' : ' (כולן ריקות: X)') + '. איפה?');
-            return;
-          }
-          // the line with the most cells that can be worked out for sure (cells to colour count first)
           var best = null;
           ['r', 'c'].forEach(function (kind) {
             for (var i = 0; i < (kind === 'r' ? R : C); i++) {
-              var s = sureCells(kind, i), f = s.filter(function (x) { return x.v === 1; }).length;
-              var score = f * 10 + s.length;
-              if (s.length && (!best || score > best.score)) best = { kind: kind, i: i, score: score, fill: f > 0 };
+              var sc = sureCells(kind, i), f = sc.filter(function (x) { return x.v === 1; });
+              var pick = f.length ? f : sc;
+              var score = (f.length ? 100 : 0) + pick.length;
+              if (pick.length && (!best || score > best.score)) best = { kind: kind, i: i, score: score, cells: pick, v: pick[0].v };
             }
           });
           if (!best) return;
-          hints++;
-          clearTip();
-          tip = { kind: best.kind, i: best.i, step: 1 };
-          (best.kind === 'r' ? rowClues[best.i] : colClues[best.i]).classList.add('ng-tip');
-          for (var j = 0; j < (best.kind === 'r' ? C : R); j++) (best.kind === 'r' ? cellBtns[best.i][j] : cellBtns[j][best.i]).classList.add('is-tipline');
-          var nm = best.kind === 'r' ? 'בשורה המסומנת' : 'בטור המסומן';
-          ctx.setStatus(best.fill
-            ? 'רמז: ' + nm + ' אפשר כבר לדעת משבצת צבועה. נסו לשים את הקטעים הכי בהתחלה, ואז הכי בסוף: מה שצבוע בשתי הדרכים צבוע בטוח'
-            : 'רמז: ' + nm + ' יש משבצות שבטוח נשארות ריקות. סמנו אותן ב-X (לחיצה שנייה על משבצת)');
+          tip = { kind: best.kind, i: best.i };
+          var isRow = best.kind === 'r', len = isRow ? C : R;
+          (isRow ? rowClues[best.i] : colClues[best.i]).classList.add('ng-tip');
+          var at = function (j) { return isRow ? cellBtns[best.i][j] : cellBtns[j][best.i]; };
+          for (var j = 0; j < len; j++) at(j).classList.add('is-tipline');
+          best.cells.forEach(function (x) { at(x.j).classList.add('is-tip'); });
+          var clue = isRow ? runs(grid[best.i]) : colClue(grid, best.i), known = lineOf(best.kind, best.i);
+          var many = best.cells.length > 1, line = isRow ? 'בשורה הכחולה' : 'בטור הכחול';
+          var nums = clue.length === 1 ? 'המספר ' + clue[0] : 'המספרים ' + clue.join(', '); // read right to left, as on the board
+          var paint = best.v === 1, inP = many ? 'המשבצות הסגולות' : 'המשבצת הסגולה';
+          var act = paint ? (many ? 'לחצו על כל אחת' : 'לחצו עליה') : (many ? 'סמנו X בכל אחת (שתי לחיצות)' : 'סמנו בה X (שתי לחיצות)');
+          var painted = known.filter(function (v) { return v === 1; }).length, sum = clue.reduce(function (a2, b2) { return a2 + b2; }, 0);
+          var exact = sum + clue.length - 1 === len && !known.some(function (v) { return v >= 0; });
+          var owner = isRow ? 'השורה הכחולה' : 'הטור הכחול', it = isRow ? 'אותה' : 'אותו', inIt = isRow ? 'בה' : 'בו', its = isRow ? 'שלה' : 'שלו';
+          var list = clue.join(', '), state1 = paint ? (many ? 'צבועות' : 'צבועה') : (many ? 'ריקות' : 'ריקה');
+          var text;
+          if (clue[0] === 0) text = line + ' המספר 0: אין ' + inIt + ' אף משבצת צבועה. ' + act + '.';
+          else if (!paint && painted === sum) text = line + ' ' + nums + (sum === 1 ? ', והמשבצת ' + its + ' כבר צבועה.' : ', וכבר צבועות כל ' + sum + ' המשבצות ' + its + '.') + ' אז ' + inP + ' ' + state1 + ': ' + act + '.';
+          else if (exact) text = (clue.length > 1 ? 'המספרים של ' + owner + ' (' + list + ') ממלאים ' + it + ' בדיוק, עם משבצת ריקה אחת בין כל שניים'
+            : 'המספר של ' + owner + ' (' + clue[0] + ') ממלא ' + it + ' בדיוק') + '. אז ' + inP + ' ' + state1 + ': ' + act + '.';
+          else text = line + ' ' + nums + '. בכל סידור ' + (clue.length > 1 ? 'שלהם' : 'שלו') + (known.some(function (v) { return v >= 0; }) ? ' שמתאים למה שסימנתם' : '') + ', ' + (many ? 'הסגולות' : 'הסגולה') + ' ' + state1 + ': ' + act + '.';
+          ctx.setStatus('רמז: ' + text);
         }
 
         // Stuck: show the picture (the round does not count as solved).
