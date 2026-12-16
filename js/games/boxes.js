@@ -167,6 +167,28 @@
     '<circle cx="33" cy="13" r="8.5" fill="#f2c29b" stroke="#c98d63" stroke-width="1.5"/>' +
     '<path d="M25 11 a8.5 8.5 0 0 1 16 -2 q-6 -1 -9 3 q-3 -2 -7 -1z" fill="#5d4037"/>' +
     '<circle cx="37" cy="12" r="1.4" fill="#222"/></svg>';
+  // pushing a box above him: seen from behind, both arms stretched up, the hands at the square's top edge
+  var UP_SVG = '<svg class="bx-man" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<path d="M29 44 L24 59" stroke="#37474f" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+    '<path d="M35 44 L40 59" stroke="#455a64" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+    '<ellipse cx="23" cy="60" rx="5" ry="3" fill="#3e2723"/><ellipse cx="41" cy="60" rx="5" ry="3" fill="#3e2723"/>' +
+    '<path d="M32 30 L32 43" stroke="#1a5fd6" stroke-width="15" stroke-linecap="round"/>' +
+    '<path d="M27 27 L24 15" stroke="#1647a8" stroke-width="6" stroke-linecap="round"/><path d="M24 15 L23 7" stroke="#f2c29b" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M37 27 L40 15" stroke="#1647a8" stroke-width="6" stroke-linecap="round"/><path d="M40 15 L41 7" stroke="#f2c29b" stroke-width="5" stroke-linecap="round"/>' +
+    '<circle cx="23" cy="5" r="4.5" fill="#f2c29b" stroke="#c98d63" stroke-width="1.5"/><circle cx="41" cy="5" r="4.5" fill="#f2c29b" stroke="#c98d63" stroke-width="1.5"/>' +
+    '<circle cx="32" cy="18" r="8" fill="#5d4037"/>' +
+    '<circle cx="23.5" cy="19" r="2" fill="#f2c29b"/><circle cx="40.5" cy="19" r="2" fill="#f2c29b"/></svg>';
+  // pushing a box below him: facing us, bent forward, both arms stretched down, the hands at the square's bottom edge
+  var DOWN_SVG = '<svg class="bx-man" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<path d="M28 40 L25 54" stroke="#37474f" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+    '<path d="M36 40 L39 54" stroke="#455a64" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+    '<path d="M32 30 L32 40" stroke="#1a5fd6" stroke-width="16" stroke-linecap="round"/>' +
+    '<path d="M25 31 L20 46" stroke="#1647a8" stroke-width="6" stroke-linecap="round"/><path d="M20 46 L19 55" stroke="#f2c29b" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M39 31 L44 46" stroke="#1647a8" stroke-width="6" stroke-linecap="round"/><path d="M44 46 L45 55" stroke="#f2c29b" stroke-width="5" stroke-linecap="round"/>' +
+    '<circle cx="19" cy="59" r="4.5" fill="#f2c29b" stroke="#c98d63" stroke-width="1.5"/><circle cx="45" cy="59" r="4.5" fill="#f2c29b" stroke="#c98d63" stroke-width="1.5"/>' +
+    '<circle cx="32" cy="22" r="8.5" fill="#f2c29b" stroke="#c98d63" stroke-width="1.5"/>' +
+    '<path d="M23.5 21 a8.5 8.5 0 0 1 17 0 q-4 -4 -8.5 -4 q-4.5 0 -8.5 4z" fill="#5d4037"/>' +
+    '<path d="M28 25 q1.3 1.2 2.6 0 M33.4 25 q1.3 1.2 2.6 0" stroke="#222" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>';
   // leaning into a push: when a box is beside him, to his right or left
   var MAN_SVG = '<svg class="bx-man" viewBox="0 0 64 64" aria-hidden="true">' +
     '<path d="M27 40 L17 52 L13 60" stroke="#37474f" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -257,7 +279,7 @@
         var C = P.C, Rr = P.Rr, R = { C: C, Rr: Rr, wall: P.wall, targets: P.targets };
         var S = { boxes: P.boxes.slice(), porter: P.porter };
         root.__bx = S; // read by the guided round and the automated tests
-        var goal = setOf(P.targets), past = [], stepping = false, face = 1, pushes = 0, done = false, hints = 0, tip = -1, walking = 0, overSaid = false;
+        var goal = setOf(P.targets), past = [], stepping = false, face = 1, hface = 1, pushes = 0, done = false, hints = 0, tip = -1, walking = 0, overSaid = false;
         var live = liveSquares(R); // squares from which a box can still reach a mark
         var limit = 0; // no push limit: every warehouse put in order is a success, in any number of pushes (user)
         var cells = {}, list = [];
@@ -293,11 +315,12 @@
             var bi = S.boxes.indexOf(i);
             if (bi !== -1) b.appendChild(el('span', { class: 'bx-box' + (goal[i] ? ' is-home' : stuck(i) ? ' is-stuck' : '') + (i === tip ? ' is-tip' : '') }));
             if (i === S.porter) {
-              // a box at his side: he turns to it and leans in, hands on it; else he stands
-              var right = S.boxes.indexOf(i + 1) !== -1, left = S.boxes.indexOf(i - 1) !== -1;
-              if (right && !left) face = 1; else if (left && !right) face = -1;
-              b.insertAdjacentHTML('beforeend', right || left ? MAN_SVG : STAND_SVG);
-              if (face < 0) b.lastChild.classList.add('is-left');
+              // a box beside him (the way he last went first): he turns to it and leans in, hands on it; else he stands
+              var lean = [face, 1, -1, -C, C].filter(function (d) { return S.boxes.indexOf(i + d) !== -1; })[0] || 0;
+              if (lean) face = lean;
+              if (lean === 1 || lean === -1) hface = lean;
+              b.insertAdjacentHTML('beforeend', lean === -C ? UP_SVG : lean === C ? DOWN_SVG : lean ? MAN_SVG : STAND_SVG);
+              if ((lean === 0 || lean === 1 || lean === -1) && hface < 0) b.lastChild.classList.add('is-left');
             }
             b.setAttribute('aria-label', P.wall[i] ? 'קיר' : bi !== -1 ? 'ארגז' + (goal[i] ? ' במקום' : '') : i === S.porter ? 'הסבל' : goal[i] ? 'מקום מסומן' : 'רצפה');
             b.disabled = done || P.wall[i];
@@ -333,7 +356,7 @@
             var to = i + d;
             if (P.wall[to] || S.boxes.indexOf(to) !== -1) { ctx.sound('bad'); ctx.setStatus(P.wall[to] ? 'מאחורי הארגז יש קיר, אי אפשר לדחוף אותו לשם' : 'מאחורי הארגז עומד ארגז אחר: אפשר לדחוף רק ארגז אחד בכל פעם'); return; }
             save();
-            if (d === 1 || d === -1) face = d; // he turns to the box he pushes
+            face = d; // he turns to the box he pushes
             S.boxes[bi] = to; S.porter = i; pushes++;
             ctx.sound('tap');
             draw();
@@ -350,7 +373,7 @@
           walking = 1;
           (function stepAlong(k) {
             if (!root.isConnected) return;
-            var dx = way[k] - S.porter; if (dx === 1 || dx === -1) face = dx;
+            face = way[k] - S.porter; if (face === 1 || face === -1) hface = face;
             S.porter = way[k]; draw();
             if (k + 1 < way.length) setTimeout(function () { stepAlong(k + 1); }, 70); else walking = 0;
           })(0);
@@ -363,7 +386,7 @@
           if (S.boxes.indexOf(j) !== -1) { tap(j); return; }
           // steps in a row between pushes are one walk: "בטל" takes back the whole walk, not one step
           if (!stepping) save();
-          stepping = true; tip = -1; if (dx) face = dx; S.porter = j; draw();
+          stepping = true; tip = -1; face = dx + dy * C; if (dx) hface = dx; S.porter = j; draw();
         });
         function undo() {
           if (done || !past.length || walking) return;
