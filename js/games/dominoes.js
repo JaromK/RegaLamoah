@@ -14,6 +14,7 @@
 
   function fullSet() { var s = []; for (var a = 0; a <= 6; a++) for (var b = a; b <= 6; b++) s.push([a, b]); return s; }
   function pips(t) { return t[0] + t[1]; }
+  function nm(t) { return '\u2066' + t[0] + '|' + t[1] + '\u2069'; } // a domino in a Hebrew sentence, kept left to right
   function sum(hand) { return hand.reduce(function (s, t) { return s + pips(t); }, 0); }
   // where a domino can go: 'L', 'R' (both, one, or none); an empty line takes anything
   function fits(chain, t) {
@@ -46,7 +47,7 @@
     var keep = hand.filter(function (x, j) { return j !== m.i && (x[0] === k || x[1] === k); }).length;
     var block = lacks[k] && (other === k || lacks[other]);
     var score = pips(t) * 0.5 + keep * 3 + (t[0] === t[1] ? 4 : 0) + (lacks[k] ? 5 : 0) + (block ? 4 : 0);
-    var why = lacks[k] ? 'block' : t[0] === t[1] ? 'double' : keep >= 2 ? 'keep' : 'heavy';
+    var why = lacks[k] ? 'block' : t[0] === t[1] ? 'double' : keep >= 1 ? 'keep' : 'heavy';
     return { score: score, why: why, n: k, keep: keep };
   }
   function cpuChoose(chain, hand, sp, rnd, lacks) {
@@ -229,7 +230,7 @@
         var f = fits(G.chain, G.hand[i]);
         if (!f.length) {
           ctx.sound('bad'); sel = -1; render();
-          ctx.setStatus('לאבן ' + G.hand[i][0] + '|' + G.hand[i][1] + ' אין ' + endNum('L') + ' וגם לא ' + endNum('R') + '. בחרו אבן אחרת');
+          ctx.setStatus('לאבן ' + nm(G.hand[i]) + ' אין ' + endNum('L') + ' וגם לא ' + endNum('R') + '. בחרו אבן אחרת');
           return;
         }
         if (f.length === 1) { place(i, f[0]); return; }
@@ -259,7 +260,7 @@
         }
         var t = G.pile.shift(); G.hand.push(t); gotten = G.hand.length - 1;
         ctx.sound('tap'); render();
-        ctx.setStatus('לקחתם ' + t[0] + '|' + t[1] + ' (בכחול). ' + (fits(G.chain, t).length ? 'היא מתאימה! לחצו עליה' : G.pile.length ? 'היא לא מתאימה. קחו עוד אחת' : 'היא לא מתאימה, והקופה ריקה. לחצו "דלג"'));
+        ctx.setStatus('לקחתם ' + nm(t) + ' (בכחול). ' + (fits(G.chain, t).length ? 'היא מתאימה! לחצו עליה' : G.pile.length ? 'היא לא מתאימה. קחו עוד אחת' : 'היא לא מתאימה, והקופה ריקה. לחצו "דלג"'));
       }
       function cpuTurn() {
         if (!ctx.isActive() || G.over) return;
@@ -282,7 +283,7 @@
         lastLaid = m.side === 'L' ? 0 : G.chain.length - 1;
         if (!G.cpu.length) { render(); return end('cpu'); }
         G.turn = 'me'; render();
-        ctx.setStatus((tookTxt ? tookTxt + ', ו' : 'המחשב ') + 'הניח ' + t[0] + '|' + t[1] + ' (בצהוב). ' + say());
+        ctx.setStatus((tookTxt ? tookTxt + ', ו' : 'המחשב ') + 'הניח ' + nm(t) + ' (בצהוב). ' + say());
       }
       function end(who) {
         G.over = true; busy = false; sel = -1; tip = null; render();
@@ -309,7 +310,8 @@
         }
         var best = null, br = null;
         ms.forEach(function (m) { var r = rate(G.chain, G.hand, m, lacks.cpu); if (!br || r.score > br.score) { br = r; best = m; } });
-        var t = G.hand[best.i], name = t[0] + '|' + t[1];
+        var t = G.hand[best.i], name = nm(t);
+        function heaviest(t, ms) { return ms.every(function (m) { return pips(G.hand[m.i]) <= pips(t); }); }
         var both = fits(G.chain, t).length > 1;
         sel = -1;
         tip = { i: best.i, side: G.chain.length ? best.side : null };
@@ -318,8 +320,9 @@
         var why = ms.length === 1 ? 'רק היא מתאימה.'
           : br.why === 'block' ? 'אחריה בקצה יהיה ' + br.n + ', וקודם המחשב לא הצליח לשחק על ' + br.n + '. אולי שוב לא יהיה לו.'
           : br.why === 'double' ? 'זו כפולה, וקשה למצוא לה מקום. כדאי להיפטר ממנה כשאפשר.'
-          : br.why === 'keep' ? 'אחריה בקצה יהיה ' + br.n + ', ויש לכם עוד ' + br.keep + ' אבנים עם ' + br.n + ': יהיה לכם מה לשים.'
-          : 'יש בה הרבה נקודות. אם המשחק ייתקע, הנקודות שנשארו ביד נספרות נגדכם.';
+          : br.why === 'keep' ? 'אחריה בקצה יהיה ' + br.n + ', ויש לכם עוד ' + (br.keep === 1 ? 'אבן אחת' : br.keep + ' אבנים') + ' עם ' + br.n + ': יהיה לכם מה לשים.'
+          : heaviest(t, ms) ? 'יש בה הכי הרבה נקודות מבין האבנים שמתאימות. אם המשחק ייתקע, הנקודות שנשארו ביד נספרות נגדכם.'
+          : 'אחריה בקצה יהיה ' + br.n + '. לאבנים האחרות שמתאימות אין יתרון עליה.';
         ctx.setStatus('רמז: הניחו את ' + name + ' (מסומנת)' + where + '. ' + why + (both ? ' לחצו עליה ואז על הקצה.' : ''));
       }
 
