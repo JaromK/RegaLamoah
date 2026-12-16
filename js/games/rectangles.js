@@ -66,6 +66,67 @@
     return { count: found, sol: first };
   }
 
+  /* ---------- the hint's logic. used: cells already in a rectangle (that is right) ---------- */
+  function domainsOf(P, used, keys) {
+    var D = {};
+    keys.forEach(function (i) { D[i] = candidates(P.n, P.clues, i, P.clues[i]).filter(function (q) { return cellsOf(P.n, q).every(function (j) { return !used[j]; }); }); });
+    return D;
+  }
+  // { kind:'one', i, q } (only one way left), { kind:'cell', i, q, x } (square x can only be in this one), or a { bad }
+  function plainStep(P, used, keys) {
+    var D = domainsOf(P, used, keys), N = P.n * P.n;
+    for (var t = 0; t < keys.length; t++) if (!D[keys[t]].length) return { bad: { kind: 'room', i: keys[t] } };
+    var by = []; for (var x = 0; x < N; x++) by.push([]);
+    keys.forEach(function (i) { D[i].forEach(function (q) { cellsOf(P.n, q).forEach(function (j) { by[j].push({ i: i, q: q }); }); }); });
+    for (x = 0; x < N; x++) if (!used[x] && !by[x].length) return { bad: { kind: 'cell', x: x } };
+    for (t = 0; t < keys.length; t++) if (D[keys[t]].length === 1) return { kind: 'one', i: keys[t], q: D[keys[t]][0] };
+    for (x = 0; x < N; x++) if (!used[x] && by[x].length === 1) return { kind: 'cell', i: by[x][0].i, q: by[x][0].q, x: x };
+    return null;
+  }
+  function place(P, used, keys, i, q) {
+    var u = Object.assign({}, used); cellsOf(P.n, q).forEach(function (j) { u[j] = true; });
+    return { used: u, keys: keys.filter(function (k) { return k !== i; }) };
+  }
+  function follow(P, used, keys) {
+    for (var n = 0; n < 100; n++) {
+      if (!keys.length) return { steps: n };
+      var st = plainStep(P, used, keys);
+      if (!st) return { steps: n };
+      if (st.bad) return { bad: st.bad, steps: n };
+      var S = place(P, used, keys, st.i, st.q); used = S.used; keys = S.keys;
+    }
+    return { steps: n };
+  }
+  function sameQ(a, b) { return a.r === b.r && a.c === b.c && a.h === b.h && a.w === b.w; }
+  /* the next hint: a plain step; else a number whose other ways all lead to trouble ('if': alt = the one other way,
+     when there is just one) */
+  function nextStep(P, used, keys) {
+    var st = plainStep(P, used, keys);
+    if (st && !st.bad) return st;
+    var D = domainsOf(P, used, keys), best = null;
+    keys.slice().sort(function (a, b) { return D[a].length - D[b].length; }).forEach(function (i) {
+      if (best && best.ways <= D[i].length) return;
+      var right = P.sol[i], worst = 0, alt = null, bad = null;
+      for (var m = 0; m < D[i].length; m++) {
+        var q = D[i][m]; if (sameQ(q, right)) continue;
+        var S = place(P, used, keys, i, q), f = follow(P, S.used, S.keys);
+        if (!f.bad) return;
+        worst = Math.max(worst, f.steps); alt = q; bad = f.bad;
+      }
+      best = { kind: 'if', i: i, q: right, ways: D[i].length, alt: D[i].length === 2 ? alt : null, bad: bad, steps: worst };
+    });
+    return best;
+  }
+  function hintSolves(P, cap) {
+    var used = {}, keys = Object.keys(P.clues).map(Number), ifs = 0;
+    while (keys.length) {
+      var st = nextStep(P, used, keys);
+      if (!st || (st.kind === 'if' && ++ifs > cap)) return false;
+      var S = place(P, used, keys, st.i, st.q); used = S.used; keys = S.keys;
+    }
+    return true;
+  }
+
   function makePuzzle(sp, rnd) {
     var n = sp.n;
     for (var tries = 0; tries < 300; tries++) {
@@ -95,13 +156,14 @@
       var clues = {};
       rects.forEach(function (q) { var cs = cellsOf(n, q); clues[rnd.pick(cs)] = q.h * q.w; });
       var S = solve(n, clues, 2);
-      if (S.count === 1) return { n: n, clues: clues, sol: S.sol };
+      if (S.count === 1 && hintSolves({ n: n, clues: clues, sol: S.sol }, sp.ifs || 3)) return { n: n, clues: clues, sol: S.sol };
     }
     return null;
   }
 
-  var COLS = ['var(--c-blue-soft)', 'var(--c-green-soft)', 'var(--c-yellow-soft)', 'var(--c-purple-soft)'];
-  var EDGE = ['var(--c-blue)', 'var(--c-green)', '#b98a00', 'var(--c-purple)'];
+  // (no purple: it is the hint's colour; teal instead, mixed with the page so it suits the dark mode too)
+  var COLS = ['var(--c-blue-soft)', 'var(--c-green-soft)', 'var(--c-yellow-soft)', 'color-mix(in srgb, #0f8b8d 22%, var(--surface))'];
+  var EDGE = ['var(--c-blue)', 'var(--c-green)', '#b98a00', '#0f8b8d'];
 
   var css = [
     '.rc-wrap{position:relative;flex:none;direction:ltr;}',
@@ -115,7 +177,11 @@
     '.rc-cell:focus-visible{outline:4px solid var(--focus);outline-offset:-4px;}',
     '.rc-box{position:absolute;z-index:1;border-radius:7px;border:3px solid;pointer-events:none;box-sizing:border-box;}',
     '.rc-box.is-bad{border-style:dashed;border-color:var(--c-red) !important;background:repeating-linear-gradient(45deg,var(--c-red-soft) 0 8px,transparent 8px 14px) !important;}',
-    '.rc-box.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
+    '.rc-box.is-wrong{box-shadow:0 0 0 4px var(--c-red);}',
+    /* the hint: the rectangle to draw (purple), the other way in a 'what if' (dashed blue), the squares that decide (blue) */
+    '.rc-box.is-hint{border:4px solid var(--c-purple);background:rgba(124,58,237,.13);}',
+    '.rc-box.is-alt{border:4px dashed var(--c-blue);background:rgba(37,99,235,.08);}',
+    '.rc-cell.is-why{box-shadow:inset 0 0 0 4px var(--c-blue);border-radius:50%;}',
     '.rc-box.is-prev{border-style:dashed;border-color:var(--c-blue);background:rgba(37,99,235,.12);}',
     /* while marking: how many squares so far, big in the middle (green when it is the number inside) */
     '.rc-count{position:absolute;top:-.85rem;left:-.6rem;z-index:2;font-size:1.15rem;font-weight:900;color:#fff;background:var(--c-blue);border:2px solid #fff;',
@@ -161,10 +227,10 @@
           why: 'כל הכבוד! כל הלוח מחולק, ובכל מלבן מספר אחד בגודל הנכון.' }
       ]
     },
-    _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, candidates: candidates },
+    _model: { spec: spec, makePuzzle: makePuzzle, solve: solve, candidates: candidates, nextStep: nextStep, place: place, hintSolves: hintSolves },
     start: function (root, ctx) {
       var el = ctx.el;
-      var level = Math.max(1, Math.min(50, Math.round(Number(ctx.level)) || 1));
+      var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1)); // (was capped at 50: 51–100 never got their boards)
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : sp.rounds, round = 0, good = 0;
 
@@ -203,7 +269,9 @@
         // the board as big as the screen allows; the rectangles are drawn again whenever the squares change size
         var cellMax = 'min(calc((100vw - 1.7rem - 14px) / ' + n + '), ' + (n <= 5 ? 6.5 : 6) + 'rem)';
         if (window.ResizeObserver) new ResizeObserver(function () { if (grid.isConnected) draw(); }).observe(grid);
-        setTimeout(function () { ctx.fitSize(grid, '--cell', cellMax, 34); draw(); }, 0);
+        // (9 × 9, levels 81–100: the squares may be a little smaller, so the board and a two-line hint fit on a phone)
+        function fit() { ctx.fitSize(grid, '--cell', cellMax, n >= 9 ? 28 : 34); draw(); }
+        setTimeout(fit, 0);
 
         function rectOf(a, b) {
           var r1 = Math.floor(a / n), c1 = a % n, r2 = Math.floor(b / n), c2 = b % n;
@@ -226,9 +294,11 @@
           layer.innerHTML = '';
           rects.forEach(function (q) {
             var b = box(q, valid(q) ? '' : 'is-bad', q.id);
-            if (tip && tip.rect === q) b.classList.add('is-tip');
+            if (tip && tip.rect === q) b.classList.add('is-wrong');
             layer.appendChild(b);
           });
+          if (tip && tip.alt) layer.appendChild(box(tip.alt, 'is-alt'));
+          if (tip && tip.box) layer.appendChild(box(tip.box, 'is-hint'));
           if (preview) {
             // while marking (user: "tell me how many cells comparing to what I need, as I mark them")
             var pv = box(preview, 'is-prev'), cnt = preview.h * preview.w;
@@ -241,7 +311,7 @@
           }
           cells.forEach(function (b, i) {
             b.classList.toggle('is-pend', i === pend);
-            b.classList.toggle('is-tip', !!tip && tip.cell === i);
+            b.classList.toggle('is-why', !!tip && !!tip.why && tip.why.indexOf(i) !== -1);
             b.disabled = done;
           });
           undoBtn.disabled = done || !past.length;
@@ -317,29 +387,44 @@
         function undo() { if (done || !past.length) return; rects = past.pop(); pend = -1; tip = null; ctx.sound('tap'); draw(); }
         function clearAll() { if (done || !rects.length) return; snapshot(); rects = []; pend = -1; tip = null; ctx.sound('tap'); draw(); ctx.setStatus('הלוח נוקה (אפשר "בטל")'); }
         function same(a, b) { return a.r === b.r && a.c === b.c && a.h === b.h && a.w === b.w; }
-        /* a hint: a wrong rectangle first; else a number with only one way left, or the one with the fewest; never draws */
+        /* a hint: a wrong rectangle first (red, and why); else the next rectangle and why (purple: the rectangle, blue:
+           its number and the square that decides): a number with only one way left; a square that only one rectangle
+           can cover; 'what if' (the other way dashed in blue, when there is just one); only then the rectangle itself */
         function hint() {
           if (done) return;
           hints++; pend = -1;
-          var solList = Object.keys(P.sol).map(function (k) { return P.sol[k]; });
           for (var k = 0; k < rects.length; k++) {
-            if (!solList.some(function (s) { return same(s, rects[k]); })) {
-              tip = { rect: rects[k] }; draw();
-              ctx.setStatus(valid(rects[k]) ? 'רמז: המלבן המסומן בגודל הנכון, אבל הוא לא במקום הנכון. אז אין מקום לכל השאר' : 'רמז: המלבן המסומן לא מתאים: בדקו כמה מספרים יש בו, ומה גודלו');
-              return;
-            }
+            var q0 = rects[k];
+            if (Object.keys(P.sol).some(function (key) { return same(P.sol[key], q0); })) continue;
+            var nums = cellsOf(n, q0).filter(function (j) { return P.clues[j]; }), a0 = q0.h * q0.w;
+            tip = { rect: q0 }; draw();
+            ctx.setStatus('רמז: ' + (!nums.length ? 'במלבן האדום אין מספר' : nums.length > 1 ? 'במלבן האדום יש ' + nums.length + ' מספרים' :
+              P.clues[nums[0]] !== a0 ? 'המלבן האדום בנוי מ-' + a0 + ' משבצות, אבל המספר בו הוא ' + P.clues[nums[0]] : 'המלבן האדום בגודל הנכון, אבל לא במקום הנכון') +
+              '. לחצו עליו כדי למחוק אותו');
+            return;
           }
           var used = {};
           rects.forEach(function (q) { cellsOf(n, q).forEach(function (j) { used[j] = true; }); });
-          var open = Object.keys(P.clues).map(Number).filter(function (i) { return owner(i) < 0; });
-          if (!open.length) return;
-          var best = null;
-          open.forEach(function (i) {
-            var c = candidates(n, P.clues, i, P.clues[i]).filter(function (q) { return cellsOf(n, q).every(function (j) { return !used[j]; }); }).length;
-            if (!best || c < best.c) best = { i: i, c: c };
-          });
-          tip = { cell: best.i }; draw();
-          ctx.setStatus(best.c === 1 ? 'רמז: למספר ' + P.clues[best.i] + ' המסומן יש רק דרך אחת לצייר את המלבן שלו. איפה?' : 'רמז: התחילו מהמספר ' + P.clues[best.i] + ' המסומן: יש לו רק ' + best.c + ' דרכים. איזו מהן משאירה מקום לשכנים?');
+          var keys = Object.keys(P.clues).map(Number).filter(function (i) { return owner(i) < 0; });
+          if (!keys.length) return;
+          var st = nextStep(P, used, keys), DRAW = 'גררו מפינה לפינה שלו';
+          if (!st) {
+            var i0 = keys[0]; tip = { box: P.sol[i0], why: [] }; draw();
+            ctx.setStatus('רמז: זה צעד קשה, אז הנה הוא: המלבן של ה-' + P.clues[i0] + ' הוא הסגול. ' + DRAW);
+            return;
+          }
+          var nm = 'ה-' + P.clues[st.i], toNm = 'ל-' + P.clues[st.i], text, why = [st.i];
+          if (st.kind === 'one') text = toNm + ' הכחול נשאר רק מלבן אחד: הסגול (כל מלבן אחר של ' + P.clues[st.i] + ' משבצות סביבו יוצא מהלוח או עובר על מספר או על מלבן אחר). ' + DRAW + '.';
+          else if (st.kind === 'cell') { why.push(st.x); text = 'את המשבצת הכחולה הריקה יכול לכסות רק מלבן אחד: של ' + nm + ' הכחול, במקום הסגול. ' + DRAW + '.'; }
+          else {
+            var b = st.bad, badTxt = b.kind === 'cell' ? 'המשבצת הכחולה הריקה תישאר בלי מלבן' : 'ל-' + P.clues[b.i] + ' הכחול לא יישאר מקום';
+            why.push(b.kind === 'cell' ? b.x : b.i);
+            if (st.alt) text = 'נסו לחשוב: ' + toNm + ' הכחול יש רק שתי דרכים. אם הוא יהיה במלבן המקווקו, ' + (st.steps ? 'אחרי מה שזה מכריח, ' : '') + badTxt + '. אז המלבן שלו הוא הסגול: ' + DRAW + '.';
+            else text = 'נסו לחשוב: ' + toNm + ' הכחול יש ' + st.ways + ' דרכים. בכל אחת מהן חוץ מהסגולה, משבצת תישאר בלי מלבן או שלמספר אחר לא יישאר מקום. אז המלבן שלו הוא הסגול: ' + DRAW + '.';
+          }
+          tip = { box: st.q, alt: st.alt, why: why }; draw();
+          ctx.setStatus('רמז: ' + text);
+          setTimeout(fit, 0);
         }
       }
 
