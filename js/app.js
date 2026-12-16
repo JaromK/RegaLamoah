@@ -1060,7 +1060,7 @@
       }
       setTimeout(look, 120); // after the game has handled the tap
     }
-    var lastWhy = false;
+    var lastWhy = false, pressed = null;
     // taps: on the marked place they pass to the game; anywhere else on the board they are held back
     function guardEvt(e) {
       if (bubble.contains(e.target)) return;
@@ -1070,7 +1070,13 @@
         // several right answers: each one tapped leaves the list, the ring moves to the next
         if (e.type === 'click' && st.multi) { var mk = t.closest('[data-tut]') || t; setTimeout(function () { mk.removeAttribute('data-tut'); }, 0); }
         if (e.type === 'click') moved();
+        else if (e.type === 'pointerdown') pressed = { on: e.target, at: Date.now(), st: st };
         return;
+      }
+      // a game that moves on the press (not the click) has moved the mark on before the click comes: the click of
+      // that same press still counts as the tap on the marked place
+      if (e.type === 'click' && pressed && pressed.on === e.target && pressed.st === st && phase === 'say' && Date.now() - pressed.at < 1500) {
+        pressed = null; moved(); return;
       }
       e.preventDefault(); e.stopPropagation();
       if (e.type === 'click') { bubble.classList.remove('shake'); void bubble.offsetWidth; bubble.classList.add('shake'); }

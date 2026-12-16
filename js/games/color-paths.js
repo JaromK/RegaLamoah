@@ -85,9 +85,101 @@
     return n + ':' + best;
   }
 
-  function makePuzzle(sp, rnd) {
-    for (var t = 0; t < 4000; t++) { var P = build(sp, rnd); if (P) return P; }
+  /* ---------- the hint's logic. A state: occ[i] = the line on square i (-1 empty; dots belong to their line), and per
+     line not joined yet its end (where it goes on from) and its target (the other dot) ---------- */
+  function stateOf(P, lines) {
+    var n = P.n, N = n * n, occ = [], heads = [];
+    for (var i = 0; i < N; i++) occ.push(-1);
+    P.sol.forEach(function (S, k) {
+      var A = S[0], B = S[S.length - 1], L = lines[k];
+      occ[A] = occ[B] = k;
+      L.forEach(function (x) { occ[x] = k; });
+      var joined = L.length >= 2 && (L[0] === A || L[0] === B) && (L[L.length - 1] === A || L[L.length - 1] === B) && L[0] !== L[L.length - 1];
+      if (joined) return;
+      if (!L.length) heads.push({ k: k, end: A, target: B, fresh: true });
+      else heads.push({ k: k, end: L[L.length - 1], target: L[0] === A ? B : A });
+    });
+    return { occ: occ, heads: heads };
+  }
+  function movesOf(P, st, h) {
+    return nbrs(P.n, h.end).filter(function (j) { return j === h.target || st.occ[j] < 0; });
+  }
+  // what is broken: a line with nowhere to go, a line cut off from its other dot, an empty square no line can pass
+  function brokenOf(P, st) {
+    var n = P.n, N = n * n, i;
+    for (var q = 0; q < st.heads.length; q++) {
+      var h = st.heads[q];
+      if (!movesOf(P, st, h).length) return { kind: 'stuck', k: h.k, at: h.end };
+      var seen = {}, stack = [h.end], got = false; seen[h.end] = 1;
+      while (stack.length && !got) {
+        var x = stack.pop();
+        nbrs(n, x).forEach(function (j) { if (j === h.target) got = true; else if (st.occ[j] < 0 && !seen[j]) { seen[j] = 1; stack.push(j); } });
+      }
+      if (!got) return { kind: 'cut', k: h.k, at: h.end };
+    }
+    var ends = {}; st.heads.forEach(function (h) { ends[h.end] = 1; ends[h.target] = 1; });
+    for (i = 0; i < N; i++) if (st.occ[i] < 0 && nbrs(n, i).filter(function (j) { return st.occ[j] < 0 || ends[j]; }).length < 2) return { kind: 'dead', at: i };
     return null;
+  }
+  function moveOn(st, q, j) {
+    var heads = st.heads.slice(), h = heads[q], occ = st.occ.slice();
+    if (j === h.target) heads.splice(q, 1);
+    else { occ[j] = h.k; heads[q] = { k: h.k, end: j, target: h.target }; }
+    return { occ: occ, heads: heads };
+  }
+  // a line end with one way to go (a line not started: either dot)
+  function forcedOf(P, st) {
+    for (var q = 0; q < st.heads.length; q++) {
+      var h = st.heads[q], mv = movesOf(P, st, h);
+      if (mv.length === 1) return { q: q, k: h.k, from: h.end, to: mv[0], fresh: h.fresh };
+      if (h.fresh) {
+        var other = { k: h.k, end: h.target, target: h.end }, mv2 = movesOf(P, st, other);
+        if (mv2.length === 1) return { q: q, k: h.k, from: h.target, to: mv2[0], fresh: true, flip: true };
+      }
+    }
+    return null;
+  }
+  function apply(st, f) {
+    if (f.flip) { var heads = st.heads.slice(); heads[f.q] = { k: f.k, end: f.from, target: heads[f.q].end }; st = { occ: st.occ, heads: heads }; }
+    return moveOn(st, f.q, f.to);
+  }
+  function follow(P, st) {
+    for (var t = 0; t < 200; t++) {
+      var b = brokenOf(P, st); if (b) return { bad: b, steps: t };
+      var f = forcedOf(P, st); if (!f) return { st: st, steps: t };
+      st = apply(st, f);
+    }
+    return { st: st, steps: t };
+  }
+  // a whole filling from this state (null: none; 'unknown' when the search is too long)
+  function finish(P, st, budget) {
+    budget = budget || 30000;
+    function go(st) {
+      if (--budget < 0) return 'unknown';
+      var f = follow(P, st); if (f.bad) return null; st = f.st;
+      if (!st.heads.length) return st.occ.indexOf(-1) === -1 ? st : null;
+      var best = -1, bestM = null;
+      st.heads.forEach(function (h, q) { var m = movesOf(P, st, h); if (!bestM || m.length < bestM.length) { best = q; bestM = m; } });
+      var tgt = st.heads[best].target;
+      bestM.sort(function (a, b) { return (b === tgt) - (a === tgt); });
+      for (var m = 0; m < bestM.length; m++) {
+        var r = go(moveOn(st, best, bestM[m]));
+        if (r) return r;
+      }
+      return null;
+    }
+    return go(st);
+  }
+
+  function makePuzzle(sp, rnd) {
+    var last = null;
+    for (var t = 0; t < 4000; t++) {
+      var P = build(sp, rnd); if (!P) continue;
+      last = P;
+      // the hint has to find a filling quickly from any start: a board where that takes too long is made again
+      if (finish(P, stateOf(P, P.sol.map(function () { return []; })), 20000) !== 'unknown' || t > 40) return P;
+    }
+    return last;
   }
 
   // strong colours, each with its number on the dot (players who do not tell colours apart go by the numbers)
@@ -104,6 +196,8 @@
     '.cp-svg{position:absolute;left:4px;top:4px;width:calc(var(--n) * var(--cell));height:calc(var(--n) * var(--cell));pointer-events:none;overflow:visible;}',
     '.cp-svg text{font-family:var(--font-display);font-weight:900;fill:#fff;}',
     '.cp-tip{fill:none;stroke:var(--c-purple);stroke-width:.1;}',
+    '.cp-why{fill:none;stroke:#111;stroke-width:.09;stroke-dasharray:.16 .08;}', // (black: the lines are coloured, blue among them)
+    '.cp-cut{fill:rgba(215,38,30,.18);stroke:var(--c-red);stroke-width:.08;}',
     '.cp-count{flex:none;align-self:center;padding:.3rem .6rem;border-radius:999px;background:var(--c-blue-soft);font-weight:800;font-size:1rem;white-space:nowrap;}',
     '.cp-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:27rem;}.cp-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}'
   ].join('');
@@ -143,7 +237,7 @@
           why: 'כל הכבוד! כל הזוגות מחוברים וכל הלוח מלא. בלוחות הבאים תחליטו לבד איפה עובר כל קו.' }
       ]
     },
-    _model: { spec: spec, build: build, makePuzzle: makePuzzle, riddleKey: riddleKey },
+    _model: { stateOf: stateOf, finish: finish, forcedOf: forcedOf, follow: follow, movesOf: movesOf, spec: spec, build: build, makePuzzle: makePuzzle, riddleKey: riddleKey },
     start: function (root, ctx) {
       var el = ctx.el;
       var sp = spec(ctx.level);
@@ -163,7 +257,7 @@
         var n = P.n, N = n * n, K = P.sol.length;
         var dotOf = {}; // square → line number
         P.sol.forEach(function (s, k) { dotOf[s[0]] = k; dotOf[s[s.length - 1]] = k; });
-        var lines = P.sol.map(function () { return []; }), active = -1, past = [], done = false, hints = 0, tip = -1;
+        var lines = P.sol.map(function () { return []; }), active = -1, past = [], done = false, hints = 0, tip = -1, tipWhy = [], tipCut = [];
         var cells = [];
         for (var i = 0; i < N; i++) cells.push(el('button', { class: 'cp-cell', type: 'button', 'data-i': i, 'aria-label': dotOf[i] !== undefined ? 'נקודה ' + (dotOf[i] + 1) : 'משבצת' }));
         var grid = el('div', { class: 'cp-grid', style: { '--n': n } }, cells);
@@ -179,7 +273,8 @@
         root.appendChild(el('div', { class: 'g-side' }, [acts]));
         ctx.setStatus(START);
         draw();
-        setTimeout(function () { ctx.fitSize(wrap, '--cell', 'min(calc((100vw - 1.8rem - 8px) / ' + n + '), ' + (n <= 5 ? 6.5 : 5.6) + 'rem)', 30); }, 0);
+        function fit() { ctx.fitSize(wrap, '--cell', 'min(calc((100vw - 1.8rem - 8px) / ' + n + '), ' + (n <= 5 ? 6.5 : 5.6) + 'rem)', 30); }
+        setTimeout(fit, 0);
 
         function ownerOf(i) { for (var k = 0; k < K; k++) if (lines[k].indexOf(i) !== -1) return k; return -1; }
         function complete(k) { var L = lines[k]; return L.length >= 2 && dotOf[L[0]] === k && dotOf[L[L.length - 1]] === k && L[0] !== L[L.length - 1]; }
@@ -200,7 +295,10 @@
             var t = svgEl('text', { x: c[0], y: c[1] + 0.15, 'text-anchor': 'middle', 'font-size': 0.42 }); t.textContent = String(k + 1);
             svg.appendChild(t);
           });
-          if (tip >= 0) { var tc = center(tip); svg.appendChild(svgEl('rect', { class: 'cp-tip', x: tc[0] - 0.45, y: tc[1] - 0.45, width: 0.9, height: 0.9, rx: 0.15 })); }
+          var box = function (i, cls) { var c0 = center(i); svg.appendChild(svgEl('rect', { class: cls, x: c0[0] - 0.45, y: c0[1] - 0.45, width: 0.9, height: 0.9, rx: 0.15 })); };
+          tipCut.forEach(function (i) { box(i, 'cp-cut'); });
+          tipWhy.forEach(function (i) { box(i, 'cp-why'); });
+          if (tip >= 0) box(tip, 'cp-tip');
           countEl.textContent = 'מחוברים ' + joined + '/' + K;
           undoBtn.disabled = done || !past.length;
           clearBtn.disabled = done || !lines.some(function (L) { return L.length; });
@@ -216,7 +314,7 @@
         /* a touch on square i. first = the start of a drag or a tap; otherwise the finger moved onto i */
         function touch(i, first) {
           if (done) return;
-          tip = -1;
+          tip = -1; tipWhy = []; tipCut = [];
           var own = ownerOf(i);
           if (first) {
             // the line's own other dot, right beside its end: the tap closes the line
@@ -251,8 +349,8 @@
           else if (active >= 0 && complete(active)) ctx.setStatus('קו ' + (active + 1) + ' מחובר');
           else ctx.setStatus(START);
         }
-        function undo() { if (done || !past.length) return; lines = past.pop(); tip = -1; ctx.sound('tap'); draw(); ctx.setStatus(START); }
-        function clearAll() { if (done) return; snap(); lines = lines.map(function () { return []; }); active = -1; tip = -1; ctx.sound('tap'); draw(); ctx.setStatus('הלוח נוקה (אפשר "בטל")'); }
+        function undo() { if (done || !past.length) return; lines = past.pop(); tip = -1; tipWhy = []; tipCut = []; ctx.sound('tap'); draw(); ctx.setStatus(START); }
+        function clearAll() { if (done) return; snap(); lines = lines.map(function () { return []; }); active = -1; tip = -1; tipWhy = []; tipCut = []; ctx.sound('tap'); draw(); ctx.setStatus('הלוח נוקה (אפשר "בטל")'); }
         function solved() {
           done = true; draw();
           var ok = hints <= 2;
@@ -274,41 +372,86 @@
         root.__cpNext = function (k) { var s = solNext(k); return s >= 0 ? cells[s] : null; };
         root.__cpDone = function (k) { return complete(k); };
 
-        /* a hint: a line forced to go one way (its end has one free square), else the next square of a line on the
-           way we know; a line that left that way is pointed at first */
+        /* a hint: when the board cannot be finished from what is drawn, the line to shorten (red: the part that goes,
+           purple: where to tap); else the next square and why (purple; black dashes: the line's end, or what goes
+           wrong): a line end with one way to go; 'what if' (a line stuck, an empty square no line can pass, a line cut
+           off from its other dot); only then a square of a filling that works. Any filling counts, so the logic works
+           from what is drawn. */
         function hint() {
           if (done) return;
           hints++;
-          var k;
-          for (k = 0; k < K; k++) {
-            var L = lines[k], S = P.sol[k];
-            if (L.length > 1 && !complete(k)) {
-              var dir = L[0] === S[0] ? S : L[0] === S[S.length - 1] ? S.slice().reverse() : null;
-              if (!dir || L.some(function (x, j) { return dir[j] !== x; })) {
-                tip = L[L.length - 1]; active = k; draw();
-                ctx.setStatus('רמז: קו ' + (k + 1) + ' הולך בדרך אחרת מהפתרון שאנחנו מכירים. אם נתקעתם, קצרו אותו (לחצו עליו קרוב לנקודה) ונסו דרך אחרת');
-                return;
+          var st = stateOf(P, lines), fin = finish(P, st);
+          if (fin === 'unknown') fin = finish(P, st, 150000); // (a long search, once)
+          var show = function (to, why, cut, text) { tip = to; tipWhy = why; tipCut = cut || []; draw(); ctx.setStatus('רמז: ' + text); setTimeout(fit, 0); };
+          if (fin === null) {
+            // the line to shorten: the one picked last first, then the others; the least cut that lets the board be finished
+            var best = null, tries = 40, order = lines.map(function (L, k) { return k; }).sort(function (a, b) { return (b === active) - (a === active); });
+            order.forEach(function (k) {
+              var L = lines[k];
+              for (var len = L.length - 1; len >= 1 && tries > 0; len--) {
+                if (best && len <= best.len) break;
+                var T = lines.map(function (x) { return x.slice(); }); T[k] = L.slice(0, len); tries--;
+                if (finish(P, stateOf(P, T), 6000) !== null) { best = { k: k, len: len }; break; }
               }
+            });
+            if (best) {
+              var L0 = lines[best.k], at = L0[best.len - 1];
+              show(at, [], L0.slice(best.len), 'עם קו ' + (best.k + 1) + ' כמו שהוא עכשיו, אי אפשר למלא את כל הלוח ולחבר את כל הזוגות. קצרו אותו: ' +
+                (best.len === 1 ? 'לחצו על הנקודה שלו (הסגולה), והקו יתחיל ממנה מחדש.' : 'לחצו על המשבצת הסגולה, והחלק האדום יימחק.'));
+              return;
             }
           }
-          // a dot (or a line's end) with only one way to go
-          for (k = 0; k < K; k++) {
-            if (complete(k)) continue;
-            var ends = lines[k].length ? [lines[k][lines[k].length - 1]] : [P.sol[k][0], P.sol[k][P.sol[k].length - 1]];
-            for (var e = 0; e < ends.length; e++) {
-              var opts = nbrs(n, ends[e]).filter(function (j) { return ownerOf(j) < 0 && (dotOf[j] === undefined || dotOf[j] === k); });
-              if (opts.length === 1) {
-                tip = opts[0]; draw();
-                ctx.setStatus('רמז: לקו ' + (k + 1) + ' יש רק דרך אחת להמשיך ' + (lines[k].length ? 'מהסוף שלו' : 'מהנקודה שלו') + ': למשבצת המסומנת. משם המשיכו לבד');
-                return;
-              }
+          var act = function (k, from, fresh) {
+            if (active === k && lines[k].length && lines[k][lines[k].length - 1] === from) return 'לחצו על המשבצת הסגולה';
+            return 'לחצו על ' + (fresh ? 'הנקודה של קו ' + (k + 1) : 'סוף קו ' + (k + 1)) + ' (במסגרת השחורה) ואז על המשבצת הסגולה';
+          };
+          var f = forcedOf(P, st);
+          if (f) {
+            var short = active === f.k && lines[f.k].length && lines[f.k][lines[f.k].length - 1] === f.from ? 'לחצו עליה' : 'לחצו על ' + (f.fresh ? 'הנקודה' : 'סוף הקו') + ' ואז עליה';
+            show(f.to, [f.from], [], 'מ' + (f.fresh ? 'הנקודה' : 'הסוף') + ' של קו ' + (f.k + 1) + ' (במסגרת השחורה) יש רק דרך אחת: למשבצת הסגולה (שאר הצדדים תפוסים או מחוץ ללוח). ' + short + '.');
+            return;
+          }
+          // 'what if': a line end where every way but one goes wrong
+          var cand = [];
+          st.heads.forEach(function (h, q) {
+            cand.push({ q: q, h: h, from: h.end, flip: false });
+            if (h.fresh) cand.push({ q: q, h: h, from: h.target, flip: true });
+          });
+          cand.forEach(function (c) { var hh = c.flip ? { k: c.h.k, end: c.h.target, target: c.h.end } : c.h; c.mv = movesOf(P, st, hh); });
+          cand.sort(function (a, b) { return a.mv.length - b.mv.length; });
+          for (var t = 0; t < cand.length; t++) {
+            var c = cand[t], ok = [], bad = null, steps = 0;
+            c.mv.forEach(function (j) {
+              var r = follow(P, apply(st, { q: c.q, k: c.h.k, from: c.from, to: j, flip: c.flip }));
+              if (!r.bad) ok.push(j); else if (!bad) { bad = r.bad; steps = r.steps; }
+            });
+            if (ok.length === 1 && bad) {
+              var bt = bad.kind === 'stuck' ? 'קו ' + (bad.k + 1) + ' ייתקע בלי מקום להמשיך' : bad.kind === 'cut' ? 'קו ' + (bad.k + 1) + ' לא יוכל להגיע לנקודה השנייה שלו'
+                : 'המשבצת האדומה תישאר ריקה: אף קו לא יוכל לעבור בה';
+              show(ok[0], [c.from], bad.kind === 'dead' ? [bad.at] : [], 'נסו לחשוב: אם קו ' + (c.h.k + 1) + ' לא ימשיך למשבצת הסגולה, ' + (steps ? 'אחרי מה שזה מכריח, ' : '') + bt + '. לכן ' +
+                act(c.h.k, c.from, c.h.fresh) + '.');
+              return;
             }
           }
-          for (k = 0; k < K; k++) {
-            var s = solNext(k);
-            if (s >= 0 && lines[k].length) { tip = s; draw(); ctx.setStatus('רמז: קו ' + (k + 1) + ' ממשיך למשבצת המסומנת'); return; }
+          // a square of a filling that works
+          if (fin && fin !== 'unknown') {
+            for (var q = 0; q < st.heads.length; q++) {
+              var h = st.heads[q], nx = nbrs(n, h.end).filter(function (j) { return st.occ[j] < 0 && fin.occ[j] === h.k; });
+              var to = nx.length ? nx[0] : nbrs(n, h.end).indexOf(h.target) !== -1 ? h.target : -1;
+              if (to < 0) continue;
+              // more than one filling works here (any is accepted), or only this one
+              var many = movesOf(P, st, h).some(function (j) { return j !== to && finish(P, moveOn(st, q, j), 6000) !== null; });
+              show(to, [h.end], [], many ? 'כאן יש יותר מדרך אחת, וכל אחת טובה. דרך שעובדת: קו ' + (h.k + 1) + ' ממשיך למשבצת הסגולה. ' + act(h.k, h.end, h.fresh) + '.'
+                : 'נסו לחשוב כמה צעדים קדימה: אם קו ' + (h.k + 1) + ' לא ימשיך למשבצת הסגולה, אי אפשר יהיה למלא את כל הלוח ולחבר את כל הזוגות. ' + act(h.k, h.end, h.fresh) + '.');
+              return;
+            }
           }
-          for (k = 0; k < K; k++) if (!complete(k)) { tip = P.sol[k][1]; draw(); ctx.setStatus('רמז: התחילו את קו ' + (k + 1) + ': מהנקודה שלו הוא ממשיך למשבצת המסומנת'); return; }
+          var k2 = 0; while (k2 < K && complete(k2)) k2++;
+          if (k2 < K) {
+            var s2 = solNext(k2), L2 = lines[k2];
+            if (s2 >= 0) show(s2, L2.length ? [L2[L2.length - 1]] : [], [], 'זה צעד קשה, אז הנה הוא: קו ' + (k2 + 1) + ' ממשיך למשבצת הסגולה. ' +
+              (L2.length ? act(k2, L2[L2.length - 1], L2.length === 1) : 'לחצו על הנקודה של קו ' + (k2 + 1) + ' ליד המשבצת הסגולה ואז עליה') + '.');
+          }
         }
 
         // drawing with a finger or a mouse
