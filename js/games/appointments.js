@@ -380,7 +380,7 @@
         w.appendChild(grid);
         var checkBtn = el('button', { class: 'btn btn-primary ap-check', type: 'button', onclick: doCheck }, 'בדיקה');
         // a solution only if asked for, after two checks that were not right (user: the solution is the last resort)
-        var solLink = el('button', { class: 'ap-sol', type: 'button', hidden: true, onclick: function () { if (!done) showSolution(); } }, 'לא מצליחים? הראו לי פתרון');
+        var solLink = el('button', { class: 'ap-sol', type: 'button', hidden: true, onclick: function () { if (!done) showSolution(); } }, 'לא מצליחים? הראה לי פתרון');
         var actions = el('div', { class: 'g-actions' }, [checkBtn, solLink]);
         ctx.confirmTap(solLink); // two taps: a slip of the finger does not give the answer away
         // the "one a day" rule sits beside the button, to keep the diary on one screen

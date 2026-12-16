@@ -138,7 +138,7 @@
       'חלקו את כל הלוח למלבנים (גם ריבוע הוא מלבן). בכל מלבן יש בדיוק מספר אחד.',
       'המספר אומר מכמה משבצות המלבן בנוי: 4 יכול להיות שורה של 4, טור של 4, או ריבוע 2 על 2.',
       'לציור מלבן: גררו באצבע (או בעכבר) מפינה לפינה, או לחצו על פינה אחת ואחר כך על הפינה שמולה. לחיצה על מלבן מוחקת אותו.',
-      'מלבן שלא מתאים מסומן בפסים אדומים. יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
+      'מלבן שלא מתאים מסומן בפסים אדומים. יש "רמז", "↶ בטל" ו"נקה". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -193,7 +193,7 @@
         var wrap = el('div', { class: 'rc-wrap' }, [grid, layer]);
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
-        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
+        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקה');
         var acts = el('div', { class: 'g-actions rc-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
         root.appendChild(wrap);

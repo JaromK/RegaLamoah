@@ -117,7 +117,7 @@
       'מלאו בכל שורה ובכל טור את המספרים מ-1 עד המספר הגדול, כל מספר פעם אחת.',
       'בין חלק מהמשבצות יש סימן: < או > (ולמעלה-למטה ∧ או ∨). הפה הפתוח פונה תמיד למספר הגדול יותר.',
       'לחצו על משבצת ואז על מספר. אפשר גם להקליד במקלדת.',
-      'יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
+      'יש "רמז", "↶ בטל" ו"נקה". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -183,7 +183,7 @@
         pad.appendChild(el('button', { class: 'g-choice', type: 'button', 'aria-label': 'מחיקה', onclick: function () { put(0); } }, '⌫'));
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
-        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
+        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקה');
         var acts = el('div', { class: 'g-actions gl-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
         root.appendChild(grid); root.appendChild(el('div', { class: 'g-side' }, [pad, acts]));

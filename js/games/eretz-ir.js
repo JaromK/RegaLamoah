@@ -157,7 +157,7 @@
     instructions: [
       'למעלה מופיעה אות. בכל שורה יש קטגוריה: ארץ, עיר, חי, צומח, ובהמשך גם שם של בן, שם של בת, מקצוע, כלי תחבורה, מאכל ועוד.',
       'הקלידו מילה שמתחילה באות ושייכת לקטגוריה, ולחצו "בדיקה". טעות כתיב קטנה לא נחשבת טעות.',
-      'אם המשחק לא מכיר מילה נכונה, לחצו "התשובה שלי נכונה". לא מצליחים? "דלגו" ונראה לכם דוגמה.',
+      'אם המשחק לא מכיר מילה נכונה, לחצו "התשובה שלי נכונה". לא מצליחים? "דלג" ונראה לכם דוגמה.',
       'אין שעון. חשבו בנחת.'
     ],
     css: css,
@@ -166,7 +166,7 @@
       { say: 'ארץ עיר: יש אות, ולכל נושא (ארץ, עיר, חי, צומח…) כותבים מילה שמתחילה באות הזאת. האות כבר כתובה בתיבה.' },
       { say: function (b) { return b.getAttribute('data-tut-say') || 'כתבו מילה בתיבה, ולחצו "בדיקה".'; }, tap: function (b) { return b; },
         wait: function (b) { return !!b.querySelector('.ei-row.is-ok, .ei-row.is-skip'); },
-        why: 'יפה! ככה ממשיכים לכל נושא. אם לא עולה מילה, יש "רמז" ו"דלגו".' }
+        why: 'יפה! ככה ממשיכים לכל נושא. אם לא עולה מילה, יש "רמז" ו"דלג".' }
     ] },
     start: function (root, ctx) {
       var el = ctx.el;
@@ -244,7 +244,7 @@
           var tries = 0, settled = false, hints = 0, hintWord = null;
           var checkBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: check }, 'בדיקה');
           var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-          var skipBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: skip }, 'דלגו');
+          var skipBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: skip }, 'דלג');
           var mineBtn = el('button', { class: 'btn btn-secondary', type: 'button', hidden: true, onclick: mine }, 'התשובה שלי נכונה');
           actions.innerHTML = '';
           [checkBtn, hintBtn, mineBtn, skipBtn].forEach(function (b) { actions.appendChild(b); });
@@ -286,7 +286,7 @@
           function check() {
             if (settled) return;
             var typed = input.value.trim();
-            if (typed.length <= 1) { msg.textContent = 'הקלידו את המשך המילה, או לחצו "דלגו"'; return; }
+            if (typed.length <= 1) { msg.textContent = 'הקלידו את המשך המילה, או לחצו "דלג"'; return; }
             // typed the first letter again out of habit ("בבננה"): drop the extra letter when that makes a word we know
             if (typed.charAt(1) === P.letter && !match(cat, typed) && match(cat, typed.slice(1))) typed = typed.slice(1);
             if (norm(typed).charAt(0) !== P.letter) {

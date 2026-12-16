@@ -324,7 +324,7 @@
         var hintBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button', onclick: hint }, 'רמז');
         var showBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: reveal }, 'פתרון');
         var undoBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: undo }, '↶ בטל');
-        var clearBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', 'aria-label': 'נקו הכול', onclick: clearAll }, 'נקו');
+        var clearBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', 'aria-label': 'נקה הכול', onclick: clearAll }, 'נקה');
         var actions = el('div', { class: 'g-actions kk-actions' }, [undoBtn, clearBtn, noteBtn, hintBtn, showBtn]);
         ctx.lastResort(showBtn, hintBtn); // the solution only after trying (two hints)
         var tip = el('p', { class: 'kk-tip', 'aria-live': 'polite' });

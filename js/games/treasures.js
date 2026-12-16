@@ -102,7 +102,7 @@
       'במשבצות הירוקות מוסתרים אוצרות. מספר במשבצת פתוחה אומר כמה אוצרות נוגעים בה (גם באלכסון).',
       'לחיצה על משבצת ירוקה: פעם אחת 💎 (יש כאן אוצר), פעם שנייה ✗ (אין), פעם שלישית ריקה.',
       'מספר נצבע ירוק כשסביבו בדיוק מספיק אוצרות, ואדום כשיש יותר מדי. למעלה כתוב כמה אוצרות יש בסך הכול.',
-      'שום דבר לא מתפוצץ. יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
+      'שום דבר לא מתפוצץ. יש "רמז", "↶ בטל" ו"נקה". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -152,7 +152,7 @@
         var countEl = el('p', { class: 'ts-count' });
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
-        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
+        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקה');
         var acts = el('div', { class: 'g-actions ts-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
         root.appendChild(grid);

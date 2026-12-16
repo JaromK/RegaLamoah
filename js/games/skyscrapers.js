@@ -135,7 +135,7 @@
       'בכל משבצת יש בניין בגובה 1 עד המספר הגדול. בכל שורה ובכל טור יש כל גובה פעם אחת.',
       'המספר בשוליים אומר כמה בניינים רואים משם, כשמסתכלים פנימה. בניין גבוה מסתיר את הנמוכים שמאחוריו.',
       'לחצו על משבצת ואז על מספר (אפשר גם במקלדת). מספר בשוליים נצבע ירוק כשהשורה שלו נכונה. גובה שכבר עומד בכל השורות מסומן ב-X.',
-      'יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
+      'יש "רמז", "↶ בטל" ו"נקה". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -204,7 +204,7 @@
         pad.appendChild(el('button', { class: 'g-choice', type: 'button', 'aria-label': 'מחיקה', onclick: function () { put(0); } }, '⌫'));
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
-        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
+        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקה');
         var acts = el('div', { class: 'g-actions sk-acts' }, [hintBtn, undoBtn, clearBtn]);
         // on a computer the number pad and buttons sit beside the city (shared .g-split layout)
         root.classList.add('g-split');

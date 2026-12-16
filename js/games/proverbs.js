@@ -320,7 +320,7 @@
       'אחרי כל תשובה תראו את הפתגם המלא ואת פירושו. לחצו "המשך" כשתהיו מוכנים.',
       'בשלבים מתקדמים תתבקשו לפעמים לבחור את הפירוש של ביטוי, או את הביטוי שמתאים לפירוש.',
       'בשלבים הגבוהים ביותר יש פתגמים נדירים, ולפעמים הפתגם מופיע שלם אבל מילה אחת בו הוחלפה. מצאו אותה.',
-      'מרמה 6 יש גם פתגמים שהמילים שלהם התבלבלו: לחצו על המילים לפי הסדר (מימין לשמאל) כדי לבנות את הפתגם. "⌫ מחקו" מחזיר את המילה האחרונה. פתגם לא חוזר על עצמו.'
+      'מרמה 6 יש גם פתגמים שהמילים שלהם התבלבלו: לחצו על המילים לפי הסדר (מימין לשמאל) כדי לבנות את הפתגם. "⌫ מחק" מחזיר את המילה האחרונה. פתגם לא חוזר על עצמו.'
     ],
     css: CSS,
     _model: { T1: T1, T2: T2, T3: T3, T4: T4, IDIOMS: IDIOMS, HARD_IDIOMS: HARD_IDIOMS, W: W, IDIOM_ROUNDS: IDIOM_ROUNDS,
@@ -527,9 +527,9 @@
         });
         var words = ctx.el('div', { class: 'pv-words', 'aria-label': 'המילים' }, tileBtns);
         var hintBtn = ctx.el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var backBtn = ctx.el('button', { class: 'btn btn-secondary', type: 'button', 'aria-label': 'מחקו את המילה האחרונה', onclick: back }, '⌫ מחקו');
+        var backBtn = ctx.el('button', { class: 'btn btn-secondary', type: 'button', 'aria-label': 'מחק את המילה האחרונה', onclick: back }, '⌫ מחק');
         var acts = ctx.el('div', { class: 'g-actions' }, [hintBtn, backBtn]);
-        var solLink = ctx.el('button', { class: 'pv-sol', type: 'button', onclick: function () { if (!done) finish(true); } }, 'לא מצליחים? הראו לי את הפתגם');
+        var solLink = ctx.el('button', { class: 'pv-sol', type: 'button', onclick: function () { if (!done) finish(true); } }, 'לא מצליחים? הראה לי את הפתגם');
         ctx.lastResort(solLink, hintBtn);
         var explain = ctx.el('div', { class: 'pv-explain', hidden: true, 'aria-live': 'polite' });
         var nextBtn = ctx.el('button', { class: 'btn btn-primary btn-lg', type: 'button', hidden: true, onclick: function () {

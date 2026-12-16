@@ -210,7 +210,7 @@
     instructions: [
       'אחד המטבעות מזויף: הוא קל יותר, או כבד יותר, מכל האחרים. כל המטבעות האמיתיים שוקלים אותו דבר.',
       'לחצו על מטבעות (או גררו אותם) כדי לשים אותם בכף המסומנת בצהוב. לחיצה על הכף השנייה מעבירה את הסימון אליה. לחיצה על מטבע שבכף מחזירה אותו.',
-      'בכל כף צריך אותו מספר מטבעות. "⚖️ שקלו" מראה איזו כף כבדה יותר. כשאתם בטוחים, לחצו "מצאתי" ואז על המטבע.',
+      'בכל כף צריך אותו מספר מטבעות. "⚖️ שקול" מראה איזו כף כבדה יותר. כשאתם בטוחים, לחצו "מצאתי" ואז על המטבע.',
       'כתוב בכמה שקילות אפשר. ברמות הגבוהות לא יודעים אם המזויף קל או כבד, וצריך לגלות גם את זה. אין שעון.'
     ],
     css: css,
@@ -302,9 +302,9 @@
         var scale = el('div', { class: 'fc-scale' }, [el('div', { class: 'fc-post' }), el('div', { class: 'fc-base' }), beam, pans.R, pans.L]);
         var tray = el('div', { class: 'fc-tray', 'aria-label': 'המטבעות' });
         var logEl = el('ol', { class: 'fc-log' });
-        var weighBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: doWeigh }, '⚖️ שקלו');
+        var weighBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: doWeigh }, '⚖️ שקול');
         var foundBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: startPick }, '🔍 מצאתי');
-        var backBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: allBack }, 'החזירו');
+        var backBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: allBack }, 'החזר');
         var hintBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: hint }, 'רמז');
         var acts = el('div', { class: 'fc-acts' }, [weighBtn, foundBtn, backBtn, hintBtn]);
         var heavyBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: function () { answer(pickCoin, 'H'); } }, 'הוא כבד יותר');
@@ -627,7 +627,7 @@
           if (!used) {
             if (where[0] !== 'R') return 'לחצו על מטבע א: הוא יעלה לכף הימנית (הצהובה).';
             if (where[1] !== 'L') return active === 'L' ? 'עכשיו לחצו על מטבע ב, והוא יעלה לכף השמאלית.' : 'לחצו על הכף השמאלית: מטבעות שתלחצו עליהם יעלו אליה.';
-            return 'מטבע ג נשאר בצד. לחצו "שקלו".';
+            return 'מטבע ג נשאר בצד. לחצו "שקול".';
           }
           var c = P.cand[0].c;
           if (!picking) return (c === 2 ? 'המאזניים מאוזנות, אז א ו-ב אמיתיים, ו-ג הוא הקל.' : 'הכף עם מטבע ' + label(c) + ' עלתה: הוא הקל.') + ' לחצו "מצאתי".';

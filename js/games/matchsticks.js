@@ -489,7 +489,7 @@
         var acts = el('div', { class: 'mt-acts' }, [undoBtn, resetBtn, hintBtn]);
         // the last resort, small and only after two tries that did not work (user: "show the solution is the last
         // resort and we don't want to push elders to choose the easy solution")
-        var solBtn = el('button', { class: 'mt-sol', type: 'button', onclick: showSolution }, 'לא מצליחים? הראו לי את הפתרון');
+        var solBtn = el('button', { class: 'mt-sol', type: 'button', onclick: showSolution }, 'לא מצליחים? הראה לי את הפתרון');
         var solRow = el('div', { class: 'mt-wait', hidden: true }, [solBtn]);
         ctx.confirmTap(solBtn); // two taps: a slip of the finger does not give the answer away
         var waitRow = el('div', { class: 'mt-wait', hidden: true });

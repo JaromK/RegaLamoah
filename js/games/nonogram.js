@@ -297,7 +297,7 @@
           el('div', { class: 'ng-grid' }, cells)
         ]);
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () { hint(); fitCells(false); } }, 'רמז');
-        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו הכול');
+        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקה הכול');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var showBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reveal }, 'פתרון');
         var actions = el('div', { class: 'g-actions ng-actions' }, [hintBtn, undoBtn, clearBtn, showBtn]);

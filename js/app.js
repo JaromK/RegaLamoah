@@ -796,7 +796,7 @@
         onclick: function () { startGame(game, daily, level, true); } }, learnt ? '🎓 לימוד הכללים שוב' : '🎓 לימוד הכללים (דקה)');
       if (!learnt) {
         // skipping counts as seen: next time the tutorial is the small button, not the big one
-        startBtn.className = 'btn btn-secondary'; startBtn.textContent = 'דלגו, התחלה ברמה ' + level;
+        startBtn.className = 'btn btn-secondary'; startBtn.textContent = 'דלג, התחלה ברמה ' + level;
         startBtn.onclick = function () { BG.state.tutored[game.id] = true; BG.save(); startGame(game, daily, level); };
       }
     }
@@ -980,7 +980,7 @@
     var text = el('p', { class: 'tut-text' });
     var count = el('span', { class: 'tut-count' });
     var next = el('button', { class: 'btn btn-primary tut-next', type: 'button', onclick: onNext }, 'המשך ←');
-    var skip = el('button', { class: 'tut-skip', type: 'button', onclick: function () { stop(); onDone(true); } }, 'דלגו על הלימוד');
+    var skip = el('button', { class: 'tut-skip', type: 'button', onclick: function () { stop(); onDone(true); } }, 'דלג על הלימוד');
     var bubble = el('div', { class: 'tut-bubble', role: 'dialog', 'aria-live': 'polite', 'aria-label': 'לימוד הכללים' }, [
       el('div', { class: 'tut-top' }, [el('span', { class: 'tut-badge' }, '🎓 לימוד הכללים'), count]), text, el('div', { class: 'tut-row' }, [skip, next])]);
     document.body.appendChild(ring);

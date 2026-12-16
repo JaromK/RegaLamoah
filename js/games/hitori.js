@@ -120,7 +120,7 @@
       'השחירו משבצות כך שבכל שורה ובכל טור אף מספר לא יופיע פעמיים (מספרים כפולים נצבעים אדום).',
       'שתי משבצות שחורות לא נוגעות זו בזו מהצד. כל המשבצות הלבנות נשארות מחוברות יחד.',
       'לחיצה על משבצת: פעם אחת שחורה, פעם שנייה עיגול ירוק (בטוח נשארת), פעם שלישית רגילה.',
-      'יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
+      'יש "רמז", "↶ בטל" ו"נקה". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -173,7 +173,7 @@
         var rule = el('p', { class: 'hi-rule' }, 'בלי מספר כפול בשורה או בטור. שחורות לא נוגעות מהצד, והלבנות מחוברות.');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
-        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
+        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקה');
         var acts = el('div', { class: 'g-actions hi-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
         root.appendChild(grid);

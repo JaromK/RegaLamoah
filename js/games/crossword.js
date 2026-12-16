@@ -411,13 +411,13 @@
         var hintBtn, showBtn, acts;
         if (phone) {
           hintBtn = el('button', { class: 'cw-key is-act is-hint', type: 'button', onclick: hint }, 'רמז');
-          showBtn = el('button', { class: 'cw-key is-act', type: 'button', 'aria-label': 'הראו פתרון', onclick: reveal }, 'פתרון');
+          showBtn = el('button', { class: 'cw-key is-act', type: 'button', 'aria-label': 'הראה פתרון', onclick: reveal }, 'פתרון');
           keys.push(el('button', { class: 'cw-key is-back1', type: 'button', 'aria-label': 'מחיקה', onclick: back }, '⌫'), hintBtn, showBtn);
           acts = el('div', { class: 'cw-acts', hidden: true });
         } else {
           keys.push(el('button', { class: 'cw-key is-back', type: 'button', 'aria-label': 'מחיקה', onclick: back }, 'מחק ⌫'));
           hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-          showBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reveal }, 'הראו פתרון');
+          showBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: reveal }, 'הראה פתרון');
           acts = el('div', { class: 'cw-acts' }, [hintBtn, showBtn]);
         }
         var kbd = el('div', { class: 'cw-kbd' + (phone ? ' is-9' : '') }, keys);
@@ -615,7 +615,7 @@
                 return o !== w && !wordRight(o) && o.cells.some(function (x) { return !rightAt(x) && w.cells.some(function (y) { return key(y) === key(x); }); });
               })[0];
               ctx.setStatus(cross ? 'רמז: נסו קודם את ' + wname(cross) + '. היא חוצה את המילה הזאת ותיתן לה עוד אות'
-                : 'רמז ל-' + wname(w) + ': ' + pattern(w) + '. חשבו על מילה של ' + len + ' שמתאימה להגדרה. אפשר גם ללחוץ "הראו פתרון"');
+                : 'רמז ל-' + wname(w) + ': ' + pattern(w) + '. חשבו על מילה של ' + len + ' שמתאימה להגדרה. אפשר גם ללחוץ "הראה פתרון"');
             }
             tip.text = (document.querySelector('.play-status') || {}).textContent;
             select(w);

@@ -228,7 +228,7 @@
         var chips = B.words.map(function (w) { return el('li', null, w.w); });
         var list = el('ul', { class: 'wsr-words' + (chips.length > 7 ? ' is-two' : '') }, chips);
         var hintBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button', onclick: hint }, 'רמז');
-        var showBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: reveal }, 'הראו את המילים');
+        var showBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: reveal }, 'הראה את המילים');
         var actions = el('div', { class: 'g-actions wsr-actions' }, [hintBtn, showBtn]);
         // on a computer the words and buttons sit beside the board (shared .g-split layout); on a phone below it
         root.classList.add('g-split');

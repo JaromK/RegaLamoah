@@ -154,7 +154,7 @@
       'בים מסתתרות הצוללות שמצוירות מתחת ללוח (צוללת של 3 משבצות, של 2, של 1…). כל צוללת היא קו ישר, לרוחב או לאורך.',
       'המספר ליד כל שורה ומעל כל טור אומר כמה משבצות של צוללת יש בה. צוללות לא נוגעות זו בזו, גם לא בפינה.',
       'לחיצה על משבצת: פעם אחת צוללת, פעם שנייה ים פתוח ≈, פעם שלישית ריקה. מספר נהיה ירוק כשהשורה נכונה.',
-      'יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
+      'יש "רמז", "↶ בטל" ו"נקה". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -209,7 +209,7 @@
         }));
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
-        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
+        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקה');
         var acts = el('div', { class: 'g-actions sh2-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.appendChild(el('div', { class: 'sh2-sea' }, grid));
         // the key shows the marks as they look on the board (user: "≈ = ים" was not clear)

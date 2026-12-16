@@ -263,7 +263,7 @@
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: function () { sel = []; draw(); } }, 'ביטול בחירה');
         var acts = el('div', { class: 'g-actions' }, [checkBtn, hintBtn, clearBtn]);
-        var solLink = el('button', { class: 'hg-sol', type: 'button', onclick: function () { if (!done) showAll(); } }, 'לא מצליחים? הראו לי את הקבוצות');
+        var solLink = el('button', { class: 'hg-sol', type: 'button', onclick: function () { if (!done) showAll(); } }, 'לא מצליחים? הראה לי את הקבוצות');
         ctx.lastResort(solLink, hintBtn);
         var waitRow = el('div', { class: 'g-actions', hidden: true });
         root.appendChild(el('div', { class: 'hg-wrap' }, [found, grid, countEl, acts, solLink, waitRow]));

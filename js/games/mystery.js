@@ -229,7 +229,7 @@
       'משהו קרה בשכונה, ויש כמה חשודים. כל חשוד היה במקום אחר (ובהמשך גם החזיק חפץ אחר).',
       'הרמז הגדול אומר איפה היה מי שעשה את זה. הרמזים הקטנים מספרים על החשודים.',
       'לחצו על "איפה?" בכרטיס של כל חשוד ובחרו מקום. כשכולם במקום, לחצו "בדיקה".',
-      'מי שנמצא במקום של הרמז הגדול, הוא עשה את זה! ברמות הגבוהות יש גם רמזים כמו "בגינה הייתה אישה". יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
+      'מי שנמצא במקום של הרמז הגדול, הוא עשה את זה! ברמות הגבוהות יש גם רמזים כמו "בגינה הייתה אישה". יש "רמז", "↶ בטל" ו"נקה". אין שעון.'
     ],
     css: css,
     _model: { spec: spec, makeCase: makeCase, holds: holds, answerIn: answerIn, hardSteps: hardSteps },
@@ -306,7 +306,7 @@
         var checkBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: check }, 'בדיקה');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () { hint(); fitClues(); } }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
-        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
+        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקה');
         var acts = el('div', { class: 'g-actions my-acts' }, [checkBtn, hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
         root.appendChild(el('div', { class: 'my-main' }, [story, cardsEl]));

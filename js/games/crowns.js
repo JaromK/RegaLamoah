@@ -87,7 +87,7 @@
       'הלוח מחולק לאזורים צבעוניים. שימו כתר 👑 אחד בכל שורה, בכל טור ובכל אזור.',
       'שני כתרים לא נוגעים זה בזה, גם לא באלכסון.',
       'לחיצה על משבצת: פעם אחת ✗ (אין כאן כתר), פעם שנייה 👑, פעם שלישית ריקה.',
-      'כלל שנשבר מסומן בצהוב. יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
+      'כלל שנשבר מסומן בצהוב. יש "רמז", "↶ בטל" ו"נקה". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -148,7 +148,7 @@
         var rule = el('p', { class: 'cr-rule' }, 'כתר 👑 אחד בכל שורה, בכל טור ובכל אזור צבע. כתרים לא נוגעים, גם לא באלכסון.');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
-        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
+        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקה');
         var acts = el('div', { class: 'g-actions cr-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
         root.appendChild(grid);

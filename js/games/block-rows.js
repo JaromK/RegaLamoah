@@ -127,7 +127,7 @@
       'בחרו חלק למטה ולחצו על הלוח: יופיע צל של החלק. לחיצה נוספת על הצל מניחה אותו. אפשר גם לגרור.',
       'שורה או טור שמתמלאים נמחקים, ומפנים מקום. אין שעון, שום דבר לא נופל, והחלקים לא נגמרים: ממשיכים עד שמשיגים את המטרה, או עד שאין מקום לאף חלק.',
       'המטרה כתובה למעלה: למשל "שורה בצבע אחד" או "שורה עם סימן אחד". רק שורות כאלה נספרות.',
-      '"סובבו" מסובב את החלק, ו"בטל" מחזיר את הצעד האחרון.'
+      '"סובב" מסובב את החלק, ו"בטל" מחזיר את הצעד האחרון.'
     ],
     css: css,
     _model: { spec: spec, SHAPES: SHAPES, turn: turn, meets: meets },
@@ -199,7 +199,7 @@
           return b;
         });
         var trayEl = el('div', { class: 'br-tray' }, slots);
-        var turnBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: rotate }, 'סובבו ↻');
+        var turnBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: rotate }, 'סובב ↻');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var stuckBtn = el('button', { class: 'btn btn-primary', type: 'button', hidden: true, onclick: giveUp }, round >= ROUNDS ? 'לסיכום' : 'ללוח הבא');
         var acts = el('div', { class: 'g-actions br-acts' }, [turnBtn, stuckBtn, leftEl, undoBtn]);

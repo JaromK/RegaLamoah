@@ -172,7 +172,7 @@
       'מנורה מאירה את כל השורה ואת כל הטור שלה, עד הקיר השחור הקרוב.',
       'הציבו מנורות כך שכל המשבצות הלבנות יוארו (צהוב). אסור שמנורה תאיר מנורה אחרת.',
       'מספר על קיר אומר כמה מנורות צמודות אליו מהצד: למעלה, למטה, מימין ומשמאל. מנורה באלכסון לקיר לא נחשבת. 0 = אף אחת.',
-      'לחיצה על משבצת: 💡 מנורה, לחיצה נוספת: ✕ (בטוח שאין כאן מנורה), ועוד אחת: ריק. יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
+      'לחיצה על משבצת: 💡 מנורה, לחיצה נוספת: ✕ (בטוח שאין כאן מנורה), ועוד אחת: ריק. יש "רמז", "↶ בטל" ו"נקה". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -238,7 +238,7 @@
         var countEl = el('span', { class: 'lm-count' });
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
-        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
+        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקה');
         var acts = el('div', { class: 'g-actions lm-acts' }, [countEl, hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
         root.appendChild(grid);

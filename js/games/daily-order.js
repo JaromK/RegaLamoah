@@ -447,7 +447,7 @@
 
         // the right order, only as a last resort: after two checks that were not right (user: "show the solution is the
         // last resort and we don't want to push elders to choose the easy solution")
-        var solLink = el('button', { class: 'do-sol', type: 'button', hidden: true, onclick: function () { reveal(true); } }, 'לא מצליחים? הראו לי את הסדר הנכון');
+        var solLink = el('button', { class: 'do-sol', type: 'button', hidden: true, onclick: function () { reveal(true); } }, 'לא מצליחים? הראה לי את הסדר הנכון');
         var actions = el('div', { class: 'g-actions' }, [checkBtn, solLink]);
         ctx.confirmTap(solLink); // two taps: a slip of the finger does not give the answer away
 

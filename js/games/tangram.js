@@ -278,7 +278,7 @@
     instructions: [
       'על הלוח יש צללית אפורה. צריך למלא אותה בדיוק בחלקים שלמטה.',
       'לחצו על חלק כדי להוציא אותו ללוח, ואז לחצו על המקום בלוח שאליו הוא צריך לזוז (אפשר גם לגרור). חלק שמניחים קרוב למקום שמתאים לו נכנס אליו לבד.',
-      '"סובבו" (או לחיצה נוספת על החלק שנבחר) מסובב אותו שמינית סיבוב (45°), ו"הפכו" הופך את המקבילית כמו במראה. ברמות הגבוהות יש צלליות עקומות ב-45°.',
+      '"סובב" (או לחיצה נוספת על החלק שנבחר) מסובב אותו שמינית סיבוב (45°), ו"הפוך" הופך את המקבילית כמו במראה. ברמות הגבוהות יש צלליות עקומות ב-45°.',
       'כשהצללית מלאה בדיוק, החלקים נצבעים בירוק. אפשר לבקש רמז אחד בכל צללית. אין שעון.',
       'ברמות הגבוהות אין קווי עזר בלוח, ויש במגש חלק אחד מיותר שנשאר בחוץ.'
     ],
@@ -288,7 +288,7 @@
     tutorial: { level: 1, free: true, steps: [
       { say: 'ממלאים את הצללית האפורה בחלקים הצבעוניים, בלי חורים ובלי לצאת ממנה.', show: '.tg-board' },
       { say: 'אלה החלקים. גוררים חלק אל הצללית, או לוחצים עליו ואז על המקום בלוח.', show: '.tg-tray' },
-      { say: 'חלק שנבחר מסובבים ב"סובבו" או בלחיצה נוספת עליו. את המקבילית אפשר גם להפוך ("הפכו").', show: '.tg-actions' },
+      { say: 'חלק שנבחר מסובבים ב"סובב" או בלחיצה נוספת עליו. את המקבילית אפשר גם להפוך ("הפוך").', show: '.tg-actions' },
       { say: 'לא צריך לדייק: חלק שמניחים קרוב למקום שמתאים לו נכנס אליו לבד.', show: '.tg-board' },
       { say: 'לחצו "רמז" כדי לראות חלק אחד במקום שלו.', tap: function (b) { return [].filter.call(b.querySelectorAll('button'), function (x) { return x.textContent.trim() === 'רמז'; })[0]; },
         why: 'כך החלק יושב בדיוק בצללית. עכשיו שימו את השאר בעצמכם!' }
@@ -347,9 +347,9 @@
 
         var svg = svgEl('svg', { viewBox: '0 0 ' + BOARD + ' ' + BOARD, class: 'tg-board' + (spec.nogrid ? ' tg-nogrid' : ''), role: 'img', 'aria-label': 'לוח הטנגרם' });
         var tray = el('div', { class: 'tg-tray', 'aria-label': 'חלקים' });
-        var rotBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: rotateSel }, 'סובבו ↻');
-        var flipBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: flipSel }, 'הפכו ⇆');
-        var backBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: backSel }, 'החזירו');
+        var rotBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: rotateSel }, 'סובב ↻');
+        var flipBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: flipSel }, 'הפוך ⇆');
+        var backBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: backSel }, 'החזר');
         var hintBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: hint }, 'רמז');
         var againBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: startOver }, 'מההתחלה');
         // board, tray and rotate/flip stay on screen while playing; undo, hint and solution sit below
@@ -519,7 +519,7 @@
             sel = +t.getAttribute('data-i');
             var pc = mine[sel];
             var gp = toGrid(pc, p);
-            // a tap (no drag) on the piece that is already chosen turns it, like the "סובבו" button
+            // a tap (no drag) on the piece that is already chosen turns it, like the "סובב" button
             drag = { dx: gp[0] - pc.x, dy: gp[1] - pc.y, moved: false, turn: was === sel };
             try { svg.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
             draw();
@@ -639,7 +639,7 @@
           draw();
           ctx.setStatus('כך החלקים ממלאים את הצללית');
           ctx.feedback(false, 'הנה פתרון אחד').then(showNext);
-        } }, 'הראו פתרון');
+        } }, 'הראה פתרון');
         extra.appendChild(giveUp);
         ctx.lastResort(giveUp, hintBtn); // the solution only after trying (two hints)
         draw();

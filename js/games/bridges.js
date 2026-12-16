@@ -177,7 +177,7 @@
       'על כל אי כתוב כמה גשרים יוצאים ממנו. גשרים עוברים רק ישר: לרוחב או לאורך.',
       'הקווים המקווקווים מראים איפה אפשר לבנות גשר. לחצו על קו: גשר. עוד לחיצה: גשר כפול. עוד לחיצה: הגשר נמחק. (אפשר גם ללחוץ על אי ואז על אי מודגש.)',
       'גשרים לא חוצים זה את זה, ובסוף כל האיים מחוברים יחד. אי נצבע ירוק כשיש לו בדיוק מספיק גשרים.',
-      'יש "רמז", "↶ בטל" ו"נקו". אין שעון.'
+      'יש "רמז", "↶ בטל" ו"נקה". אין שעון.'
     ],
     css: css,
     tutorial: {
@@ -228,7 +228,7 @@
         wrap.appendChild(svg);
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
-        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקו');
+        var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקה');
         var acts = el('div', { class: 'g-actions br2-acts' }, [hintBtn, undoBtn, clearBtn]);
         root.classList.add('g-split');
         root.appendChild(wrap);

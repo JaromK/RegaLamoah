@@ -367,12 +367,12 @@
         var submitBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: submit }, 'זו המילה');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         // backspace: the last letter of the word goes back to the rack
-        var backBtn = el('button', { class: 'btn btn-secondary', type: 'button', 'aria-label': 'מחקו את האות האחרונה', onclick: function () {
+        var backBtn = el('button', { class: 'btn btn-secondary', type: 'button', 'aria-label': 'מחק את האות האחרונה', onclick: function () {
           for (var j = n - 1; j >= 0; j--) if (slots[j] !== -1) { ctx.sound('tap'); onSquare(j); return; }
-        } }, '⌫ מחקו');
-        var giveUpBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: giveUp }, 'הראו לי');
+        } }, '⌫ מחק');
+        var giveUpBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: giveUp }, 'הראה לי');
         var actions = el('div', { class: 'g-actions' }, [submitBtn, backBtn, hintBtn, giveUpBtn]);
-        ctx.lastResort(giveUpBtn, hintBtn); // "הראו לי" only after trying (two hints)
+        ctx.lastResort(giveUpBtn, hintBtn); // "הראה לי" only after trying (two hints)
 
         ctx.setStatus(spec.len ? 'בנו מילה מהאותיות' : 'בנו מילה ששווה מספיק נקודות');
         // a message takes the score line's place (see css), so the board does not grow mid-round

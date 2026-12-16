@@ -324,7 +324,7 @@
         function say(text) { ctx.setStatus(text || baseStatus); }
         var clearBtn = ctx.el('button', { class: 'btn btn-quiet', type: 'button', onclick: onClear }, 'ניקוי');
         // backspace: the last letter placed goes back (a letter given by "רמז" stays)
-        var backBtn = ctx.el('button', { class: 'btn btn-secondary', type: 'button', 'aria-label': 'מחקו את האות האחרונה', onclick: onBack }, '⌫ מחקו');
+        var backBtn = ctx.el('button', { class: 'btn btn-secondary', type: 'button', 'aria-label': 'מחק את האות האחרונה', onclick: onBack }, '⌫ מחק');
         var hintBtn = ctx.el('button', { class: 'btn btn-secondary', type: 'button', 'aria-label': 'רמז: גלו את האות הבאה', onclick: onHint }, 'רמז');
         var slotBtns = [];
         var tileBtns = [];

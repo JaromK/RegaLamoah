@@ -267,7 +267,7 @@
     instructions: [
       'האותיות של מילה אחת מעורבבות. למעלה כתוב לאיזה תחום היא שייכת (ברמות הגבוהות כתוב רק כמה אותיות יש).',
       'לחצו על האותיות לפי הסדר כדי לבנות את המילה, מימין לשמאל.',
-      '"⌫ מחקו" מוחק את האות האחרונה, לחיצה על אות שהנחתם מחזירה אותה, ו"ניקוי" מתחיל מחדש.',
+      '"⌫ מחק" מוחק את האות האחרונה, לחיצה על אות שהנחתם מחזירה אותה, ו"ניקוי" מתחיל מחדש.',
       'לא המילה? מתקנים ומנסים שוב. נתקעתם? "רמז" נותן קודם הסבר קצר על המילה, אחר כך תמונה, ואז את האות הבאה. אין שעון.'
     ],
     css: CSS,
@@ -336,7 +336,7 @@
         var explain = ctx.el('p', { class: 'ws-explain', 'aria-live': 'polite' });
         var clearBtn = ctx.el('button', { class: 'btn btn-quiet', type: 'button', onclick: onClear }, 'ניקוי');
         // backspace (user: "add a backspace button"): the last letter placed comes back
-        var backBtn = ctx.el('button', { class: 'btn btn-secondary', type: 'button', 'aria-label': 'מחקו את האות האחרונה', onclick: onBack }, '⌫ מחקו');
+        var backBtn = ctx.el('button', { class: 'btn btn-secondary', type: 'button', 'aria-label': 'מחק את האות האחרונה', onclick: onBack }, '⌫ מחק');
         var hintBtn = ctx.el('button', { class: 'btn btn-secondary', type: 'button', onclick: onHint }, 'רמז');
         // clues come one at a time (as in "נחשו את המילה"): a short description, then the photo, then letters
         var desc = DESC[word.w] || '', photos = {};
@@ -346,7 +346,7 @@
         var picEl = ctx.el('img', { class: 'ws-pic', alt: 'תמונה של המילה', hidden: true });
         // the answer is the last resort: a small line after two clues or two wrong tries
         var actionsEl = ctx.el('div', { class: 'g-actions' }, [hintBtn, backBtn, clearBtn]);
-        var solLink = ctx.el('button', { class: 'ws-sol', type: 'button', onclick: showAnswer }, 'לא מצליחים? הראו לי את המילה');
+        var solLink = ctx.el('button', { class: 'ws-sol', type: 'button', onclick: showAnswer }, 'לא מצליחים? הראה לי את המילה');
         ctx.lastResort(solLink, hintBtn);
         var slotBtns = [];
         var tileBtns = [];

@@ -332,7 +332,7 @@
           return keys[l];
         }));
         var hintBtn = el('button', { class: 'btn btn-secondary gw-hint', type: 'button', onclick: clue }, '💡 רמז');
-        var showBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: function () { end(false, true); } }, 'הראו את המילה');
+        var showBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: function () { end(false, true); } }, 'הראה את המילה');
         var acts = el('div', { class: 'g-actions gw-acts' }, [hintBtn, showBtn]);
         // on a phone the photo sits beside the subject and the clue, so a long description does not push the keys down
         var top = el('div', { class: 'gw-top' }, el('div', { class: 'gw-info' }, [catEl, clueEl]));

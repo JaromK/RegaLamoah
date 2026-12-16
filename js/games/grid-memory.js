@@ -285,7 +285,7 @@
           onclick: function () { if (doneResolve) doneResolve(); }
         }, 'זכרתי, הלאה');
         var checkBtn = el('button', { class: 'btn btn-primary', type: 'button', disabled: true, onclick: function () { if (accepting) check(); } }, 'בדיקה');
-        var clearBtn = el('button', { class: 'btn btn-secondary', type: 'button', disabled: true, onclick: clearAll }, 'נקו הכול');
+        var clearBtn = el('button', { class: 'btn btn-secondary', type: 'button', disabled: true, onclick: clearAll }, 'נקה הכול');
         var actions = el('div', { class: 'g-actions gm-acts' }, readyBtn);
         root.appendChild(grid);
         root.appendChild(countLine);
