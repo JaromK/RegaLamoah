@@ -113,5 +113,6 @@ BrainGames.listGames([
     ['fake-coin', "המטבע המזויף", 'logic'],
     ['frogs-swap', "צפרדעים וארנבים", 'executive'],
     ['hidden-groups', "מה הקשר?", 'language'],
-    ['sumplete', "מחיקה לסכום", 'math']
+    ['sumplete', "מחיקה לסכום", 'math'],
+    ['mosaic', "פסיפס", 'logic']
 ]);
