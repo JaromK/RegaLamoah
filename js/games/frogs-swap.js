@@ -91,6 +91,7 @@
     '.fr-wrap{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:100%;--st:3.6rem;}',
     '.fr-rule{width:100%;max-width:30rem;margin:0;padding:.35rem .6rem;border-radius:var(--radius-sm);background:var(--surface-2);border:2px solid var(--line);',
     'font-weight:700;font-size:1.02rem;line-height:1.4;text-align:center;}',
+    '.fr-snug .fr-wrap{gap:.25rem;}.fr-snug .fr-pond{gap:.2rem;padding:.3rem;}',
     '.fr-count{font-weight:700;color:var(--ink-soft);font-size:1.05rem;text-align:center;}',
     '.fr-count b{color:var(--ink);}',
     /* the pond: a straight line of stones; the animals sit on top and move with a slide or a hop */
@@ -112,6 +113,7 @@
     '.fr-animal.is-b .fr-dir{background:var(--c-purple);}',
     '.fr-animal.is-hop{animation:frHop .38s ease;}',
     '@keyframes frHop{0%{transform:scale(1)}50%{transform:scale(1.45)}100%{transform:scale(1)}}',
+    '.btn.is-tip{outline:4px solid var(--c-purple);outline-offset:2px;}',
     '.fr-animal.is-tip{box-shadow:0 0 0 5px var(--c-purple),0 0 0 8px var(--surface);}',
     '.fr-animal.is-bad{box-shadow:0 0 0 5px var(--c-red),0 0 0 8px var(--surface);}',
     '.fr-stone.is-tipto{outline:4px dashed var(--c-purple);outline-offset:2px;}',
@@ -252,7 +254,7 @@
           var a = animalAt(m.from);
           cur = apply(cur, m);
           a.at = m.to;
-          tip = null; bad = {};
+          tip = null; bad = {}; undoBtn.classList.remove('is-tip');
           if (m.jump) { a.el.classList.remove('is-hop'); void a.el.offsetWidth; a.el.classList.add('is-hop'); }
           place();
           ctx.sound('tap');
@@ -284,27 +286,42 @@
           var a = animalAt(last.m.to); // the animal that moved goes back
           if (a) a.at = last.m.from;
           cur = last.s; tip = null; bad = {};
-          place(); ctx.setStatus(baseStatus); draw();
+          // after the hint's "tap ↶ בטל k times": the hint stays until there is a way again
+          if (!undoBtn.classList.contains('is-tip') || solve(cur)) { undoBtn.classList.remove('is-tip'); ctx.setStatus(baseStatus); }
+          place(); draw();
         }
         function reset() {
           if (done || busy || !hist.length) return;
           while (hist.length) { var last = hist.pop(), a = animalAt(last.m.to); if (a) a.at = last.m.from; }
-          cur = P.start; tip = null; bad = {};
+          cur = P.start; tip = null; bad = {}; undoBtn.classList.remove('is-tip');
           place(); ctx.setStatus(baseStatus); draw();
         }
 
+        /* a hint: the move to make (purple: the animal, dashed: its stone) and why; when no way is left, how many times to
+           tap "↶ בטל" (purple) to get back to where there is one */
         function hint() {
           if (done || busy) return;
           hints++; tip = null; bad = {};
           var r = solve(cur);
-          if (!r) ctx.setStatus('רמז: מכאן כבר אי אפשר להחליף צד, כי חיות נתקעו זו מול זו. לחצו "↶ בטל" כמה צעדים אחורה ונסו צעד אחר.');
-          else if (hints === 1) ctx.setStatus('רמז: קפיצה מעל חיה מהסוג השני מקדמת את שתיהן. והיזהרו: שתי חיות מאותו סוג צמודות זו מול זו חוסמות זו את זו.');
-          else {
-            tip = r.first;
-            var hc = cur[r.first.from];
-            ctx.setStatus('רמז: ' + NAME[hc][0] + g(hc, ' המסומנת ', ' המסומן ') + (r.first.jump ? g(hc, 'קופצת', 'קופץ') : g(hc, 'צועדת', 'צועד')) + ' עכשיו, לאבן המקווקוות. חשבו למה.');
+          if (!r) {
+            var k = 1;
+            while (k < hist.length && !solve(hist[hist.length - k].s)) k++;
+            undoBtn.classList.add('is-tip');
+            ctx.setStatus('רמז: מכאן כבר אי אפשר להחליף צד: בכל המשך, חיות ייתקעו זו מול זו. ' +
+              (k === 1 ? 'לחצו "↶ בטל" פעם אחת' : 'לחצו "↶ בטל" ' + k + ' פעמים') + ', ומשם יש דרך.');
+            draw();
+            return;
           }
-          draw();
+          tip = r.first;
+          var hc = cur[r.first.from];
+          var others = moves(cur).filter(function (m) { return !(m.from === r.first.from && m.to === r.first.to); });
+          var okOthers = others.filter(function (m) { return !!solve(apply(cur, m)); }).length;
+          var who = NAME[hc][0] + g(hc, ' המסומנת ', ' המסומן ') + (r.first.jump ? g(hc, 'קופצת', 'קופץ') : g(hc, 'צועדת', 'צועד')) + ' לאבן המקווקוות';
+          var why = !others.length ? 'זה הצעד היחיד שאפשר עכשיו'
+            : !okOthers ? (others.length === 1 ? 'הצעד האחר שאפשר עכשיו' : 'כל צעד אחר שאפשר עכשיו') + ' מוביל למצב שבו חיות נתקעות זו מול זו'
+            : 'אחרי הצעד הזה עוד אפשר להחליף צד ב-' + (r.d - 1 === 1 ? 'צעד אחד' : (r.d - 1) + ' צעדים');
+          ctx.setStatus('רמז: ' + who + ': ' + why + '. לחצו ' + g(hc, 'עליה', 'עליו') + '.');
+          draw(); setTimeout(function () { fitW = 0; fit(); }, 0);
         }
 
         function win() {
@@ -359,7 +376,8 @@
           fitW = window.innerWidth; fitH = window.innerHeight;
           layout();
           ctx.fitSize(wrap, '--st', col ? 'min(4.6rem, calc((100svh - 16rem) / ' + n + ' - .3rem))'
-            : 'min(5.4rem, calc((min(100vw, 46rem) - 4rem) / ' + n + ' - .3rem))', 28);
+            : 'min(5.4rem, calc((min(100vw, 46rem) - 4rem) / ' + n + ' - .3rem))', col ? 24 : 28, 6);
+          ctx.fitSteps(root, ['fr-snug']); // last: tighter gaps (a long hint on a short phone)
           pond.classList.add('no-anim'); place(); void pond.offsetWidth; pond.classList.remove('no-anim');
         }
         layout(); draw();
