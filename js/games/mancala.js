@@ -96,7 +96,7 @@
     '.mn-pit:disabled{cursor:default;opacity:1;}',
     '.mn-pit .ar{position:absolute;top:2px;inset-inline-start:6px;font-size:.75rem;color:#7a5530;font-weight:900;}',
     '.mn-pit.me .ar::after{content:"↓";}.mn-pit.cpu .ar::after{content:"↑";}',
-    '.mn-store{min-height:2.6rem;justify-content:center;background:#ecd3ac;}',
+    '.mn-store{min-height:min(2.6rem,calc(var(--ph) + 4px));justify-content:center;background:#ecd3ac;}',
     '.mn-store .who{font-weight:800;font-size:.95rem;}',
     '.mn-store.me{--seed:var(--c-blue);cursor:default;}.mn-store.cpu{--seed:var(--c-red);}',
     '.mn-pit.is-drop{background:var(--c-yellow-soft);}',
@@ -178,6 +178,9 @@
         get turn() { return turn; }, get took() { return took; } };
       draw();
       yourTurn();
+      // a phone: the rows as high as the screen allows (a long line above them takes room), not below 28px
+      function fit() { if (window.innerWidth < 900) ctx.fitSize(boardEl, '--ph', '4.2rem', 28); }
+      setTimeout(fit, 0);
 
       function draw(drop, last) {
         pits.forEach(function (b, i) {
@@ -244,13 +247,13 @@
           .sort(function (a, b) { return b.r.took - a.r.took; });
         if (again.length) {
           tip = again[again.length - 1]; draw();
-          ctx.setStatus('רמז: ספרו! מהגומה המסומנת הזרע האחרון נופל במחסן שלכם. עוד תור');
+          ctx.setStatus('רמז: ספרו! מהגומה המסומנת הזרע האחרון נופל במחסן שלכם, ואז יש לכם עוד תור. לחצו עליה.');
         } else if (takes.length) {
           tip = takes[0].m; draw();
-          ctx.setStatus('רמז: מהגומה המסומנת הזרע האחרון נופל בגומה ריקה שלכם. תיקחו ' + takes[0].r.took + ' זרעים');
+          ctx.setStatus('רמז: מהגומה המסומנת הזרע האחרון נופל בגומה ריקה שלכם. תיקחו ' + takes[0].r.took + ' זרעים. לחצו עליה.');
         } else {
           tip = search(s, 0, 4, -1e9, 1e9).m; draw();
-          ctx.setStatus('רמז: הגומה המסומנת בטוחה: היא לא משאירה למחשב הרבה זרעים לקחת');
+          ctx.setStatus('רמז: הגומה המסומנת בטוחה: היא לא משאירה למחשב הרבה זרעים לקחת. לחצו עליה.');
         }
       }
       function end() {
