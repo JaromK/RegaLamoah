@@ -136,6 +136,7 @@
     '.dm-cell.is-sel{box-shadow:0 0 0 4px var(--c-yellow);background:var(--c-yellow-soft);}',
     '.dm-cell.is-near{background:var(--c-yellow-soft);}',
     /* a domino: one tile over its two squares, a line between the halves */
+    '.dm-grid{touch-action:none;}',
     '.dm-tile{position:relative;z-index:0;margin:-2px;border-radius:12px;background:#f4e3c3;border:3px solid #6d4c41;pointer-events:none;}',
     '.dm-tile::after{content:"";position:absolute;background:#6d4c41;}',
     '.dm-tile.is-h::after{top:12%;bottom:12%;left:calc(50% - 1.5px);width:3px;}',
@@ -269,6 +270,25 @@
           clearBtn.disabled = done || !S.mate.some(function (x) { return x >= 0; });
           hintBtn.disabled = done;
         }
+        /* a domino can also be dragged: press on a square and slide to the one beside it (user); a tap works as before */
+        var drag = -1, eatClick = false;
+        function cellAt(x, y) { var e = document.elementFromPoint(x, y); e = e && e.closest ? e.closest('.dm-cell') : null; return e && grid.contains(e) ? Number(e.getAttribute('data-i')) : -1; }
+        grid.addEventListener('pointerdown', function (e) {
+          eatClick = false;
+          var c = e.target.closest ? e.target.closest('.dm-cell') : null;
+          drag = !done && c ? Number(c.getAttribute('data-i')) : -1;
+          if (drag >= 0 && S.mate[drag] >= 0) drag = -1; // on a domino: a tap lifts it
+        });
+        grid.addEventListener('pointermove', function (e) {
+          if (drag < 0) return;
+          var j = cellAt(e.clientX, e.clientY);
+          if (j < 0 || j === drag) return;
+          var a = drag; drag = -1;
+          if (nbs(R, C, a).indexOf(j) === -1 || S.mate[j] >= 0) return; // not beside it, or taken: nothing
+          sel = a; tap(j); eatClick = true; // the click that ends this press is not another tap
+        });
+        ['pointerup', 'pointercancel'].forEach(function (t) { grid.addEventListener(t, function () { drag = -1; }); });
+        grid.addEventListener('click', function (e) { if (eatClick) { eatClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
         function tap(i) {
           if (done) return;
           if (S.mate[i] >= 0) { // lift a domino
