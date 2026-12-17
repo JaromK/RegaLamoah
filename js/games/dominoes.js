@@ -89,7 +89,9 @@
     '.dn-end.is-why{box-shadow:0 0 0 4px var(--c-blue);}',
     '.dn-mid{direction:rtl;font-size:.95rem;font-weight:700;color:var(--ink-soft);text-align:center;}',
     '.dn-hand{--h:2.5rem;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;direction:ltr;max-width:27rem;}',
-    '.dn-hand .dn-tile{cursor:pointer;}',
+    '.dn-hand .dn-tile{cursor:pointer;touch-action:none;}.dn-hand .dn-tile.is-lifted{opacity:.35;}',
+    '.dn-ghost{position:fixed;z-index:90;pointer-events:none;direction:ltr;box-shadow:0 6px 16px rgba(0,0,0,.3);}.dn-ghost .h{width:2.6rem;height:2.6rem;}',
+    '.dn-end.is-over{border-color:var(--c-green);background:var(--c-green-soft);box-shadow:0 0 0 4px var(--c-green);}.dn-end.is-no{border-color:var(--c-red);background:var(--c-red-soft);}',
     '.dn-hand .h{width:var(--h);height:var(--h);}',
     '.dn-hand .dn-tile.is-fit{border-color:var(--c-green);box-shadow:0 0 0 3px var(--c-green-soft);}',
     '.dn-hand .dn-tile.is-sel{box-shadow:0 0 0 4px var(--c-yellow);border-color:var(--c-yellow);transform:translateY(-4px);}',
@@ -111,7 +113,7 @@
     benefit: 'תכנון, זיכרון של מה ששוחק ומחשבה על היריב',
     instructions: [
       'לכל אחד 7 אבני דומינו, והשאר בקופה. בתורכם מניחים אבן שאחד הצדדים שלה שווה למספר שבקצה של השורה (שמאל או ימין).',
-      'לחצו על אבן שלכם. אם היא מתאימה לשני הקצוות, לחצו אחר כך על הקצה הרצוי.',
+      'גררו אבן שלכם אל הקצה שהיא מתאימה לו (◀ משמאל או ▶ מימין): היא מסתובבת לבד כך שהמספר המתאים פונה לשורה. אפשר גם רק ללחוץ עליה: אם היא מתאימה לשני הקצוות, לחצו אחר כך על הקצה הרצוי.',
       'אין אבן שמתאימה? לחצו "קח מהקופה" עד שתהיה. הקופה ריקה? לחצו "דלג".',
       'מי שמניח ראשון את כל האבנים שלו מנצח. אם אף אחד לא יכול להמשיך, מנצח מי שיש לו פחות נקודות ביד. יש "רמז". אין שעון.'
     ],
@@ -183,7 +185,7 @@
       function say() {
         if (!G.chain.length) return 'לחצו על אבן כלשהי שלכם';
         var ms = moves(G.chain, G.hand);
-        if (ms.length) return 'תורכם: הקצוות ' + endNum('L') + ' ו-' + endNum('R') + '. לחצו על אבן שמתאימה';
+        if (ms.length) return 'תורכם: הקצוות ' + endNum('L') + ' ו-' + endNum('R') + '. גררו אבן שמתאימה לקצה שלה, או לחצו עליה';
         return G.pile.length ? 'אין לכם אבן עם ' + endNum('L') + ' או עם ' + endNum('R') + '. לחצו "קח מהקופה"' : 'אין לכם אבן שמתאימה, והקופה ריקה. לחצו "דלג"';
       }
       function render() {
@@ -212,7 +214,8 @@
           var ok = fits(G.chain, t).length > 0;
           var b = el('button', { class: 'dn-tile is-v' + (sp.show && myTurn && ok ? ' is-fit' : '') + (i === sel ? ' is-sel' : '') +
             (tip && tip.i === i ? ' is-tip' : '') + (i === gotten ? ' is-gotten' : ''), type: 'button', 'data-t': '' + t[0] + t[1],
-            'aria-label': t[0] + ' ו-' + t[1], onclick: function () { pick(i); },
+            'aria-label': t[0] + ' ו-' + t[1], onclick: function () { if (eatClick) { eatClick = false; return; } pick(i); },
+            onpointerdown: function (e) { press(e, i); },
             html: '<span class="h">' + halfSvg(t[0]) + '</span><span class="h">' + halfSvg(t[1]) + '</span>' });
           b.disabled = !myTurn;
           handEl.appendChild(b);
@@ -236,6 +239,77 @@
         if (f.length === 1) { place(i, f[0]); return; }
         sel = sel === i ? -1 : i; ctx.sound('tap'); render();
         ctx.setStatus(sel < 0 ? say() : 'האבן מתאימה לשני הקצוות. לחצו על הקצה הרצוי (בצהוב)');
+      }
+      /* a stone can also be dragged to an end (user): it follows the finger, turns by itself so that its matching number
+         faces that end, the end turns green (fits) or red (does not), and letting go there lays it. A tap works as before. */
+      var dragI = -1, dragFrom = null, ghost = null, overSide = null, eatClick = false;
+      function press(e, i) {
+        if (G.turn !== 'me' || G.over || busy || e.button > 0) return;
+        dragI = i; dragFrom = { x: e.clientX, y: e.clientY }; overSide = null; eatClick = false;
+        document.addEventListener('pointermove', move);
+        document.addEventListener('pointerup', release);
+        document.addEventListener('pointercancel', cancelDrag);
+      }
+      function sideAt(x, y) {
+        var t = document.elementFromPoint(x, y);
+        if (!t || !t.closest) return null;
+        if (!G.chain.length) return t.closest('.dn-wrap') ? 'R' : null; // the first stone: anywhere above the hand
+        var e = t.closest('.dn-end');
+        if (e === endL) return 'L';
+        if (e === endR) return 'R';
+        if (t.closest('.dn-chain') || t.closest('.dn-ends')) { // over the row: its nearer end
+          var r = chainEl.getBoundingClientRect();
+          return x < r.left + r.width / 2 ? 'L' : 'R';
+        }
+        return null;
+      }
+      function ghostTile(t, side) { // turned the way it would lie at that end (the row reads left to right)
+        var n = side && G.chain.length ? endNum(side) : -1, a = t[0], b = t[1];
+        if (side === 'L' && (a === n) && b !== n) { a = t[1]; b = t[0]; } // the matching number on the right, touching the row
+        if (side === 'R' && (b === n) && a !== n) { a = t[1]; b = t[0]; } // the matching number on the left
+        var g = tileEl([a, b], false, ' dn-ghost');
+        return g;
+      }
+      function move(e) {
+        if (dragI < 0) return;
+        if (!ghost) {
+          if (Math.abs(e.clientX - dragFrom.x) + Math.abs(e.clientY - dragFrom.y) < 10) return; // a tap, not a drag (yet)
+          sel = -1; tip = null; render();
+          handEl.children[dragI].classList.add('is-lifted');
+        }
+        var side = sideAt(e.clientX, e.clientY);
+        if (!ghost || side !== overSide) {
+          if (ghost) ghost.remove();
+          ghost = ghostTile(G.hand[dragI], side); document.body.appendChild(ghost);
+          overSide = side;
+          var ok = side && fits(G.chain, G.hand[dragI]).indexOf(side) !== -1;
+          [['L', endL], ['R', endR]].forEach(function (x) { x[1].classList.toggle('is-over', x[0] === side && ok); x[1].classList.toggle('is-no', x[0] === side && !ok); });
+        }
+        var r = ghost.getBoundingClientRect();
+        ghost.style.left = (e.clientX - r.width / 2) + 'px'; ghost.style.top = (e.clientY - r.height - 12) + 'px'; // above the finger, so it is seen
+        e.preventDefault();
+      }
+      function stopDrag() {
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', release);
+        document.removeEventListener('pointercancel', cancelDrag);
+        if (ghost) { ghost.remove(); ghost = null; }
+        endL.classList.remove('is-over', 'is-no'); endR.classList.remove('is-over', 'is-no');
+      }
+      function cancelDrag() { stopDrag(); dragI = -1; render(); }
+      function release(e) {
+        var i = dragI, dragged = !!ghost;
+        var side = dragged ? sideAt(e.clientX, e.clientY) : null;
+        stopDrag(); dragI = -1;
+        if (!dragged) return; // a tap: the click does it
+        eatClick = true; setTimeout(function () { eatClick = false; }, 0); // the click that ends the drag is not a tap
+        if (G.turn !== 'me' || G.over || busy) { render(); return; }
+        var f = fits(G.chain, G.hand[i]);
+        if (side && f.indexOf(side) !== -1) { place(i, side); return; }
+        ctx.sound('bad'); render();
+        if (!side) { ctx.setStatus(G.chain.length ? 'גררו את האבן אל אחד הקצוות (◀ משמאל או ▶ מימין), או לחצו עליה' : 'גררו את האבן למעלה, אל השורה, או לחצו עליה'); return; }
+        ctx.setStatus(!f.length ? 'לאבן ' + nm(G.hand[i]) + ' אין ' + endNum('L') + ' וגם לא ' + endNum('R') + '. בחרו אבן אחרת'
+          : 'בקצה ' + (side === 'L' ? 'השמאלי' : 'הימני') + ' יש ' + endNum(side) + ', ובאבן ' + nm(G.hand[i]) + ' אין ' + endNum(side) + '. גררו אותה לקצה ' + (side === 'L' ? 'הימני' : 'השמאלי'));
       }
       function toEnd(side) { if (sel >= 0 && fits(G.chain, G.hand[sel]).indexOf(side) !== -1) place(sel, side); }
       function place(i, side) {
