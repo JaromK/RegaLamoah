@@ -270,12 +270,12 @@
     instructions: [
       'ברחוב יש בתים עם מספרים וצבעים. מתחת לבתים כתובים רמזים. לחצו על משבצת בבית ובחרו מי גר שם.',
       '"ליד" = בבית הצמוד. "אחרי" = בבית עם מספר גדול יותר, ו"מיד אחרי" = בבית הבא. "לפני" = מספר קטן יותר.',
-      '"קצות הרחוב" = הבית הראשון והבית האחרון. מתחת לרמזים כתוב מה פירוש המילים שבהם.',
+      '"בקצה הרחוב" = בבית הראשון או בבית האחרון. מתחת לרמזים כתוב מה פירוש המילים שבהם.',
       'כשכולם במקום, לחצו "בדיקה". אפשר לסמן ✓ על רמז שכבר השתמשתם בו. אין שעון.'
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, countSolutions: countSolutions, clueText: clueText, holds: holds, PEOPLE: PEOPLE, PETS: PETS },
-    tutorial: BrainGames.followTutorial('בכל בית גר מישהו אחר. קוראים את הרמזים, ומחליטים מי גר איפה. אפשר לסמן ✓ ליד רמז שכבר השתמשתם בו.', 'לחצו על הבית המסומן, ובחרו את מי שגר בו (מסומן). בסוף לחצו "בדיקה".', 'פתרתם! בכל רמז שואלים: מה הוא אומר בוודאות?', { before: [{ say: 'מילים ברמזים: "ליד" = בבית הצמוד. "אחרי" = בבית עם מספר גדול יותר, ו"מיד אחרי" = בבית הבא. "לפני" = מספר קטן יותר. "קצות הרחוב" = הבית הראשון והבית האחרון.', show: '.wl-clues' }] }),
+    tutorial: BrainGames.followTutorial('בכל בית גר מישהו אחר. קוראים את הרמזים, ומחליטים מי גר איפה. אפשר לסמן ✓ ליד רמז שכבר השתמשתם בו.', 'לחצו על הבית המסומן, ובחרו את מי שגר בו (מסומן). בסוף לחצו "בדיקה".', 'פתרתם! בכל רמז שואלים: מה הוא אומר בוודאות?'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
@@ -492,11 +492,12 @@
           taken.sort();
           var clueTxt = pk.why === 'clue' ? clueList.children[pk.clue].textContent.trim() : '';
           var because = pk.why === 'clue' ? 'לפי הרמז "' + clueTxt + '"' +
-              (/ לא /.test(' ' + clueTxt + ' ') && taken.length ? ', ו' + (taken.length > 1 ? 'בתים ' + taken.join(' ו־') + ' כבר תפוסים' : 'בית ' + taken[0] + ' כבר תפוס') : '') + ', '
+              (/ לא /.test(' ' + clueTxt + ' ') && taken.length ? ', ו' + (taken.length > 1 ? 'בתים ' + taken.join(' ו־') + ' כבר תפוסים' : 'בית ' + taken[0] + ' כבר תפוס') : '') + ', אז '
             : pk.why === 'left' ? 'כל השאר כבר במקום, ונשאר רק בית ' + h + '. לכן '
             : (function () {
               var about = [].map.call(clueList.children, function (li) { return li.textContent.trim(); }).filter(function (t) { return t.indexOf(ent(x).name) !== -1; }).slice(0, 3);
-              return about.length ? 'כשמחברים את הרמזים ' + about.map(function (t) { return '"' + t + '"'; }).join(' ו-') + ', ' : 'כשמחברים את כל הרמזים, ';
+              return about.length === 1 ? 'לפי הרמז "' + about[0] + '" ושאר הרמזים, אז '
+                : about.length ? 'כשמחברים את הרמזים ' + about.map(function (t) { return '"' + t + '"'; }).join(' ו-') + ', אז ' : 'כשמחברים את כל הרמזים, אז ';
             })();
           var where = label(x) + ' ' + verb(x) + ' בבית ' + h + '.';
           // the clue (or clues) the bubble quotes light up in the list, so they are easy to find
