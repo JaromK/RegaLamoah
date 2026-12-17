@@ -133,9 +133,10 @@
     '.hn-peg::before{content:"";position:absolute;bottom:.5rem;left:50%;width:10px;margin-left:-5px;top:calc(var(--lift) + .4rem);background:var(--ink-soft);border-radius:5px 5px 0 0;}',
     '.hn-peg::after{content:"";position:absolute;bottom:0;left:4%;right:4%;height:.5rem;background:var(--ink);border-radius:4px;}',
     '.hn-peg.is-target{background:var(--c-yellow-soft);}',
-    '.hn-peg.is-hint{box-shadow:inset 0 0 0 4px var(--c-green);}',
+    '.hn-peg.is-hint{box-shadow:inset 0 0 0 4px var(--c-purple);}',
     '.hn-peg.is-park{box-shadow:inset 0 0 0 4px var(--c-purple);}',
-    '.hn-d.is-hintd{outline:4px dashed var(--c-green);outline-offset:2px;}',
+    '.hn-d.is-hintd{outline:4px dashed var(--c-purple);outline-offset:2px;}',
+    '.hn-d.is-whyd{outline:4px solid #111;outline-offset:2px;}', // (black: the discs are coloured, blue among them)
     '.hn-d{position:relative;height:var(--dh);border-radius:10px;border:2px solid var(--surface);color:#fff;font-weight:900;font-size:max(1.05rem,calc(var(--dh) * .5));',
     'display:flex;align-items:center;justify-content:center;transition:transform .15s;}',
     '.hn-d.is-up{transform:translateY(calc(-1 * var(--up)));box-shadow:0 0 0 4px var(--sun);}',
@@ -143,6 +144,7 @@
     '.hn-c3{background:var(--c-green);}.hn-c4{background:var(--c-purple);}.hn-c5{background:var(--c-black);color:var(--surface);}',
     '.hn-c6{background:#b45309;color:#fff;}', // the seventh disc (levels 51–100): a strong orange-brown
     '.hn-count{font-weight:700;color:var(--ink-soft);font-size:1.05rem;}',
+    '.hn-c1 .hn-top p{display:none;}.hn-c1 .hn-md{height:5px !important;}.hn-c1 .hn-mpeg{height:auto !important;}.hn-c1 .hn-mini{padding:.2rem .3rem;}',
     '.hn-row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;width:100%;}',
     '.hn-row .btn{min-height:3.2rem;padding-inline:.7rem;font-size:1.1rem;flex:0 1 auto;white-space:nowrap;}',
     '.hn-actions{flex-wrap:nowrap;gap:.4rem;}',
@@ -186,7 +188,7 @@
       function play(P) {
         root.innerHTML = '';
         var n = P.n, cur = P.start.slice(), hist = [], held = -1, hints = 0, done = false;
-        var hintDisc = -1, hintDepth = 0; // the hint explains the plan one step deeper on each press
+        var hintDisc = -1, whyDisc = -1, hintDepth = 0;
         var dh = n <= 3 ? 40 : n === 4 ? 36 : n === 5 ? 32 : 30; // disc height in px
         var up = 16;
         var pegH = n * (dh + 2) + up + dh + 14;
@@ -231,17 +233,29 @@
             pegs.forEach(function (b) { b.style.height = pegH + 'px'; b.style.setProperty('--lift', (up + dh) + 'px'); });
             draw();
           }
+          // what is under the board (the buttons) may still not fit: thinner discs while the page is taller than the screen
+          for (var k = 0; k < 6 && dh > 20; k++) {
+            var over = document.documentElement.scrollHeight - window.innerHeight;
+            if (over <= 0) break;
+            dh = Math.max(20, dh - Math.ceil(over / (n + 1)));
+            pegH = n * (dh + 2) + up + dh + 14;
+            pegs.forEach(function (b) { b.style.height = pegH + 'px'; b.style.setProperty('--lift', (up + dh) + 'px'); });
+            draw();
+          }
+          // last: the line above the pegs and the small goal picture get smaller
+          root.classList.remove('hn-c1');
+          ctx.fitSteps(root, ['hn-c1']);
         } catch (e) { /* keep the first size */ } }
         fitDiscs();
         ctx.onScreenChange(wrap, fitDiscs, 'hn-discs');
 
         function topOf(peg) { for (var d = 0; d < n; d++) if (cur[d] === peg) return d; return -1; }
-        function clearHint() { hintDisc = -1; hintDepth = 0; pegs.forEach(function (b) { b.classList.remove('is-hint', 'is-park'); }); }
+        function clearHint() { hintDisc = -1; whyDisc = -1; hintDepth = 0; pegs.forEach(function (b) { b.classList.remove('is-hint', 'is-park'); }); }
         function draw() {
           pegs.forEach(function (b, p) {
             b.innerHTML = '';
             for (var d = n - 1; d >= 0; d--) if (cur[d] === p) {
-              b.appendChild(el('div', { class: 'hn-d hn-c' + d + (d === held ? ' is-up' : '') + (d === hintDisc ? ' is-hintd' : ''),
+              b.appendChild(el('div', { class: 'hn-d hn-c' + d + (d === held ? ' is-up' : '') + (d === hintDisc ? ' is-hintd' : '') + (d === whyDisc ? ' is-whyd' : ''),
                 style: { width: width(d), '--dh': dh + 'px', '--up': up + 'px' } }, String(d + 1)));
             }
             b.disabled = done;
@@ -297,23 +311,24 @@
           }
           return tutMemo.v;
         };
+        /* a hint: the move to make now (purple: the disc and the peg it goes to) and why: the biggest disc not in its place
+           (blue) goes to its peg, so the smaller ones first make way */
         function hint() {
           if (done) return;
           var steps = plan();
           if (!steps.length) return;
           hints++;
-          var depth = Math.min(hintDepth, steps.length - 1), st = steps[depth];
           clearHint();
-          hintDepth = depth + 1; hintDisc = st.d; held = -1;
+          var big = steps[0], now = steps[steps.length - 1];
+          if (held >= 0 && held !== now.d) { held = -1; } // a disc lifted that is not the one to move: put down
+          hintDisc = now.d; whyDisc = big.d !== now.d ? big.d : -1;
           draw();
-          pegs[st.to].classList.add('is-hint');
-          var who = depth === 0 ? 'דיסק ' + (st.d + 1) + ' הוא הגדול שעוד לא במקום. מקומו בעמוד הירוק'
-            : 'כדי לפנות דרך, דיסק ' + (st.d + 1) + ' צריך לעבור לעמוד הירוק';
-          if (depth === steps.length - 1) ctx.setStatus('רמז: ' + who + ', והדרך שלו פנויה עכשיו');
-          else {
-            pegs[st.park].classList.add('is-park');
-            ctx.setStatus('רמז: ' + who + '. לפני כן כל הקטנים ממנו עוברים לעמוד הסגול. (רמז נוסף: השלב הבא)');
-          }
+          pegs[now.to].classList.add('is-hint');
+          var tap = held === now.d ? 'לחצו על העמוד הסגול.' : 'לחצו על העמוד שלו ואז על הסגול.';
+          var why = now.d === big.d ? 'דיסק ' + (big.d + 1) + ' הוא הגדול שעוד לא במקומו, והדרך שלו פנויה'
+            : 'דיסק ' + (big.d + 1) + ' (בשחור) הוא הגדול שעוד לא במקומו, אז קודם הקטנים ממנו מפנים לו דרך';
+          ctx.setStatus('רמז: ' + why + '. לכן עכשיו דיסק ' + (now.d + 1) + ' (המקווקו) עובר לעמוד הסגול. ' + tap);
+          setTimeout(fitDiscs, 0);
         }
         /* the plan, as a person thinks it: the biggest disc out of place goes to its peg, so first all the smaller ones
            gather on the third peg; then the same for the biggest of those that is not yet on that peg, and so on */
