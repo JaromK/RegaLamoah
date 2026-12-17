@@ -137,6 +137,7 @@
     'font-family:var(--font-display);font-weight:900;font-size:calc(var(--cell) * .58);line-height:1;color:var(--ink);cursor:pointer;display:grid;place-items:center;}',
     '.tn-cell:focus-visible{outline:4px solid var(--focus);outline-offset:1px;}',
     '.tn-cell.is-sel{background:var(--c-yellow-soft);border-color:var(--c-yellow);border-width:4px;}',
+    '.g-actions .btn.is-tip{outline:4px solid var(--c-purple);outline-offset:2px;}',
     '.tn-cell.is-tip{border-color:var(--c-purple);border-width:4px;box-shadow:0 0 0 3px var(--c-purple);}',
     '.tn-cell.is-no{animation:tn-shake .35s;border-color:var(--c-red);}',
     '.tn-cell.is-gone{background:transparent;border:2px dashed #ddd1bf;color:transparent;cursor:default;}',
@@ -225,7 +226,7 @@
             b.textContent = v[i] ? String(v[i]) : '';
             b.classList.toggle('is-gone', !v[i]);
             b.classList.toggle('is-sel', i === sel);
-            b.classList.toggle('is-tip', i === tip);
+            b.classList.toggle('is-tip', i === tip || (tip >= 0 && i === tip2));
             b.disabled = done || !v[i];
             b.setAttribute('aria-label', v[i] ? 'המספר ' + v[i] : 'ריק');
             if (v[i]) left++;
@@ -254,7 +255,7 @@
           var C = P.C;
           if (Math.floor(a / C) !== Math.floor(b / C) && a % C !== b % C) { sel = i; draw(); no(i, 'הם לא באותה שורה ולא באותו טור. עכשיו נבחר ה-' + v[b]); return; }
           if (!inLine(P, v, a, b)) { sel = i; draw(); no(i, 'ביניהם עומד עוד מספר, אז הם לא שכנים. עכשיו נבחר ה-' + v[b]); return; }
-          past.push([a, v[a], b, v[b]]);
+          past.push([a, v[a], b, v[b]]); undoBtn.classList.remove('is-tip');
           var said = v[a] === v[b] && v[a] !== 5 ? v[a] + ' ו-' + v[b] + ' שווים' : v[a] + ' + ' + v[b] + ' = 10';
           v[a] = v[b] = 0; sel = -1;
           ctx.sound('good'); draw();
@@ -265,7 +266,9 @@
         function undo() {
           if (done || !past.length) return;
           var m = past.pop(); v[m[0]] = m[1]; v[m[2]] = m[3]; sel = -1; tip = -1;
-          ctx.sound('tap'); draw(); ctx.setStatus(START);
+          ctx.sound('tap'); draw();
+          if (undoBtn.classList.contains('is-tip') && solve(P, v, 250000) === false) return; // the hint's "tap ↶ בטל k times" stays
+          undoBtn.classList.remove('is-tip'); ctx.setStatus(START);
         }
         function reset() {
           if (done || !past.length) return;
@@ -279,23 +282,28 @@
           ctx.setStatus('הלוח נקי!');
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, ניקיתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(1200); }).then(nextRound);
         }
-        /* a hint marks one number of a pair that keeps the board clearable and says what its pair is; it does not
-           mark the pair */
+        /* a hint: a pair that keeps the board clearable (purple: both numbers) and why; a dead end: how many times to tap
+           "↶ בטל" */
+        var tip2 = -1;
         function hint() {
           if (done) return;
-          hints++; sel = -1;
+          hints++; sel = -1; tip2 = -1;
           var r = solve(P, v, 250000);
           if (r === false) {
             tip = -1; draw();
-            ctx.setStatus('רמז: מכאן כבר אי אפשר לנקות את כל הלוח: יישאר מספר בלי זוג. לחצו "↶ בטל" כמה פעמים ומחקו זוג אחר');
+            var V = v.slice(), k = 0;
+            for (var q = past.length - 1; q >= 0; q--) { V[past[q][0]] = past[q][1]; V[past[q][2]] = past[q][3]; k++; if (solve(P, V, 250000) !== false) break; }
+            undoBtn.classList.add('is-tip');
+            ctx.setStatus('רמז: מכאן כבר אי אפשר לנקות את כל הלוח: יישאר מספר בלי זוג. לחצו "↶ בטל" ' + (k === 1 ? 'פעם אחת' : k + ' פעמים') + ', ומשם יש דרך.');
             return;
           }
           var pair = r && r.length ? r : moves(P, v)[0];
           if (!pair) return;
-          tip = pair[0]; draw();
-          var x = v[pair[0]];
-          ctx.setStatus('רמז: חפשו זוג ל-' + x + ' המסומן: ' + (P.sumOnly || x === 5 ? String(10 - x) : x + ' או ' + (10 - x)) +
-            ', באותה שורה או באותו טור, בלי מספר ביניהם');
+          tip = pair[0]; tip2 = pair[1]; draw();
+          var x = v[pair[0]], y = v[pair[1]], C = P.C;
+          var line = Math.floor(pair[0] / C) === Math.floor(pair[1] / C) ? 'באותה שורה' : 'באותו טור';
+          ctx.setStatus('רמז: ' + (x === y && x !== 5 ? x + ' ו-' + y + ' שווים' : x + ' + ' + y + ' = 10') + ', והם ' + line + ' בלי מספר ביניהם (בסגול)' +
+            (r && r.length ? '. אחרי שתמחקו אותם, עוד אפשר לנקות את כל הלוח' : '') + '. לחצו על שניהם.');
         }
       }
 
