@@ -242,7 +242,11 @@
     '.wl-snug .wl-clues.is-tight{gap:0;}.wl-snug .wl-legend{padding-top:0;line-height:1.15;}.wl-snug .wl-body{gap:.1rem;padding-block:.1rem;}.wl-snug .wl-roof{height:1.5rem;}',
     '.wl-clues.is-tight{gap:.08rem;}.wl-clues.is-tight .wl-clue{min-height:1.4rem;font-size:.97rem;padding-block:0;}', // the clue lines are tapped (✓): as tall as the screen allows
     '.wl-clue.is-done .ck{background:var(--good);border-color:var(--good);color:var(--surface);}',
-    '.wl-clue.is-tip{opacity:1;background:var(--c-purple-soft);box-shadow:inset 0 0 0 3px var(--c-purple);}',
+    '.wl-clue.is-tip{opacity:1;background:var(--c-blue-soft);box-shadow:inset 0 0 0 3px #1d4ed8;}',
+    '.wl-clue.is-broken{opacity:1;background:var(--c-red-soft);box-shadow:inset 0 0 0 3px var(--c-red);}',
+    '.wl-slot.is-tipslot{background:var(--c-purple-soft);border:3px solid var(--c-purple);}',
+    '.wl-opt.is-tip{border:3px solid var(--c-purple);background:var(--c-purple-soft);}',
+    '.wl-acts .btn.is-tip,.btn.is-tip{outline:4px solid var(--c-purple);outline-offset:2px;}',
     '.wl-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:28rem;}.wl-acts .btn{min-height:3.2rem;padding-inline:.5rem;font-size:.95rem;white-space:nowrap;flex:1 1 auto;min-width:0;}',
     /* the chooser opens over the bottom of the screen */
     '.wl-sheet{position:fixed;inset-inline:0;bottom:0;z-index:15;background:var(--surface);border-top:3px solid var(--c-blue);box-shadow:var(--shadow);',
@@ -353,6 +357,8 @@
           var cls = 'wl-slot' + (x < 0 ? ' is-empty' : '');
           if (open && open.h === h && open.pets === pets) cls += ' is-open';
           if (x >= 0 && showWrong && at[x] !== P.sol[x]) cls += ' is-wrong';
+          if (hintBad >= 0 && x === hintBad) cls += ' is-wrong';
+          if (hintX >= 0 && !done && P.sol[hintX] === h && (hintX >= n) === pets) cls += ' is-tipslot';
           if (x >= 0 && done) cls += ' is-right';
           // an empty place shows a grey figure: a person, or an animal
           var kids = x < 0 ? el('span', { class: 'wl-ghost' + (pets ? ' is-pets' : ''), 'aria-hidden': 'true' }, pets ? '🐈🐕' : '👤') : [el('span', { class: 'e', 'aria-hidden': 'true' }, ent(x).e), el('span', { class: 'nm' }, ent(x).name)];
@@ -370,6 +376,7 @@
           }
           [].forEach.call(clueList.querySelectorAll('.wl-clue'), function (b, i) {
             b.classList.toggle('is-done', !!marks[i]);
+            b.classList.toggle('is-broken', i === hintBroken);
             b.firstChild.textContent = marks[i] ? '✓' : '';
           });
           checkBtn.disabled = hintBtn.disabled = showBtn.disabled = done;
@@ -385,7 +392,7 @@
           var opts = [];
           for (var x = (pets ? n : 0); x < (pets ? E : n); x++) (function (x) {
             var here = at[x] === h;
-            opts.push(el('button', { class: 'wl-opt' + (here ? ' is-here' : ''), type: 'button', onclick: function () { place(x, h); } }, [
+            opts.push(el('button', { class: 'wl-opt' + (here ? ' is-here' : '') + (x === hintX && P.sol[x] === h ? ' is-tip' : ''), type: 'button', onclick: function () { place(x, h); } }, [
               el('span', { class: 'e', 'aria-hidden': 'true' }, ent(x).e), el('span', null, ent(x).name),
               at[x] >= 0 && !here ? el('span', { class: 'w' }, 'בבית ' + (at[x] + 1)) : null
             ]));
@@ -403,7 +410,7 @@
         function undo() {
           if (done || !past.length) return;
           ctx.sound('tap'); closeSheet();
-          at = past.pop(); showWrong = false;
+          at = past.pop(); showWrong = false; hintX = -1; hintBad = -1; hintBroken = -1; showTipClue(-1);
           ctx.setStatus('הצעד האחרון בוטל');
           render();
         }
@@ -411,14 +418,15 @@
           if (done || at.every(function (v) { return v < 0; })) return;
           ctx.sound('tap'); closeSheet();
           past.push(at.slice());
-          at = at.map(function () { return -1; }); showWrong = false;
+          at = at.map(function () { return -1; }); showWrong = false; hintX = -1; hintBad = -1; hintBroken = -1; showTipClue(-1);
           ctx.setStatus('כל הבתים ריקים. אפשר להתחיל מחדש (או "בטל")');
           render();
         }
         function place(x, h) {
           ctx.sound('tap');
           past.push(at.slice());
-          if (tipFocus) { tipFocus = null; showTipClue(-1); }
+          if (tipFocus) { tipFocus = null; }
+          showTipClue(-1); hintX = -1; hintBad = -1; hintBroken = -1; checkBtn.classList.remove('is-tip');
           var pets = open ? open.pets : x >= n;
           var old = who(h, pets);
           if (x < 0) { if (old >= 0) at[old] = -1; }
@@ -443,8 +451,6 @@
           ctx.setStatus(bad === 1 ? 'אחד לא במקום. בדקו את האדום' : bad + ' לא במקום. בדקו את האדומים');
           ctx.sound('bad');
         }
-        /* A hint that teaches: point at one clue and say who it helps to place; a second tap says which houses
-           are still possible for them. It never moves anyone into a house. */
         var STREETS = null, tipFocus = null; // tipFocus = { clue, x, step }
         function verb(x) { return x < n && ent(x).f ? 'גרה' : 'גר'; }
         // houses entity x can still be in, given the people already in the right place and the clues in `use`
@@ -488,8 +494,10 @@
           var because = pk.why === 'clue' ? 'לפי הרמז "' + clueTxt + '"' +
               (/ לא /.test(' ' + clueTxt + ' ') && taken.length ? ', ו' + (taken.length > 1 ? 'בתים ' + taken.join(' ו־') + ' כבר תפוסים' : 'בית ' + taken[0] + ' כבר תפוס') : '') + ', '
             : pk.why === 'left' ? 'כל השאר כבר במקום, ונשאר רק בית ' + h + '. לכן '
-            : 'כשמחברים את הרמזים ' + [].map.call(clueList.children, function (li) { return li.textContent.trim(); }).filter(function (t) { return t.indexOf(ent(x).name) !== -1; })
-              .slice(0, 3).map(function (t) { return '"' + t + '"'; }).join(' ו-') + ', ';
+            : (function () {
+              var about = [].map.call(clueList.children, function (li) { return li.textContent.trim(); }).filter(function (t) { return t.indexOf(ent(x).name) !== -1; }).slice(0, 3);
+              return about.length ? 'כשמחברים את הרמזים ' + about.map(function (t) { return '"' + t + '"'; }).join(' ו-') + ', ' : 'כשמחברים את כל הרמזים, ';
+            })();
           var where = label(x) + ' ' + verb(x) + ' בבית ' + h + '.';
           // the clue (or clues) the bubble quotes light up in the list, so they are easy to find
           [].forEach.call(clueList.querySelectorAll('.wl-clue'), function (b, j) {
@@ -511,47 +519,38 @@
           }
           return checkBtn;
         };
+        /* a hint (as the guided round explains): one in a wrong house first (red, with the clue it breaks: red too, and the
+           right house); else the next one a clue (blue) settles, or the one house left, or what the clues say together
+           (purple: the place to tap, and the one to choose); all placed: "בדיקה" */
+        var hintX = -1, hintBad = -1, hintBroken = -1;
         function hint() {
           if (done) return;
           closeSheet();
           var todo = [];
           for (var x = 0; x < E; x++) if (at[x] !== P.sol[x]) todo.push(x);
-          if (!todo.length) return;
+          if (!todo.length) { checkBtn.classList.add('is-tip'); ctx.setStatus('רמז: כולם במקום, וכל הרמזים מתקיימים. לחצו "בדיקה".'); return; }
           hints++;
-          // someone in the wrong house: say who, not where they belong
+          hintX = -1; hintBad = -1; hintBroken = -1; tipFocus = null; showTipClue(-1);
           var misplaced = todo.filter(function (y) { return at[y] >= 0; })[0];
           if (misplaced !== undefined) {
-            tipFocus = null; showTipClue(-1);
-            showWrong = true; render();
-            ctx.setStatus('רמז: ' + label(misplaced) + ' לא בבית הנכון (מסומן באדום). קראו שוב את הרמזים עליו');
+            // the clue it breaks: the answer with this one in the wrong house (whoever is there in the answer swaps)
+            var w = P.sol.slice(), o = -1;
+            for (var y = 0; y < E; y++) if ((y >= n) === (misplaced >= n) && w[y] === at[misplaced]) o = y;
+            if (o >= 0) w[o] = w[misplaced];
+            w[misplaced] = at[misplaced];
+            hintBroken = P.clues.findIndex(function (c) { return !holds(c, w, n); });
+            hintBad = misplaced; hintX = misplaced;
+            render();
+            var cl = hintBroken >= 0 ? clueList.children[hintBroken].textContent.trim() : '';
+            ctx.setStatus('רמז: ' + label(misplaced) + ' לא ' + verb(misplaced) + ' בבית ' + (at[misplaced] + 1) + (cl ? ': זה לא מתאים לרמז "' + cl + '" (באדום)' : ': זה לא מתאים לרמזים') +
+              '. ' + (misplaced < n && ent(misplaced).f ? 'היא גרה' : misplaced < n ? 'הוא גר' : 'המקום שלו') + ' בבית ' + (P.sol[misplaced] + 1) + ': לחצו על המקום הסגול שם ובחרו ' + (misplaced < n && ent(misplaced).f ? 'אותה' : 'אותו') + '.');
             return;
           }
-          // second tap on the same hint: the houses that are still possible
-          if (tipFocus && tipFocus.step === 1 && at[tipFocus.x] < 0) {
-            tipFocus.step = 2;
-            var hs = housesFor(tipFocus.x, [tipFocus.clue]);
-            ctx.setStatus(hs.length === 1
-              ? 'רמז: לפי הרמז המסומן יש רק בית אחד ש' + label(tipFocus.x) + (tipFocus.x < n && ent(tipFocus.x).f ? ' יכולה' : ' יכול') + ' להיות בו. איזה?'
-              : 'רמז: לפי הרמז המסומן, ' + label(tipFocus.x) + ' ' + verb(tipFocus.x) + ' באחד מהבתים ' + hs.map(function (h) { return h + 1; }).join(' או '));
-            return;
-          }
-          // the clue that tells the most about someone who is not placed yet
-          var best = null;
-          P.clues.forEach(function (c, i) {
-            todo.forEach(function (y) {
-              var k = housesFor(y, [i]).length;
-              if (!best || k < best.k || (k === best.k && marks[best.clue] && !marks[i])) best = { clue: i, x: y, k: k };
-            });
-          });
-          var base = best ? housesFor(best.x, []).length : 0;
-          if (!best || best.k >= base) { // no clue helps alone: two clues together
-            tipFocus = null; showTipClue(-1);
-            ctx.setStatus('רמז: אף רמז לבד לא מספיק עכשיו. נסו לחבר שני רמזים שמדברים על אותו אחד');
-            return;
-          }
-          tipFocus = { clue: best.clue, x: best.x, step: 1 };
-          showTipClue(best.clue);
-          ctx.setStatus('רמז: קראו שוב את הרמז המסומן. הוא עוזר לדעת איפה ' + label(best.x) + ' ' + verb(best.x) + '. (לחיצה נוספת על "רמז" תגיד באילו בתים)');
+          var pk = tutPick();
+          hintX = pk.x;
+          render();
+          var t = root.__tutSay(); // (it also marks the clues it quotes)
+          ctx.setStatus('רמז: ' + t.replace('לחצו על המקום המסומן בבית', 'לחצו על המקום הסגול בבית'));
         }
         function reveal() {
           if (done) return;
