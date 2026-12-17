@@ -131,7 +131,7 @@
     '.wsr-rings{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none;overflow:visible;}',
     '.wsr-rings rect{fill:none;stroke-width:1.1;}',
     '.wsr-rings rect.is-shown{stroke:var(--ink-soft);stroke-dasharray:2 1.4;}',
-    '.wsr-cell.is-hint{box-shadow:inset 0 0 0 4px var(--sun);}',
+    '.wsr-cell.is-hint{box-shadow:inset 0 0 0 4px var(--c-purple);}.wsr-cell.is-hintend{box-shadow:inset 0 0 0 4px var(--c-purple);outline:3px dashed var(--c-purple);outline-offset:-1px;}',
     /* compact word chips and one row of small buttons, so the board, the words and the buttons fit a phone screen */
     '.wsr-words{display:flex;flex-wrap:wrap;gap:.25rem .3rem;justify-content:center;max-width:30rem;margin:-.35rem 0 0;padding:0;list-style:none;}',
     '.wsr-words li{font-size:.98rem;line-height:1.35;font-weight:800;padding:0 .45rem;border-radius:999px;background:var(--surface-2);border:2px solid var(--line);}',
@@ -276,7 +276,7 @@
           hit.found = true;
           found++;
           var hue = HUES[(found - 1) % HUES.length];
-          hit.cells.forEach(function (c) { cells[c].classList.remove('is-hint'); });
+          hit.cells.forEach(function (c) { cells[c].classList.remove('is-hint', 'is-hintend'); });
           ring(hit.cells, hue);
           var chip = chips[B.words.indexOf(hit)];
           chip.classList.add('is-found');
@@ -291,9 +291,20 @@
           if (done) return;
           var w = B.words.filter(function (x) { return !x.found; })[0];
           if (!w) return;
+          // the first letter; pressed again, the last one too (the word is between them)
+          var first = cells[w.cells[0]], last = cells[w.cells[w.cells.length - 1]];
+          if (first.classList.contains('is-hint') && last.classList.contains('is-hintend')) { // said already
+            ctx.setStatus('רמז: "' + w.w + '" מתחילה במשבצת הסגולה ונגמרת במקווקוות. לחצו על הסגולה ואז על המקווקוות.');
+            return;
+          }
           hints++;
-          cells[w.cells[0]].classList.add('is-hint');
-          ctx.setStatus('רמז: המילה "' + w.w + '" מתחילה במשבצת המסומנת');
+          if (!first.classList.contains('is-hint')) {
+            first.classList.add('is-hint');
+            ctx.setStatus('רמז: המילה "' + w.w + '" מתחילה במשבצת הסגולה (האות ' + w.w.charAt(0) + '). לחצו עליה, ואז על האות האחרונה של המילה.');
+            return;
+          }
+          last.classList.add('is-hintend');
+          ctx.setStatus('רמז: "' + w.w + '" מתחילה במשבצת הסגולה ונגמרת במקווקוות. לחצו על הסגולה ואז על המקווקוות.');
         }
 
         function reveal() {
