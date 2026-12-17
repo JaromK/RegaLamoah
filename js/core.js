@@ -107,7 +107,7 @@
   var MIN_LEVEL = 1;
   var MAX_LEVEL = 50;      // the usual top level
   var MAX_GAME_LEVEL = 100; // a game may set maxLevel up to this (games get levels 51–100 one by one: maxLevel: 100)
-  var START_LEVEL = 3; // level 1–2 stay available as warm-ups
+  var START_LEVEL = 1; // new players start at level 1 (user, 2026-12-17: was 3)
   var SILVER_LEVEL = 20; // winning this level earns the silver trophy
   /* Rewards, lowest first: winning the level earns it (user 2026-12-03: medals in the early stages, trophies later).
      metal = its colour. A game that stops before level 50 gives the first trophy when its top level is won. */

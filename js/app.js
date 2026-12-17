@@ -75,7 +75,7 @@
     return typeof lv === 'number' ? clampLevel(lv, id) : startLevel(id);
   }
 
-  // new players may still pick the warm-up levels below the starting level
+  // the best level reached so far (or the starting level)
   function getBest(id) {
     return Math.max(getLevel(id), BG.state.best[id] || startLevel(id));
   }
