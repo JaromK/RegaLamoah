@@ -109,6 +109,7 @@
     '.tp-tile.is-pale{background:#d3cec6;border-color:#a39c91;box-shadow:2px 2px 0 #a39c91;}',
     '.tp-tile.is-pale > span{opacity:.4;filter:grayscale(1);}',
     '.tp-tile.is-sel{background:var(--c-yellow-soft);border-color:var(--c-yellow);border-width:4px;transform:translate(-2px,-4px);}',
+    '.tp-acts .btn.is-tip,.g-actions .btn.is-tip{outline:4px solid var(--c-purple);outline-offset:2px;}',
     '.tp-tile.is-tip{border-color:var(--c-purple);border-width:4px;box-shadow:0 0 0 4px var(--c-purple), 4px 6px 6px rgba(60,40,10,.25);}',
     '.tp-tile.is-no{animation:tp-shake .35s;border-color:var(--c-red);}',
     '.tp-tile.is-gone{opacity:0;pointer-events:none;visibility:hidden;}',
@@ -206,7 +207,7 @@
             b.classList.toggle('is-gone', !alive[i]);
             b.classList.toggle('is-pale', !!P.dim && alive[i] && !free);
             b.classList.toggle('is-sel', i === sel);
-            b.classList.toggle('is-tip', i === tip);
+            b.classList.toggle('is-tip', i === tip || (tip >= 0 && i === tip2));
             b.disabled = done || !alive[i];
             b.setAttribute('aria-label', 'אריח ' + P.pics[T[i].p] + (free ? ', פנוי' : ', חסום'));
             if (alive[i]) left++;
@@ -235,7 +236,7 @@
           if (sel === i) { sel = -1; draw(); ctx.setStatus(START); return; }
           if (sel < 0) { sel = i; draw(); ctx.setStatus('ועכשיו עוד ' + P.pics[T[i].p] + ' פנוי'); return; }
           if (T[sel].p !== T[i].p) { sel = i; draw(); ctx.setStatus('זו תמונה אחרת. עכשיו נבחר ה-' + P.pics[T[i].p] + ': חפשו עוד אחד פנוי'); return; }
-          past.push([sel, i]);
+          past.push([sel, i]); undoBtn.classList.remove('is-tip');
           alive[sel] = alive[i] = false; sel = -1;
           ctx.sound('good');
           draw();
@@ -247,7 +248,9 @@
         function undo() {
           if (done || !past.length) return;
           var pr = past.pop(); alive[pr[0]] = alive[pr[1]] = true; sel = -1; tip = -1;
-          ctx.sound('tap'); draw(); ctx.setStatus(START);
+          ctx.sound('tap'); draw();
+          if (undoBtn.classList.contains('is-tip') && solve(P, alive, 40000) === false) return; // the hint's "tap ↶ בטל k times" stays
+          undoBtn.classList.remove('is-tip'); ctx.setStatus(START);
         }
         function reset() {
           if (done || !past.length) return;
@@ -261,15 +264,19 @@
           ctx.setStatus('השולחן ריק!');
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פיניתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(1200); }).then(nextRound);
         }
-        /* a hint never takes a pair: it points at one picture whose pair is free (one that keeps the board solvable),
-           or says the board can no longer be cleared from here */
+        /* a hint: a free pair that keeps the table clearable (purple: both tiles) and why; a dead end: how many times to
+           tap "↶ בטל" */
+        var tip2 = -1;
         function hint() {
           if (done) return;
-          hints++; sel = -1;
+          hints++; sel = -1; tip2 = -1;
           var r = solve(P, alive, 40000);
           if (r === false) {
             tip = -1; draw();
-            ctx.setStatus('רמז: מכאן כבר אי אפשר לפנות את כל השולחן: אריח נשאר מתחת לבן הזוג שלו. לחצו "↶ בטל" כמה פעמים ובחרו זוג אחר');
+            var A = alive.slice(), k = 0;
+            for (var q = past.length - 1; q >= 0; q--) { A[past[q][0]] = A[past[q][1]] = true; k++; if (solve(P, A, 40000) !== false) break; }
+            undoBtn.classList.add('is-tip');
+            ctx.setStatus('רמז: מכאן כבר אי אפשר לפנות את כל השולחן: אריח נשאר מתחת לבן הזוג שלו. לחצו "↶ בטל" ' + (k === 1 ? 'פעם אחת' : k + ' פעמים') + ', ומשם יש דרך.');
             return;
           }
           var pair = r && r.length ? r : null;
@@ -278,10 +285,10 @@
             F.some(function (j) { if (by[T[j].p] !== undefined) { pair = [by[T[j].p], j]; return true; } by[T[j].p] = j; return false; });
           }
           if (!pair) return;
-          tip = pair[0]; draw();
-          var same = T.filter(function (t, j) { return alive[j] && t.p === T[pair[0]].p; }).length;
-          ctx.setStatus('רמז: לאריח המסומן יש בן זוג פנוי. חפשו עוד ' + P.pics[T[pair[0]].p] + ' שאין עליו כלום וצד אחד שלו פתוח' +
-            (same > 2 ? '. יש כאן ' + same + ' כאלה: קחו קודם את זה שמסתיר אריחים אחרים' : ''));
+          tip = pair[0]; tip2 = pair[1]; draw();
+          var same = freeList(T, at, alive).filter(function (j) { return T[j].p === T[pair[0]].p; }).length;
+          ctx.setStatus('רמז: שני האריחים הסגולים (' + P.pics[T[pair[0]].p] + ') הם זוג פנוי: אין עליהם כלום, וצד אחד של כל אחד פתוח' +
+            (same > 2 ? '. יש עוד ' + P.pics[T[pair[0]].p] + ' פנוי, אבל הזוג הזה משאיר דרך לפנות את כל השולחן' : '') + '. לחצו על שניהם.');
         }
       }
 
