@@ -183,6 +183,10 @@
     '.tl-face small{font-size:.95rem;font-weight:800;margin-top:.15rem;}',
     '.tl-say{grid-area:say;margin:0;background:var(--surface);border-radius:12px;padding:.3rem .55rem;font-weight:700;font-size:1rem;line-height:1.3;position:relative;}',
     '.tl-say.is-tip{box-shadow:inset 0 0 0 3px var(--c-purple);}',
+    '.tl-say.is-why{box-shadow:inset 0 0 0 3px #1d4ed8;background:var(--c-blue-soft);}',
+    '.tl-say.is-bad{box-shadow:inset 0 0 0 3px var(--c-red);}',
+    '.tl-pick button.is-tipbtn{outline:4px solid var(--c-purple);outline-offset:2px;}',
+    '.tl-acts .btn.is-tip{outline:4px solid var(--c-purple);outline-offset:2px;}',
     '.tl-pick{grid-area:pick;display:flex;flex-direction:column;gap:.25rem;}',
     '.tl-pick button{min-height:2.35rem;min-width:4.2rem;padding:0 .4rem;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:1rem;cursor:pointer;}',
     '.tl-pick button.is-on.t{background:var(--c-green-soft);border-color:var(--c-green);}',
@@ -204,7 +208,13 @@
     '.tl-list.tl-many{gap:.22rem;}.tl-why-nav .btn{white-space:nowrap;}.tl-why-n{white-space:nowrap;}',
     '.tl-many .tl-pick{gap:.2rem;}.tl-many .tl-pick button{min-height:2.1rem;min-width:3.7rem;font-size:.92rem;}',
     '.is-solved .tl-p{padding:.2rem .45rem;}.is-solved .tl-face{font-size:1.25rem;}.is-solved .tl-list{gap:.25rem;}',
-    '.tl-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:30rem;}.tl-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}'
+    '.tl-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:30rem;}.tl-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;}',
+    // a short phone: the two buttons side by side under the sentence, then everything tighter (after the rules above, as specific)
+    '.play-board.tl-c1 .tl-list .tl-p{grid-template-columns:auto 1fr;grid-template-areas:"face say" "face pick";}.play-board.tl-c1 .tl-list .tl-pick{flex-direction:row;}',
+    '.play-board.tl-c1 .tl-list .tl-pick button{min-height:2.1rem;}.play-board.tl-c1 .tl-list .tl-verdict{justify-self:start;}',
+    '.play-board.tl-c2 .tl-list.tl-list{gap:.15rem;}.play-board.tl-c2 .tl-list .tl-p{padding-block:.1rem;row-gap:.1rem;}',
+    '.play-board.tl-c2 .tl-list .tl-say{padding-block:0;line-height:1.2;}.play-board.tl-c2 .tl-list .tl-pick button{min-height:1.9rem;}',
+    '.play-board.tl-c3 .tl-acts .btn{min-height:2.4rem;padding-block:.15rem;}.play-board.tl-c3 .tl-list .tl-p{padding-block:0;}.play-board.tl-c3 .tl-list .tl-face{font-size:1.15rem;}'
   ].join('');
 
   BrainGames.register({
@@ -361,36 +371,61 @@
             c._t.classList.toggle('is-on', pick[i] === true); c._l.classList.toggle('is-on', pick[i] === false);
             c._t.disabled = c._l.disabled = done;
             sayEls[i].classList.toggle('is-tip', i === tipAt);
+            sayEls[i].classList.toggle('is-why', i === whyAt);
+            sayEls[i].classList.toggle('is-bad', i === badAt);
           });
+          [].forEach.call(root.querySelectorAll('.tl-pick button.is-tipbtn'), function (b) { b.classList.remove('is-tipbtn'); });
+          if (tipBtn && !done) tipBtn.classList.add('is-tipbtn');
           checkBtn.disabled = done || pick.some(function (x) { return x === null; });
           hintBtn.disabled = done;
         }
-        function set(i, v) { if (done) return; ctx.sound('tap'); pick[i] = pick[i] === v ? null : v; tipAt = -1; draw(); }
-        /* a hint: test an assumption. Start from what the player marked; show the first sentence that does not fit it */
+        function set(i, v) { if (done) return; ctx.sound('tap'); pick[i] = pick[i] === v ? null : v; tipAt = -1; whyAt = -1; badAt = -1; tipBtn = null; checkBtn.classList.remove('is-tip'); draw(); }
+        /* a hint: a wrong mark first (red, and the step that settles that person); else the next step of the solution, said
+           as an answer (purple: the person to mark and the button; blue: the sentence it reads); all marked: "בדיקה" */
+        var tipBtn = null, whyAt = -1, badAt = -1;
+        function btnFor(i, v) { return v ? cards[i]._t : cards[i]._l; }
+        function stepFor(i) { // the step of the solution that settles person i, and its text
+          for (var q = 0; q < P.ex.steps.length; q++) {
+            var st = P.ex.steps[q];
+            if (st.kind === 'X' && st.x === i) return { st: st, text: xText(st) };
+            if (st.kind !== 'X' && st.set.some(function (y) { return y[0] === i; })) return { st: st, text: stepText(st) };
+          }
+          return null;
+        }
+        function xText(st) {
+          return 'נסו לחשוב: אם ' + N(st.x) + ' ' + stat(st.x, st.v) + ', ' + (st.sub.length ? 'אחרי מה שזה מכריח, ' : '') +
+            clashText(st).replace(/^אבל אז /, '').replace(/ זה לא ייתכן!$/, ' וזה לא ייתכן.') + ' לכן ' + N(st.x) + ' ' + stat(st.x, !st.v) + '.';
+        }
+        // a short phone (and a long line above): the two buttons go side by side under the sentence
+        function fit() { ctx.fitSteps(root, ['tl-c1', 'tl-c2', 'tl-c3']); }
+        setTimeout(fit, 0);
         function hint() {
           if (done) return;
           hints++;
-          if (pick.every(function (x) { return x !== null; })) {
-            var bad = P.says.filter(function (st) { return truth(st, pick) !== pick[st.s]; })[0];
-            if (bad) {
-              tipAt = bad.s;
-              ctx.setStatus('רמז: לפי מה שסימנתם, ' + N(bad.s) + ' ' + (pick[bad.s] ? honest(bad.s) : liar(bad.s)) + ', אבל המשפט ' + (ppl[bad.s].f ? 'שלה' : 'שלו') + ' ' + (truth(bad, pick) ? 'נכון' : 'לא נכון') + '. משהו לא מסתדר');
-              draw(); return;
-            }
+          tipAt = -1; whyAt = -1; badAt = -1; tipBtn = null;
+          var say = function (t) { ctx.setStatus('רמז: ' + t); fit(); };
+          for (var i = 0; i < k; i++) {
+            if (pick[i] === null || pick[i] === P.w[i]) continue;
+            var f = stepFor(i);
+            badAt = i; tipBtn = btnFor(i, P.w[i]); whyAt = f && f.st.kind !== 'X' ? P.says[f.st.i].s : -1;
+            draw();
+            say(N(i) + ' לא ' + (P.w[i] ? liar(i) : honest(i)) + ' (באדום): ' + (f ? f.text : '') +
+              ' לחצו על "' + (P.w[i] ? '✓ אמת' : '✗ שקר') + '" ' + his(i) + '.');
+            return;
           }
+          if (pick.every(function (x) { return x !== null; })) { draw(); checkBtn.classList.add('is-tip'); say('כל הסימונים מתאימים למשפטים. לחצו "בדיקה".'); return; }
           var st = P.ex.steps.filter(function (x) {
             var set = x.kind === 'X' ? [[x.x, !x.v]] : x.set;
             return set.some(function (y) { return pick[y[0]] !== y[1]; });
-          })[0] || P.ex.steps[0];
-          var z = st.kind === 'X' ? st.x : P.says[st.i].s, msg;
-          if (st.kind === 'X') msg = 'נסו להניח ש' + N(z) + ' ' + honest(z) + ', ולבדוק לפי זה את המשפטים של כולם. ואז להניח ש' + he(z) + ' ' + liar(z) + '. רק הנחה אחת מסתדרת בלי סתירה';
-          else if (st.kind === 'A') msg = N(z) + ' ' + stat(z, st.sv) + '. אז האם המשפט ' + his(z) + ' נכון? ומה זה אומר על ' + st.set.map(function (y) { return N(y[0]); }).join(' ו') + '?';
-          else if (st.kind === 'B') msg = 'לפי מה שכבר ידוע, האם המשפט של ' + N(z) + ' נכון? מי שאומר משפט נכון דובר אמת';
-          else if (st.kind === 'C') msg = 'הסתכלו על המשפט של ' + N(z) + '. אם ' + he(z) + ' ' + liar(z) + ', המשפט צריך להיות לא נכון. האם זה אפשרי? ואם ' + he(z) + ' ' + honest(z) + '?';
-          else msg = 'הסתכלו על המשפט של ' + N(z) + '. בדקו את שתי האפשרויות: ' + he(z) + ' ' + honest(z) + ', או ' + liar(z) + '. מה יוצא בשתיהן?';
-          tipAt = z;
-          ctx.setStatus('רמז: ' + msg);
+          })[0];
+          if (!st) return;
+          var set = st.kind === 'X' ? [[st.x, !st.v]] : st.set;
+          var todo = set.filter(function (y) { return pick[y[0]] !== y[1]; })[0];
+          tipAt = todo[0]; tipBtn = btnFor(todo[0], todo[1]);
+          whyAt = st.kind === 'X' ? -1 : P.says[st.i].s;
+          if (whyAt === tipAt) whyAt = -1;
           draw();
+          say((st.kind === 'X' ? xText(st) : stepText(st)) + ' לחצו על "' + (todo[1] ? '✓ אמת' : '✗ שקר') + '" ' + his(todo[0]) + '.');
         }
         function check() {
           if (done || pick.some(function (x) { return x === null; })) return;
