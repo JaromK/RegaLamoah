@@ -104,7 +104,7 @@
   var css = [
     '.tn-target{display:flex;align-items:center;gap:.7rem;font-size:1.3rem;font-weight:800;}',
     '.tn-target b{font-family:var(--font-display);font-size:2.6rem;font-weight:900;min-width:5rem;text-align:center;padding:.1rem .8rem;',
-    'border:3px solid var(--c-red);border-radius:var(--radius);color:var(--c-red);background:var(--c-red-soft);line-height:1.2;}',
+    'border:4px solid var(--c-black);border-radius:var(--radius);color:var(--ink);background:var(--surface);line-height:1.2;}', // (user: why red? red means wrong)
     /* the exercise being built: [number] [operation] [number] = [result], filled in as the player taps */
     '.tn-build{display:flex;align-items:center;justify-content:center;gap:.35rem;direction:ltr;width:100%;max-width:24rem;}',
     '.tn-slot{min-width:3.6rem;height:3.2rem;padding:0 .4rem;border:3px dashed var(--line);border-radius:var(--radius-sm);display:grid;place-items:center;',
@@ -121,7 +121,10 @@
     '.tn-tile{min-height:4.4rem;font-family:var(--font-display);font-size:2rem;font-weight:900;padding:.1rem;border-radius:var(--radius);',
     'border:3px solid var(--c-blue);background:var(--c-blue-soft);color:var(--ink);cursor:pointer;}',
     '.tn-tile.is-a{background:var(--c-blue);color:#fff;}',
-    '.tn-tile.is-new{border-color:var(--c-green);}',
+    '.tn-tile.is-new{border-color:var(--c-green);border-width:4px;background:var(--c-green-soft);position:relative;}',
+    '.tn-tile.is-new::after{content:"חדש";position:absolute;top:-.55rem;left:50%;transform:translateX(-50%);font-family:var(--font-body);font-size:.7rem;font-weight:900;padding:0 .35rem;border-radius:.5rem;background:var(--c-green);color:#fff;line-height:1.25;}',
+    '.tn-build.is-done .tn-slot{animation:tn-fade 1.3s ease-in forwards;}',
+    '@keyframes tn-fade{0%,55%{opacity:1;}100%{opacity:.15;}}',
     '.tn-tile.is-hint{border-color:var(--c-yellow);box-shadow:0 0 0 4px var(--c-yellow);}',
     '.tn-tile.is-win{background:var(--c-green);border-color:var(--c-green);color:#fff;}',
     '.tn-tile:disabled{cursor:default;}',
@@ -130,7 +133,7 @@
     '.tn-op{min-height:3.6rem;font-size:2rem;font-weight:900;border-radius:var(--radius);border:3px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;line-height:1;}',
     '.tn-op.is-on{border-color:var(--c-purple);background:var(--c-purple);color:#fff;}',
     '.tn-op.is-hint{box-shadow:0 0 0 4px var(--c-yellow);}',
-    '.tn-log{display:flex;flex-direction:column;align-items:center;gap:.1rem;min-height:1.5rem;font-size:1.15rem;font-weight:800;direction:ltr;color:var(--ink-soft);}',
+    '.tn-log{display:flex;flex-direction:column;align-items:center;gap:0;min-height:1.4rem;font-size:1.05rem;font-weight:800;direction:ltr;color:var(--ink-soft);}',
     '.tn-log.is-sol{color:var(--ink);background:var(--sun-soft);border:2px solid var(--sun);border-radius:var(--radius-sm);padding:.3rem .9rem;}',
     '.tn-acts .btn{min-height:3.2rem;padding-inline:1rem;}'
   ].join('');
@@ -151,7 +154,8 @@
     ],
     css: css,
     _model: { spec: spec, makePuzzle: makePuzzle, reach: reach, solve: solve, apply: apply, riddleKey: riddleKey },
-    tutorial: BrainGames.followTutorial('צריך להגיע למספר המטרה מהמספרים שלמטה: בוחרים מספר, פעולה (+ − × ÷) ועוד מספר. התוצאה (מספר שלם וחיובי) הופכת למספר חדש שאפשר להמשיך איתו.', 'לחצו על המסומן: מספר, ואז פעולה, ואז עוד מספר.', 'הגעתם למטרה! טיפ: חושבים קודם איזה מספר קרוב למטרה.'),
+    // the guided round has two exercises (user: a second stage, where the number made is used again): level 3 here
+    tutorial: BrainGames.followTutorial('צריך להגיע למספר המטרה מהמספרים שלמטה: בוחרים מספר, פעולה (+ − × ÷) ועוד מספר. התוצאה (מספר שלם וחיובי) הופכת לכרטיס חדש, ובתרגיל הבא משתמשים בו.', 'לחצו על המסומן: מספר, ואז פעולה, ואז עוד מספר.', 'הגעתם למטרה בשני תרגילים! התוצאה של הראשון הייתה מספר בשני. טיפ: חושבים קודם איזה מספר קרוב למטרה.', { level: 3 }),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
@@ -208,6 +212,7 @@
         }
         function drawBuild() {
           buildBox.innerHTML = '';
+          if (!shownStep) buildBox.classList.remove('is-done');
           if (shownStep) { // the step just made: 3 + 4 = 7
             buildBox.appendChild(slot(String(shownStep.a), 's-num'));
             buildBox.appendChild(slot(SIGN[shownStep.op], 's-op'));
@@ -269,9 +274,14 @@
           shownStep = log[log.length - 1];
           lastNew = nt.id; selA = null; op = null; hintStep = null;
           if (r === P.target) { win(); return; }
-          if (tiles.length === 1) status('לא הגענו ל-' + P.target + '. לחצו "ביטול" ונסו דרך אחרת');
-          else status();
+          if (tiles.length === 1) { status('לא הגענו ל-' + P.target + '. לחצו "ביטול" ונסו דרך אחרת'); render(); return; }
+          /* the exercise stays a moment, fades, and the boxes empty for the next one (user: the whole exercise stays on
+             the table and it is not clear what to do next); the result is now a card like the others, marked "חדש" */
+          status(stepText(shownStep) + '. ה-' + r + ' (בירוק, "חדש") הוא עכשיו כרטיס כמו האחרים. בחרו מספר לתרגיל הבא');
           render();
+          buildBox.classList.add('is-done');
+          var mine = shownStep;
+          setTimeout(function () { if (shownStep === mine && !done) { shownStep = null; render(); } }, 1400);
         }
         function pickOp(o) {
           if (done) return;
@@ -295,6 +305,9 @@
           var plan0 = path0.map(function (s) { return '\u2066' + s.a + ' ' + SIGN[s.op] + ' ' + s.b + ' = ' + s.r + '\u2069'; }).join(', ואז ');
           var s0 = path0[0];
           var now = selA === null ? 'לחצו על ' + s0.a : op !== s0.op ? 'לחצו על ' + SIGN[s0.op] : 'לחצו על ' + s0.b;
+          var last = log.length && log[log.length - 1];
+          if (last && (s0.a === last.r || s0.b === last.r)) // the second exercise: it uses the card just made
+            return 'התרגיל הקודם נתן ' + last.r + ', והוא עכשיו כרטיס (בירוק, "חדש"). עכשיו משתמשים בו: \u2066' + s0.a + ' ' + SIGN[s0.op] + ' ' + s0.b + ' = ' + s0.r + '\u2069' + (s0.r === P.target ? ' (המטרה)' : '') + '. ' + now + ' (מסומן).';
           return 'התוכנית: ' + plan0 + ' (המטרה). ' + now + ' (מסומן).';
         };
         root.__tutNext = function () { // "לימוד הכללים": the next step of a solution: a number, a sign, a number
