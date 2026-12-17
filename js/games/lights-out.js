@@ -133,7 +133,7 @@
     '.lo-grid{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:.4rem;width:var(--lw,min(100%,max(calc((100svh - 24.5rem) * var(--c) / var(--r)), min(82vw, 18rem)),24rem));direction:ltr;}',
     '.lo-lamp{aspect-ratio:1;min-width:0;border-radius:50%;border:3px solid var(--line);background:var(--surface-2);cursor:pointer;padding:0;transition:background .15s,box-shadow .15s;}',
     '.lo-lamp.is-on{background:var(--c-yellow);border-color:var(--c-yellow);box-shadow:0 0 14px var(--c-yellow);}',
-    '.lo-lamp.is-hint{outline:5px solid var(--c-green);outline-offset:2px;}',
+    '.lo-lamp.is-hint{outline:5px solid #1d4ed8;outline-offset:2px;}',
     '.lo-lamp.is-focus{outline:6px dashed var(--c-purple);outline-offset:3px;}',
     '.lo-count{font-weight:700;color:var(--ink-soft);font-size:1.05rem;}',
     '.lo-row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;width:100%;}',
@@ -196,7 +196,8 @@
         var actions = el('div', { class: 'lo-row lo-actions' }, [undoBtn, resetBtn, hintBtn]);
         root.appendChild(el('div', { class: 'lo-wrap' }, [rule, countEl, grid, actions]));
         // the board as big as the screen allows (it follows the status line when a hint is long)
-        setTimeout(function () { ctx.fitSize(grid, '--lw', 'min(calc(100vw - 2.4rem), 24rem)', 200); }, 0);
+        function fitGrid() { ctx.fitSize(grid, '--lw', 'min(calc(100vw - 2.4rem), 24rem)', 150); }
+        setTimeout(fitGrid, 0);
         var baseStatus = P.goal ? 'הפעם הפוך: הדליקו את כל המנורות' : 'כבו את כל המנורות';
         ctx.setStatus(baseStatus);
         draw();
@@ -239,25 +240,28 @@
           if (tutMemo.k !== k) { var s0 = solve(R, C, P.shape, cur, P.goal); tutMemo = { k: k, v: s0 && s0.length ? lamps[s0[0]] : null }; }
           return tutMemo.v;
         };
+        /* a hint: the press to make (purple) and what it does (blue: the lamps it changes): of the presses in the shortest
+           way from here, the one that puts the most lamps right */
         function hint() {
           if (done) return;
           var sol = solve(R, C, P.shape, cur, P.goal);
           if (!sol || !sol.length) return;
           hints++;
           clearHint();
-          /* the hint teaches the way to think, not the lamp to press: a lit lamp changes only when it or one of its
-             neighbours is pressed, so one of those presses is needed. A lit lamp with few such presses (a corner, an edge)
-             narrows it down most; each press of "רמז" looks at another lit lamp. */
-          var lit = [];
-          for (var i0 = 0; i0 < N; i0++) if (cur[i0] !== P.goal) {
-            var c0 = effect(R, C, P.shape, i0);
-            lit.push({ i: i0, c: c0, k: c0.filter(function (x) { return sol.indexOf(x) >= 0; }).length });
-          }
-          lit.sort(function (a, b) { return (a.k === 1 ? 0 : 1) - (b.k === 1 ? 0 : 1) || a.c.length - b.c.length || a.i - b.i; });
-          var f = lit[hintTurn++ % lit.length];
-          f.c.forEach(function (x) { lamps[x].classList.add('is-hint'); });
-          lamps[f.i].classList.add('is-focus');
-          ctx.setStatus('רמז: את המנורה בקו הסגול משנה רק לחיצה עליה או על שכנה שלה (בירוק). אחת מהן נחוצה: איזו מכבה הכי הרבה?');
+          var best = null;
+          sol.forEach(function (i) {
+            var c = effect(R, C, P.shape, i), fix = c.filter(function (x) { return cur[x] !== P.goal; }).length, spoil = c.length - fix;
+            if (!best || fix - spoil > best.fix - best.spoil) best = { i: i, c: c, fix: fix, spoil: spoil };
+          });
+          best.c.forEach(function (x) { if (x !== best.i) lamps[x].classList.add('is-hint'); });
+          lamps[best.i].classList.add('is-focus');
+          var n = function (k, one, many) { return k === 1 ? one : k + ' ' + many; };
+          var what = 'הסגולה משנה את עצמה ואת השכנות (בכחול): ' +
+            (best.fix ? n(best.fix, 'אחת שלא במקומה תסתדר', 'שלא במקומן יסתדרו') : '') +
+            (best.fix && best.spoil ? ', ו' : '') + (best.spoil ? n(best.spoil, 'אחת שבמקומה תשתנה', 'שבמקומן ישתנו') : '') + '. ';
+          var rest = sol.length - 1;
+          setTimeout(fitGrid, 0);
+          ctx.setStatus('רמז: ' + what + (rest ? 'זו לחיצה מהדרך הקצרה ביותר (אחריה עוד ' + rest + ').' : 'וזו הלחיצה האחרונה.') + ' לחצו עליה.');
         }
         function check() {
           for (var i = 0; i < N; i++) if (cur[i] !== P.goal) return;
