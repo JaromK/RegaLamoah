@@ -159,6 +159,7 @@
     '.pk-car.is-red{background:var(--c-red);}',
     '.pk-car.is-red .pk-roof{display:grid;place-items:center;background:none;inset:0;font-size:calc(var(--cell) * .62);font-weight:900;color:#fff;}',
     '.pk-car.is-tip{box-shadow:0 0 0 5px var(--c-purple);z-index:2;}',
+    '.pk-ghost{position:absolute;border:4px dashed var(--c-purple);border-radius:10px;background:rgba(124,58,237,.1);pointer-events:none;z-index:1;}',
     '.pk-car.is-no{animation:pk-shake .35s;}',
     '.pk-car.is-out{transform:translateX(calc(-3 * var(--cell)));opacity:0;}',
     '@keyframes pk-shake{25%{translate:-4px 0;}75%{translate:4px 0;}}',
@@ -264,6 +265,13 @@
         }
         function draw() {
           V.forEach(function (v, id) { place(id, p[id]); cars[id].classList.toggle('is-tip', id === tip); });
+          if (tip >= 0 && tipTo >= 0) {
+            if (!ghost) { ghost = el('span', { class: 'pk-ghost', 'aria-hidden': 'true' }); board.appendChild(ghost); }
+            var gv = V[tip], gc = cellPx(), gr = gv.h ? gv.r : tipTo, gcol = gv.h ? tipTo : gv.c;
+            ghost.hidden = false;
+            ghost.style.left = (5 + gcol * gc + 2) + 'px'; ghost.style.top = (5 + gr * gc + 2) + 'px';
+            ghost.style.width = ((gv.h ? gv.len : 1) * gc - 4) + 'px'; ghost.style.height = ((gv.h ? 1 : gv.len) * gc - 4) + 'px';
+          } else if (ghost) ghost.hidden = true;
           var gate = board.querySelector('.pk-gate'), c = cellPx();
           gate.style.top = (5 + ROW * c) + 'px'; gate.style.height = c + 'px';
           sign.style.top = (5 + 5 + ROW * c) + 'px'; sign.style.height = c + 'px';
@@ -277,9 +285,12 @@
 
         function moveTo(id, x) {
           if (x === p[id]) return;
+          var old = p[id];
           past.push({ p: p.slice(), moves: moves, last: lastCar });
           if (id !== lastCar) moves++;
-          lastCar = id; p[id] = x; root.__pk.p = p; tip = -1;
+          lastCar = id; p[id] = x; root.__pk.p = p;
+          // on the way to the hint's place (tap by tap) the mark stays
+          if (!(id === tip && (tipTo - x) * (tipTo - old) > 0 && Math.abs(tipTo - x) < Math.abs(tipTo - old))) { tip = -1; tipTo = -1; }
           ctx.sound('tap');
           draw();
           if (limit && moves > limit && !overSaid) { overSaid = true; ctx.setStatus('עברתם את ' + limit + ' הצעדים. סיימו את הלוח, אבל הפעם הוא לא ייחשב'); }
@@ -366,19 +377,41 @@
           }).then(nextRound);
         }
         /* a hint marks the car that has to move now on a shortest way (not where to) */
+        /* a hint: the next move of a shortest way out (purple: the car; purple dashes: where it stops), which way, how far
+           and why */
+        var tipTo = -1, ghost = null;
         function hint() {
           if (done) return;
           hints++;
           var d = P.G.dist[enc(p)];
           var R0 = range(V, p, 0);
-          if (R0[0] === 0) { tip = 0; draw(); ctx.setStatus('רמז: הדרך של המכונית האדומה פנויה! הסיעו אותה אל היציאה'); return; }
-          var nb = neighbours(V, p), id = -1;
-          for (var i = 0; i < nb.length; i++) if (P.G.dist[enc(nb[i])] === d - 1) { for (var j = 0; j < p.length; j++) if (nb[i][j] !== p[j]) id = j; break; }
-          if (id < 0) return;
-          tip = id; draw();
-          var v = V[id], inWay = !v.h && v.c < p[0] && v.r <= ROW && v.r + v.len > ROW;
-          ctx.setStatus('רמז: ' + (id === 0 ? 'עכשיו המכונית האדומה צריכה לזוז' : inWay ? 'הרכב המסומן עומד בדרך של המכונית האדומה. לאן יש לו מקום לזוז?' : 'כדי לפנות מקום, הרכב המסומן צריך לזוז עכשיו. לאן?') +
-            ' (מכאן עוד לפחות ' + d + ' צעדים)');
+          var go = null;
+          if (R0[0] === 0) go = { id: 0, x: 0 };
+          else {
+            var nb = neighbours(V, p), best = null;
+            nb.forEach(function (q) {
+              if (P.G.dist[enc(q)] !== d - 1) return;
+              var id = -1; for (var j = 0; j < p.length; j++) if (q[j] !== p[j]) id = j;
+              var v = V[id], inWay = id !== 0 && !v.h && v.c < p[0] && v.r <= ROW && v.r + v.len > ROW;
+              var score = (id === 0 ? 0 : inWay ? 1 : 2) * 100 + Math.abs(q[id] - p[id]);
+              if (!best || score < best.score) best = { id: id, x: q[id], score: score, inWay: inWay };
+            });
+            if (!best) return;
+            go = best;
+          }
+          tip = go.id; tipTo = go.x; draw();
+          var v = V[go.id], k = Math.abs(go.x - p[go.id]), back = go.x < p[go.id];
+          var dir = v.h ? (back ? 'שמאלה' : 'ימינה') : (back ? 'למעלה' : 'למטה');
+          var how = (k === 1 ? 'משבצת אחת' : k + ' משבצות') + ' ' + dir + ', עד המקום המקווקו';
+          var end = v.h ? (back ? 'השמאלי' : 'הימני') : (back ? 'העליון' : 'התחתון');
+          var tap = 'גררו ' + (go.id === 0 ? 'אותה' : 'אותו') + ' לשם, או לחצו ' + (k === 1 ? 'פעם אחת' : k + ' פעמים') + ' על הקצה ' + end + ' ' + (go.id === 0 ? 'שלה' : 'שלו') + '.';
+          var why = go.id === 0 ? (R0[0] === 0 ? 'הדרך שלה אל היציאה פנויה' : 'זה מקרב אותה ליציאה, ומשם הדרך תיפתח')
+            : go.inWay ? 'הוא עומד בדרך של המכונית האדומה, ושם הוא כבר לא חוסם אותה'
+            : 'כך הוא מפנה מקום לרכב אחר שחוסם את האדומה';
+          var rest = d - 1;
+          ctx.setStatus('רמז: הזיזו את ' + (go.id === 0 ? 'המכונית האדומה' : 'הרכב הסגול') + ' ' + how + ': ' + why +
+            (rest > 0 ? ' (בדרך הקצרה ביותר נשארו אחר כך ' + (rest === 1 ? 'צעד אחד' : rest + ' צעדים') + ')' : '') + '. ' + tap);
+          setTimeout(fit, 0);
         }
       }
 
