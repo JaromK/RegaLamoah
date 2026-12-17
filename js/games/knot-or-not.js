@@ -281,15 +281,19 @@
           }
           return null;
         }
+        /* a hint: the crossings numbered from the left hand up to the place that decides, and the answer: two "over" (or two
+           "under") in a row, ringed, and the rope comes undone; over and under in turn all the way, and it is a knot */
         function hint() {
           if (done) return;
           hints++;
-          var n = Math.min(PS.length, 2 + 2 * hints);
-          nums(n);
-          // the newest numbers only (the earlier ones were said by the earlier hints): a short line above the rope
+          var tw = sameTwice();
+          var n = tw ? tw.i + 2 : PS.length;
+          nums(n, tw ? [tw.i, tw.i + 1] : null);
           var said = PS.slice(0, n).map(function (p, i) { return (i + 1) + ' ' + (isOver(i) ? 'מעל' : 'מתחת'); });
-          ctx.setStatus('רמז: מהיד השמאלית, לפי המספרים: ' + (n > 4 ? '… ' + said.slice(-4).join(', ') : said.join(', ')) + '. המשיכו לבדוק בעצמכם: מעל ומתחת לסירוגין כל הדרך?');
-          if (n >= PS.length) hintBtn.disabled = true;
+          var list = n > 4 ? '… ' + said.slice(-4).join(', ') : said.join(', ');
+          if (tw) ctx.setStatus('רמז: מהיד השמאלית: ' + list + '. בהצלבות ' + (tw.i + 1) + ' ו-' + (tw.i + 2) + ' (בעיגול) החבל עובר פעמיים ברצף ' + (tw.over ? 'מעל' : 'מתחת') + ': שם הלולאה מחליקה החוצה, והחבל נפתח. לחצו על "' + no.textContent + '".');
+          else ctx.setStatus('רמז: מהיד השמאלית: ' + list + '. כל הדרך מעל ומתחת לסירוגין: כשמושכים, הלולאות ננעלות זו בזו, ויש קשר. לחצו על "' + yes.textContent + '".');
+          hintBtn.disabled = true;
         }
         function answer(said, b) {
           if (done) return;
