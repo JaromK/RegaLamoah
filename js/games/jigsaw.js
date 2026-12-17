@@ -52,7 +52,7 @@
     id: 'jigsaw',
     maxLevel: 100,
     name: 'פאזל תמונה',
-    skill: 'perception',
+    skill: 'classic',
     tagline: 'החזירו את חלקי התמונה למקום',
     benefit: 'תפיסה חזותית ותכנון',
     instructions: [

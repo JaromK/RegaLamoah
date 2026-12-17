@@ -232,7 +232,7 @@
   BrainGames.register({
     id: 'old-israel',
     name: 'ישראל של פעם',
-    skill: 'memory',
+    skill: 'language',
     isNew: true,
     maxLevel: 100,
     tagline: 'אסימון, פנקס במכולת וערוץ אחד בטלוויזיה: מה אתם זוכרים?',

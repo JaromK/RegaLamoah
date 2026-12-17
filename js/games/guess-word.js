@@ -256,7 +256,7 @@
     id: 'guess-word',
     maxLevel: 100,
     name: 'נחשו את המילה',
-    skill: 'language',
+    skill: 'words',
     tagline: 'נחשו מילה נסתרת, אות אחרי אות',
     benefit: 'אוצר מילים, איות והסקת מסקנות',
     instructions: [

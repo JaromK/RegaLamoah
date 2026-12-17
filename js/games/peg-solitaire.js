@@ -154,7 +154,7 @@
     id: 'peg-solitaire',
     maxLevel: 100,
     name: 'סוליטר',
-    skill: 'fun',
+    skill: 'classic',
     tagline: 'קופצים מעל הכדורים עד שנשאר אחד',
     benefit: 'תכנון כמה צעדים קדימה',
     instructions: [

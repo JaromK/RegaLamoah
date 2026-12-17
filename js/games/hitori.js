@@ -113,7 +113,7 @@
     id: 'hitori',
     maxLevel: 100,
     name: 'מחיקת כפולים',
-    skill: 'attention',
+    skill: 'grid',
     tagline: 'השחירו משבצות עד שאין מספר כפול בשורה',
     benefit: 'קשב לפרטים וחשיבה לוגית',
     instructions: [

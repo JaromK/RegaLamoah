@@ -198,7 +198,7 @@
   BrainGames.register({
     id: 'rectangles',
     name: 'חלוקה למלבנים',
-    skill: 'logic',
+    skill: 'grid',
     isNew: true,
     maxLevel: 100,
     tagline: 'חלקו את הלוח למלבנים: בכל מלבן מספר אחד, וזה הגודל שלו',

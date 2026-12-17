@@ -163,7 +163,7 @@
   BrainGames.register({
     id: 'lamps',
     name: 'מנורות',
-    skill: 'logic',
+    skill: 'grid',
     isNew: true,
     maxLevel: 100,
     tagline: 'הציבו מנורות כך שכל המשבצות הלבנות יוארו, בלי שמנורה תאיר מנורה',

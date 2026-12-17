@@ -225,7 +225,7 @@
     id: 'route-arrows',
     maxLevel: 100,
     name: 'מסלול',
-    skill: 'logic',
+    skill: 'daily',
     tagline: 'עקבו אחרי ההוראות במפה ומצאו לאן הגעתם',
     benefit: 'התמצאות במרחב ומעקב אחרי הוראות',
     instructions: [

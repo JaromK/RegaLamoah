@@ -189,7 +189,7 @@
     id: 'crowns',
     maxLevel: 100,
     name: 'כתרים',
-    skill: 'logic',
+    skill: 'grid',
     tagline: 'כתר אחד בכל שורה, טור ואזור צבע',
     benefit: 'חשיבה לוגית ותכנון',
     instructions: [

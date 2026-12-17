@@ -155,7 +155,7 @@
     id: 'hanoi',
     maxLevel: 100,
     name: 'מגדלי האנוי',
-    skill: 'fun',
+    skill: 'classic',
     tagline: 'העבירו את הדיסקים, אף פעם לא גדול על קטן',
     benefit: 'תכנון, סבלנות וחשיבה כמה צעדים קדימה',
     instructions: [

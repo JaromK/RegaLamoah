@@ -145,7 +145,7 @@
     id: 'lights-out',
     maxLevel: 100,
     name: 'כבו את האורות',
-    skill: 'fun',
+    skill: 'classic',
     tagline: 'כל לחיצה מחליפה מנורה ואת השכנות שלה',
     benefit: 'חשיבה לוגית ותכנון',
     instructions: [

@@ -151,7 +151,7 @@
     id: 'eretz-ir',
     maxLevel: 100,
     name: 'ארץ עיר',
-    skill: 'language',
+    skill: 'words',
     tagline: 'אות אחת: כתבו ארץ, עיר, חי, צומח…',
     benefit: 'שליפת מילים, ידע כללי וגמישות',
     instructions: [

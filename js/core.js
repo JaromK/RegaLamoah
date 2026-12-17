@@ -14,10 +14,14 @@
     attention: { label: 'קשב וריכוז', hue: 'attention' },
     logic:     { label: 'חשיבה והיגיון', hue: 'logic' },
     math:      { label: 'חשבון', hue: 'math' }, // split from "חשיבה וחשבון" (user: too many games in one group)
-    language:  { label: 'שפה', hue: 'language' },
+    words:     { label: 'מילים', hue: 'words' }, // split from "שפה" (user, 2026-12-17: at most 10 games in a group)
+    language:  { label: 'שפה וידע', hue: 'language' },
     perception: { label: 'תפיסה מרחבית', hue: 'perception' },
     executive: { label: 'תכנון וגמישות', hue: 'executive' },
-    fun:       { label: 'משחקים לכיף', hue: 'fun' } // the well-known classic games (user request)
+    grid:      { label: 'תשבצי היגיון', hue: 'grid' }, // split from "חשיבה והיגיון" (at most 10 a group)
+    daily:     { label: 'בחיי היום־יום', hue: 'daily' }, // money, time, plans and ways from math, planning and logic
+    fun:       { label: 'משחקים לכיף', hue: 'fun' }, // the well-known classic games (user request)
+    classic:   { label: 'פאזלים קלאסיים', hue: 'classic' } // split from "משחקים לכיף" and "תפיסה מרחבית"
   };
 
   /* Games with "לימוד הכללים" (a guided first round) skip their very easy first levels (user request): the player's

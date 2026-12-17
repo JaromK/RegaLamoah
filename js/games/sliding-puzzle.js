@@ -238,7 +238,7 @@
     id: 'sliding-puzzle',
     maxLevel: 100,
     name: 'פאזל הזזה',
-    skill: 'fun',
+    skill: 'classic',
     tagline: 'החליקו את המשבצות עד שהכול מסודר',
     benefit: 'תכנון, סדר פעולות וסבלנות',
     instructions: [

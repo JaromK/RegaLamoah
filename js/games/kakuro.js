@@ -241,7 +241,7 @@
     id: 'kakuro',
     maxLevel: 100,
     name: 'קאקורו',
-    skill: 'fun',
+    skill: 'classic',
     tagline: 'תשבץ של מספרים: כל שורה וטור מגיעים לסכום',
     benefit: 'חשבון, חשיבה לוגית ותכנון',
     instructions: [

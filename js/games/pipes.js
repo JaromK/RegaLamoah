@@ -243,7 +243,7 @@
   BrainGames.register({
     id: 'pipes',
     name: 'צינורות',
-    skill: 'perception',
+    skill: 'classic',
     isNew: true,
     maxLevel: 100,
     tagline: 'סובבו את הצינורות כדי שהמים יגיעו לכל הבתים',

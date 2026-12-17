@@ -150,7 +150,7 @@
   BrainGames.register({
     id: 'sumplete',
     name: 'מחיקה לסכום',
-    skill: 'math',
+    skill: 'logic',
     isNew: true,
     maxLevel: 100,
     tagline: 'מחקו מספרים עד שכל שורה וכל טור מגיעים לסכום שבקצה',

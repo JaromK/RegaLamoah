@@ -261,7 +261,7 @@
     id: 'word-scramble',
     maxLevel: 100,
     name: 'מילה מבולגנת',
-    skill: 'language',
+    skill: 'words',
     tagline: 'סדרו את האותיות למילה הנכונה',
     benefit: 'שליפת מילים, איות וגמישות מחשבתית',
     instructions: [

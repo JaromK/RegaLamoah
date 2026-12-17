@@ -240,7 +240,7 @@
     id: 'nonogram',
     maxLevel: 100,
     name: 'ציור נסתר',
-    skill: 'logic',
+    skill: 'grid',
     tagline: 'צבעו משבצות לפי המספרים וגלו ציור',
     benefit: 'חשיבה לוגית שלב אחרי שלב',
     instructions: [

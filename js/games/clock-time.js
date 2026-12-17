@@ -593,7 +593,7 @@
     id: 'clock-time',
     maxLevel: 100,
     name: 'מה השעה?',
-    skill: 'math',
+    skill: 'daily',
     tagline: 'קראו את השעון וחשבו כמה זמן עבר',
     benefit: 'התמצאות בזמן, תכנון וחשבון יומיומי',
     instructions: [

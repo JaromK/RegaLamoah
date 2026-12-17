@@ -155,7 +155,7 @@
     id: 'word-search',
     maxLevel: 100,
     name: 'תפזורת',
-    skill: 'language',
+    skill: 'words',
     tagline: 'מצאו את המילים שמסתתרות בין האותיות',
     benefit: 'סריקה חזותית, ריכוז ואוצר מילים',
     instructions: [

@@ -153,7 +153,7 @@
   BrainGames.register({
     id: 'untangle',
     name: 'התירו את הקשר',
-    skill: 'perception',
+    skill: 'classic',
     isNew: true,
     maxLevel: 100,
     tagline: 'הזיזו נקודות עד שלא נשאר קו אדום',

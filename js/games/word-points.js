@@ -302,7 +302,7 @@
     id: 'word-points',
     maxLevel: 100,
     name: 'מילים בנקודות',
-    skill: 'language',
+    skill: 'words',
     tagline: 'בנו מילה מהאותיות וצברו נקודות',
     benefit: 'שליפת מילים, איות ותכנון',
     instructions: [

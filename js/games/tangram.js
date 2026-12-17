@@ -275,7 +275,7 @@
     id: 'tangram',
     maxLevel: 100,
     name: 'טנגרם',
-    skill: 'fun',
+    skill: 'classic',
     tagline: 'מלאו את הצללית בחלקי הטנגרם',
     benefit: 'תפיסה מרחבית, סיבוב בדמיון ותכנון',
     instructions: [

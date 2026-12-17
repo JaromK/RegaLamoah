@@ -164,7 +164,7 @@
   BrainGames.register({
     id: 'dominosa',
     name: 'דומינו נסתר',
-    skill: 'logic',
+    skill: 'grid',
     isNew: true,
     maxLevel: 100,
     tagline: 'מצאו איפה מונח כל אבן דומינו, לפי המספרים',

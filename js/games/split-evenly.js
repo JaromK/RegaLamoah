@@ -273,7 +273,7 @@
     id: 'split-evenly',
     maxLevel: 100,
     name: 'חלוקה שווה',
-    skill: 'math',
+    skill: 'daily',
     tagline: 'חלקו את הפירות שווה בשווה בין הסלסלות',
     benefit: 'חילוק, שארית וחשיבה כמותית',
     instructions: [

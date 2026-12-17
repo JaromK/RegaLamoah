@@ -356,7 +356,7 @@
     id: 'shop-change',
     maxLevel: 100,
     name: 'עודף בקופה',
-    skill: 'math',
+    skill: 'daily',
     tagline: 'חשבו כמה עולה הקנייה וכמה עודף מגיע',
     benefit: 'חשבון שימושי ליום־יום וזיכרון עבודה',
     instructions: [

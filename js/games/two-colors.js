@@ -240,7 +240,7 @@
     id: 'two-colors',
     maxLevel: 100,
     name: 'שני צבעים',
-    skill: 'logic',
+    skill: 'grid',
     tagline: 'מלאו את הלוח באדום ובכחול לפי שני כללים',
     benefit: 'חשיבה לוגית וקשב לפרטים',
     instructions: [

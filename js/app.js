@@ -109,7 +109,7 @@
   }
 
   // each category and each game has its own picture (emoji), on the category's soft colour
-  var SKILL_EMOJI = { memory: '🧠', attention: '🎯', logic: '💡', math: '🧮', language: '💬', perception: '📐', executive: '🧭', fun: '🎲' };
+  var SKILL_EMOJI = { memory: '🧠', attention: '🎯', logic: '💡', math: '🧮', language: '💬', perception: '📐', executive: '🧭', fun: '🎲', words: '🔤', grid: '✏️', daily: '🛒', classic: '🧩' };
   var GAME_ICONS = {
     'memory-pairs': '🃏', 'sequence-lights': '🚦', 'grid-memory': '🔲', 'mental-math': '➕', 'number-series': '📈', 'shop-change': '🪙',
     'odd-one-out': '🙃', 'color-word': '🎨', 'whats-new': '✨', 'shopping-list': '📝', 'face-names': '🙂', 'count-items': '🍏',

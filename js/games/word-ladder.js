@@ -107,7 +107,7 @@
   BrainGames.register({
     id: 'word-ladder',
     name: 'סולם מילים',
-    skill: 'language',
+    skill: 'words',
     isNew: true,
     maxLevel: 100,
     tagline: 'מגיעים ממילה למילה, אות אחת בכל פעם',

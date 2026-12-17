@@ -228,7 +228,7 @@
     id: 'delivery-route',
     maxLevel: 100,
     name: 'מסלול חלוקה',
-    skill: 'executive',
+    skill: 'daily',
     tagline: 'תכננו את הדרך הקצרה לחלוקת החבילות',
     benefit: 'תכנון מראש וחשיבה כמה צעדים קדימה',
     instructions: [

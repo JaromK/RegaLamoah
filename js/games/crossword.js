@@ -332,7 +332,7 @@
     id: 'crossword',
     maxLevel: 100,
     name: 'תשבץ',
-    skill: 'language',
+    skill: 'words',
     tagline: 'פתרו תשבץ קטן לפי ההגדרות',
     benefit: 'אוצר מילים, שליפה מהזיכרון ואיות',
     instructions: [

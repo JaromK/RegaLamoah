@@ -99,7 +99,7 @@
     id: 'seven-boom',
     maxLevel: 100,
     name: '7 בום',
-    skill: 'attention',
+    skill: 'math',
     tagline: 'סופרים יחד, ובמקום 7 אומרים "בום!"',
     benefit: 'קשב, עצירת תגובה אוטומטית וחשבון',
     instructions: [

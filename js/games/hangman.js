@@ -184,7 +184,7 @@
   BrainGames.register({
     id: 'hangman',
     name: 'איש תלוי',
-    skill: 'language',
+    skill: 'words',
     isNew: true,
     maxLevel: 100,
     tagline: 'גלו את הפתגם הנסתר, אות אחרי אות, לפני שהציור נגמר',

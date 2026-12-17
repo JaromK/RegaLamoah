@@ -313,7 +313,7 @@
   BrainGames.register({
     id: 'appointments',
     name: 'יומן פגישות',
-    skill: 'executive',
+    skill: 'daily',
     maxLevel: 100,
     tagline: 'שבצו את הפגישות ביומן לפי הכללים',
     benefit: 'תכנון, חשיבה מראש ושמירה על כמה כללים יחד',

@@ -312,7 +312,7 @@
   BrainGames.register({
     id: 'daily-order',
     name: 'סדר הפעולות',
-    skill: 'executive',
+    skill: 'daily',
     maxLevel: 100,
     tagline: 'סדרו את שלבי המשימה לפי הסדר',
     benefit: 'תכנון ורצף פעולות',

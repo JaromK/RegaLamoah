@@ -204,7 +204,7 @@
   BrainGames.register({
     id: 'hidden-groups',
     name: 'מה הקשר?',
-    skill: 'language',
+    skill: 'words',
     isNew: true,
     maxLevel: 100,
     tagline: 'המילים מסתתרות בקבוצות: מצאו מה מחבר ביניהן',

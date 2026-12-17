@@ -110,7 +110,7 @@
   BrainGames.register({
     id: 'mosaic',
     name: 'פסיפס',
-    skill: 'logic',
+    skill: 'grid',
     isNew: true,
     maxLevel: 100,
     tagline: 'צבעו משבצות לפי המספרים, ותגלו ציור',

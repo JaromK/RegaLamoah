@@ -306,7 +306,7 @@
   BrainGames.register({
     id: 'tracks',
     name: 'פסי רכבת',
-    skill: 'logic',
+    skill: 'grid',
     isNew: true,
     maxLevel: 100,
     tagline: 'הניחו מסילה מהכניסה ליציאה, לפי המספרים שבצד',
