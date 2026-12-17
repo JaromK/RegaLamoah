@@ -334,6 +334,7 @@
     '.rv-tok.is-farmer{cursor:default;}',
     '.rv-tok.is-bad{box-shadow:0 0 0 4px var(--c-red);background:var(--c-red-soft);}',
     '.rv-tok.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
+    '.rv-acts .btn.is-tip{outline:4px solid var(--c-purple);outline-offset:2px;}',
     '.rv-tok.rv-c-red{border-color:var(--c-red);background:var(--c-red-soft);}.rv-tok.rv-c-blue{border-color:var(--c-blue);background:var(--c-blue-soft);}',
     '.rv-tok.rv-c-yellow{border-color:var(--c-yellow);background:var(--c-yellow-soft);}.rv-tok.rv-c-green{border-color:var(--c-green);background:var(--c-green-soft);}',
     '.rv-tok.rv-c-purple{border-color:var(--c-purple);background:var(--c-purple-soft);}.rv-tok.rv-c-black{border-color:var(--c-black);background:var(--c-black-soft);}',
@@ -543,7 +544,7 @@
           goBtn.disabled = hintBtn.disabled = done || busy;
           undoBtn.disabled = resetBtn.disabled = done || busy || !hist.length;
         }
-        function clearMarks() { tokens.forEach(function (t) { t.classList.remove('is-bad', 'is-tip'); }); }
+        function clearMarks() { tokens.forEach(function (t) { t.classList.remove('is-bad', 'is-tip'); }); if (typeof undoBtn !== 'undefined') { undoBtn.classList.remove('is-tip'); goBtn.classList.remove('is-tip'); } }
 
         function tap(i) {
           if (done || busy) return;
@@ -613,7 +614,9 @@
         function undo() {
           if (done || busy || !hist.length) return;
           var h = hist.pop(); side = h.side; b = h.b; used -= h.cost; boat = []; tipStep = 0;
-          ctx.sound('tap'); clearMarks(); ctx.setStatus(baseStatus); draw();
+          ctx.sound('tap');
+          if (undoBtn.classList.contains('is-tip') && !solve(P, side, b)) { draw(); return; } // the hint's "tap ↶ בטל k times" stays
+          clearMarks(); ctx.setStatus(baseStatus); draw();
         }
         function reset() {
           if (done || busy || !hist.length) return;
@@ -621,42 +624,59 @@
           ctx.sound('tap'); clearMarks(); ctx.setStatus(baseStatus); draw();
         }
 
-        /* hints that teach: first the idea that fits this moment, then (pressed again) who crosses now */
         function nextMove() { var r = solve(P, side, b); return r && r.path.length ? r.path[0] : null; }
+        /* a hint: who crosses now (purple) and the idea behind it; one in the boat who should not go: red; a dead end: how
+           many times to tap "↶ בטל" */
         function hint() {
           if (done || busy) return;
-          var m = nextMove();
-          if (!m) return;
           hints++;
-          clearMarks();
-          var back = b === 1; // the boat is at the goal: someone has to bring it back
-          if (tipStep === 0) {
-            tipStep = 1;
-            var t;
-            if (P.fam === 'farm') {
-              t = back && m.S.length > 1 ? 'מותר להחזיר מישהו בסירה! לפעמים רק כך מפרידים בין שניים שאסור להשאיר יחד.'
-                : 'לפני ששטים, בדקו מי יישאר בכל גדה בלי ' + FARMER.e + '. אסור להשאיר יחד בלי האיכר שניים מהרשימה למעלה.';
-            } else if (P.fam === 'cats') {
-              t = P.oars ? 'רק המסומנים ב-🚣 יכולים להחזיר את הסירה. תכננו כך שבכל פעם יהיה חותר בצד של הסירה, ובכל גדה ה' + P.skin.b + ' לא פחות מה' + P.skin.a + '.'
-                : 'לפני ששטים, ספרו בכל גדה כמה ' + P.skin.a + ' וכמה ' + P.skin.b + ' יישארו. גדה בלי ' + P.skin.b + ' בטוחה, וגם גדה שבה ה' + P.skin.b + ' לא פחות מה' + P.skin.a + '.' + (back ? ' מי שחוזר יכול לשנות את החשבון.' : '');
-            } else if (P.fam === 'dogs') {
-              t = '🐕 בטוח כשהבעלים שלו איתו, או כשאין לידו אף אדם אחר. לפעמים כדאי להעביר כלבים יחד, ואחר כך את הבעלים.';
-            } else if (P.fam === 'weight') {
-              t = back ? 'מישהו צריך להחזיר את הסירה. כדאי שזה יהיה מישהו קל, כדי שבדרך הבאה יהיה מקום לכבד.'
-                : 'מי יחזיר את הסירה? כדאי שקל יחכה בצד השני, כדי שיוכל לחזור. הכבדים עוברים כשיש מי שיחזיר את הסירה.';
-              if (P.eats && P.eats.length) t += ' וגם: בדקו שאף זוג מהרשימה לא נשאר בלי אדם.';
-            } else {
-              t = back ? 'מי שמחזיר את הפנס צריך להיות מהיר: כל חזרה מוסיפה את הזמן שלו.'
-                : 'כדאי ששני האיטיים ביותר ילכו יחד, כך שהזמן הארוך נספר רק פעם אחת. והמהירים מחזירים את הפנס.';
+          clearMarks(); undoBtn.classList.remove('is-tip'); goBtn.classList.remove('is-tip');
+          var say = function (t) { ctx.setStatus('רמז: ' + t); };
+          var m = nextMove();
+          if (!m) {
+            for (var k = 1; k <= hist.length; k++) {
+              var h0 = hist[hist.length - k], r0 = solve(P, h0.side, h0.b);
+              if (r0) {
+                undoBtn.classList.add('is-tip');
+                say('מכאן כבר אי אפשר להעביר את כולם' + (bridge ? ' בזמן' : '') + '. לחצו "↶ בטל" ' + (k === 1 ? 'פעם אחת' : k + ' פעמים') + ', ומשם יש דרך.');
+                return;
+              }
             }
-            ctx.setStatus('רמז: ' + t + ' (לחיצה נוספת על "רמז" תסמן מי עובר עכשיו)');
             return;
           }
-          // the second press: mark who crosses now (the farmer always does), and ask to think why
-          var who = m.S.filter(function (i) { return !P.items[i].farmer; });
+          var back = b === 1; // the boat is at the goal: someone has to bring it back
+          var t;
+          if (P.fam === 'farm') {
+            t = back && m.S.length > 1 ? 'מותר להחזיר מישהו בסירה: לפעמים רק כך מפרידים בין שניים שאסור להשאיר יחד'
+              : 'כך אף גדה לא נשארת בלי ' + FARMER.e + ' עם שניים מהרשימה למעלה';
+          } else if (P.fam === 'cats') {
+            t = P.oars ? 'כך יש חותר 🚣 בצד של הסירה, ובכל גדה ה' + P.skin.b + ' לא פחות מה' + P.skin.a
+              : 'כך בכל גדה אין ' + P.skin.b + ', או שה' + P.skin.b + ' לא פחות מה' + P.skin.a;
+          } else if (P.fam === 'dogs') {
+            t = 'כך כל 🐕 נשאר עם הבעלים שלו, או בלי אף אדם אחר לידו';
+          } else if (P.fam === 'weight') {
+            t = back ? 'מישהו קל מחזיר את הסירה, כדי שבדרך הבאה יהיה מקום לכבד' : 'כך בצד השני יחכה מישהו קל שיוכל להחזיר את הסירה';
+          } else {
+            t = back ? 'מי שמחזיר את הפנס צריך להיות מהיר: כל חזרה מוסיפה את הזמן שלו' : (m.S.length > 1 ? 'כדאי שהאיטיים ילכו יחד, כך שהזמן הארוך נספר רק פעם אחת' : 'כך הפנס מגיע למי שצריך אותו');
+          }
+          var who = m.S.filter(function (i) { return !(farm && i === 0); });
+          var extra = boat.filter(function (i) { return who.indexOf(i) === -1; });
+          var nameOf = function (i) { return P.items[i].e + ' ' + P.items[i].n; };
+          if (extra.length) {
+            extra.forEach(function (i) { tokens[i].classList.add('is-bad'); });
+            say(nameOf(extra[0]) + ' לא ' + (bridge ? 'עובר' : 'שט') + ' עכשיו. לחצו ' + (extra.length === 1 ? 'עליו כדי להוריד אותו' : 'על האדומים כדי להוריד אותם') + (bridge ? ' מהגשר.' : ' מהסירה.'));
+            return;
+          }
+          var miss = who.filter(function (i) { return boat.indexOf(i) === -1; });
           who.forEach(function (i) { tokens[i].classList.add('is-tip'); });
-          ctx.setStatus(!who.length ? 'רמז: עכשיו ' + FARMER.e + ' שט לבד. חשבו למה: מי נשאר בכל גדה?'
-            : 'רמז: המסומנים בסגול ' + (bridge ? 'עוברים' : 'שטים') + ' עכשיו. חשבו למה: מה יישאר בכל גדה?');
+          var verb = bridge ? (m.S.length > 1 ? 'עוברים' : 'עובר') : (m.S.length > 1 ? 'שטים' : 'שט');
+          var names = (farm ? [FARMER.e] : []).concat(who.map(nameOf));
+          var list = names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' ו' + names[names.length - 1];
+          var rest = solve(P, side, b);
+          var after = rest ? rest.path.length - 1 : 0;
+          if (!miss.length) goBtn.classList.add('is-tip');
+          say('עכשיו ' + list + ' ' + verb + ': ' + t + '.' + (after ? ' אחר כך ' + (after === 1 ? 'עוד חצייה אחת' : 'עוד ' + after + ' חציות') + '.' : '') + ' ' +
+            (miss.length ? 'לחצו על ' + (miss.length === 1 ? 'המסומן' : 'המסומנים') + ' בסגול ואז על "' + goBtn.textContent.replace(/^[^א-ת]+/, '') + '".' : 'לחצו על "' + goBtn.textContent.replace(/^[^א-ת]+/, '') + '".'));
         }
         function check() {
           if (!side.every(function (x) { return x === 1; })) return;
