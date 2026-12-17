@@ -178,6 +178,49 @@
     return { icon: turnSvg(m.turn), text: (m.turn === 'right' ? 'פנו ימינה' : 'פנו שמאלה') + ' והתקדמו ', count: cellsWord(m.n) };
   }
 
+  /* the streets under the squares (an SVG in square units: square (r, c) is the corner at c + .5, r + .5) */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function sv(tag, at) { var e = document.createElementNS(SVGNS, tag); for (var k in at) e.setAttribute(k, at[k]); return e; }
+  function town(N, q) {
+    var g = sv('svg', { class: 'ra-town', viewBox: '0 0 ' + N + ' ' + N, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+    g.appendChild(sv('rect', { x: 0, y: 0, width: N, height: N, fill: '#9cc97f' }));
+    // blocks: lighter lawns with a darker edge between the roads
+    for (var r = -1; r < N; r++) for (var c = -1; c < N; c++)
+      g.appendChild(sv('rect', { x: c + 0.5 + 0.2, y: r + 0.5 + 0.2, width: 0.6, height: 0.6, rx: 0.08, fill: (r + c) % 3 ? '#b7dc98' : '#a6d189' }));
+    var W = 0.34, road = '#666b72';
+    for (var k = 0; k < N; k++) {
+      g.appendChild(sv('rect', { x: 0, y: k + 0.5 - W / 2, width: N, height: W, fill: road }));
+      g.appendChild(sv('rect', { x: k + 0.5 - W / 2, y: 0, width: W, height: N, fill: road }));
+    }
+    for (var m = 0; m < N; m++) { // the dashed middle lines
+      g.appendChild(sv('line', { x1: 0, y1: m + 0.5, x2: N, y2: m + 0.5, stroke: '#f4f4f4', 'stroke-width': 0.025, 'stroke-dasharray': '0.1 0.09' }));
+      g.appendChild(sv('line', { x1: m + 0.5, y1: 0, x2: m + 0.5, y2: N, stroke: '#f4f4f4', 'stroke-width': 0.025, 'stroke-dasharray': '0.1 0.09' }));
+    }
+    // crosswalks and traffic lights at a few corners without a place on them (the same for the same route)
+    var seed = (q.startK * 7 + q.endK * 13 + N) % 97;
+    function rnd() { seed = (seed * 37 + 11) % 97; return seed / 97; }
+    for (var j = 0; j < N * N; j++) {
+      if (q.cells[j] || j === q.startK) continue;
+      var jr = Math.floor(j / N) + 0.5, jc = j % N + 0.5, x = rnd();
+      if (x < 0.3) { // zebra stripes across the road just right of the corner
+        for (var s2 = 0; s2 < 4; s2++) g.appendChild(sv('rect', { x: jc + 0.22 + s2 * 0.045, y: jr - W / 2 + 0.03, width: 0.025, height: W - 0.06, fill: '#fff' }));
+      } else if (x < 0.45) {
+        var t = sv('text', { x: jc + 0.3, y: jr - 0.2, 'font-size': 0.26, 'text-anchor': 'middle' }); t.textContent = '🚦'; g.appendChild(t);
+      } else if (x < 0.55) {
+        var t2 = sv('text', { x: jc - 0.32, y: jr + 0.38, 'font-size': 0.24, 'text-anchor': 'middle' }); t2.textContent = '🌳'; g.appendChild(t2);
+      }
+    }
+    return g;
+  }
+  // the walk, drawn along the streets after the answer
+  function drawWay(map, N, q) {
+    var g = map.querySelector('.ra-town');
+    if (!g) return;
+    var pts = [[q.start[0], q.start[1]]].concat(q.path);
+    g.appendChild(sv('polyline', { points: pts.map(function (p) { return (p[1] + 0.5) + ',' + (p[0] + 0.5); }).join(' '),
+      fill: 'none', stroke: '#1a5fd6', 'stroke-width': 0.13, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: 0.85 }));
+  }
+
   BrainGames.register({
     id: 'route-arrows',
     maxLevel: 100,
@@ -195,16 +238,20 @@
     css: [
       '.ra-steps[hidden]{display:none}',
       '.play-board:has(.ra-map){gap:.55rem}', /* map, steps and choices fit one phone screen */
-      '.ra-map{display:grid;grid-template-columns:repeat(var(--n),var(--ra-t));gap:4px;direction:ltr;padding:5px;',
-      'border-radius:var(--radius);background:var(--surface-2);border:1px solid var(--line)}',
-      '.ra-cell{position:relative;width:var(--ra-t);height:var(--ra-t);border-radius:8px;',
-      'border:2px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;',
-      'font-size:calc(var(--ra-t) * .58);line-height:1;transition:background-color .2s,border-color .2s}',
-      '.ra-cell.ra-path{background:var(--logic-soft);border-color:var(--logic)}',
-      '.ra-cell.ra-start{border-color:var(--logic);border-width:3px}',
-      '.ra-cell.is-correct{background:var(--good-soft);border-color:var(--good);border-width:3px}',
-      '.ra-cell.is-wrong{background:var(--bad-soft);border-color:var(--bad);border-width:3px}',
-      '.ra-num{position:absolute;top:1px;left:3px;font-size:12px;font-weight:800;color:var(--logic);font-family:var(--font-body)}',
+      /* the map is a small town (user, 2026-12-17): each square is a street corner; grey roads with a dashed middle
+         line run between them over green blocks, with crosswalks and traffic lights; places stand on the corners */
+      '.ra-map{position:relative;display:grid;grid-template-columns:repeat(var(--n),var(--ra-t));gap:0;direction:ltr;padding:0;',
+      'border-radius:12px;overflow:hidden;border:3px solid #4d7a3a;box-shadow:0 2px 6px rgba(0,0,0,.18)}',
+      '.ra-town{position:absolute;inset:0;width:100%;height:100%;z-index:0}',
+      '.ra-cell{position:relative;z-index:1;width:var(--ra-t);height:var(--ra-t);display:grid;place-items:center;color:var(--ink);',
+      'font-size:calc(var(--ra-t) * .44);line-height:1}',
+      '.ra-cell>.ra-lm{display:grid;place-items:center;width:68%;height:68%;border-radius:50%;background:#fff;',
+      'box-shadow:0 1px 3px rgba(0,0,0,.35);border:2px solid #fff}',
+      '.ra-cell.ra-start>.ra-lm{background:var(--c-blue-soft);border:3px solid var(--c-blue)}',
+      '.ra-cell.is-correct>.ra-lm{border:4px solid var(--good);background:var(--good-soft)}',
+      '.ra-cell.is-wrong>.ra-lm{border:4px solid var(--bad);background:var(--bad-soft)}',
+      '.ra-num{position:absolute;top:2px;left:2px;z-index:2;min-width:18px;height:18px;border-radius:9px;background:var(--logic);color:#fff;',
+      'font-size:12px;font-weight:800;line-height:18px;text-align:center;font-family:var(--font-body)}',
       '.ra-badge{position:absolute;bottom:-2px;right:-2px;width:22px;height:22px;border-radius:50%;background:var(--logic);',
       'color:var(--surface);display:grid;place-items:center}',
       '.ra-badge .ra-ico{width:16px;height:16px}',
@@ -218,8 +265,9 @@
       'display:grid;place-items:center;font-size:1.1rem;font-weight:800}',
       '.ra-step .ra-ico{flex:none;width:1.45rem;height:1.45rem;color:var(--logic)}',
       '.g-choices.ra-choices{grid-template-columns:repeat(2,minmax(0,1fr));max-width:28rem}',
-      '.g-choices.ra-choices .g-choice{min-height:3.2rem;display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:1.2rem;line-height:1.15;padding:.3rem .4rem;white-space:nowrap}',
-      '.ra-choices .g-choice span:first-child{font-size:1.6rem;line-height:1}',
+      '.g-choices.ra-choices .g-choice{min-height:2.5rem;display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:1.2rem;line-height:1.15;padding:.3rem .4rem;white-space:nowrap}',
+      '.ra-choices .g-choice span:first-child{font-size:1.5rem;line-height:1}',
+      '.ra-choices{gap:.4rem}',
       '.ra-explain{font-size:1.15rem;font-weight:700;text-align:center;margin:0;text-wrap:balance}',
       '.ra-after{display:flex;flex-direction:column;align-items:center;gap:.4rem;width:100%}',
       '.ra-after:empty{display:none}'
@@ -255,25 +303,26 @@
         // Map tiles are look-only (not buttons) so the screen stays calm; sized to fit a phone.
         var map = ctx.el('div', {
           class: 'ra-map', dir: 'ltr', role: 'img', 'aria-label': 'מפה',
-          style: { '--n': N, '--ra-t': 'min(' + (N > 5 ? 50 : 62) + 'px, calc((100vw - 4rem - ' + (N - 1) * 4 + 'px) / ' + N + '), calc((100svh - 30rem) / ' + N + '))' }
+          style: { '--n': N, '--ra-t': 'min(' + (N > 5 ? 56 : 72) + 'px, calc((100vw - 4rem) / ' + N + '), calc((100svh - 28rem) / ' + N + '))' }
         });
         var cellEls = [];
         for (var i = 0; i < N * N; i++) {
           var kids = [];
           var label = 'שורה ' + (Math.floor(i / N) + 1) + ', משבצת ' + (i % N + 1) + ' משמאל';
           if (i === q.startK) {
-            kids.push(ctx.el('span', { 'aria-hidden': 'true' }, '🚶'));
+            kids.push(ctx.el('span', { class: 'ra-lm', 'aria-hidden': 'true' }, '🚶'));
             if (q.relative) kids.push(ctx.el('span', { class: 'ra-badge', html: arrowSvg(q.facing) }));
           if (q.relative) var badgeEl = kids[kids.length - 1];
             label += ', נקודת ההתחלה';
           } else if (q.cells[i]) {
-            kids.push(ctx.el('span', { 'aria-hidden': 'true' }, q.cells[i].e));
+            kids.push(ctx.el('span', { class: 'ra-lm', 'aria-hidden': 'true' }, q.cells[i].e));
             label += ', ' + q.cells[i].n;
           }
           var cell = ctx.el('div', { class: 'ra-cell' + (i === q.startK ? ' ra-start' : ''), title: label }, kids);
           cellEls.push(cell);
           map.appendChild(cell);
         }
+        map.insertBefore(town(N, q), map.firstChild);
         root.appendChild(map);
 
         var facingEl = null;
@@ -305,13 +354,14 @@
           // Memorise phase: only the map and the steps; the answers come after "זכרתי, הלאה".
           ctx.setStatus(q.hideFacing ? 'זכרו את הצעדים ולאן ההולך מסתכל' : 'זכרו את הצעדים ואת הכיוון');
           grid.hidden = true;
-          var readyBtn = ctx.el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () {
+          var readyBtn = ctx.el('button', { class: 'btn btn-primary', type: 'button', onclick: function () {
             readyBtn.disabled = true;
             readyRow.remove();
             list.hidden = true;
             grid.hidden = false;
             if (q.hideFacing && facingEl) { facingEl.style.visibility = 'hidden'; if (badgeEl) badgeEl.style.visibility = 'hidden'; }
             ctx.setStatus('לאן הגעתם? דמיינו את הדרך');
+            fitMap(0);
           } }, 'זכרתי, הלאה');
           var readyRow = ctx.el('div', { class: 'g-actions' }, readyBtn);
           root.appendChild(readyRow);
@@ -333,17 +383,17 @@
            explanation needs the room after an answer (keep = room left for what comes later) */
         function fitMap(keep) {
           if (!map.isConnected) return;
-          var app = document.querySelector('.app');
-          var below = parseFloat(getComputedStyle(root).paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + keep;
-          var last = 0;
-          [].forEach.call(root.children, function (e) { var r = e.getBoundingClientRect(); if (r.height) last = Math.max(last, r.bottom + window.scrollY); });
-          var free = Math.floor(window.innerHeight - last - below);
-          var t = map.querySelector('.ra-cell').getBoundingClientRect().width + Math.floor(free / N);
-          t = Math.max(30, Math.min(t, N > 5 ? 56 : 72));
-          map.style.setProperty('--ra-t', 'min(' + t + 'px, calc((100vw - 4rem - ' + (N - 1) * 4 + 'px) / ' + N + '))');
+          var cs = getComputedStyle(root), inner = root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          function set(t) { map.style.setProperty('--ra-t', t + 'px'); }
+          function fits(t) { set(t); return document.documentElement.scrollHeight <= window.innerHeight - keep + 1; }
+          // the biggest squares that leave the whole round on the screen (and room for what comes after an answer)
+          var lo = 24, hi = Math.floor(Math.min((inner - 8) / N, N > 5 ? 70 : 90));
+          if (fits(hi)) return;
+          while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (fits(mid)) lo = mid; else hi = mid; }
+          set(lo);
         }
-        setTimeout(function () { fitMap(q.hide ? 90 : 40); }, 0);
-        ctx.onScreenChange(map, function () { fitMap(q.hide ? 90 : 40); }, 'ra-map');
+        setTimeout(function () { fitMap(0); }, 0);
+        ctx.onScreenChange(map, function () { fitMap(0); }, 'ra-map');
 
         function cellOf(lm) {
           for (var k in q.cells) if (q.cells[k] === lm) return Number(k);
@@ -365,6 +415,7 @@
             cellEls[r * N + c].appendChild(ctx.el('span', { class: 'ra-num', 'aria-hidden': 'true' }, String(idx + 1)));
           });
           cellEls[q.endK].classList.add('is-correct');
+          drawWay(map, N, q);
           var ok = lm === q.answer;
           if (ok) correct++;
           else {
@@ -391,7 +442,7 @@
           // a correct answer moves on by itself after the toast; after a mistake the button waits
           if (ok) { nextBtn.hidden = true; ctx.wait(ctx.readMs(tip)).then(function () { if (!nextBtn.disabled) { nextBtn.disabled = true; nextRound(); } }); }
           ctx.wait(50).then(function () { try { nextBtn.focus({ preventScroll: true }); } catch (e) { /* ignore */ } });
-          fitMap(4); // the explanation and the button stay on the screen
+          fitMap(0); // the explanation and the button stay on the screen
         }
       }
 
