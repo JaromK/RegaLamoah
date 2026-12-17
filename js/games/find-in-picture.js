@@ -269,17 +269,24 @@
           ctx.setStatus(b._th.it.e + ' ' + b._th.it.name + (Q.no ? ': ' + Q.no : ' זה לא ' + Q.kindName) + '. ממשיכים לחפש');
         }
         // a hint marks an area with one more to find (it does not point at it)
+        /* a hint: an area with one more in it; pressed again (the same one still not found), a small ring right on it */
+        var tipB = null;
         function hint() {
           if (done) return;
           var left = btns.filter(function (b) { return b._th.t && !b.classList.contains('is-found'); });
           if (!left.length) return;
           hints++;
-          var b = ctx.pick(left), r = s * 1.8;
-          var cx = parseFloat(b.style.left) + parseFloat(b.style.width) / 2 + (Math.random() - 0.5) * s, cy = parseFloat(b.style.top) + parseFloat(b.style.height) / 2 + (Math.random() - 0.5) * s;
+          var close = zone && tipB && left.indexOf(tipB) !== -1;
+          var b = close ? tipB : ctx.pick(left);
+          tipB = b;
+          var bx = parseFloat(b.style.left) + parseFloat(b.style.width) / 2, by = parseFloat(b.style.top) + parseFloat(b.style.height) / 2;
+          var r = close ? Math.max(parseFloat(b.style.width), parseFloat(b.style.height)) * 0.75 : s * 1.8;
+          var cx = close ? bx : bx + (Math.random() - 0.5) * s, cy = close ? by : by + (Math.random() - 0.5) * s;
           if (zone) zone.remove();
           zone = el('div', { class: 'fip-zone', style: { left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', zIndex: '999' } });
           board.appendChild(zone);
-          ctx.setStatus('רמז: באזור המסומן יש עוד אחד. הסתכלו טוב, גם על הקטנים');
+          ctx.setStatus(close ? 'רמז: הנה הוא: ' + b._th.it.name + ', בתוך העיגול הסגול הקטן. לחצו עליו.'
+            : 'רמז: בעיגול הסגול יש עוד אחד. לחצו עליו (לחיצה נוספת על "רמז" תקטין את העיגול).');
         }
         function end(pressed) {
           done = true;
