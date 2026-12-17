@@ -24,7 +24,7 @@ Click a file name for its page, author and full licence.
 | גמל | [Camelus_dromedarius_in_Nuweiba.jpg](https://commons.wikimedia.org/wiki/File:Camelus_dromedarius_in_Nuweiba.jpg) | Florian Prischl | CC BY-SA 3.0 |
 | דוב | [2010-kodiak-bear-1.jpg](https://commons.wikimedia.org/wiki/File:2010-kodiak-bear-1.jpg) | Yathin S Krishnappa | CC BY-SA 3.0 |
 | ינשוף | [American_Barn_Owl_(Tyto_furcata_guatemalae),_Orange_Walk.jpg](https://commons.wikimedia.org/wiki/File:American_Barn_Owl_(Tyto_furcata_guatemalae),_Orange_Walk.jpg) | Charles J. Sharp | CC BY-SA 4.0 |
-| פרפר | [Peacock butterfly (Aglais io) 2.jpg](https://commons.wikimedia.org/wiki/File:Peacock_butterfly_(Aglais_io)_2.jpg) | Charles J. Sharp | CC BY-SA 3.0 |
+| פרפר | [Monarch_In_May.jpg](https://commons.wikimedia.org/wiki/File:Monarch_In_May.jpg) | Kenneth Dwain Harrelson | CC BY-SA 3.0 |
 | דבורה | [Apis_mellifera_Western_honey_bee.jpg](https://commons.wikimedia.org/wiki/File:Apis_mellifera_Western_honey_bee.jpg) | Andreas Trepte | CC BY-SA 2.5 |
 | חילזון | [Snail1web.jpg](https://commons.wikimedia.org/wiki/File:Snail1web.jpg) |  | Public domain |
 | צפרדע | [European_Common_Frog_Rana_temporaria.jpg](https://commons.wikimedia.org/wiki/File:European_Common_Frog_Rana_temporaria.jpg) | Richard Bartz, Munich aka Makro Freak Image:MFB.jpg | CC BY-SA 2.5 |
@@ -53,7 +53,7 @@ Click a file name for its page, author and full licence.
 | בננה | [Bananavarieties.jpg](https://commons.wikimedia.org/wiki/File:Bananavarieties.jpg) | TimothyPilgrim | CC BY-SA 3.0 |
 | ענבים | [Grapes,_Rostov-on-Don,_Russia.jpg](https://commons.wikimedia.org/wiki/File:Grapes,_Rostov-on-Don,_Russia.jpg) | Vyacheslav Argenberg | CC BY 4.0 |
 | תות | [Garden_strawberry_(Fragaria_×_ananassa)_single2.jpg](https://commons.wikimedia.org/wiki/File:Garden_strawberry_(Fragaria_%C3%97_ananassa)_single2.jpg) | Ivar Leidus | CC BY-SA 4.0 |
-| אבטיח | [Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg](https://commons.wikimedia.org/wiki/File:Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg) | Fred Hsu (Wikipedia:User:Fred Hsu on en.wikipedia) | CC BY-SA 3.0 |
+| אבטיח | [البطيخ_الأحمر.JPG](https://commons.wikimedia.org/wiki/File:البطيخ_الأحمر.JPG) | فارس البلغم | CC BY-SA 3.0 |
 | לימון | [Lemon.jpg](https://commons.wikimedia.org/wiki/File:Lemon.jpg) | André Karwath aka Aka | CC BY-SA 2.5 |
 | אגס | [Pears.jpg](https://commons.wikimedia.org/wiki/File:Pears.jpg) | Keith Weller | Public domain |
 | תפוז | [Oranges_-_whole-halved-segment.jpg](https://commons.wikimedia.org/wiki/File:Oranges_-_whole-halved-segment.jpg) | Ivar Leidus | CC BY-SA 4.0 |
@@ -121,7 +121,7 @@ Click a file name for its page, author and full licence.
 | שקשוקה | [Shakshuka_by_Calliopejen1.jpg](https://commons.wikimedia.org/wiki/File:Shakshuka_by_Calliopejen1.jpg) | Calliopejen1 | CC BY-SA 3.0 |
 | פנקייק | [Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg](https://commons.wikimedia.org/wiki/File:Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg) | Mae Mu | CC0 |
 | דלת | [Dorfkirche Sanitz (main door), 2025-04-20.jpg](https://commons.wikimedia.org/wiki/File:Dorfkirche_Sanitz_(main_door),_2025-04-20.jpg) | Radomianin | CC BY-SA 4.0 |
-| מיטה | [2008-04-12_Freilichtmuseum_Detmold_(11).jpg](https://commons.wikimedia.org/wiki/File:2008-04-12_Freilichtmuseum_Detmold_(11).jpg) | R-E-AL (talk / contribs / Gallery) (German Wikipedia) | CC BY-SA 3.0 |
+| מיטה | [Bedroom_with_marine_puzzles_on_wall.jpg](https://commons.wikimedia.org/wiki/File:Bedroom_with_marine_puzzles_on_wall.jpg) | aismallard | CC BY-SA 3.0 |
 | ספה | [Chaise_Longue_Confort_Online.jpg](https://commons.wikimedia.org/wiki/File:Chaise_Longue_Confort_Online.jpg) | Confortonline | CC BY-SA 4.0 |
 | כיסא | [Set_of_fourteen_side_chairs_MET_DP110780.jpg](https://commons.wikimedia.org/wiki/File:Set_of_fourteen_side_chairs_MET_DP110780.jpg) | Thomas Chippendale | CC0 |
 | שולחן | [Table_(AM_1991.193-1).jpg](https://commons.wikimedia.org/wiki/File:Table_(AM_1991.193-1).jpg) | Rex Chapman Taylor | CC BY 4.0 |
@@ -155,7 +155,7 @@ Click a file name for its page, author and full licence.
 | מנורה | [Lamp with a lampshade illuminated by sunlight.jpg](https://commons.wikimedia.org/wiki/File:Lamp_with_a_lampshade_illuminated_by_sunlight.jpg) | LoMit | CC BY-SA 4.0 |
 | מאוורר | [Hatari_18_inch_fan.jpg](https://commons.wikimedia.org/wiki/File:Hatari_18_inch_fan.jpg) | Peachyo | CC BY-SA 4.0 |
 | מגהץ | [Teal_and_white_electric_steam_iron_-_side_view.jpg](https://commons.wikimedia.org/wiki/File:Teal_and_white_electric_steam_iron_-_side_view.jpg) | Sokolikmawwer0 | CC BY-SA 3.0 |
-| דלי | [Gotland-Bottarve_Museumshof_07.jpg](https://commons.wikimedia.org/wiki/File:Gotland-Bottarve_Museumshof_07.jpg) | Wolfgang Sauber | CC BY-SA 3.0 |
+| דלי | [Sand_bucket.jpg](https://commons.wikimedia.org/wiki/File:Sand_bucket.jpg) | David | CC BY 2.0 |
 | אגרטל | [Vase of Flowers and Refraction.jpg](https://commons.wikimedia.org/wiki/File:Vase_of_Flowers_and_Refraction.jpg) | MsFrazzle | CC BY-SA 4.0 |
 | רדיו | [Vacuum tube radio receiver Philips 680A IMG 7964.jpg](https://commons.wikimedia.org/wiki/File:Vacuum_tube_radio_receiver_Philips_680A_IMG_7964.jpg) | Alex P. Kok | CC BY-SA 4.0 |
 | מצלמה | [LEI0440_Leica_IIIf_chrom_-_Sn._580566_1951-52-M39_Blitzsynchron_front_view-6531_hf-.jpg](https://commons.wikimedia.org/wiki/File:LEI0440_Leica_IIIf_chrom_-_Sn._580566_1951-52-M39_Blitzsynchron_front_view-6531_hf-.jpg) | Kameraprojekt Graz 2015 | CC BY-SA 4.0 |
@@ -198,11 +198,11 @@ Click a file name for its page, author and full licence.
 | מטוס | [4X-EDF Micha a.jpg](https://commons.wikimedia.org/wiki/File:4X-EDF_Micha_a.jpg) | LLHZ2805 | CC BY-SA 4.0 |
 | רכבת | [Hadera_West_Railway_Station_01.jpg](https://commons.wikimedia.org/wiki/File:Hadera_West_Railway_Station_01.jpg) | Ori Baratz | CC BY-SA 4.0 |
 | ספינה | [Containerterminal_Altenwerder_(Hamburg-Altenwerder).Iris_Bolten.4.phb.ajb.jpg](https://commons.wikimedia.org/wiki/File:Containerterminal_Altenwerder_(Hamburg-Altenwerder).Iris_Bolten.4.phb.ajb.jpg) | Ajepbah | CC BY-SA 3.0 de |
-| משאית | [2001_Ford_F-250_Super_Duty_XL_regular_cab_flatbed,_front_left,_05-17-2025.jpg](https://commons.wikimedia.org/wiki/File:2001_Ford_F-250_Super_Duty_XL_regular_cab_flatbed,_front_left,_05-17-2025.jpg) | MercurySable99 | CC BY-SA 4.0 |
+| משאית | [6-365_Volvo_FH.jpg](https://commons.wikimedia.org/wiki/File:6-365_Volvo_FH.jpg) | dickinsonjohn02 | Public domain |
 | מסוק | [VH-SUF_Taking_Off.jpg](https://commons.wikimedia.org/wiki/File:VH-SUF_Taking_Off.jpg) | Fly45yt | CC BY 4.0 |
 | אופנוע | [Istockphoto-114285168-612x612.jpg](https://commons.wikimedia.org/wiki/File:Istockphoto-114285168-612x612.jpg) | Devanand.j | CC BY-SA 4.0 |
 | טרקטור | [Ford_8N.jpg](https://commons.wikimedia.org/wiki/File:Ford_8N.jpg) | Mulad | CC BY 2.0 |
-| אמבולנס | [Magen_David_Adom_ambulance_in_Petah_Tikva,_April_2024_02.jpg](https://commons.wikimedia.org/wiki/File:Magen_David_Adom_ambulance_in_Petah_Tikva,_April_2024_02.jpg) | Chenspec | CC BY-SA 4.0 |
+| אמבולנס | [Peter_Stehlik_2010.08.22_005b.jpg](https://commons.wikimedia.org/wiki/File:Peter_Stehlik_2010.08.22_005b.jpg) | Peter Stehlik | CC BY-SA 3.0 |
 | כבאית | [Dublin_Fire_Brigade_Pump_Ladder_D32.jpg](https://commons.wikimedia.org/wiki/File:Dublin_Fire_Brigade_Pump_Ladder_D32.jpg) | William Murphy | CC BY-SA 2.0 |
 | סירה | [Harvard_Rowing_Crew_at_Henley_2004_-2.JPG](https://commons.wikimedia.org/wiki/File:Harvard_Rowing_Crew_at_Henley_2004_-2.JPG) |  | Public domain |
 | קטנוע | [Yamaha_Aerox_2011_.jpg](https://commons.wikimedia.org/wiki/File:Yamaha_Aerox_2011_.jpg) | Thomas Wiersma | CC BY-SA 4.0 |
@@ -214,7 +214,7 @@ Click a file name for its page, author and full licence.
 | קורקינט | [Алматы, самокатчица на Толе би-Розыбакиева.jpg](https://commons.wikimedia.org/wiki/File:%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B,_%D1%81%D0%B0%D0%BC%D0%BE%D0%BA%D0%B0%D1%82%D1%87%D0%B8%D1%86%D0%B0_%D0%BD%D0%B0_%D0%A2%D0%BE%D0%BB%D0%B5_%D0%B1%D0%B8-%D0%A0%D0%BE%D0%B7%D1%8B%D0%B1%D0%B0%D0%BA%D0%B8%D0%B5%D0%B2%D0%B0.jpg) | Nikolai Bulykin | CC BY-SA 4.0 |
 | כדור פורח | [2006_Ojiya_balloon_festival_011.jpg](https://commons.wikimedia.org/wiki/File:2006_Ojiya_balloon_festival_011.jpg) | Kropsoq | CC BY-SA 3.0 |
 | שמש | [Sky Sun Down.jpg](https://commons.wikimedia.org/wiki/File:Sky_Sun_Down.jpg) | Danny Anyim | CC BY-SA 4.0 |
-| ירח | [FullMoon2010.jpg](https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg) | Gregory H. Revera | CC BY-SA 3.0 |
+| ירח | [Moonrise_Over_Tree_Tops_(51205170243).jpg](https://commons.wikimedia.org/wiki/File:Moonrise_Over_Tree_Tops_(51205170243).jpg) | John Fisher | Public domain (cropped) |
 | ענן | [Cumulus cloud above Lechtaler Alps at tannheim, Austria.jpg](https://commons.wikimedia.org/wiki/File:Cumulus_cloud_above_Lechtaler_Alps_at_tannheim,_Austria.jpg) | Glg | CC BY-SA 2.0 de |
 | קשת | [Double-alaskan-rainbow.jpg](https://commons.wikimedia.org/wiki/File:Double-alaskan-rainbow.jpg) | Eric Rolph at English Wikipedia | CC BY-SA 2.5 |
 | ורד | [Red rose with black background.jpg](https://commons.wikimedia.org/wiki/File:Red_rose_with_black_background.jpg) | Laitche | CC BY-SA 4.0 |
@@ -243,7 +243,7 @@ Click a file name for its page, author and full licence.
 | שמלה | [Tent_dress.jpg](https://commons.wikimedia.org/wiki/File:Tent_dress.jpg) | Bestvintage | Public domain |
 | גרביים | [HandKnittedWhiteLaceSock.jpg](https://commons.wikimedia.org/wiki/File:HandKnittedWhiteLaceSock.jpg) | Loggie-log | Public domain |
 | מעיל | [Norma Kamali "Sleeping Bag" coat, 1980-1985.jpg](https://commons.wikimedia.org/wiki/File:Norma_Kamali_%22Sleeping_Bag%22_coat,_1980-1985.jpg) | Funknendai | CC0 |
-| כובע | [Still Life with Yellow Straw Hat - Vincent Van Gogh.jpg](https://commons.wikimedia.org/wiki/File:Still_Life_with_Yellow_Straw_Hat_-_Vincent_Van_Gogh.jpg) | GoldenArtists | Public domain |
+| כובע | [M0354_1951-7-182_1.jpg](https://commons.wikimedia.org/wiki/File:M0354_1951-7-182_1.jpg) | MONNIN Jacques | CC BY-SA 3.0 |
 | מכנסיים | [Trousers-colourisolated.jpg](https://commons.wikimedia.org/wiki/File:Trousers-colourisolated.jpg) | Dressed_for_summer.jpg: Ed Yourdon derivative work: Themightyquill (talk) | CC BY-SA 2.0 |
 | נעל | [Skor_från_1700-_till_1960-talet_-_Nordiska_Museet_-_NMA.0056302.jpg](https://commons.wikimedia.org/wiki/File:Skor_fr%C3%A5n_1700-_till_1960-talet_-_Nordiska_Museet_-_NMA.0056302.jpg) |  | CC BY 3.0 no |
 | צעיף | [100%_Kaschmir_Wolle_vonk_kaschmirprodukte.de.jpg](https://commons.wikimedia.org/wiki/File:100%25_Kaschmir_Wolle_vonk_kaschmirprodukte.de.jpg) | https://www.kaschmirprodukte.de | CC BY-SA 4.0 |
@@ -251,12 +251,12 @@ Click a file name for its page, author and full licence.
 | מגף | [Cliff_Climbers_Combat_boot_Shoes_Blast.png](https://commons.wikimedia.org/wiki/File:Cliff_Climbers_Combat_boot_Shoes_Blast.png) | Cliff Climbers | CC BY-SA 2.5 |
 | עניבה | [Memphis_tie_1A.JPG](https://commons.wikimedia.org/wiki/File:Memphis_tie_1A.JPG) | Affärside | CC BY-SA 4.0 |
 | חגורה | [Germany_Belt-and-Buckle-02.jpg](https://commons.wikimedia.org/wiki/File:Germany_Belt-and-Buckle-02.jpg) | CEphoto, Uwe Aranas | CC BY-SA 3.0 |
-| סנדלים | [Leather sandals from the grave goods of child mummy S278 - Museo Egizio, Turin S 279 p01.jpg](https://commons.wikimedia.org/wiki/File:Leather_sandals_from_the_grave_goods_of_child_mummy_S278_-_Museo_Egizio,_Turin_S_279_p01.jpg) |  | CC0 |
+| סנדלים | [Nikko_black_sandal.jpg](https://commons.wikimedia.org/wiki/File:Nikko_black_sandal.jpg) | Geoffreyrabbit | CC BY-SA 4.0 |
 | חצאית | [Peasant skirt 1435043608.jpg](https://commons.wikimedia.org/wiki/File:Peasant_skirt_1435043608.jpg) | iluvrhinestones from seattle, oceania, upload by Herrick | CC BY-SA 2.0 |
 | סוודר | [Selburose-sweater.jpg](https://commons.wikimedia.org/wiki/File:Selburose-sweater.jpg) | Nils R. Barth | Public domain |
 | סינר | [Preparing_the_Cake_(5285262061).jpg](https://commons.wikimedia.org/wiki/File:Preparing_the_Cake_(5285262061).jpg) | Serge Melki from Indianapolis, USA | CC BY 2.0 |
 | טבעת | [Keum-boo ring blackened.jpg](https://commons.wikimedia.org/wiki/File:Keum-boo_ring_blackened.jpg) | AnnikaHendriksen | CC BY-SA 4.0 |
-| שרשרת | [Minoan necklaces bone ivory Heraklion.jpg](https://commons.wikimedia.org/wiki/File:Minoan_necklaces_bone_ivory_Heraklion.jpg) | Jebulon | CC0 |
+| שרשרת | [Long_pearl_necklace_with_cultured_baroque_saltwater_pearls_4.jpg](https://commons.wikimedia.org/wiki/File:Long_pearl_necklace_with_cultured_baroque_saltwater_pearls_4.jpg) | W.carter | CC BY 4.0 |
 | שעון יד | [Rolex_Oyster_Perpetual_with_a_"Jubliee"_dial.jpg](https://commons.wikimedia.org/wiki/File:Rolex_Oyster_Perpetual_with_a_%22Jubliee%22_dial.jpg) | Camwolf12 | CC0 |
 | גיטרה | [GuitareClassique5.png](https://commons.wikimedia.org/wiki/File:GuitareClassique5.png) | User:Martin Möller Talk | CC BY-SA 2.0 de |
 | פסנתר | [Steinway_Vienna_002.JPG](https://commons.wikimedia.org/wiki/File:Steinway_Vienna_002.JPG) | Gryffindor | CC BY-SA 3.0 |
