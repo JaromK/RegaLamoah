@@ -115,6 +115,8 @@
     '.tn-slot.s-op{min-width:2.8rem;border-style:solid;border-color:var(--c-purple);background:var(--c-purple-soft);}',
     '.tn-slot.s-res{border-style:solid;border-color:var(--c-green);background:var(--c-green-soft);}',
     '.tn-eq{font-size:1.7rem;font-weight:900;}',
+    '.tn-c1 .tn-tile{min-height:3.8rem;}.tn-c1 .tn-op{min-height:3.1rem;}.tn-c1 .tn-slot{height:2.9rem;}',
+    '.tn-c2 .tn-tile{min-height:3.3rem;font-size:1.8rem;}.tn-c2 .tn-op{min-height:2.8rem;}.tn-c2 .tn-tiles,.tn-c2 .tn-ops{gap:.35rem;}',
     '.tn-tiles{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.5rem;width:100%;max-width:26rem;direction:ltr;}',
     '.tn-tile{min-height:4.4rem;font-family:var(--font-display);font-size:2rem;font-weight:900;padding:.1rem;border-radius:var(--radius);',
     'border:3px solid var(--c-blue);background:var(--c-blue-soft);color:var(--ink);cursor:pointer;}',
@@ -246,6 +248,7 @@
           log.slice(shownStep ? -3 : -2, shownStep ? -1 : undefined).forEach(function (s) { logBox.appendChild(el('div', null, stepText(s))); });
           undoBtn.disabled = done || !history.length;
           hintBtn.disabled = showBtn.disabled = done;
+          ctx.fitSteps(root, ['tn-c1', 'tn-c2']); // a short phone with a long line above: lower numbers and signs
         }
         function pickTile(t) {
           if (done) return;
@@ -305,14 +308,16 @@
           if (op !== s0.op) return opBtns[s0.op];
           return tilesBox.children[ib];
         };
+        /* a hint: the next step of a way to the target (the first number chosen, the sign and the second number marked),
+           with the whole way written as sums; from a dead end, back to the start first (said) */
         function hint() {
           if (done) return;
           var vals = tiles.map(function (t) { return t.v; });
-          var path = solve(vals, P.ops, P.target);
+          var path = solve(vals, P.ops, P.target), back = false;
           if (!path) { // a dead end: go back to the start
             tiles = P.nums.map(tile); log = []; history = [];
             vals = P.nums.slice();
-            path = solve(vals, P.ops, P.target);
+            path = solve(vals, P.ops, P.target); back = true;
           }
           hints++;
           var s = path[0];
@@ -320,7 +325,15 @@
           var bT = tiles.filter(function (t) { return t.v === s.b && t.id !== aT.id; })[0];
           selA = aT.id; op = s.op; lastNew = null; shownStep = null;
           hintStep = { aId: aT.id, bId: bT.id, op: s.op };
-          status('רמז: ' + s.a + ' ' + SIGN[s.op] + ' ' + s.b + ' — לחצו על ' + s.b);
+          var LRI = '\u2066', PDI = '\u2069';
+          var NB = '\u00a0'; // a sum never breaks across lines
+          var sum = function (q) { return LRI + q.a + NB + SIGN[q.op] + NB + q.b + NB + '=' + NB + q.r + PDI; };
+          // a short way is written whole; a long one: its first step and how many follow
+          var way = path.length === 1 ? 'זה הצעד האחרון: ' + sum(s)
+            : path.length <= 3 ? 'דרך שמגיעה ל-' + P.target + ': ' + path.map(sum).join(', ')
+            : 'דרך שמגיעה ל-' + P.target + ' מתחילה ב-' + sum(s) + ' (ואחריו עוד ' + (path.length - 1) + ' צעדים)';
+          status('רמז: ' + (back ? 'מהמספרים שנשארו אי אפשר להגיע ל-' + P.target + ', אז חזרנו להתחלה. ' : '') +
+            way + '. ' + LRI + s.a + NB + SIGN[s.op] + PDI + ' כבר נבחרו: לחצו על ' + s.b + ' (המסומן).');
           render();
         }
         function reveal() {
