@@ -11,8 +11,11 @@
   function spec(level) {
     var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
     if (L > 50) return L <= 75 ? { level: L, N: 6, K: 6, swing: 0.3 } : { level: L, N: 7, K: 7, swing: 0.3 };
-    if (L <= 8) return { level: L, N: 3, K: 1, swing: 0 };
-    if (L <= 18) return { level: L, N: 4, K: 2, swing: 0 };
+    // 1–18 grow every few levels (user: levels 1–5 must not all be the same board)
+    if (L <= 2) return { level: L, N: 3, K: 1, swing: 0 };
+    if (L <= 5) return { level: L, N: 3, K: 2, swing: 0 };
+    if (L <= 10) return { level: L, N: 4, K: 2, swing: 0 };
+    if (L <= 18) return { level: L, N: 4, K: 3, swing: 0 };
     if (L <= 30) return { level: L, N: 5, K: 3, swing: 0 };
     if (L <= 40) return { level: L, N: 5, K: 4, swing: 0.25 };
     return { level: L, N: 6, K: 5, swing: 0.25 };
