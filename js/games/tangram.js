@@ -21,6 +21,8 @@
   var SET = ['LT', 'LT', 'MT', 'ST', 'ST', 'SQ', 'PG'];
   var HUE = { LT: 'c-blue', MT: 'c-red', ST: 'c-yellow', SQ: 'c-green', PG: 'c-purple' }; // shared strong palette
   var NAME = { LT: 'משולש גדול', MT: 'משולש בינוני', ST: 'משולש קטן', SQ: 'ריבוע', PG: 'מקבילית' };
+  var THE = { LT: 'המשולש הגדול', MT: 'המשולש הבינוני', ST: 'המשולש הקטן', SQ: 'הריבוע', PG: 'המקבילית' }; // with 'the'
+  function gx(t, m, f) { return t === 'PG' ? f : m; } // the parallelogram is feminine
 
   /* Per level (1–50): pieces in the figure (all placed by the player; no grey pieces are given), lines = the
      outline of every piece is drawn inside the silhouette (only up to level 10: from 11 the shadow is whole, user request), turn = pieces in the tray start turned,
@@ -259,6 +261,7 @@
     '.tg-pre{fill:var(--ink-soft);fill-opacity:.55;stroke:var(--surface);stroke-width:.06;}',
     '.tg-pc{fill-opacity:.85;stroke:var(--surface);stroke-width:.07;stroke-linejoin:round;cursor:grab;}',
     '.tg-pc.is-sel{stroke:var(--sun);stroke-width:.16;fill-opacity:1;}',
+    '.tg-flash{fill:rgba(215,38,30,.25);stroke:var(--c-red);stroke-width:.14;stroke-dasharray:.3 .2;pointer-events:none;}',
     '.tg-done .tg-pc{fill:var(--good);cursor:default;}',
     '.tg-tray{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem;width:100%;max-width:24rem;min-height:3.1rem;}',
     '.tg-tbtn{width:3.1rem;height:3.1rem;padding:.25rem;border-radius:var(--radius-sm);border:2px solid var(--line);background:var(--surface-2);cursor:pointer;touch-action:none;}',
@@ -462,7 +465,7 @@
             centreAt(pc, [BOARD - 1.2, BOARD - 1.2]);
             pc.onBoard = true;
           }
-          ctx.setStatus('לחצו בלוח כדי להניח את ה' + NAME[pc.type]);
+          ctx.setStatus('לחצו בלוח כדי להניח את ' + THE[pc.type]);
           draw();
         }
 
@@ -594,29 +597,67 @@
           ctx.feedback(hints <= 1 || 'fixed', hints > 1 ? 'כל הכבוד, הצללית מלאה! (עם קצת עזרה) 👏' : undefined).then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
 
-        // Hint: put one piece where it is in our solution (moving away anything in its way is up to the player).
+        /* a hint: a piece on the board that sticks out of the silhouette or covers another goes back to the tray (and why);
+           else a piece goes to its place in our answer, one whose place is free; else the piece in that place goes back */
         function hint() {
           if (done) return;
+          var cov = function (list) { return coverage(list); };
+          var onB = mine.filter(function (pc) { return pc.onBoard; });
+          for (var q = 0; q < onB.length; q++) {
+            var pc0 = onB[q], cs = cells(placed(pc0));
+            var out = cs.some(function (k) { return !targetMap[k]; });
+            var others = cov(onB.filter(function (o) { return o !== pc0; }));
+            var over = !out && cs.some(function (k) { return others[k]; });
+            if (!out && !over) continue;
+            var hit = null;
+            if (over) hit = onB.filter(function (o) { return o !== pc0 && cells(placed(o)).some(function (k) { return cs.indexOf(k) !== -1; }); })[0];
+            pc0.onBoard = false; sel = -1; hints++;
+            ctx.setStatus('רמז: ' + THE[pc0.type] + (out ? gx(pc0.type, ' בלט', ' בלטה') + ' מחוץ לצללית' : gx(pc0.type, ' עלה', ' עלתה') + ' על ' + THE[hit.type]) + ', אז החזרנו ' + gx(pc0.type, 'אותו', 'אותה') + ' למגש. חלקים צריכים להיות כולם בתוך הצללית, בלי לעלות זה על זה.');
+            draw(); flash(pc0);
+            return;
+          }
           var wrong = mine.filter(function (pc) {
             if (pc.sol < 0) return false;
-            var s = fig[pc.sol];
-            return !(pc.onBoard && pc.x === s.x && pc.y === s.y && pc.rot === s.rot && pc.flip === s.flip);
+            var s0 = fig[pc.sol];
+            return !(pc.onBoard && pc.x === s0.x && pc.y === s0.y && pc.rot === s0.rot && pc.flip === s0.flip);
           });
           if (!wrong.length) {
             // every figure piece is in place: the spare piece on the board goes back to the tray
-            var sp = mine.filter(function (pc) { return pc.sol < 0 && pc.onBoard; })[0];
-            if (!sp) return;
-            sp.onBoard = false; sel = -1; hints++;
-            ctx.setStatus('ה' + NAME[sp.type] + ' מיותר, הוא חזר למגש');
+            var spare = mine.filter(function (pc) { return pc.sol < 0 && pc.onBoard; })[0];
+            if (!spare) return;
+            spare.onBoard = false; sel = -1; hints++;
+            ctx.setStatus('רמז: ' + THE[spare.type] + gx(spare.type, ' מיותר: הצללית מלאה בלעדיו. הוא חזר למגש.', ' מיותרת: הצללית מלאה בלעדיה. היא חזרה למגש.'));
             draw(); checkDone();
             return;
           }
-          var pc = wrong[0], s = fig[pc.sol];
-          pc.rot = s.rot; pc.flip = s.flip; pc.x = s.x; pc.y = s.y; pc.onBoard = true;
+          // a piece whose place is free (the pieces on the board that are in their own place, or fit, stay)
+          var free = function (pc) {
+            var at = cells(placed(fig[pc.sol])), rest = cov(mine.filter(function (o) { return o.onBoard && o !== pc; }));
+            return !at.some(function (k) { return rest[k]; });
+          };
+          var pc = wrong.filter(free)[0];
+          if (!pc) {
+            // its place is taken: the piece there goes back
+            var w0 = wrong[0], at0 = cells(placed(fig[w0.sol]));
+            var block = mine.filter(function (o) { return o.onBoard && o !== w0 && cells(placed(o)).some(function (k) { return at0.indexOf(k) !== -1; }); })[0];
+            if (!block) return;
+            block.onBoard = false; sel = -1; hints++;
+            ctx.setStatus('רמז: ' + THE[block.type] + gx(block.type, ' עומד', ' עומדת') + ' במקום ש' + THE[w0.type] + gx(w0.type, ' צריך', ' צריכה') + ', אז החזרנו ' + gx(block.type, 'אותו', 'אותה') + ' למגש. לחצו שוב "רמז" כדי לראות לאן ' + THE[w0.type] + gx(w0.type, ' הולך.', ' הולכת.'));
+            draw(); flash(block);
+            return;
+          }
+          var s1 = fig[pc.sol];
+          pc.rot = s1.rot; pc.flip = s1.flip; pc.x = s1.x; pc.y = s1.y; pc.onBoard = true;
           sel = mine.indexOf(pc);
           hints++;
-          ctx.setStatus('ה' + NAME[pc.type] + ' במקום');
+          ctx.setStatus('רמז: ' + THE[pc.type] + gx(pc.type, ' הונח במקומו', ' הונחה במקומה') + ' (המסומן). השאר סביבו.');
           draw(); checkDone();
+        }
+        // a piece taken off the board: its place blinks red for a moment
+        function flash(pc) {
+          var poly = svgEl('polygon', { points: pts2str(placed(pc)), class: 'tg-flash' });
+          svg.appendChild(poly);
+          setTimeout(function () { if (poly.parentNode) poly.parentNode.removeChild(poly); }, 1600);
         }
 
         function showNext() {
