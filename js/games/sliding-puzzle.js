@@ -6,6 +6,53 @@
 
   /* Level 1–50: R × C board, k = random moves used to mix it, photo = a real photo on the tiles,
      numbers = numbers shown on the tiles, mark = tiles in their place get a green frame. */
+  /* the hint's plan, the way people solve it: in order, row by row from the top (the last two of a row together), the
+     last two rows column by column (a column's two together), then the last corner. The next slide is found by a search
+     over the empty place and the pieces being placed only, the ones already done kept still. a: the board (0 = empty) */
+  function groups(R, C) {
+    var G = [];
+    for (var r = 0; r < R - 2; r++) {
+      for (var c = 0; c < C - 2; c++) G.push([r * C + c]);
+      G.push([r * C + C - 2, r * C + C - 1]);
+    }
+    for (var c2 = 0; c2 < C - 2; c2++) G.push([(R - 2) * C + c2, (R - 1) * C + c2]);
+    G.push([(R - 2) * C + C - 2, (R - 2) * C + C - 1, (R - 1) * C + C - 2]);
+    return G;
+  }
+  function planStep(a, R, C) {
+    var N = R * C, G = groups(R, C), locked = {}, gi = -1;
+    for (var g = 0; g < G.length; g++) {
+      if (G[g].every(function (h) { return a[h] === h + 1; })) { G[g].forEach(function (h) { locked[h] = 1; }); continue; }
+      gi = g; break;
+    }
+    if (gi < 0) return null;
+    var homes = G[gi], tiles = homes.map(function (h) { return h + 1; });
+    var start = [a.indexOf(0)].concat(tiles.map(function (t) { return a.indexOf(t); }));
+    var key = function (st) { return st.join(','); };
+    var prev = {}; prev[key(start)] = null;
+    var q = [start], found = null;
+    for (var qi = 0; qi < q.length && !found; qi++) {
+      var st = q[qi], b = st[0], br = Math.floor(b / C), bc = b % C;
+      var nbs = [];
+      if (br > 0) nbs.push(b - C); if (br < R - 1) nbs.push(b + C); if (bc > 0) nbs.push(b - 1); if (bc < C - 1) nbs.push(b + 1);
+      for (var k = 0; k < nbs.length; k++) {
+        var to = nbs[k];
+        if (locked[to]) continue;
+        var ns = st.slice(); ns[0] = to;
+        for (var j = 1; j < ns.length; j++) if (ns[j] === to) ns[j] = b;
+        var kk = key(ns);
+        if (kk in prev) continue;
+        prev[kk] = { p: key(st), move: to };
+        if (ns.slice(1).every(function (x, j2) { return x === homes[j2]; })) { found = kk; break; }
+        q.push(ns);
+      }
+    }
+    if (!found) return null;
+    var first = null, len = 0, kq = found;
+    while (prev[kq]) { first = prev[kq].move; kq = prev[kq].p; len++; }
+    return { tap: first, tiles: tiles, homes: homes, left: len, group: gi, rowGroup: homes.length === 2 && Math.floor(homes[0] / C) === Math.floor(homes[1] / C) };
+  }
+
   function spec(level) {
     var L = Math.max(1, Math.min(100, level));
     var s;
@@ -160,8 +207,10 @@
     'font-family:var(--font-display);font-weight:900;font-size:calc(min(100vw - 3rem,24rem) / var(--c) * .36);line-height:1;display:grid;place-items:center;',
     'background-repeat:no-repeat;}',
     '.sp-t.is-home{box-shadow:inset 0 0 0 4px var(--c-green);}',
-    '.sp-t.is-hint{outline:5px solid var(--sun);outline-offset:-5px;z-index:1;}',
-    '.sp-t.is-place,.sp-blank.is-place{outline:5px dashed var(--c-purple);outline-offset:-5px;z-index:1;}',
+    '.sp-t.is-hint{outline:6px solid var(--c-purple);outline-offset:-6px;z-index:2;}',
+    '.sp-t.is-why{box-shadow:inset 0 0 0 5px #1d4ed8;z-index:1;}',
+    '.sp-t.is-place,.sp-blank.is-place{outline:4px dashed #1d4ed8;outline-offset:-9px;z-index:1;}',
+    '.sp-t.is-hint.is-place{outline:6px solid var(--c-purple);outline-offset:-6px;}',
     '.sp-t.is-photo{font-size:1.05rem;}',
     '.sp-t.is-photo span{position:absolute;top:3px;right:3px;min-width:1.6rem;padding:0 .25rem;border-radius:999px;background:var(--surface);color:var(--ink);font-family:var(--font-body);font-weight:800;line-height:1.6rem;}',
     '.sp-blank{aspect-ratio:1;min-width:0;border-radius:8px;background:var(--ink-soft);}',
@@ -199,7 +248,7 @@
       'אין שעון. אם נתקעים, יש "רמז".'
     ],
     css: css,
-    _model: { spec: spec, scramble: scramble, solve: solve, heuristic: heuristic, makePuzzle: makePuzzle, budgetOf: budgetOf, solved: solved },
+    _model: { planStep: planStep, groups: groups,  spec: spec, scramble: scramble, solve: solve, heuristic: heuristic, makePuzzle: makePuzzle, budgetOf: budgetOf, solved: solved },
     tutorial: BrainGames.followTutorial('יש משבצת ריקה אחת. לוחצים על משבצת שליד הריקה, והיא מחליקה אליה. מסדרים את הכול כמו בתמונה הקטנה.', 'לחצו על המשבצת המסומנת, וראו איך היא מחליקה. ממשיכים עם המסומנות עד שהכול במקום.', 'מסודר! טיפ: מסדרים קודם את השורה העליונה, ורק אחר כך את השאר.'),
     start: function (root, ctx) {
       var el = ctx.el;
@@ -244,16 +293,16 @@
         root.appendChild(wrap);
         var baseStatus = photo && !sp.numbers ? 'לחצו על חלק ליד המקום הריק' : 'לחצו על משבצת ליד המקום הריק';
         ctx.setStatus(baseStatus);
-        var hintAt = -1, hintPlace = -1, hintTurn = 0;
+        var hintAt = -1, hintPlace = -1, hintWhy = [], hintHomes = [];
         draw();
 
         function draw() {
           board.innerHTML = '';
           for (var p = 0; p < N; p++) (function (p) {
             var t = a[p];
-            if (!t) { board.appendChild(el('div', { class: 'sp-blank' + (p === hintPlace ? ' is-place' : '') })); return; }
+            if (!t) { board.appendChild(el('div', { class: 'sp-blank' + (hintHomes.indexOf(p) !== -1 ? ' is-place' : '') })); return; }
             var cls = 'sp-t' + (photo ? ' is-photo' : '') + (sp.mark && t === p + 1 && !done ? ' is-home' : '') + (p === hintAt ? ' is-hint' : '') +
-              (p === hintPlace ? ' is-place' : '');
+              (hintHomes.indexOf(p) !== -1 ? ' is-place' : '') + (hintWhy.indexOf(p) !== -1 ? ' is-why' : '');
             var style = {};
             if (photo) {
               var g = t - 1, pr = Math.floor(g / C), pc = g % C;
@@ -282,7 +331,7 @@
           // move the tiles one by one, starting with the one next to the empty place
           var dr = Math.sign(pr - br), dc = Math.sign(pc - bc);
           while (a.indexOf(0) !== p) { var e = a.indexOf(0); step(e + dr * C + dc); }
-          hintAt = -1; hintPlace = -1;
+          hintAt = -1; hintPlace = -1; hintWhy = []; hintHomes = [];
           ctx.setStatus(baseStatus);
           draw(); check();
         }
@@ -300,27 +349,22 @@
           if (tutMemo.k !== k) { var r0 = solve(a, R, C, HINT_NODES); tutMemo = { k: k, v: r0 && r0.path.length ? board.children[r0.path[0]] : null }; }
           return tutMemo.v;
         };
+        /* a hint: the piece to slide now (purple) and why: the plan people use (in order, row by row; the last two rows
+           column by column), bringing the blue piece(s) to the blue dashed place(s) without moving what is done */
         function hint() {
           if (done) return;
           hints++;
-          /* the hint teaches the way people solve it, not the next slide: in order, row by row from the top, and the
-             last two rows column by column; it marks the first piece not yet in its place and that place */
-          var order = [];
-          for (var r0 = 0; r0 < R - 2; r0++) for (var c0 = 0; c0 < C; c0++) order.push(r0 * C + c0);
-          for (var c1 = 0; c1 < C; c1++) { order.push((R - 2) * C + c1); order.push((R - 1) * C + c1); }
-          var home = -1;
-          for (var k0 = 0; k0 < order.length; k0++) if (order[k0] !== N - 1 && a[order[k0]] !== order[k0] + 1) { home = order[k0]; break; }
-          if (home < 0) return;
-          var tile = home + 1, hr = Math.floor(home / C), hc = home % C;
-          hintAt = a.indexOf(tile); hintPlace = home;
-          var what = photo && !sp.numbers ? 'החלק שבצהוב הוא הבא' : 'משבצת ' + tile + ' (בצהוב) היא הבאה';
-          var msg = 'רמז: מסדרים לפי הסדר. ' + what + ', ומקומו בקו הסגול. קרבו אליו את המקום הריק, ודחפו אותו צעד צעד בלי לפרק את המסודר.';
-          // the second press: the trick for the two last pieces of a row, or of a column in the last two rows
-          if (hintTurn++ % 2 === 1 && hr < R - 2 && hc >= C - 2)
-            msg = 'רמז: את שתי האחרונות בשורה מכניסים יחד: שימו את האחרונה במקום של הקודמת, את הקודמת ממש מתחתיה, ואז סובבו את שתיהן למקום.';
-          else if (hintTurn % 2 === 0 && hr >= R - 2)
-            msg = 'רמז: שתי השורות האחרונות מסדרים טור אחר טור. שימו את התחתונה במקום של העליונה, את העליונה לידה, ואז סובבו את שתיהן למקום.';
-          ctx.setStatus(msg);
+          var st = planStep(a, R, C);
+          if (!st) return;
+          hintAt = st.tap; hintPlace = -1;
+          hintWhy = st.tiles.map(function (t) { return a.indexOf(t); }); hintHomes = st.homes.slice();
+          var one = st.tiles.length === 1;
+          var name = photo && !sp.numbers ? (one ? 'החלק הכחול' : 'החלקים הכחולים') : (one ? 'משבצת ' + st.tiles[0] + ' (בכחול)' : 'משבצות ' + st.tiles.join(' ו-') + ' (בכחול)');
+          var plan = one ? 'מסדרים לפי הסדר, שורה אחר שורה. עכשיו מביאים את ' + name + ' למקום שלה (המקווקו הכחול)'
+            : st.rowGroup ? 'את שתי האחרונות בשורה מכניסים יחד. עכשיו מביאים את ' + name + ' למקומן (המקווקו הכחול)'
+            : st.tiles.length === 2 ? 'בשתי השורות האחרונות מסדרים טור אחר טור, שתיים יחד. עכשיו מביאים את ' + name + ' למקומן (המקווקו הכחול)'
+            : 'נשארה הפינה האחרונה: מסובבים בה את ' + name + ' עד שהכול במקום';
+          ctx.setStatus('רמז: ' + plan + ', בלי להזיז את מה שכבר מסודר. לחצו על המשבצת הסגולה (לזה עוד ' + (st.left === 1 ? 'הזזה אחת' : st.left + ' הזזות') + ').');
           draw();
         }
         function check() {
