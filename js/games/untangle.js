@@ -82,6 +82,50 @@
     return { bad: bad, count: count, onDot: onDot };
   }
 
+  /* the hint's move: for each dot, places on a fine grid (and between the dots it is joined to); the move that leaves
+     the fewest red lines, kept clear of the other dots. ties: the dot on more red lines, then the shorter move.
+     W, H, r in board units (as crossings) */
+  function bestMove(pos, edges, W, H, r, avoid) {
+    var C0 = crossings(pos, edges, W, H, r), bad0 = C0.bad.filter(Boolean).length;
+    var onRed = pos.map(function () { return 0; });
+    edges.forEach(function (e, i) { if (C0.bad[i]) { onRed[e[0]]++; onRed[e[1]]++; } });
+    var mx = r / W + 0.02, my = r / H + 0.02, G = 16, best = null;
+    for (var i = 0; i < pos.length; i++) {
+      if (avoid && avoid[i]) continue;
+      var nb = []; edges.forEach(function (e) { if (e[0] === i) nb.push(e[1]); else if (e[1] === i) nb.push(e[0]); });
+      var spots = [];
+      for (var gx = 0; gx <= G; gx++) for (var gy = 0; gy <= G; gy++) spots.push({ x: mx + (1 - 2 * mx) * gx / G, y: my + (1 - 2 * my) * gy / G });
+      if (nb.length) spots.push({ x: nb.reduce(function (s, k) { return s + pos[k].x; }, 0) / nb.length, y: nb.reduce(function (s, k) { return s + pos[k].y; }, 0) / nb.length });
+      for (var q = 0; q < spots.length; q++) {
+        var to = spots[q], clear = true;
+        for (var k = 0; k < pos.length && clear; k++) if (k !== i && Math.hypot((pos[k].x - to.x) * W, (pos[k].y - to.y) * H) < r * 3.4) clear = false;
+        if (!clear) continue;
+        var P2 = pos.slice(); P2[i] = to;
+        var bad = crossings(P2, edges, W, H, r).bad.filter(Boolean).length;
+        var d = Math.hypot((to.x - pos[i].x) * W, (to.y - pos[i].y) * H);
+        if (!best || bad < best.after || (bad === best.after && (onRed[i] > best.onRed || (onRed[i] === best.onRed && d < best.d))))
+          best = { i: i, to: to, after: bad, before: bad0, onRed: onRed[i], d: d };
+      }
+    }
+    return best && best.after < bad0 ? best : null;
+  }
+
+  // the last resort: a dot to its place in the answer (sol), the one that leaves the fewest red lines; dots already in
+  // their place are not moved again by the hints, so the hints always end
+  function solMove(pos, sol, edges, W, H, r) {
+    var best = null;
+    for (var i = 0; i < pos.length; i++) {
+      if (atSol(pos, sol, i)) continue;
+      var to = sol[i], clear = true;
+      for (var k = 0; k < pos.length && clear; k++) if (k !== i && Math.hypot((pos[k].x - to.x) * W, (pos[k].y - to.y) * H) < r * 3.4) clear = false;
+      var P2 = pos.slice(); P2[i] = to;
+      var bad = crossings(P2, edges, W, H, r).bad.filter(Boolean).length + (clear ? 0 : 1000);
+      if (!best || bad < best.after) best = { i: i, to: { x: to.x, y: to.y }, after: bad };
+    }
+    return best;
+  }
+  function atSol(pos, sol, i) { return Math.abs(pos[i].x - sol[i].x) < 1e-6 && Math.abs(pos[i].y - sol[i].y) < 1e-6; }
+
   var css = [
     '.ut-board{position:relative;width:100%;max-width:44rem;height:24rem;border-radius:var(--radius);border:2px solid var(--line);',
     'background:var(--surface-2);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;}',
@@ -98,8 +142,8 @@
     '.ut-dot.is-sel::before{background:var(--c-blue);border-color:var(--c-blue);box-shadow:0 0 0 4px var(--c-blue-soft);}',
     '.ut-dot.is-drag{cursor:grabbing;transform:scale(1.15);}',
     '.ut-dot.is-tip::before{box-shadow:0 0 0 4px var(--c-purple);}',
-    '.ut-dot.is-near::before{box-shadow:0 0 0 3px var(--c-purple-soft);}',
     '.ut-spot{position:absolute;width:3.2rem;height:3.2rem;margin:-1.6rem 0 0 -1.6rem;border-radius:50%;border:4px dashed var(--c-blue);pointer-events:auto;}',
+    '.ut-tipspot{border-color:#1d4ed8;background:rgba(29,78,216,.1);}',
     '.ut-done .ut-dot{cursor:default;}',
     '.ut-acts{gap:.35rem;flex-wrap:nowrap;width:100%;max-width:30rem;}.ut-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.5rem;white-space:nowrap;}',
     '.ut-count{flex:none;align-self:center;padding:.3rem .7rem;border-radius:999px;font-weight:800;font-size:1rem;white-space:nowrap;background:var(--c-red-soft);}',
@@ -134,7 +178,7 @@
           why: 'יפה! אף קו לא חוצה קו אחר, הכול ירוק.' }
       ]
     },
-    _model: { spec: spec, makePuzzle: makePuzzle, crossings: crossings },
+    _model: { spec: spec, makePuzzle: makePuzzle, crossings: crossings, bestMove: bestMove, solMove: solMove, atSol: atSol },
     start: function (root, ctx) {
       var el = ctx.el;
       var sp = spec(ctx.level);
@@ -203,12 +247,10 @@
             l.setAttribute('x2', pos[e[1]].x * S.W); l.setAttribute('y2', pos[e[1]].y * S.H);
             l.setAttribute('class', 'ut-ln' + (C.bad[i] ? ' is-bad' : '') + (tipLines[i] ? ' is-tip' : ''));
           });
-          var nb = tipDot >= 0 ? P.edges.filter(function (e) { return e[0] === tipDot || e[1] === tipDot; }).map(function (e) { return e[0] === tipDot ? e[1] : e[0]; }) : [];
           dots.forEach(function (d, i) {
             d.style.left = (pos[i].x * 100) + '%'; d.style.top = (pos[i].y * 100) + '%';
             d.classList.toggle('is-sel', i === sel);
             d.classList.toggle('is-tip', i === tipDot);
-            d.classList.toggle('is-near', nb.indexOf(i) !== -1);
             d.disabled = done;
           });
           var bad = C.bad.filter(Boolean).length;
@@ -233,7 +275,7 @@
         function clampX(x) { var S = size(), m = S.r / S.W + 0.01; return Math.max(m, Math.min(1 - m, x)); }
         function clampY(y) { var S = size(), m = S.r / S.H + 0.01; return Math.max(m, Math.min(1 - m, y)); }
         function moved() {
-          tipDot = -1;
+          tipDot = -1; clearSpot();
           var R0 = draw();
           if (!R0.bad) {
             done = true; sel = -1; draw();
@@ -292,25 +334,42 @@
           var i = sel;
           pos[i] = pointAt(e); sel = -1;
           if (spot && e.target === spot) { pos[i] = { x: 0.1, y: 0.5 }; spot.remove(); spot = null; }
+          if (tipSpot && e.target === tipSpot) pos[i] = { x: tipTo.x, y: tipTo.y };
           apart(i); ctx.sound('tap'); moved();
         });
 
         function undo() {
           if (done || !past.length) return;
-          pos = past.pop(); sel = -1; tipDot = -1; ctx.sound('tap'); draw();
+          pos = past.pop(); sel = -1; tipDot = -1; clearSpot(); ctx.sound('tap'); draw();
           ctx.setStatus('הזיזו נקודות עד שלא נשאר קו אדום');
         }
-        /* a hint: the dot on the most crossing lines, and the dots it is joined to; it moves nothing */
+        /* a hint: the dot to move (purple) and where (a dashed blue circle), with how many red lines the move takes away;
+           when no one move takes any away, a dot to its place in a layout with no crossing (said so) */
         function hint() {
           if (done) return;
           hints++;
-          var S = size(), C = crossings(pos, P.edges, S.W, S.H, S.r), score = pos.map(function () { return 0; });
-          P.edges.forEach(function (e, i) { if (C.bad[i]) { score[e[0]]++; score[e[1]]++; } });
-          var best = 0;
-          score.forEach(function (v, i) { if (v > score[best]) best = i; });
-          tipDot = best; sel = -1; draw();
-          ctx.setStatus('רמז: הנקודה המסומנת יושבת על הרבה קווים אדומים. הזיזו אותה אל בין השכנות שלה (המסומנות)');
+          var S = size(), avoid = pos.map(function (_, i) { return atSol(pos, P.sol, i); });
+          var m = bestMove(pos, P.edges, S.W, S.H, S.r, avoid), said = false;
+          if (!m) { m = solMove(pos, P.sol, P.edges, S.W, S.H, S.r); said = true; }
+          if (!m) return;
+          var C = crossings(pos, P.edges, S.W, S.H, S.r), before = C.bad.filter(Boolean).length;
+          var onRed = P.edges.filter(function (e, i) { return C.bad[i] && (e[0] === m.i || e[1] === m.i); }).length;
+          tipDot = m.i; sel = -1; showSpot(m.to); draw();
+          var act = 'לחצו עליה ואז על העיגול.';
+          if (said) ctx.setStatus('רמז: זה צעד קשה, אז הנה הוא: אין הזזה אחת שמורידה קו אדום. העבירו את הנקודה הסגולה לעיגול הכחול המקווקו: שם היא עומדת בסידור בלי קווים חוצים. ' + act);
+          else ctx.setStatus('רמז: הנקודה הסגולה נמצאת על ' + (onRed === 1 ? 'קו אדום אחד' : onRed + ' קווים אדומים') + '. אם תעבירו אותה לעיגול הכחול המקווקו, ' +
+            (m.after ? 'יהיו ' + (before - m.after === 1 ? 'קו אדום אחד' : (before - m.after) + ' קווים אדומים') + ' פחות' : 'כל הקווים יהיו ירוקים') + '. ' + act);
+          setTimeout(function () { fitBoard(); draw(); }, 0);
         }
+        // the hint's place: a dashed blue circle; a tap on it moves the chosen dot exactly there
+        var tipSpot = null, tipTo = null;
+        function showSpot(to) {
+          clearSpot();
+          tipTo = to;
+          tipSpot = el('div', { class: 'ut-spot ut-tipspot', style: { left: (to.x * 100) + '%', top: (to.y * 100) + '%' } });
+          board.insertBefore(tipSpot, dots[0]);
+        }
+        function clearSpot() { if (tipSpot) tipSpot.remove(); tipSpot = null; tipTo = null; }
       }
 
       nextRound();
