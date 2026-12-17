@@ -505,7 +505,7 @@
           slots[0] = ti; used[ti] = true;
           hinted = true;
           explain.className = 'wpt-explain is-info';
-          explain.textContent = 'יש מילה טובה שמתחילה ב"' + first + '" ויש בה ' + b.w.length + ' אותיות.';
+          explain.textContent = 'יש מילה טובה שמתחילה ב"' + first + '" ויש בה ' + b.w.length + ' אותיות. ה"' + first + '" כבר במקום: לחצו על עוד ' + (b.w.length - 1) + ' אותיות כדי להשלים אותה.';
           render();
         }
 
