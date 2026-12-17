@@ -140,6 +140,9 @@
     '.ps-cell.is-sel::before{background:radial-gradient(circle at 35% 30%,#ffe58a,var(--c-yellow) 55%,#a06b00);box-shadow:0 0 0 4px var(--c-yellow-soft),0 0 0 7px var(--ink);}',
     '.ps-cell.is-to::before{width:70%;height:70%;background:var(--c-green-soft);box-shadow:inset 0 0 0 3px var(--c-green);}',
     '.ps-cell.is-tip::before{box-shadow:0 0 0 4px var(--surface),0 0 0 7px var(--c-purple);}',
+    '.ps-cell.is-tipto::before{box-shadow:0 0 0 4px var(--surface),0 0 0 7px var(--c-purple);outline:3px dashed var(--c-purple);outline-offset:9px;}',
+    '.ps-cell.is-why::before{box-shadow:0 0 0 4px var(--surface),0 0 0 7px #1d4ed8;}',
+    '.btn.is-tip{outline:4px solid var(--c-purple);outline-offset:2px;}',
     '.ps-cell.gone::before{animation:ps-gone .4s ease-out;}',
     '@keyframes ps-gone{from{transform:scale(1.6);background:var(--c-red);}to{transform:scale(1);}}',
     '.ps-left{margin:0;font-weight:800;font-size:1.05rem;text-align:center;}',
@@ -228,7 +231,7 @@
           cells.forEach(function (c, i) {
             if (!B.hole[i]) return;
             c.className = 'ps-cell' + (peg[i] ? ' peg' : '') + (i === sel ? ' is-sel' : '') + (to.indexOf(i) !== -1 ? ' is-to' : '') +
-              (i === tip ? ' is-tip' : '') + (i === gone ? ' gone' : '');
+              (i === tip ? ' is-tip' : '') + (tip >= 0 && i === tipTo ? ' is-tipto' : '') + (tip >= 0 && i === tipOver ? ' is-why' : '') + (i === gone ? ' gone' : '');
             c.setAttribute('aria-label', peg[i] ? 'כדור' : to.indexOf(i) !== -1 ? 'חור ריק, אפשר לקפוץ לכאן' : 'חור ריק');
           });
           var n = count(peg);
@@ -241,7 +244,7 @@
           if (done || !B.hole[i]) return;
           if (peg[i]) {
             ctx.sound('tap');
-            sel = sel === i ? -1 : i; tip = -1;
+            sel = sel === i ? -1 : i; if (i !== tip) tip = -1;
             if (sel >= 0 && !targets(sel).length) ctx.setStatus('לכדור הזה אין לאן לקפוץ. צריך כדור צמוד אליו, וחור ריק מיד אחריו');
             else if (sel >= 0) ctx.setStatus('עכשיו לחצו על חור ירוק');
             draw(); return;
@@ -249,7 +252,7 @@
           if (sel < 0) { ctx.setStatus('קודם לחצו על כדור'); return; }
           var m = targets(sel).filter(function (x) { return x.to === i; })[0];
           if (!m) { ctx.setStatus('לשם אי אפשר לקפוץ. החורים הירוקים הם המקומות האפשריים'); return; }
-          hist.push(peg); peg = apply(peg, m); sel = -1; tip = -1; gone = m.over;
+          hist.push(peg); peg = apply(peg, m); sel = -1; tip = -1; gone = m.over; undoBtn.classList.remove('is-tip');
           ctx.sound('tap');
           after();
         }
@@ -275,27 +278,37 @@
         function undo() {
           if (done || !hist.length) return;
           ctx.sound('tap'); peg = hist.pop(); sel = -1; tip = -1;
+          if (undoBtn.classList.contains('is-tip') && !solve(B, peg)) { draw(); return; } // the hint's "tap ↶ בטל k times" stays
+          undoBtn.classList.remove('is-tip');
           ctx.setStatus('חזרנו צעד אחד'); draw();
         }
         function reset() {
           if (done || !hist.length) return;
-          ctx.sound('tap'); peg = hist[0]; hist = []; sel = -1; tip = -1;
+          ctx.sound('tap'); peg = hist[0]; hist = []; sel = -1; tip = -1; undoBtn.classList.remove('is-tip');
           ctx.setStatus('מתחילים מחדש. לחצו על כדור'); draw();
         }
-        /* a hint: which ball starts a way to the end (not where it goes); or how far back to go from a dead end */
+        /* a hint: the jump to make (purple: the ball and the hole it lands in; blue: the ball it jumps over) and why; when no
+           way to one ball is left, how many times to tap "↶ בטל" */
+        var tipTo = -1, tipOver = -1;
         function hint() {
           if (done) return;
           hints++;
-          var way = solve(B, peg);
+          var dead = {}, way = solve(B, peg, dead);
           if (way) {
-            tip = way[0].from; sel = -1;
-            ctx.setStatus('רמז: הכדור המסומן בסגול יכול לקפוץ בדרך שמובילה לכדור אחד. לאיזה חור?' +
-              (hints === 1 && !hist.length ? ' (טיפ: אל תשאירו כדור לבד, רחוק מכולם)' : ''));
+            var m = way[0];
+            var others = moves(B, peg).filter(function (x) { return !(x.from === m.from && x.to === m.to); });
+            var okOthers = others.filter(function (x) { return !!solve(B, apply(peg, x), dead); }).length;
+            tip = m.from; tipTo = m.to; tipOver = m.over;
+            var why = !others.length ? 'זו הקפיצה היחידה שאפשר עכשיו'
+              : !okOthers ? (others.length === 1 ? 'בקפיצה האחרת שאפשר עכשיו' : 'בכל קפיצה אחרת שאפשר עכשיו') + ' כבר אי אפשר להגיע לכדור אחד'
+              : 'אחריה עוד אפשר להגיע לכדור אחד';
+            ctx.setStatus('רמז: הכדור הסגול קופץ מעל הכחול אל החור הסגול: ' + why + '. ' + (sel === m.from ? 'לחצו על החור הסגול.' : 'לחצו על הכדור הסגול ואז על החור הסגול.'));
             draw(); return;
           }
           for (var back = 1; back <= hist.length; back++) {
-            if (solve(B, hist[hist.length - back])) {
-              ctx.setStatus('רמז: מכאן כבר אי אפשר להגיע לכדור אחד. לחצו "↶ בטל" ' + (back === 1 ? 'פעם אחת' : back + ' פעמים') + ', ונסו קפיצה אחרת');
+            if (solve(B, hist[hist.length - back], dead)) {
+              undoBtn.classList.add('is-tip');
+              ctx.setStatus('רמז: מכאן כבר אי אפשר להגיע לכדור אחד, בשום סדר של קפיצות. לחצו "↶ בטל" ' + (back === 1 ? 'פעם אחת' : back + ' פעמים') + ', ומשם יש דרך.');
               return;
             }
           }
