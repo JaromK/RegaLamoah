@@ -240,7 +240,7 @@
       'בלוח חסר חלק, והוא מסומן בקו מקווקו.',
       'מתחת ללוח יש כמה חלקים. רק אחד ממלא את החור בדיוק.',
       'לחצו על החלק המתאים.',
-      'בשלבים מתקדמים החלק מוצג מסובב, ואפשר לסובב אותו בדמיון.',
+      'בשלבים מתקדמים החלק מוצג מסובב, ואפשר לסובב אותו בדמיון. אבל אי אפשר להפוך אותו (כמו תמונה במראה): חלק שהוא היפוך של החור לא נכנס.',
       'ברמות הגבוהות כל החלקים דומים מאוד: אותו מספר משבצות ואותו גודל. השוו משבצת אחרי משבצת.'
     ],
     css: css,
@@ -311,8 +311,9 @@
         // the board as big as the room allows, so the answers always stay on the screen
         board.style.maxWidth = 'none';
         setTimeout(function () { ctx.fitSize(board, '--fw', 'min(calc(100vw - 3rem), 20rem)', 150); }, 0);
-        ctx.setStatus(spec.rot ? 'איזה חלק מתאים? אפשר לסובב' : 'איזה חלק ממלא את החור?');
+        ctx.setStatus(spec.rot ? 'איזה חלק מתאים? אפשר לסובב, אבל לא להפוך (כמו במראה)' : 'איזה חלק ממלא את החור?');
 
+        root.__fp = { R: R, mirror: function (k) { return classKey(reflect(R.options[k]), R.rot) === classKey(R.hole, R.rot) && k !== R.answer; } }; // read by the automated tests
         var done = false;
         function onPick(idx) {
           if (done) return;
@@ -334,6 +335,8 @@
           if (!ok) {
             var picked = R.options[idx];
             if (picked.length !== R.hole.length) why = 'בחלק הזה ' + picked.length + ' משבצות, ובחור ' + R.hole.length;
+            else if (classKey(reflect(picked), R.rot) === classKey(R.hole, R.rot)) why = 'החלק הזה הפוך, כמו תמונה במראה: ' + (R.rot ? 'מותר לסובב, אבל לא להפוך' : 'הוא לא נכנס');
+            else if (!R.rot && classKey(picked, true) === classKey(R.hole, true)) why = 'החלק הזה מסובב. כאן החלק צריך להיות בדיוק כמו החור, בלי לסובב';
             else why = 'הצורה של החלק שונה מהחור';
           }
           ctx.feedback(ok, ok ? undefined : why).then(function () {
