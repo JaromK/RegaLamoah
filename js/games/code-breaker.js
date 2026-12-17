@@ -53,6 +53,10 @@
     '.cb-row.is-now{background:#f7e7c6;box-shadow:0 0 0 3px var(--c-yellow);}',
     '.cb-row.is-future{display:none;}',
     '.cb-row.is-tip{box-shadow:0 0 0 3px var(--c-purple);}',
+    '.cb-row.is-why{box-shadow:0 0 0 4px #1d4ed8;background:#3b5ea8;}',
+    '.cb-peg.is-bad{box-shadow:0 0 0 4px var(--c-red),0 0 0 7px #fff !important;}',
+    '.cb-pal button.is-tip{outline:4px solid #111;outline-offset:3px;}',
+    '.btn.is-tip{outline:4px solid var(--c-purple);outline-offset:2px;}',
     '.cb-num{text-align:center;font-weight:900;color:#f3dfc4;font-size:.95rem;}.is-now .cb-num{color:#6b4a33;}',
     '.cb-pegs{display:flex;gap:.35rem;direction:ltr;}',
     /* a peg: a shiny ball of colour with its sign; an empty hole is a dark dip */
@@ -184,6 +188,7 @@
             'aria-label': fb.exact + ' במקום הנכון, ' + fb.near + ' צבע נכון במקום אחר' }, out);
         }
         function draw() {
+          if (tipEls) clearTip();
           rowsEl.innerHTML = '';
           // the secret, covered until the end
           var top = [];
@@ -256,38 +261,70 @@
             : '✓ ' + fb.exact + ' במקום הנכון · ↔ ' + fb.near + ' במקום אחר' + (left === 1 ? '. עכשיו רק קוד אחד מתאים!' : ''));
           draw();
         }
-        /* a hint is a deduction from the answers so far, never the code itself */
-        /* a hint teaches a deduction from the rows so far, a different one each time, never the code itself */
-        var told = {};
+        /* a hint: a colour in the row being filled that no code can have (red, with the row it does not fit: blue);
+           else the next colour to tap (a black ring: the colours include purple) and why: the only colour that can
+           stand there, or a code that fits every row so far; a full row that fits: "בדיקה" */
+        var tipEls = [];
+        function clearTip() { tipEls.forEach(function (e) { e.classList.remove('is-tip', 'is-bad', 'is-why'); }); tipEls = []; }
+        function mark(e, cls) { if (e) { e.classList.add(cls); tipEls.push(e); } }
+        function nameOf(ci) { return COLORS[ci].name + ' ' + COLORS[ci].s; }
+        function placeName(i) { return 'במקום ה-' + (i + 1) + ' משמאל'; }
+        function fits(code, g) { var s0 = score(code, g.code); return s0.exact === g.fb.exact && s0.near === g.fb.near; }
         function hint() {
           if (done) return;
           hints++;
+          draw(); clearTip();
           var ps = possible();
-          if (!guesses.length) { ctx.setStatus('רמז: התחילו בניחוש עם צבעים שונים. הנקודות יגלו כמה מהם בקוד'); return; }
-          // a guess that does not fit what was learned: point at it
-          var bad = cur.length === sp.k && !ps.some(function (c) { return c.join() === cur.join(); });
-          if (bad) { ctx.setStatus('רמז: השורה שאתם ממלאים לא מתאימה לנקודות של השורות הקודמות. בדקו אותה מולן'); return; }
-          function say(key, text) { if (told[key]) return false; told[key] = true; ctx.setStatus('רמז: ' + text); return true; }
-          // what a row tells by itself: no dots at all, or a dot for every peg
-          for (var r = 0; r < guesses.length; r++) {
-            var g = guesses[r], n = g.fb.exact + g.fb.near;
-            if (n === 0 && say('none' + r, 'בשורה ' + (r + 1) + ' אין אף נקודה. אז אף צבע מהשורה הזאת לא נמצא בקוד')) return;
-            if (n === sp.k && g.fb.exact < sp.k && say('all' + r, 'בשורה ' + (r + 1) + ' יש נקודה לכל עיגול. אז כל הצבעים שלה בקוד, רק צריך לסדר אותם אחרת')) return;
+          var nowPegs = function () { var r = rowsEl.querySelector('.cb-row.is-now'); return r ? r.querySelectorAll('.cb-peg') : []; };
+          var pastRow = function (r) { return rowsEl.querySelectorAll('.cb-row.is-past')[r]; };
+          var palBtn = function (ci) { return palEl.children[pal.indexOf(ci)]; };
+          var say = function (t) { ctx.setStatus('רמז: ' + t); };
+          // a colour already in the row that no code fitting the rows can have there
+          for (var i = 0; i < cur.length; i++) {
+            var pre = cur.slice(0, i + 1);
+            var okPre = ps.some(function (c) { return pre.every(function (x, j) { return c[j] === x; }); });
+            if (okPre) continue;
+            var prev = cur.slice(0, i);
+            // the row it does not fit: one that every code with this colour here (and the colours before) breaks
+            var withIt = ALL.map(function (c) { return c.map(function (x) { return pal[x]; }); })
+              .filter(function (c) { return c[i] === cur[i] && prev.every(function (x, j) { return c[j] === x; }); });
+            var rBad = -1;
+            for (var r = 0; r < guesses.length && rBad < 0; r++) if (!withIt.some(function (c) { return fits(c, guesses[r]); })) rBad = r;
+            mark(nowPegs()[i], 'is-bad');
+            if (rBad >= 0) mark(pastRow(rBad), 'is-why');
+            say((rBad >= 0 ? 'ה' + nameOf(cur[i]) + ' ' + placeName(i) + (i ? ', אחרי הצבעים שלפניו,' : '') + ' לא מתאים לנקודות של שורה ' + (rBad + 1) + ' (בכחול)'
+              : 'ה' + nameOf(cur[i]) + ' ' + placeName(i) + (i ? ', אחרי הצבעים שלפניו,' : '') + ' לא מתאים לנקודות של השורות למעלה ביחד') + '. לחצו עליו (האדום) כדי למחוק אותו.');
+            return;
           }
-          var used = {}; ps.forEach(function (c) { c.forEach(function (x) { used[x] = true; }); });
-          var tried = {}; guesses.forEach(function (gg) { gg.code.forEach(function (x) { tried[x] = true; }); });
-          var outTried = pal.filter(function (ci) { return !used[ci] && tried[ci] && !told['out' + ci]; });
-          if (outTried.length && say('out' + outTried[0], 'לפי הנקודות, הצבע ה' + COLORS[outTried[0]].name + ' לא נמצא בקוד בכלל. אפשר לוותר עליו')) return;
-          var sure = pal.filter(function (ci) { return ps.every(function (c) { return c.indexOf(ci) !== -1; }) && !told['in' + ci]; });
-          if (sure.length && say('in' + sure[0], 'לפי הנקודות, הצבע ה' + COLORS[sure[0]].name + ' בטוח נמצא בקוד. באיזה מקום הוא יכול להיות?')) return;
-          if (hints > 2) {
-            for (var i = 0; i < sp.k; i++) {
-              var v = ps[0][i];
-              if (ps.every(function (c) { return c[i] === v; }) && say('at' + i, 'לפי הנקודות, במקום ה-' + (i + 1) + ' משמאל חייב להיות ' + COLORS[v].name)) return;
-            }
+          if (cur.length === sp.k) { mark(checkBtn, 'is-tip'); say('השורה מתאימה לנקודות של כל השורות למעלה. לחצו על "בדיקה".'); return; }
+          var at = cur.length;
+          if (!guesses.length) {
+            // the first guess: different colours, so the dots tell how many of them are in the code
+            var first = pal.slice(0, sp.k);
+            mark(palBtn(first[at]), 'is-tip');
+            say('בניחוש הראשון כדאי צבעים שונים: הנקודות יגלו כמה מהם בקוד. למשל, משמאל לימין: ' + first.map(nameOf).join(', ') + '. לחצו על ה' + nameOf(first[at]) + ' (במסגרת).');
+            return;
           }
-          ctx.setStatus('רמז: ' + (ps.length === 1 ? 'רק קוד אחד מתאים לכל הנקודות. נסו למצוא אותו'
-            : 'נחשו שורה שמתאימה לכל הנקודות עד עכשיו: בדקו אותה מול כל שורה למעלה'));
+          var rest = ps.filter(function (c) { return cur.every(function (x, j) { return c[j] === x; }); });
+          var here = {}; rest.forEach(function (c) { here[c[at]] = (here[c[at]] || 0) + 1; });
+          var opts = Object.keys(here).map(Number);
+          if (opts.length === 1) {
+            var v = opts[0];
+            // the rows that rule out the other colours here
+            var others = ALL.map(function (c) { return c.map(function (x) { return pal[x]; }); })
+              .filter(function (c) { return c[at] !== v && cur.every(function (x, j) { return c[j] === x; }); });
+            var bad = guesses.map(function (g, r) { return { r: r, n: others.filter(function (c) { return !fits(c, g); }).length }; })
+              .sort(function (a, b) { return b.n - a.n; });
+            mark(palBtn(v), 'is-tip');
+            if (bad.length && bad[0].n === others.length) mark(pastRow(bad[0].r), 'is-why');
+            say(placeName(at) + ' יכול להיות רק ' + nameOf(v) + ': כל צבע אחר שם לא מתאים לנקודות' + (bad.length && bad[0].n === others.length ? ' של שורה ' + (bad[0].r + 1) + ' (בכחול)' : ' של השורות למעלה') + '. לחצו על ה' + nameOf(v) + ' (במסגרת).');
+            return;
+          }
+          // a code that fits every row: the most likely colour here first
+          var pick = rest.slice().sort(function (a, b) { return here[b[at]] - here[a[at]]; })[0];
+          mark(palBtn(pick[at]), 'is-tip');
+          say((rest.length === 2 ? 'עוד 2 קודים מתאימים' : 'עוד ' + rest.length + ' קודים מתאימים') + ' לנקודות של כל השורות. אחד מהם, משמאל לימין: ' + pick.map(nameOf).join(', ') +
+            '. נחשו אותו: לחצו על ה' + nameOf(pick[at]) + ' (במסגרת).');
         }
         function finish(won) {
           done = true; opened = true; draw();
