@@ -355,21 +355,20 @@
           draw();
         }
         /* a clue: first the name of a group (the plainest one left), then its words, one by one */
-        function hint() {
+        function hint() { hintNow(); setTimeout(function () { ctx.fitSteps(root, ['hg-c1', 'hg-c2']); fitWords(); }, 0); } // a longer line above the board
+        function hintNow() {
           if (done) return;
           hints++;
           if (!tipGroup) {
             tipGroup = left().slice().sort(function (a, b) { return a.g.tier - b.g.tier; })[0];
             tipMarks = 0;
-            ctx.setStatus('רמז: אחת הקבוצות היא "' + tipGroup.g.name + '". אילו מילים מתאימות לה?');
-            return;
           }
           var w = tipGroup.words.filter(function (x) { return !btns[x].classList.contains('is-tip'); })[0];
           if (w && tipMarks < m - 1) {
             tipMarks++;
             btns[w].classList.add('is-tip');
-            ctx.setStatus('רמז: "' + w + '" (בסגול) שייכת לקבוצה "' + tipGroup.g.name + '". מה עוד?');
-          } else ctx.setStatus('רמז: הקבוצה "' + tipGroup.g.name + '". המילים בסגול שייכות לה, וחסרה עוד מילה אחת');
+            ctx.setStatus('רמז: "' + w + '" (בסגול) שייכת לקבוצה "' + tipGroup.g.name + '". לחצו ' + (tipMarks > 1 ? 'על הסגולות' : 'עליה') + '.');
+          } else ctx.setStatus('רמז: הסגולות שייכות לקבוצה "' + tipGroup.g.name + '", וחסרה לה עוד מילה אחת.');
         }
         function showAll() { // asked for (two taps): the groups are shown, the board does not count
           left().forEach(function (x) { solve(x, true); });
