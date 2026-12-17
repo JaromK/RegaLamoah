@@ -126,8 +126,10 @@
 
   var css = [
     '.ss-top{display:flex;align-items:center;justify-content:center;gap:1rem;}',
-    '.ss-target{flex:none;width:4.2rem;height:4.2rem;display:grid;place-items:center;color:var(--ink);background:var(--attention-soft);',
-    'border:3px solid var(--attention);border-radius:var(--radius);}',
+    // the symbol to look for: a plain thick black frame; what the player marks is blue; red is kept for mistakes only
+    // (user: both were red, which was confusing)
+    '.ss-target{flex:none;width:4.2rem;height:4.2rem;display:grid;place-items:center;color:var(--ink);background:var(--surface);',
+    'border:4px solid var(--c-black);border-radius:var(--radius);}',
     '.ss-target .ss-svg{width:66%;}',
     '.ss-target .ss-letter{font-size:2.8rem;}',
     '.ss-targets{display:flex;gap:.5rem;flex:none;}',
@@ -142,7 +144,7 @@
     '.ss-letter{font-family:var(--font-body);font-weight:800;line-height:1;font-size:clamp(1.5rem,7vw,2.3rem);}',
     '.ss-grid{max-width:15.5rem;}',
     '.ss-grid .g-tile{color:var(--ink);background:var(--surface);position:relative;}',
-    '.ss-grid .g-tile.ss-picked{background:var(--attention-soft);border-color:var(--attention);border-width:3px;}',
+    '.ss-grid .g-tile.ss-picked{background:var(--c-blue-soft);border-color:var(--c-blue);border-width:4px;color:var(--c-blue);}',
     '.ss-grid .g-tile.is-correct{background:var(--good-soft);border-color:var(--good);border-width:3px;}',
     '.ss-grid .g-tile.is-wrong{background:var(--bad-soft);border-color:var(--bad);border-width:3px;}',
     '.ss-grid .g-tile.ss-missed{background:var(--sun-soft);border:3px dashed var(--sun);}',
