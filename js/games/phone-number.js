@@ -79,7 +79,8 @@
 
   function makeSession(sp, rnd, count) {
     var out = [];
-    for (var i = 0; i < count; i++) out.push(makeTask(sp.tasks[i % sp.tasks.length], rnd));
+    // fewer numbers than kinds of task: spread over the list, so every level still mixes its kinds
+    for (var i = 0; i < count; i++) out.push(makeTask(sp.tasks[count >= sp.tasks.length ? i % sp.tasks.length : Math.floor(i * sp.tasks.length / count)], rnd));
     return out;
   }
 
@@ -111,6 +112,9 @@
     '.pn-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;width:100%;max-width:19rem;direction:ltr;}',
     '.pn-key{min-height:3.5rem;border-radius:var(--radius);border:2px solid var(--line);background:var(--surface);color:var(--ink);',
     'font-family:var(--font-display);font-weight:900;font-size:1.8rem;cursor:pointer;}',
+    '.pn-c1 .pn-key{min-height:3rem;font-size:1.6rem;}.pn-c1 .pn-pad{gap:.35rem;}',
+    '.pn-c2 .pn-key{min-height:2.65rem;font-size:1.45rem;}.pn-c2 .pn-wrap{gap:.4rem;}',
+    '.pn-c3 .pn-key{min-height:2.4rem;}.pn-c3 .pn-pad{gap:.25rem;}.pn-c3 .pn-slot{height:2.2rem;}',
     '.pn-key.pn-fn{font-family:inherit;font-size:1.1rem;font-weight:800;background:var(--surface-2);}',
     '.pn-key:hover:not(:disabled){border-color:var(--accent);}',
     '.pn-key:active:not(:disabled){background:var(--accent-soft);}',
@@ -148,7 +152,7 @@
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
-      var COUNT = 6, tasks = makeSession(sp, ctx, COUNT), idx = 0, good = 0;
+      var COUNT = 3, tasks = makeSession(sp, ctx, COUNT), idx = 0, good = 0;
 
       function next() {
         if (idx >= COUNT) {
@@ -220,6 +224,8 @@
         w.appendChild(actions);
         var done = false;
         draw();
+        // a short phone: the keys get lower (and their digits smaller) step by step, so 'בדיקה' stays on the screen (user)
+        ctx.fitSteps(root, ['pn-c1', 'pn-c2', 'pn-c3']);
 
         function draw() {
           slots.forEach(function (s, i) { s.textContent = typed[i] || ''; s.classList.toggle('pn-cur', i === typed.length); });
