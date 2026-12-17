@@ -6,6 +6,7 @@
    - A line with one word is a helper file (js/<name>.js) that the games after it use. */
 BrainGames.listGames([
     ['photo-bank'],
+    ['photo-spots'],
     ['memory-pairs', "זוגות", 'memory'],
     ['sequence-lights', "רצף אורות", 'memory'],
     ['grid-memory', "משבצות זוכרות", 'memory'],
@@ -20,7 +21,7 @@ BrainGames.listGames([
     ['word-scramble', "מילה מבולגנת", 'language', ['photo-bank']],
     ['proverbs', "השלם את הפתגם", 'language'],
     ['synonyms', "מילים נרדפות", 'language'],
-    ['spot-difference', "מצאו את ההבדל", 'attention'],
+    ['spot-difference', "מצאו את ההבדל", 'attention', ['photo-spots']],
     ['clock-time', "מה השעה?", 'math'],
     ['route-arrows', "מסלול", 'logic'],
     ['word-pairs', "צמדי מילים", 'memory'],

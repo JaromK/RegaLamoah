@@ -1,221 +1,129 @@
 /*
- * מצאו את ההבדל — two emoji grids that differ in exactly one cell.
+ * מצאו את ההבדל — two real photos, one above the other; the lower one was changed in a few places (a colour, a thing
+ * that disappeared, a part that grew or was turned over). Tap each difference, on either photo.
+ * (user, 2026-12-17: "bring more sophisticated photos with differences… let's have it for all levels"; it was two
+ * emoji grids with one different square.) The changes are drawn in the browser on img/photos; js/photo-spots.js says
+ * where each photo has colour and detail, so a change never lands on a blank wall where it would not show.
+ * Drawing only (no reading of pixels), so it works from a file on the computer too.
  */
 (function () {
   'use strict';
 
-  var ROUNDS = 8;
-
-  function clampLevel(l) {
-    l = Math.round(Number(l));
-    if (!isFinite(l)) l = 3;
-    return Math.max(1, Math.min(100, l));
+  /* per level: n = differences in a photo, r = their size (a share of the photo's width), kinds = what may change,
+     shift = how far a colour moves round the colour wheel (degrees), rounds = photos */
+  function spec(L) {
+    L = Math.max(1, Math.min(100, Math.round(Number(L)) || 1));
+    if (L <= 3) return { n: 1, r: 0.14, kinds: ['color'], shift: 170, rounds: 4 };
+    if (L <= 5) return { n: 2, r: 0.13, kinds: ['color'], shift: 160, rounds: 3 };
+    if (L <= 10) return { n: 2, r: 0.12, kinds: ['color', 'erase'], shift: 150, rounds: 3 };
+    if (L <= 15) return { n: 3, r: 0.11, kinds: ['color', 'erase', 'grow'], shift: 140, rounds: 3 };
+    if (L <= 20) return { n: 3, r: 0.1, kinds: ['color', 'erase', 'grow'], shift: 120, rounds: 3 };
+    if (L <= 30) return { n: 3, r: 0.095, kinds: ['color', 'erase', 'grow', 'flip'], shift: 110, rounds: 3 };
+    if (L <= 40) return { n: 4, r: 0.09, kinds: ['color', 'erase', 'grow', 'flip'], shift: 95, rounds: 3 };
+    if (L <= 50) return { n: 4, r: 0.085, kinds: ['color', 'erase', 'grow', 'flip'], shift: 80, rounds: 3 };
+    if (L <= 75) return { n: 5, r: 0.08, kinds: ['color', 'erase', 'grow', 'flip'], shift: 75, rounds: 2 };
+    return { n: 5, r: 0.075, kinds: ['color', 'erase', 'flip'], shift: 65, rounds: 2 };
   }
 
-  /* [rows, cols] per level (index = level). */
-  /* [rows, cols] per level (index = level): from level 4 a 3 × 4 picture. Kept small in count so that on a phone
-     both pictures fit one screen with big tiles (older eyes); difficulty keeps rising through ever more similar
-     changes (see kindsFor). */
-  var SIZES = [null, [2, 3], [3, 3], [3, 3]];
-  for (var lv = 4; lv <= 50; lv++) SIZES.push([3, 4]);
-  for (lv = 51; lv <= 100; lv++) SIZES.push([3, 4]); // 51–100 too: two 4 × 4 pictures do not fit a phone with big tiles
+  var C = 8, R = 6; // the grid of js/photo-spots.js
+  var SAY = {
+    color: 'הצבע כאן השתנה',
+    erase: 'משהו כאן נעלם',
+    grow: 'משהו כאן גדל',
+    flip: 'החלק הזה הפוך, כמו במראה'
+  };
 
-  /* Which kinds of change can appear at each level (similarity rises with level). */
-  function kindsFor(L) {
-    if (L <= 3) return ['far'];
-    if (L === 4) return ['far', 'family'];
-    if (L <= 7) return ['family'];
-    if (L <= 9) return ['family', 'twin'];
-    if (L <= 11) return ['twin', 'rot180'];
-    if (L <= 13) return ['twin', 'rot180', 'mirror'];
-    if (L <= 15) return ['twin', 'mirror', 'rot90'];
-    if (L <= 20) return ['subtle', 'mirror', 'rot90'];
-    // 21–30: two pictures trade places ('swap'), or one is only slightly tilted ('tilt')
-    if (L <= 22) return ['subtle', 'mirror', 'rot90', 'swap'];
-    if (L <= 25) return ['subtle', 'swap', 'mirror', 'tilt'];
-    if (L <= 30) return ['subtle', 'swap', 'tilt'];
-    // 31–50: one picture clearly smaller ('size'); two near-identical pictures trade places ('swapsub');
-    // from 46 the grid holds only two near-identical pictures ('subtle2'). Tilt and size stay clear.
-    if (L <= 35) return ['subtle', 'swap', 'tilt', 'size'];
-    if (L <= 45) return ['subtle', 'swapsub', 'tilt', 'size'];
-    if (L <= 50) return ['subtle2', 'swapsub', 'tilt', 'size'];
-    return ['subtle2', 'swapsub']; // 51–100: only the closest look-alikes and swapped neighbours (no easy tilt or size)
-  }
-  /* elderly eyes: a tilt or a size change is always clear (35°, about 60%); the levels get harder through the board
-     and the look-alike pictures, never through a tiny angle */
-  function tiltDeg(L) { return 35; }
-  function sizeScale(L) { return 0.6; }
-
-  // a neighbour of `target` with a different picture, or -1
-  function swapNeighbour(cells, target, cols, n, R) {
-    var nbs = [];
-    if (target % cols > 0) nbs.push(target - 1);
-    if (target % cols < cols - 1) nbs.push(target + 1);
-    if (target >= cols) nbs.push(target - cols);
-    if (target + cols < n) nbs.push(target + cols);
-    nbs = nbs.filter(function (k) { return cells[k] !== cells[target]; });
-    return nbs.length ? R.pick(nbs) : -1;
-  }
-
-  var FAMILIES = [
-    ['🍎', '🍐', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓', '🍒', '🍑', '🍍', '🥝'],
-    ['🐶', '🐱', '🐭', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵'],
-    ['🚗', '🚕', '🚙', '🚌', '🚓', '🚑', '🚒', '🚜', '🚲', '🛵', '🚂', '🚀'],
-    ['🌸', '🌻', '🌼', '🌷', '🌹', '🌵', '🌲', '🌳', '🍀', '🍁', '🍄', '🌴'],
-    ['🍕', '🍔', '🍟', '🌭', '🍩', '🍪', '🎂', '🍰', '🍦', '🧀', '🥐', '🍞'],
-    ['⚽', '🏀', '🎈', '🎁', '🔔', '🎸', '🎺', '📷', '💡', '🔑', '⏰', '🎩']
-  ];
-
-  /* Look-alike pairs. */
-  var TWINS = [
-    ['🍎', '🍅'], ['🍏', '🍐'], ['🌸', '🌺'], ['🌼', '🌻'], ['🚗', '🚙'], ['🚌', '🚎'],
-    ['🐭', '🐹'], ['🐯', '🦁'], ['📕', '📗'], ['🍪', '🍩'], ['🍦', '🍧'], ['🌕', '🌝'],
-    ['⚽', '🏐'], ['🐻', '🐨'], ['🍋', '🍌'], ['🚓', '🚑'], ['🎂', '🍰'], ['🐮', '🐷']
-  ];
-
-  /* Ordered groups of look-alike emoji; a swap uses a neighbour in the list. Similar, but each one clearly different
-     for older eyes: other faces (not 😀 / 😃), clocks a quarter apart (not an hour), moons a quarter apart. */
-  var SUBTLE = [
-    ['😀', '😐', '😢', '😡', '😴'],
-    ['🕛', '🕒', '🕕', '🕘'],
-    ['🌑', '🌓', '🌕', '🌗'],
-    ['💙', '💜', '💚', '💛', '🧡'],
-    ['📕', '📙', '📒', '📗', '📘'],
-    ['🔴', '🟠', '🟡', '🟢', '🔵', '🟣']
-  ];
-
-  /* Side-profile emoji: clearly change when mirrored. */
-  var DIRECTIONAL = ['🐟', '🐠', '🐌', '🦆', '🐓', '🐘', '🦒', '🐎', '🐕', '🐈', '🐢', '🐊',
-    '🐇', '🦔', '🚗', '🚕', '🚌', '🚲', '🛵', '🚜', '🚚', '🚂', '🦜', '🐁'];
-  /* Emoji that clearly change when turned. */
-  var ROTATABLE = DIRECTIONAL.concat(['🍌', '🍐', '🌵', '🍄', '🌲', '🎈', '🔔', '🔑', '🍦', '🏠', '🚀', '🥕']);
-
-  function familyOf(e) {
-    for (var i = 0; i < FAMILIES.length; i++) if (FAMILIES[i].indexOf(e) !== -1) return i;
-    return -1;
-  }
-
-  function fillDistinct(pool, n, R) {
-    var out = [];
-    while (out.length < n) out = out.concat(R.shuffle(pool));
-    return out.slice(0, n);
-  }
-
-  function fillRepeat(pool, n, R) {
-    var out = [];
-    for (var i = 0; i < n; i++) out.push(R.pick(pool));
-    return out;
-  }
-
-  function makeQuestion(level, R, prevKind) {
-    var L = clampLevel(level);
-    var size = SIZES[L];
-    var rows = size[0], cols = size[1], n = rows * cols;
-    var kinds = kindsFor(L);
-    var kind = R.pick(kinds);
-    var tries = 0;
-    while (kinds.length > 1 && kind === prevKind && tries++ < 10) kind = R.pick(kinds);
-    var target = R.randInt(0, n - 1);
-    var a, b, cellsA, transform = '', explain, from, to, target2 = -1;
-
-    if (kind === 'far' || kind === 'family') {
-      var fams = R.shuffle(FAMILIES.map(function (f, i) { return i; }));
-      var useF = fams.slice(0, L <= 3 ? 2 : 3);
-      var pool = [];
-      useF.forEach(function (fi) { pool = pool.concat(FAMILIES[fi]); });
-      cellsA = fillDistinct(pool, n, R);
-      from = cellsA[target];
-      var fam = familyOf(from);
-      var cand;
-      if (kind === 'far') {
-        cand = [];
-        fams.forEach(function (fi) { if (useF.indexOf(fi) === -1) cand = cand.concat(FAMILIES[fi]); });
-      } else {
-        cand = FAMILIES[fam].filter(function (e) { return e !== from && cellsA.indexOf(e) === -1; });
-        if (!cand.length) cand = FAMILIES[fam].filter(function (e) { return e !== from; });
-      }
-      to = R.pick(cand);
-      explain = from + ' הוחלף ב־' + to;
-    } else if (kind === 'twin') {
-      var pair = R.shuffle(R.pick(TWINS).slice());
-      var mixed = [];
-      FAMILIES.forEach(function (f) { mixed = mixed.concat(f); });
-      mixed = mixed.filter(function (e) { return e !== pair[0] && e !== pair[1]; });
-      cellsA = fillDistinct(mixed, n, R);
-      from = pair[0]; to = pair[1];
-      cellsA[target] = from;
-      explain = from + ' הוחלף ב־' + to + ' שדומה לו';
-    } else if (kind === 'swap') {
-      // two neighbouring, different pictures trade places
-      var swapPool = R.shuffle(R.pick(FAMILIES)).slice(0, R.randInt(5, 7));
-      for (var sw = 0; sw < 50; sw++) {
-        cellsA = fillRepeat(swapPool, n, R);
-        var nbs = [];
-        if (target % cols > 0) nbs.push(target - 1);
-        if (target % cols < cols - 1) nbs.push(target + 1);
-        if (target >= cols) nbs.push(target - cols);
-        if (target + cols < n) nbs.push(target + cols);
-        nbs = nbs.filter(function (k) { return cellsA[k] !== cellsA[target]; });
-        if (nbs.length) { target2 = R.pick(nbs); break; }
-      }
-      if (target2 < 0) { target2 = target === 0 ? 1 : target - 1; cellsA[target2] = swapPool[0] === cellsA[target] ? swapPool[1] : swapPool[0]; }
-      from = cellsA[target]; to = cellsA[target2];
-      explain = from + ' ו־' + to + ' החליפו מקומות';
-    } else if (kind === 'swapsub') {
-      // two neighbouring near-identical pictures trade places
-      var sg = R.pick(SUBTLE), st = R.randInt(0, sg.length - 3);
-      var subPool = sg.slice(st, st + 3);
-      for (var sw2 = 0; sw2 < 50; sw2++) {
-        cellsA = fillRepeat(subPool, n, R);
-        target2 = swapNeighbour(cellsA, target, cols, n, R);
-        if (target2 >= 0) break;
-      }
-      if (target2 < 0) { target2 = target === 0 ? 1 : target - 1; cellsA[target2] = subPool[0] === cellsA[target] ? subPool[1] : subPool[0]; }
-      from = cellsA[target]; to = cellsA[target2];
-      explain = from + ' ו־' + to + ' החליפו מקומות';
-    } else if (kind === 'subtle2') {
-      // only two near-identical pictures on the whole grid; one cell shows the other one
-      var g2 = R.pick(SUBTLE), i2 = R.randInt(0, g2.length - 2);
-      var two = R.shuffle([g2[i2], g2[i2 + 1]]);
-      cellsA = fillRepeat(two, n, R);
-      from = cellsA[target];
-      to = from === two[0] ? two[1] : two[0];
-      explain = from + ' הוחלף ב־' + to + ' שנראה כמעט אותו דבר';
-    } else if (kind === 'subtle') {
-      var grp = R.pick(SUBTLE);
-      cellsA = fillRepeat(grp, n, R);
-      from = cellsA[target];
-      var idx = grp.indexOf(from);
-      var nb = [];
-      if (idx > 0) nb.push(grp[idx - 1]);
-      if (idx < grp.length - 1) nb.push(grp[idx + 1]);
-      to = R.pick(nb);
-      explain = from + ' הוחלף ב־' + to + ' שנראה כמעט אותו דבר';
-    } else {
-      var src = kind === 'mirror' ? DIRECTIONAL : ROTATABLE;
-      var distinct = L >= 41 ? R.randInt(3, 4) : L >= 16 ? R.randInt(4, 6) : L >= 14 ? R.randInt(7, 10) : n;
-      var some = R.shuffle(src).slice(0, Math.min(distinct, src.length));
-      cellsA = L >= 14 ? fillRepeat(some, n, R) : fillDistinct(some, n, R);
-      from = to = cellsA[target];
-      if (kind === 'mirror') { transform = 'scaleX(-1)'; explain = from + ' הפוך, כמו בראי'; }
-      else if (kind === 'rot180') { transform = 'rotate(180deg)'; explain = from + ' עומד על הראש (הפוך)'; }
-      else if (kind === 'size') { transform = 'scale(' + sizeScale(L) + ')'; explain = from + ' קטן יותר משאר התמונות'; }
-      else if (kind === 'tilt') {
-        var deg = tiltDeg(L);
-        transform = 'rotate(' + (R.randInt(0, 1) ? deg : -deg) + 'deg)'; explain = from + ' מוטה הצידה';
-      }
-      else { transform = R.randInt(0, 1) ? 'rotate(90deg)' : 'rotate(-90deg)'; explain = from + ' שוכב על הצד'; }
+  /* Choose where the changes go: cells with detail, apart from each other, not at the very edge.
+     Returns [{ kind, x, y, rad, hue, sx, sy }] in the photo's pixels, or null when the photo has too few places. */
+  function planDiffs(ps, sp, rnd) {
+    var rad = Math.round(ps.w * sp.r);
+    var cells = ps.cells.map(function (c, i) { return { i: i, col: i % C, row: Math.floor(i / C), sat: c.sat, edge: c.edge, hue: c.hue }; });
+    function center(c) {
+      var x = (c.col + 0.5) * ps.w / C, y = (c.row + 0.5) * ps.h / R;
+      return { x: Math.round(Math.max(rad + 2, Math.min(ps.w - rad - 2, x))), y: Math.round(Math.max(rad + 2, Math.min(ps.h - rad - 2, y))) };
     }
-
-    var cellsB = cellsA.slice();
-    cellsB[target] = to;
-    if (target2 >= 0) cellsB[target2] = from;
-    return {
-      kind: kind, rows: rows, cols: cols, target: target, target2: target2,
-      a: cellsA, b: cellsB, transform: transform, explain: explain,
-      row: Math.floor(target / cols) + 1, col: (target % cols) + 1
-    };
+    function fits(kind, c) {
+      if (kind === 'color') return c.sat >= 3 && c.edge >= 2;
+      if (kind === 'erase') return c.edge >= 4;
+      if (kind === 'grow') return c.edge >= 4;
+      return c.edge >= 5; // flip: needs plenty of detail to show
+    }
+    var chosen = [];
+    function far(c) { return chosen.every(function (d) { return Math.max(Math.abs(d.cell.col - c.col), Math.abs(d.cell.row - c.row)) >= 2; }); }
+    var inner = rnd.shuffle(cells.filter(function (c) { return c.col > 0 && c.col < C - 1 && c.row > 0 && c.row < R - 1; }));
+    var outer = rnd.shuffle(cells.filter(function (c) { return inner.indexOf(c) === -1; }));
+    cells.forEach(function (c) { c.score = c.edge + c.sat * 0.5 + Math.random() * 2.5; }); // a little chance: not always the same places
+    function byDetail(list) { return list.sort(function (a, b) { return b.score - a.score; }); }
+    var order = byDetail(inner).concat(byDetail(outer));
+    for (var k = 0; k < sp.n; k++) {
+      var kinds = rnd.shuffle(sp.kinds.slice());
+      if (k === 0) kinds = ['color'].concat(kinds.filter(function (x) { return x !== 'color'; })); // the first: the clearest kind
+      var got = null;
+      for (var a = 0; a < kinds.length && !got; a++) {
+        for (var b = 0; b < order.length && !got; b++) {
+          var c = order[b];
+          if (!far(c) || !fits(kinds[a], c)) continue;
+          var d = { kind: kinds[a], cell: c, rad: rad };
+          var p = center(c); d.x = p.x; d.y = p.y;
+          if (d.kind === 'color') d.hue = (c.hue + sp.shift * (rnd.randInt(0, 1) ? 1 : -1) + 360) % 360;
+          if (d.kind === 'erase') {
+            // paint over it with a quiet patch of the same photo, as near as possible
+            var src = cells.filter(function (s) { return s.edge <= 2 && s !== c && Math.max(Math.abs(s.col - c.col), Math.abs(s.row - c.row)) >= 2; })
+              .sort(function (s1, s2) { return dist(s1, c) - dist(s2, c); })[0];
+            if (!src) continue;
+            var q = center(src); d.sx = q.x; d.sy = q.y;
+          }
+          got = d;
+        }
+      }
+      if (!got) return null;
+      chosen.push(got);
+    }
+    return chosen;
   }
+  function dist(a, b) { return Math.abs(a.col - b.col) + Math.abs(a.row - b.row); }
+
+  /* draw one change on the lower photo's canvas: the patch is made apart, then its edge faded, then laid on */
+  function drawDiff(g, img, d) {
+    var r = d.rad, s = 2 * r;
+    var off = document.createElement('canvas'); off.width = off.height = s;
+    var o = off.getContext('2d');
+    if (d.kind === 'erase') o.drawImage(img, d.sx - r, d.sy - r, s, s, 0, 0, s, s);
+    else if (d.kind === 'grow') { var k = r / 1.45; o.drawImage(img, d.x - k, d.y - k, 2 * k, 2 * k, 0, 0, s, s); }
+    else if (d.kind === 'flip') { o.translate(s, 0); o.scale(-1, 1); o.drawImage(img, d.x - r, d.y - r, s, s, 0, 0, s, s); o.setTransform(1, 0, 0, 1, 0, 0); }
+    else {
+      o.drawImage(img, d.x - r, d.y - r, s, s, 0, 0, s, s);
+      o.globalCompositeOperation = 'hue';
+      o.fillStyle = 'hsl(' + d.hue + ',90%,50%)';
+      o.fillRect(0, 0, s, s);
+      // a second pass in 'saturation' keeps a pale part pale but makes a coloured part clearly coloured
+      o.globalCompositeOperation = 'source-over';
+    }
+    o.globalCompositeOperation = 'destination-in';
+    var grad = o.createRadialGradient(r, r, r * 0.7, r, r, r);
+    grad.addColorStop(0, 'rgba(0,0,0,1)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+    o.fillStyle = grad; o.fillRect(0, 0, s, s);
+    g.drawImage(off, d.x - r, d.y - r);
+  }
+
+  var css = [
+    '.sd-wrap{display:flex;flex-direction:column;align-items:center;gap:.35rem;width:100%;}',
+    '.sd-pics{display:flex;flex-direction:column;align-items:center;gap:.4rem;width:100%;}',
+    '@media (min-width:760px){.sd-pics{flex-direction:row;justify-content:center;gap:1rem;}}',
+    '.sd-pic{position:relative;width:var(--sd-w,100%);max-width:100%;line-height:0;border-radius:8px;overflow:hidden;',
+    'border:3px solid var(--line);touch-action:manipulation;}',
+    '.sd-pic canvas{display:block;width:100%;height:auto;cursor:pointer;}',
+    '.sd-ring{position:absolute;border-radius:50%;pointer-events:none;box-sizing:border-box;}',
+    '.sd-ring.is-found{border:4px solid var(--good);box-shadow:0 0 0 2px #fff;}',
+    '.sd-ring.is-miss{border:4px solid var(--bad);box-shadow:0 0 0 2px #fff;animation:sd-fade 1s forwards;}',
+    '.sd-ring.is-hint{border:4px dashed var(--c-purple);box-shadow:0 0 0 2px #fff;}',
+    '.sd-ring.is-hint2{border:4px solid var(--c-purple);box-shadow:0 0 0 2px #fff;}',
+    '@keyframes sd-fade{0%,60%{opacity:1}100%{opacity:0}}',
+    '.sd-bar{display:flex;align-items:center;justify-content:center;gap:.6rem;flex-wrap:wrap;}',
+    '.sd-count{font-size:1.15rem;font-weight:800;color:var(--ink);}',
+    '.sd-label{position:absolute;top:4px;inset-inline-start:4px;background:rgba(255,255,255,.88);color:#1b1b1b;font-weight:800;',
+    'font-size:.95rem;line-height:1.3;padding:0 .4rem;border-radius:6px;pointer-events:none;}'
+  ].join('');
 
   BrainGames.register({
     id: 'spot-difference',
@@ -225,131 +133,150 @@
     tagline: 'שתי תמונות כמעט זהות. מה השתנה?',
     benefit: 'קשב לפרטים וסריקה חזותית מסודרת',
     instructions: [
-      'השוו בין תמונה א לתמונה ב, משבצת אחרי משבצת.',
-      'בכל סיבוב יש הבדל אחד בלבד: פרט שהוחלף, הפוך, מסובב, קטן יותר, או שני פרטים שהחליפו מקומות.',
-      'לחצו על המשבצת השונה בתמונה ב (התחתונה).',
-      'אין שעון. סרקו בנחת, שורה אחרי שורה.'
+      'שתי תמונות אמיתיות, כמעט זהות. בתמונה ב שינינו כמה דברים: צבע אחר, משהו שנעלם, משהו שגדל או שהתהפך.',
+      'כתוב כמה הבדלים יש. לחצו על כל הבדל, באחת משתי התמונות: הוא יסומן בעיגול ירוק.',
+      'משווים חלק אחרי חלק: למעלה, ואז אותו מקום למטה. אין שעון.',
+      'תקועים? "רמז" מסמן באיזה אזור יש הבדל, ולחיצה נוספת מראה אותו.'
     ],
-    css: [
-      '.sd-wrap{display:flex;flex-direction:column;align-items:center;gap:.6rem;width:100%}',
-      /* both pictures the same, big size; a short label above each */
-      '.sd-panel{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%;padding:2px 4px 4px;border-radius:var(--radius);border:1px solid var(--line)}',
-      '.sd-panel-a{background:var(--surface-2)}',
-      '.sd-label{font-weight:800;font-size:1rem;color:var(--ink);line-height:1.25;text-align:center}',
-      '.sd-grid{display:grid;grid-template-columns:repeat(var(--cols),var(--sd-t));gap:5px;direction:ltr}',
-      /* a computer screen: the two pictures side by side */
-      '.sd-grid{--sd-t:var(--tp)}',
-      '@media (min-width:760px){.sd-wrap{flex-direction:row;justify-content:center;align-items:center;gap:1.2rem}.sd-grid{--sd-t:var(--tw)}}',
-      '.sd-next{font-size:1.2rem;padding-inline:2rem}',
-      '.sd-tile{width:var(--sd-t);height:var(--sd-t);border-radius:var(--radius-sm);',
-      'border:2px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;',
-      'padding:0;cursor:pointer;font-size:calc(var(--sd-t) * .64);line-height:1;transition:background-color .2s,border-color .2s}',
-      '.sd-panel-a .sd-tile{cursor:default;border-width:1px}',
-      '.sd-tile:hover:not(:disabled):not(div){border-color:var(--attention)}',
-      '.sd-tile:disabled{cursor:default}',
-      '.sd-tile.is-correct{background:var(--good-soft);border-color:var(--good);border-width:3px}',
-      '.sd-tile.is-wrong{background:var(--bad-soft);border-color:var(--bad);border-width:3px}',
-      '.sd-emo{display:inline-block;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}'
-    ].join(''),
-    generate: makeQuestion,
+    css: css,
+    _model: { spec: spec, planDiffs: planDiffs },
     tutorial: { level: 1, free: true, steps: [
-      { say: 'שתי תמונות כמעט זהות. במשהו אחד הן שונות: מוצאים אותו בתמונה ב, ולוחצים עליו.' },
-      { say: 'מה השתנה? המסומן: לחצו עליו.', tap: '[data-tut="answer"]', multi: true, why: 'נכון! משווים משבצת מול משבצת.' }
+      { say: 'שתי תמונות כמעט זהות. בתמונה ב משהו השתנה: מוצאים אותו ולוחצים עליו.' },
+      { say: 'הנה ההבדל, בעיגול הסגול: הצבע שם השתנה. לחצו עליו.', tap: '[data-tut="answer"]', why: 'נכון! משווים חלק מול חלק: למעלה, ואז אותו מקום למטה.' }
     ] },
     start: function (root, ctx) {
-      var round = 0;
-      var correct = 0;
-      var prevKind = null;
+      var el = ctx.el;
+      var sp = spec(ctx.level);
+      var bank = window.PhotoSpots || {};
+      var ids = Object.keys(bank);
+      var round = 0, found = 0, total = 0, misses = 0;
 
       function nextRound() {
-        round++;
-        if (round > ROUNDS) {
-          ctx.finish({ correct: correct, total: ROUNDS, note: 'מצאתם ' + correct + ' הבדלים מתוך ' + ROUNDS + '.' });
+        if (round >= sp.rounds) {
+          ctx.finish({ correct: found, total: total + Math.min(misses, total), note: 'מצאתם ' + found + ' הבדלים מתוך ' + total + '.' });
           return;
         }
-        ctx.setProgress(round, ROUNDS);
-        ctx.setStatus('מה השתנה? לחצו עליו בתמונה ב');
-        var q = ctx.noRepeat(function () { return makeQuestion(ctx.level, ctx, prevKind); }); // not a picture played lately
-        prevKind = q.kind;
+        round++;
+        ctx.setProgress(round, sp.rounds);
+        var id = null, diffs = null;
+        var pick = ctx.freshAll('photo', ids, 3, function (x) { return x; });
+        for (var i = 0; i < pick.length && !diffs; i++) { id = pick[i]; diffs = planDiffs(bank[id], sp, ctx); }
+        if (!diffs) { id = pick[0]; diffs = planDiffs(bank[id], { n: 1, r: sp.r, kinds: ['color', 'erase', 'grow', 'flip'], shift: sp.shift }, ctx) || []; }
+        play(id, diffs);
+      }
 
+      function play(id, diffs) {
+        var ps = bank[id];
+        var left = diffs.length, hints = 0, hintRing = null, done = false;
+        root.__sd = { diffs: diffs, ps: ps, id: id }; // for tests
+        total += diffs.length;
         root.innerHTML = '';
-        // Picture A is look-only and compact; only picture B is tapped, with big tiles.
-        // one tile size for both pictures: as big as the width and the height of the screen allow
-        var tileP = 'min(' + (q.cols <= 3 ? 96 : 90) + 'px, calc((100vw - 4.3rem - ' + (q.cols - 1) * 5 + 'px) / ' + q.cols + '), max(calc((100svh - 19.5rem) / ' + (2 * q.rows) + ' - 5px), 52px))';
-        // side by side on a computer: the height of one picture and half the width
-        var tileW = 'min(100px, calc((100svh - 16rem) / ' + q.rows + ' - 5px), calc((min(100vw, 46rem) - 9rem - ' + (2 * q.cols) * 5 + 'px) / ' + (2 * q.cols) + '))';
-        var wrap = ctx.el('div', { class: 'sd-wrap' });
-        var tiles = { a: [], b: [] };
-        var answered = false;
-
-        function panel(which, label, cells) {
-          var grid = ctx.el('div', { class: 'sd-grid', dir: 'ltr', style: { '--cols': q.cols, '--tp': tileP, '--tw': tileW } });
-          cells.forEach(function (emo, i) {
-            var r = Math.floor(i / q.cols) + 1, c = (i % q.cols) + 1;
-            var span = ctx.el('span', { class: 'sd-emo', 'aria-hidden': 'true' }, emo);
-            if (which === 'b' && i === q.target && q.transform) span.style.transform = q.transform;
-            var t = which === 'a'
-              ? ctx.el('div', { class: 'sd-tile' }, span)
-              : ctx.el('button', {
-                class: 'sd-tile', type: 'button', 'data-tut': ctx.tutorial && (i === q.target || i === q.target2) ? 'answer' : null,
-                'aria-label': label + ', שורה ' + r + ', משבצת ' + c,
-                onclick: function () { choose(i); }
-              }, span);
-            tiles[which].push(t);
-            grid.appendChild(t);
-          });
-          var lab = ctx.el('div', { class: 'sd-label' }, label);
-          return ctx.el('div', { class: 'sd-panel sd-panel-' + which, role: which === 'a' ? 'img' : null, 'aria-label': which === 'a' ? label : null }, [lab, grid]);
-        }
-
-        wrap.appendChild(panel('a', 'תמונה א', q.a));
-        wrap.appendChild(panel('b', 'תמונה ב', q.b));
+        ctx.setStatus(diffs.length === 1 ? 'מצאו הבדל אחד: לחצו עליו' : 'מצאו ' + diffs.length + ' הבדלים: לחצו עליהם');
+        var img = new Image();
+        var cvA = el('canvas', { width: ps.w, height: ps.h, role: 'img', 'aria-label': 'תמונה א' });
+        var cvB = el('canvas', { width: ps.w, height: ps.h, role: 'img', 'aria-label': 'תמונה ב' });
+        var boxA = el('div', { class: 'sd-pic' }, [cvA, el('span', { class: 'sd-label' }, 'א')]);
+        var boxB = el('div', { class: 'sd-pic' }, [cvB, el('span', { class: 'sd-label' }, 'ב')]);
+        var count = el('span', { class: 'sd-count', 'aria-live': 'polite' });
+        var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
+        function showCount() { count.textContent = 'נמצאו ' + (diffs.length - left) + ' מתוך ' + diffs.length; }
+        showCount();
+        var wrap = el('div', { class: 'sd-wrap' }, [el('div', { class: 'sd-pics' }, [boxA, boxB]), el('div', { class: 'sd-bar' }, [count, hintBtn])]);
         root.appendChild(wrap);
-        /* the pictures take the height left on this screen: they grow into free room at the start, and shrink a little
-           after an answer if the button needs the room (keep = room left for what comes later) */
-        function fitTiles(grow, keep) {
-          if (!wrap.isConnected) return;
-          var app = document.querySelector('.app');
-          var below = parseFloat(getComputedStyle(root).paddingBottom) + 2 + (app ? parseFloat(getComputedStyle(app).paddingBottom) : 0) + keep;
-          var last = 0;
-          [].forEach.call(root.children, function (e) { var r = e.getBoundingClientRect(); if (r.height) last = Math.max(last, r.bottom + window.scrollY); });
-          var free = Math.floor(window.innerHeight - last - below);
-          var stacked = getComputedStyle(wrap).flexDirection !== 'row';
-          var cur = tiles.a[0].getBoundingClientRect().width;
-          var cs = getComputedStyle(root), inner = root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-          var wMax = stacked ? Math.floor((inner - 24 - (q.cols - 1) * 5) / q.cols) : Math.floor((inner - 60 - (2 * q.cols) * 5) / (2 * q.cols));
-          var t = Math.min(wMax, 110, cur + Math.floor(free / (stacked ? 2 * q.rows : q.rows)));
-          if (grow ? t > cur : t < cur) wrap.querySelectorAll('.sd-grid').forEach(function (g) { g.style.setProperty('--sd-t', t + 'px'); });
-        }
-        setTimeout(function () { fitTiles(true, 8); }, 0);
-        // the screen changed: grow into new room, or give back what is now missing
-        ctx.onScreenChange(wrap, function () { fitTiles(true, 8); fitTiles(false, 8); }, 'sd-tiles');
 
-        function choose(i) {
-          if (answered) return;
-          answered = true;
-          tiles.b.forEach(function (t) { t.disabled = true; });
-          tiles.a[q.target].classList.add('is-correct');
-          tiles.b[q.target].classList.add('is-correct');
-          if (q.target2 >= 0) {
-            tiles.a[q.target2].classList.add('is-correct');
-            tiles.b[q.target2].classList.add('is-correct');
+        // the guided round: a ring on the first difference, and it is the thing to tap
+        var tutMark = null;
+        img.onload = function () {
+          cvA.getContext('2d').drawImage(img, 0, 0, ps.w, ps.h);
+          var g = cvB.getContext('2d');
+          g.drawImage(img, 0, 0, ps.w, ps.h);
+          diffs.forEach(function (d) { drawDiff(g, img, d); });
+          fit();
+          if (ctx.tutorial && diffs[0]) {
+            tutMark = ring(boxB, diffs[0], 1.15, 'is-hint2');
+            tutMark.setAttribute('data-tut', 'answer');
+            tutMark.style.pointerEvents = 'auto';
+            tutMark.addEventListener('click', function (e) { e.stopPropagation(); hit(diffs[0]); });
           }
-          var ok = i === q.target || i === q.target2;
-          if (ok) correct++;
-          else tiles.b[i].classList.add('is-wrong');
-          // Explanation goes to the status line + toast; the board only gains the next button.
-          ctx.setStatus((ok ? 'נכון! ' : '') + q.explain);
-          var nextBtn = ctx.el('button', {
-            class: 'btn btn-primary sd-next', type: 'button',
-            onclick: function () { nextBtn.disabled = true; nextRound(); }
-          }, round >= ROUNDS ? 'לסיכום' : 'לתמונה הבאה');
-          root.appendChild(nextBtn);
-          if (!ok) fitTiles(false, 4); // the button stays on the screen
-          ctx.feedback(ok, ok ? 'נכון! מצאתם את ההבדל' : 'ההבדל מסומן בירוק');
-          // a correct answer moves on by itself after the toast; after a mistake the button waits
-          if (ok) { nextBtn.hidden = true; ctx.wait(ctx.readMs('')).then(function () { if (!nextBtn.disabled) { nextBtn.disabled = true; nextRound(); } }); }
-          ctx.wait(50).then(function () { try { nextBtn.focus({ preventScroll: true }); } catch (e) { /* ignore */ } });
+        };
+        img.src = 'img/photos/' + id + '.jpg';
+
+        /* both photos as big as the screen allows: stacked on a phone (each half the free height), side by side on a computer */
+        function fit() {
+          if (!wrap.isConnected) return;
+          var row = getComputedStyle(wrap.firstChild).flexDirection === 'row';
+          var cs = getComputedStyle(root), inner = root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          function set(w) { [boxA, boxB].forEach(function (b) { b.style.setProperty('--sd-w', w + 'px'); }); }
+          function fitsAt(w) { set(w); return document.documentElement.scrollHeight <= window.innerHeight + 1; }
+          // the widest that still leaves the whole screen without scrolling (at least 140px)
+          var lo = 140, hi = Math.floor(Math.min(row ? (inner - 24) / 2 : inner, 620));
+          if (fitsAt(hi)) return;
+          while (hi - lo > 3) { var mid = (lo + hi) >> 1; if (fitsAt(mid)) lo = mid; else hi = mid; }
+          set(lo);
+        }
+        ctx.onScreenChange(wrap, fit, 'sd-fit');
+
+        function ring(box, d, scale, cls) {
+          var rr = d.rad * scale;
+          var e = el('span', { class: 'sd-ring ' + cls, style: {
+            left: ((d.x - rr) / ps.w * 100) + '%', top: ((d.y - rr) / ps.h * 100) + '%',
+            width: (2 * rr / ps.w * 100) + '%', height: (2 * rr / ps.h * 100) + '%' } });
+          box.appendChild(e);
+          return e;
+        }
+
+        function tapAt(cv, box, ev) {
+          if (done) return;
+          var rect = cv.getBoundingClientRect();
+          var x = (ev.clientX - rect.left) / rect.width * ps.w, y = (ev.clientY - rect.top) / rect.height * ps.h;
+          // generous for older fingers: a little outside the changed circle still counts
+          var d = diffs.filter(function (q) { return !q.found && Math.hypot(q.x - x, q.y - y) <= q.rad * 1.35 + 8; })[0];
+          if (d) { hit(d); return; }
+          misses++;
+          ctx.sound('tap');
+          var m = { x: x, y: y, rad: ps.w * 0.05 };
+          ring(box, m, 1, 'is-miss');
+          var other = box === boxA ? boxB : boxA; ring(other, m, 1, 'is-miss');
+          setTimeout(function () { [].forEach.call(wrap.querySelectorAll('.sd-ring.is-miss'), function (r) { if (r.getAnimations && !r.getAnimations().length) r.remove(); }); }, 1100);
+        }
+        cvA.addEventListener('click', function (e) { tapAt(cvA, boxA, e); });
+        cvB.addEventListener('click', function (e) { tapAt(cvB, boxB, e); });
+
+        function hit(d) {
+          if (d.found || done) return;
+          d.found = true; left--;
+          if (d.hinted) found--; // a difference shown by the hint does not count as found
+          found++;
+          if (hintRing && hintRing.d === d) { hintRing.forEach(function (r) { r.remove(); }); hintRing = null; }
+          if (tutMark) { tutMark.remove(); tutMark = null; }
+          ring(boxA, d, 1.1, 'is-found'); ring(boxB, d, 1.1, 'is-found');
+          ctx.sound('good');
+          showCount();
+          ctx.setStatus(SAY[d.kind] + '. ' + (left ? (left === 1 ? 'נשאר עוד הבדל אחד' : 'נשארו עוד ' + left + ' הבדלים') : 'מצאתם את כולם!'));
+          setTimeout(fit, 0);
+          if (!left) {
+            done = true; hintBtn.disabled = true;
+            ctx.feedback(true, diffs.length === 1 ? 'מצאתם את ההבדל!' : 'מצאתם את כל ' + diffs.length + ' ההבדלים!')
+              .then(function () { return ctx.wait(400); }).then(nextRound);
+          }
+        }
+
+        /* the hint: first the area (a big dashed purple ring) and what changed; pressed again, the difference itself */
+        function hint() {
+          if (done) return;
+          var d = diffs.filter(function (q) { return !q.found; })[0];
+          if (!d) return;
+          if (hintRing) hintRing.forEach(function (r) { r.remove(); });
+          if (hintRing && hintRing.d === d) {
+            d.hinted = true;
+            hintRing = [ring(boxA, d, 1.1, 'is-hint2'), ring(boxB, d, 1.1, 'is-hint2')]; hintRing.d = d; hintRing.k = 2;
+            ctx.setStatus('הנה ההבדל, בעיגול הסגול: ' + SAY[d.kind] + '. השוו למעלה ולמטה, ולחצו עליו.');
+          } else {
+            hintRing = [ring(boxA, d, 2.3, 'is-hint'), ring(boxB, d, 2.3, 'is-hint')]; hintRing.d = d;
+            ctx.setStatus('בתוך העיגול הסגול המקווקו יש הבדל: ' + SAY[d.kind] + '. השוו אותו בשתי התמונות.');
+          }
+          hints++;
+          setTimeout(fit, 0); // a longer line above: the photos give back the room
         }
       }
 
