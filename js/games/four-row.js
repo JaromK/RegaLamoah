@@ -95,7 +95,7 @@
     '.fr-col{display:flex;flex-direction:column;padding:0;margin:0;border:0;background:transparent;cursor:pointer;border-radius:12px;font:inherit;}',
     '.fr-col:hover:not(:disabled),.fr-col:focus-visible{background:rgba(255,255,255,.18);}',
     '.fr-col:disabled{cursor:default;}',
-    '.fr-col.is-tip{background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 4px var(--c-yellow);}',
+    '.fr-col.is-tip{background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 5px var(--c-purple);}',
     '.fr-cell{position:relative;width:var(--cell);height:var(--cell);display:grid;place-items:center;}',
     '.fr-cell::before{content:"";width:82%;height:82%;border-radius:50%;background:var(--bg);box-shadow:inset 0 3px 5px rgba(0,0,0,.3);}',
     '.fr-disc{position:absolute;width:82%;height:82%;border-radius:50%;left:9%;top:9%;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),inset 0 3px 0 rgba(255,255,255,.35);}',
@@ -104,7 +104,7 @@
     '@keyframes fr-fall{from{transform:translateY(calc(var(--fall) * -1))}to{transform:none}}',
     '.fr-disc.is-last{outline:4px solid #fff;outline-offset:-2px;}',
     '.fr-disc.is-win{outline:5px solid var(--c-green);outline-offset:1px;animation:fr-pulse 1s ease-in-out infinite;}',
-    '.fr-disc.is-tip{outline:5px solid var(--c-purple);outline-offset:1px;}',
+    '.fr-disc.is-tip{outline:5px solid #1d4ed8;outline-offset:1px;}',
     '@keyframes fr-pulse{50%{transform:scale(.86)}}',
     '@media (prefers-reduced-motion: reduce){.fr-disc.is-new,.fr-disc.is-win{animation:none;}}',
     '.fr-who{display:flex;gap:1.2rem;justify-content:center;font-weight:800;font-size:1.05rem;margin:0;}',
@@ -248,6 +248,8 @@
       }
 
       /* a hint teaches what to look at; it never plays the move */
+      /* a hint: the column to play (purple) and why: a win now (blue: your three), a block (blue: the computer's three),
+         else the column a look ahead finds best (not one that gives the computer a win above it; two threats at once) */
       function hint() {
         if (busy || over) return;
         hints++;
@@ -255,18 +257,25 @@
           var k = drop(g, col, who2), L = winLine(g, k, who2); g[k] = 0;
           return L ? L.cells.filter(function (x) { return x !== k; }) : [];
         }
+        var tap = ' לחצו על הטור המסומן.';
         var mine = winningMove(g, ME);
-        if (mine >= 0) { tips = threeOf(mine, ME); tipCol = -1; draw(); ctx.setStatus('רמז: לשלוש הדיסקיות המסומנות שלכם חסרה רק אחת. איפה אפשר להשלים ארבע?'); return; }
+        if (mine >= 0) { tips = threeOf(mine, ME); tipCol = mine; draw(); ctx.setStatus('רמז: לשלוש הדיסקיות שלכם המסומנות בכחול חסרה רק אחת: דיסקית בטור המסומן משלימה ארבע, ואתם מנצחים.' + tap); return; }
         var his = winningMove(g, CPU);
-        if (his >= 0) { tips = threeOf(his, CPU); tipCol = -1; draw(); ctx.setStatus('רמז: למחשב יש שלוש בשורה (מסומנות). באיזה טור הוא ינצח בתור הבא? חסמו אותו שם'); return; }
-        // a column that would give the computer its win right above: warn
+        if (his >= 0) { tips = threeOf(his, CPU); tipCol = his; draw(); ctx.setStatus('רמז: למחשב יש שלוש (בכחול). אם לא תחסמו, בתור הבא הוא ישלים ארבע בטור המסומן. חסמו אותו שם.' + tap); return; }
         var risky = legal(g).filter(function (col) {
           var k = drop(g, col, ME), bad = height(g, col) < R && (function () { var k2 = drop(g, col, CPU), w = winLine(g, k2, CPU); g[k2] = 0; return !!w; })();
           g[k] = 0; return bad;
         });
-        if (risky.length) { tips = []; tipCol = risky[0]; draw(); ctx.setStatus('רמז: לא כדאי לשחק בטור המסומן: הדיסקית שלכם תיתן למחשב מקום לנצח מעליה'); return; }
-        tips = []; tipCol = -1; draw();
-        ctx.setStatus(height(g, 3) < 3 ? 'רמז: הטור האמצעי חזק: ממנו אפשר לבנות ארבע לכל הכיוונים' : 'רמז: חפשו מקום שבו יהיו לכם שלוש בשורה עם שני מקומות פנויים: המחשב לא יוכל לחסום את שניהם');
+        var best = search(g, ME, 6, -1e9, 1e9).m;
+        if (risky.indexOf(best) !== -1) { var safe = legal(g).filter(function (c) { return risky.indexOf(c) === -1; }); if (safe.length) best = safe[0]; }
+        // two places to win at once after this disc
+        var k0 = drop(g, best, ME), wins = legal(g).filter(function (c) { var k1 = drop(g, c, ME), w = winLine(g, k1, ME); g[k1] = 0; return !!w; }).length; g[k0] = 0;
+        tips = []; tipCol = best; draw();
+        var why = wins >= 2 ? 'אחריה יהיו לכם שני מקומות להשלים ארבע, והמחשב לא יוכל לחסום את שניהם'
+          : risky.length ? 'דיסקית ב' + (risky.length === 1 ? 'טור אחר' : 'טורים אחרים') + ' הייתה נותנת למחשב מקום לנצח מעליה, וכאן לא'
+          : height(g, 3) < 3 && best === 3 ? 'הטור האמצעי חזק: ממנו אפשר לבנות ארבע לכל הכיוונים'
+          : 'כשמסתכלים כמה תורות קדימה, זה המקום הכי טוב לכם עכשיו';
+        ctx.setStatus('רמז: שחקו בטור המסומן: ' + why + '.' + tap);
       }
 
       return function cleanup() { busy = true; };
