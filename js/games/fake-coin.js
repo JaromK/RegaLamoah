@@ -113,6 +113,26 @@
         }
     return null;
   }
+  /* the hint's weighing: one that settles it in k and keeps the coins already on the pans (lo: the counts of each kind
+     already on each pan); null if none */
+  function weighingFrom(u, h, l, g, k, lo) {
+    for (var u1 = lo.u1; u1 <= u - lo.u2; u1++) for (var u2 = lo.u2; u2 <= u - u1; u2++)
+      for (var h1 = lo.h1; h1 <= h - lo.h2; h1++) for (var h2 = lo.h2; h2 <= h - h1; h2++)
+        for (var l1 = lo.l1; l1 <= l - lo.l2; l1++) for (var l2 = lo.l2; l2 <= l - l1; l2++) {
+          var n1 = u1 + h1 + l1, n2 = u2 + h2 + l2;
+          // real coins: at least those on the pans, and enough to even the pans
+          var g1 = lo.g1, g2 = lo.g2;
+          if (n1 + g1 < n2 + g2) g1 = n2 + g2 - n1; else g2 = n1 + g1 - n2;
+          if (!n1 && !n2) continue;
+          if (g1 + g2 > g || (CAP && n1 + g1 > CAP)) continue;
+          var rest = g + n1 + n2;
+          if (!solvable(u - u1 - u2, h - h1 - h2, l - l1 - l2, rest, k - 1)) continue;
+          if (!solvable(0, u1 + h1, u2 + l2, rest, k - 1)) continue;
+          if (!solvable(0, u2 + h2, u1 + l1, rest, k - 1)) continue;
+          return { u1: u1, u2: u2, h1: h1, h2: h2, l1: l1, l2: l2, g1: g1, g2: g2 };
+        }
+    return null;
+  }
   // the kinds of doubt in a candidate list
   function kinds(P, cand) {
     var by = {};
@@ -176,6 +196,8 @@
     '.fc-coin.is-ref{filter:none;opacity:1;background:radial-gradient(circle at 35% 30%,#fff,#cfd6dd 45%,#8f9aa5);border-color:#6b7580;color:#333;}',
     '.fc-coin.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
     '.fc-coin.is-bad{box-shadow:0 0 0 4px var(--c-red);}',
+    '.fc-acts .btn.is-tip,.fc-ask .btn.is-tip,.btn.is-tip{outline:4px solid var(--c-purple);outline-offset:2px;}',
+    '.fc-pan.is-tip{outline:4px solid var(--c-purple);outline-offset:3px;border-radius:14px;}',
     '.fc-coin.is-good{box-shadow:0 0 0 4px var(--c-green);}',
     '.fc-wrap.is-picking .fc-tray .fc-coin:not(.is-real){box-shadow:0 0 0 3px var(--c-blue);}',
     '.fc-logbox{width:100%;max-width:30rem;display:flex;flex-direction:column;gap:.1rem;padding:.15rem .3rem;border-radius:var(--radius-sm);background:var(--surface-2);}',
@@ -430,7 +452,7 @@
         }
         function tapPan(s) {
           if (done || busy || picking) return;
-          active = s; ctx.sound('tap'); unweigh();
+          active = s; ctx.sound('tap'); unweigh(); clearMarks();
           ctx.setStatus('עכשיו המטבעות שתלחצו עליהם יעלו ל' + (s === 'R' ? 'כף הימנית' : 'כף השמאלית'));
           draw();
         }
@@ -448,7 +470,7 @@
           draw(); fit();
         }
         function allBack() { if (done || busy) return; unweigh(); for (var i = 0; i < N; i++) where[i] = 0; active = 'R'; clearMarks(); ctx.setStatus(baseStatus); draw(); }
-        function clearMarks() { coins.forEach(function (b) { b.classList.remove('is-tip', 'is-bad', 'is-good'); }); }
+        function clearMarks() { coins.forEach(function (b) { b.classList.remove('is-tip', 'is-bad', 'is-good'); }); if (tipEls) clearTip(); }
         function tilt(o) {
           beam.style.setProperty('--ang', o === 'R' ? '9deg' : o === 'L' ? '-9deg' : '0deg');
           pans.R.style.setProperty('--dy', o === 'R' ? '1.1rem' : o === 'L' ? '-1.1rem' : '0rem');
@@ -578,35 +600,72 @@
         }
 
         // the first press: the idea; the next presses: how many coins of each kind on each pan
+        /* a hint: a weighing that finds the fake in the weighings left, worked out from the coins already on the pans, one
+           tap at a time (purple: the coin or pan to tap; the whole plan said first); a coin on a pan that no such weighing
+           can keep: red (tap it to take it back); the coin found: "מצאתי" and then it */
+        var tipEls = [];
+        function clearTip() { tipEls.forEach(function (e) { e.classList.remove('is-tip', 'is-bad'); }); tipEls = []; }
+        function mark(e, cls) { if (e) { e.classList.add(cls); tipEls.push(e); } }
+        function kindOf(kd, c) { var s0 = kd.by[c] || ''; return s0.length === 2 ? 'u' : s0 === 'H' ? 'h' : s0 === 'L' ? 'l' : 'g'; }
         function hint() {
-          if (done || busy || picking) return;
+          if (done || busy) return;
           hints++;
+          clearMarks(); clearTip();
+          var say = function (t) { ctx.setStatus('רמז: ' + t); setTimeout(fit, 0); };
           var kd = kinds(P, P.cand), left = Math.max(1, P.W - used);
-          if (P.cand.length === 1 || (kd.u === 0 && kd.h + kd.l === 1)) { ctx.setStatus('רמז: נשאר רק מטבע אחד שיכול להיות המזויף. לחצו "מצאתי".'); return; }
-          if (hints === 1) {
-            ctx.setStatus('רמז: ' + (unknown
-              ? 'שקילה מאוזנת אומרת שכל מה שעליה אמיתי. כף שירדה אומרת: אחד שבה אולי כבד, או אחד שבכף השנייה אולי קל. מטבע אמיתי שכבר ידוע עוזר כמשקל להשוואה.'
-              : 'חלקו את המטבעות החשודים לשלוש קבוצות: שתיים על המאזניים ואחת בצד. כל שקילה אומרת באיזו מהשלוש המזויף.'));
+          if (P.cand.length === 1 || (kd.u === 0 && kd.h + kd.l === 1)) {
+            var c0 = P.cand[0].c, t0 = P.cand[0].t;
+            var why = 'כל שאר המטבעות אמיתיים לפי השקילות, אז מטבע ' + label(c0) + ' הוא המזויף' + (unknown ? ', והוא ' + (t0 === 'H' ? 'כבד' : 'קל') + ' יותר' : '') + '.';
+            if (!picking) { mark(foundBtn, 'is-tip'); mark(coins[c0], 'is-tip'); say(why + ' לחצו "מצאתי" ואז על מטבע ' + label(c0) + ' (הסגול).'); return; }
+            if (pickCoin !== c0) { mark(coins[c0], 'is-tip'); say(why + ' לחצו על מטבע ' + label(c0) + ' (הסגול).'); return; }
+            mark(t0 === 'H' ? heavyBtn : lightBtn, 'is-tip'); say(why + ' לחצו "' + (t0 === 'H' ? 'הוא כבד יותר' : 'הוא קל יותר') + '".'); return;
+          }
+          if (picking) { mark(cancelBtn, 'is-tip'); say('עוד יותר ממטבע אחד יכול להיות המזויף, אז צריך עוד שקילה. לחצו "ביטול".'); return; }
+          if (weighed) { mark(backBtn, 'is-tip'); say('המאזניים כבר אמרו מה שהן יכולות על המטבעות האלה. לחצו "החזר" כדי להוריד אותם, ואז נכין שקילה חדשה.'); return; }
+          var R = onPan('R'), Lp = onPan('L');
+          var count = function (list) { var o = { u: 0, h: 0, l: 0, g: 0 }; list.forEach(function (c) { o[kindOf(kd, c)]++; }); return o; };
+          var lo = function (a, b2) { return { u1: a.u, u2: b2.u, h1: a.h, h2: b2.h, l1: a.l, l2: b2.l, g1: a.g, g2: b2.g }; };
+          var find = function (R1, L1) {
+            var cr = count(R1), cl = count(L1);
+            for (var k = left; k < left + 3; k++) { var w0 = weighingFrom(kd.u, kd.h, kd.l, kd.g, k, lo(cr, cl)); if (w0) return { w: w0, k: k }; }
+            return null;
+          };
+          var f = find(R, Lp);
+          if (!f) {
+            // the coin on a pan that has to come down
+            var on = R.concat(Lp), drop = -1;
+            for (var q = 0; q < on.length && drop < 0; q++) {
+              var c1 = on[q];
+              if (find(R.filter(function (x) { return x !== c1; }), Lp.filter(function (x) { return x !== c1; }))) drop = c1;
+            }
+            if (drop < 0) { mark(backBtn, 'is-tip'); say('עם המטבעות שעל המאזניים, השקילה לא תספיק כדי למצוא את המזויף בשקילות שנשארו. לחצו "החזר" ונתחיל אותה מחדש.'); return; }
+            mark(coins[drop], 'is-bad');
+            say('עם מטבע ' + label(drop) + ' (האדום) על המאזניים, בחלק מהתוצאות יישארו יותר מדי מטבעות חשודים. לחצו עליו כדי להחזיר אותו.');
             return;
           }
-          var w = null, k = left;
-          while (!w && k < 8) { w = bestWeighing(kd.u, kd.h, kd.l, kd.g, k); k++; }
-          if (!w) return;
-          function side(u, h, l, g) {
-            var parts = [];
-            if (u) parts.push(u === 1 ? 'אחד שעוד לא ידוע עליו כלום' : u + ' שעוד לא ידוע עליהם כלום');
-            if (h) parts.push(h === 1 ? 'אחד שאולי כבד (⬆)' : h + ' שאולי כבדים (⬆)');
-            if (l) parts.push(l === 1 ? 'אחד שאולי קל (⬇)' : l + ' שאולי קלים (⬇)');
-            if (g) parts.push(g === 1 ? 'אחד אמיתי (✓)' : g + ' אמיתיים (✓)');
-            // "2 שאולי קלים ו-3 …", but "ואחד …" (no dash before a word)
-            return parts.reduce(function (acc, x, i) { return i ? acc + (/^[0-9]/.test(x) ? ' ו-' : ' ו') + x : x; }, '') || 'כלום';
-          }
-          if (!unknown) {
-            var each = w.h1 + w.l1;
-            ctx.setStatus('רמז: שימו ' + (each === 1 ? 'מטבע חשוד אחד' : each + ' מטבעות חשודים') + ' בכל כף, ואת השאר השאירו בצד.' + (P.marks ? '' : ' (חשודים: מי שעוד יכול להיות המזויף)'));
-          } else {
-            ctx.setStatus('רמז: בכף אחת: ' + side(w.u1, w.h1, w.l1, w.g1) + '. בכף השנייה: ' + side(w.u2, w.h2, w.l2, w.g2) + '.');
-          }
+          // the coins of the plan: those already on the pans, then the first free coins of each kind
+          var w = f.w, free = [];
+          for (var c = 0; c < N; c++) if (!where[c]) free.push(c);
+          var need = { R: { u: w.u1, h: w.h1, l: w.l1, g: w.g1 }, L: { u: w.u2, h: w.h2, l: w.l2, g: w.g2 } };
+          var plan = { R: R.slice(), L: Lp.slice() };
+          [['R', R], ['L', Lp]].forEach(function (x) { x[1].forEach(function (c2) { need[x[0]][kindOf(kd, c2)]--; }); });
+          ['R', 'L'].forEach(function (s0) {
+            ['u', 'h', 'l', 'g'].forEach(function (t) {
+              for (var i = 0; i < free.length && need[s0][t] > 0; i++) {
+                if (kindOf(kd, free[i]) === t && plan.R.indexOf(free[i]) < 0 && plan.L.indexOf(free[i]) < 0) { plan[s0].push(free[i]); need[s0][t]--; }
+              }
+            });
+          });
+          var names2 = function (list) { return list.slice().sort(function (x, y) { return x - y; }).map(label).join(', ') || 'כלום'; };
+          var whole = 'שקילה טובה: בימין ' + names2(plan.R) + '; בשמאל ' + names2(plan.L) + '; השאר בצד. ' +
+            (f.k - 1 <= 0 ? 'אחריה יהיה ברור מי המזויף' : 'בכל תוצאה שלה, ' + (f.k - 1 === 1 ? 'עוד שקילה אחת תספיק' : 'עוד ' + (f.k - 1) + ' שקילות יספיקו')) + '. ';
+          var next = null;
+          ['R', 'L'].forEach(function (s0) { plan[s0].forEach(function (c2) { if (!next && where[c2] !== s0) next = { c: c2, s: s0 }; }); });
+          if (!next) { mark(weighBtn, 'is-tip'); say(whole + 'לחצו "שקול".'); return; }
+          if (active !== next.s) { mark(pans[next.s], 'is-tip'); say(whole + 'לחצו על הכף ה' + (next.s === 'R' ? 'ימנית' : 'שמאלית') + ' (הסגולה), ואז על מטבע ' + label(next.c) + '.'); return; }
+          mark(coins[next.c], 'is-tip');
+          say(whole + 'לחצו על מטבע ' + label(next.c) + ' (הסגול).');
+          setTimeout(fit, 0);
         }
 
         /* "לימוד הכללים": coin 1 on the right pan, coin 2 on the left, weigh, then say which */
@@ -636,7 +695,7 @@
 
         draw();
         fit(); setTimeout(fit, 0);
-        function fit() { ctx.fitSize(wrap, '--cs', 'min(3.6rem, calc((100vw - 3rem) / ' + Math.min(7, Math.max(4, Math.ceil(N / 2))) + ' - .3rem))', 30); }
+        function fit() { ctx.fitSize(wrap, '--cs', 'min(3.6rem, calc((100vw - 3rem) / ' + Math.min(7, Math.max(4, Math.ceil(N / 2))) + ' - .3rem))', 26); }
         ctx.onScreenChange(wrap, fit, 'fc-fit');
       }
 
