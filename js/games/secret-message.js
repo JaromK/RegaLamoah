@@ -117,6 +117,7 @@
     '.sm-done .sm-box{background:var(--good-soft);border-color:var(--good);}',
     '.sm-kb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.2rem;width:100%;max-width:23rem;direction:rtl;}',
     '.sm-main{display:contents;}@media (min-width:900px){.g-split .sm-main{display:flex;flex-direction:column;align-items:center;gap:1rem;}}',
+    '.sm-kb .g-choice.is-tip{outline:4px solid var(--c-purple);outline-offset:1px;background:var(--c-purple-soft);}',
     '.sm-kb .g-choice{min-height:2.1rem;font-size:1.2rem;min-width:0;padding:0;font-family:var(--font-display);}',
     '.sm-c1 .sm-k .c{font-size:1.05rem;}.sm-c1 .sm-k .l{font-size:1.1rem;}.sm-c1 .sm-key{gap:3px;}',
     '.sm-c1{gap:.35rem;}.sm-c1 .sm-kb .g-choice{min-height:1.9rem;}.sm-c1 .g-actions .btn{min-height:2.5rem;padding-block:.2rem;}'
@@ -277,6 +278,7 @@
           if (done || !sel) return;
           ctx.sound('tap');
           if (sel === badL) badL = null;
+          [].forEach.call(kb.children, function (b) { b.classList.remove('is-tip'); });
           if (l) guess[sel] = l; else delete guess[sel];
           if (l) { var nx = used.filter(function (x) { return !guess[x]; })[0]; if (nx) sel = nx; }
           render();
@@ -290,28 +292,28 @@
         function codeHow(l) {
           var i = ABC.indexOf(l), code = codeFor(sp, map, l);
           if (sp.mode === 'symbol') {
-            if (keyHas[l]) return 'חפשו את הסימן ' + code + ' במפתח למעלה. האות שמתחתיו היא התשובה';
+            if (keyHas[l]) return 'במפתח למעלה, מתחת לסימן ' + code + ' כתוב ' + l;
             var miss = ABC.filter(function (x) { return !keyHas[x] && !(guess[x] === x && x !== l); });
-            return 'הסימן ' + code + ' לא מופיע במפתח, אז האות שלו היא אחת מהאותיות שחסרות במפתח: ' + miss.join(' ') + '. איזו מהן מתאימה למילה?';
+            return 'הסימן ' + code + ' לא מופיע במפתח, אז האות שלו היא אחת מהאותיות שחסרות במפתח: ' + miss.join(' ') + '. במילה ' + wordPat(l) + ' מתאימה רק ' + l;
           }
           if (sp.mode === 'number') {
-            if (keyHas[l]) return 'חפשו את המספר ' + code + ' במפתח למעלה. האות שמתחתיו היא התשובה';
-            var anchors = [[1, 'א'], [5, 'ה'], [10, 'י'], [15, 'ס'], [20, 'ר']].filter(function (a) { return a[0] < i + 1; });
-            if (!anchors.length) return 'המספר 1 הוא האות הראשונה באלף-בית';
+            if (keyHas[l]) return 'במפתח למעלה, מתחת למספר ' + code + ' כתוב ' + l;
+            var anchors = [[1, 'א'], [5, 'ה'], [10, 'י'], [15, 'ס'], [20, 'ר']].filter(function (a) { return a[0] <= i + 1; });
             var a = anchors[anchors.length - 1], more = i + 1 - a[0];
-            return 'המספר ' + code + ' הוא האות ה-' + code + ' באלף-בית. עזרה: ' + a[1] + ' היא ' + a[0] + ', אז ספרו מ-' + a[1] + ' עוד ' + (more === 1 ? 'אות אחת' : more + ' אותיות') + ' קדימה';
+            if (!more) return 'המספר ' + code + ' הוא האות ה-' + code + ' באלף-בית: ' + l;
+            return 'המספר ' + code + ' הוא האות ה-' + code + ' באלף-בית: ' + a[1] + ' היא ' + a[0] + ', ועוד ' + (more === 1 ? 'אות אחת' : more + ' אותיות') + ' קדימה זו ' + l;
           }
           if (sp.mode === 'shift') {
             var wrap = i + sp.shift >= ABC.length ? ' (האלף-בית חוזר על עצמו: לפני א באה ת)' : '';
-            return 'כאן כתוב ' + q(code) + '. האות האמיתית היא ' + (sp.shift === 1 ? 'האות שבאה לפני ' : 'שתי אותיות לפני ') + code + ' באלף-בית' + wrap;
+            return 'כאן כתוב ' + q(code) + '. האות האמיתית היא ' + (sp.shift === 1 ? 'האות שבאה לפני ' : 'שתי אותיות לפני ') + code + ' באלף-בית' + wrap + ': ' + l;
           }
-          if (keyHas[l]) return 'חפשו את ' + code + ' במפתח למעלה. האות שאיתה בזוג היא התשובה';
+          if (keyHas[l]) return 'במפתח למעלה, ' + code + ' בזוג עם ' + l;
           var ci = ABC.indexOf(code);
-          if (ci < 11) return 'כאן כתוב ' + q(code) + '. ' + code + ' היא האות ה-' + (ci + 1) + ' מההתחלה, אז התשובה היא האות ה-' + (ci + 1) + ' מהסוף (ת היא הראשונה מהסוף, ש השנייה…)';
-          return 'כאן כתוב ' + q(code) + '. ' + code + ' היא האות ה-' + (22 - ci) + ' מהסוף, אז התשובה היא האות ה-' + (22 - ci) + ' מההתחלה (א היא הראשונה, ב השנייה…)';
+          if (ci < 11) return 'כאן כתוב ' + q(code) + '. ' + code + ' היא האות ה-' + (ci + 1) + ' מההתחלה, אז התשובה היא האות ה-' + (ci + 1) + ' מהסוף (ת הראשונה, ש השנייה…): ' + l;
+          return 'כאן כתוב ' + q(code) + '. ' + code + ' היא האות ה-' + (22 - ci) + ' מהסוף, אז התשובה היא האות ה-' + (22 - ci) + ' מההתחלה (א היא הראשונה, ב השנייה…): ' + l;
         }
-        // the word with the target letter that has the most letters found already, as a pattern: ש ? _ ם
-        function wordTip(l) {
+        // the word with letter l that has the most letters found already, as a pattern: ש ? _ ם
+        function wordPat(l) {
           var best = null;
           text.split(' ').forEach(function (w) {
             var bs = w.split('').map(function (ch) { return BASE[ch] || ch; });
@@ -319,38 +321,27 @@
             var found = bs.filter(function (b) { return b !== l && guess[b] === b; }).length;
             if (!best || found > best.found) best = { w: w, found: found };
           });
-          var pat = best.w.split('').map(function (ch) {
-            var b = BASE[ch] || ch;
-            return b === l ? '?' : guess[b] === b ? ch : '_';
-          }).join(' ');
-          if (!best.found) return 'הוא מופיע במילה של ' + best.w.length + ' אותיות: ' + pat + '. פענחו קודם עוד אות במילה הזאת, ואז נסו לנחש את כל המילה';
-          return 'הסתכלו על המילה ' + pat + '. איזו אות מתאימה במקום הסימן ?';
+          return best.w.split('').map(function (ch) { var b = BASE[ch] || ch; return b === l ? '?' : guess[b] === b ? ch : '_'; }).join(' ');
         }
+        /* a hint: a wrong letter first (red, and the right one); else the letter that comes most often in the message,
+           worked out step by step to the answer (purple: the sign, and the letter to tap) */
         function hint() {
           if (done) return;
-          // 1. a wrong guess comes first: mark it, without saying what is right
           var wrong = used.filter(function (l) { return guess[l] && guess[l] !== l && !given[l]; })[0];
+          var l;
           if (wrong) {
             if (wrong !== badL) hints++; // the same mark again is not another hint
-            badL = wrong; sel = wrong; tip = null;
-            say('רמז: הקוד ' + codeFor(sp, map, wrong) + ' הוא לא ' + guess[wrong] + ' (מסומן באדום). ' + codeHow(wrong));
-            render(); return;
+            badL = wrong; l = wrong;
+          } else {
+            var todo = used.filter(function (x) { return guess[x] !== x; });
+            if (!todo.length) return;
+            hints++;
+            var count = function (x) { return letters.filter(function (y) { return y === x; }).length; };
+            l = sel && todo.indexOf(sel) !== -1 ? sel : todo.slice().sort(function (a, b) { return count(b) - count(a); })[0];
           }
-          var todo = used.filter(function (x) { return guess[x] !== x; });
-          if (!todo.length) return;
-          if (tip && tip.step === 2 && guess[tip.l] !== tip.l) { sel = tip.l; say('רמז: ' + wordTip(tip.l)); render(); return; } // said already
-          hints++;
-          // 2. pressing again on the same letter: a word it is in
-          if (tip && tip.step === 1 && guess[tip.l] !== tip.l) {
-            tip.step = 2; sel = tip.l;
-            say('רמז: ' + wordTip(tip.l));
-            render(); return;
-          }
-          // 3. a new letter: the one picked, or else the one that appears most often in the message
-          var count = function (x) { return letters.filter(function (y) { return y === x; }).length; };
-          var l = sel && todo.indexOf(sel) !== -1 ? sel : todo.slice().sort(function (a, b) { return count(b) - count(a); })[0];
           tip = { l: l, step: 1 }; sel = l;
-          say('רמז: ' + codeHow(l) + '. עוד "רמז": מילה עם הסימן');
+          [].forEach.call(kb.children, function (b) { b.classList.toggle('is-tip', b.textContent === l); });
+          say('רמז: ' + (wrong ? 'הקוד ' + codeFor(sp, map, l) + ' הוא לא ' + guess[l] + ' (באדום). ' : '') + codeHow(l) + '. לחצו על ' + l + ' (המסומנת).');
           render();
         }
         function check() {
