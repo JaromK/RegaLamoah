@@ -94,7 +94,7 @@ Click a file name for its page, author and full licence.
 | סלרי | [Celery_1.jpg](https://commons.wikimedia.org/wiki/File:Celery_1.jpg) | Lombroso | Public domain |
 | אפונה | [Doperwt_rijserwt_peulen_Pisum_sativum.jpg](https://commons.wikimedia.org/wiki/File:Doperwt_rijserwt_peulen_Pisum_sativum.jpg) | Rasbak | CC BY-SA 3.0 |
 | לחם | [Korb_mit_Brötchen.JPG](https://commons.wikimedia.org/wiki/File:Korb_mit_Br%C3%B6tchen.JPG) | 3268zauber | CC BY-SA 3.0 |
-| גבינה | [Cheese_platter.jpg](https://commons.wikimedia.org/wiki/File:Cheese_platter.jpg) |  | CC BY-SA 3.0 |
+| גבינה | [Emmentaler_aoc_block.jpg](https://commons.wikimedia.org/wiki/File:Emmentaler_aoc_block.jpg) | Dieter Seeger | CC BY-SA 2.0 |
 | ביצה | [Huevo_frito.jpg](https://commons.wikimedia.org/wiki/File:Huevo_frito.jpg) | Horacio Cambeiro | CC BY-SA 4.0 |
 | פיצה | [Pizza-3007395.jpg](https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg) | igorovsyannykov | CC0 |
 | עוגה | [Pound_layer_cake.jpg](https://commons.wikimedia.org/wiki/File:Pound_layer_cake.jpg) | Scheinwerfermann | Public domain |
@@ -114,7 +114,7 @@ Click a file name for its page, author and full licence.
 | שוקולד | [Three_Bars_(1).jpg](https://commons.wikimedia.org/wiki/File:Three_Bars_(1).jpg) | Lynnereal | CC BY-SA 4.0 |
 | פסטה | [(Pasta)_by_David_Adam_Kess_(pic.2).jpg](https://commons.wikimedia.org/wiki/File:(Pasta)_by_David_Adam_Kess_(pic.2).jpg) | David Adam Kess | CC BY-SA 4.0 |
 | סלט | [2015 06 07 001 Salatteller.jpg](https://commons.wikimedia.org/wiki/File:2015_06_07_001_Salatteller.jpg) | Friedrich Haag | CC BY-SA 4.0 |
-| ריבה | [Fruits_jam_variants.jpg](https://commons.wikimedia.org/wiki/File:Fruits_jam_variants.jpg) | 毒島みるく | CC0 |
+| ריבה | [Strawberry_jam_(home_preservation).jpg](https://commons.wikimedia.org/wiki/File:Strawberry_jam_(home_preservation).jpg) | Nutrition, Food Safety & Health | CC0 (cropped) |
 | פופקורן | [Popcorn 9.jpg](https://commons.wikimedia.org/wiki/File:Popcorn_9.jpg) | ViajeroExtraviado | CC0 |
 | בורקס | [Bourekas.jpg](https://commons.wikimedia.org/wiki/File:Bourekas.jpg) | Shlomif at en.wikipedia | Public domain |
 | שניצל | [Breitenlesau_Krug_Bräu_Schnitzel.JPG](https://commons.wikimedia.org/wiki/File:Breitenlesau_Krug_Br%C3%A4u_Schnitzel.JPG) | Benreis | CC BY-SA 3.0 |
@@ -134,7 +134,7 @@ Click a file name for its page, author and full licence.
 | נר | [LA2_Skultuna_kontorsljusstake.jpg](https://commons.wikimedia.org/wiki/File:LA2_Skultuna_kontorsljusstake.jpg) | LA2 | CC BY-SA 3.0 |
 | מטרייה | [M0354_000727-005_1.jpg](https://commons.wikimedia.org/wiki/File:M0354_000727-005_1.jpg) | MONNIN Jacques | CC BY-SA 3.0 |
 | משקפיים | [2023_Okulary_korekcyjne.jpg](https://commons.wikimedia.org/wiki/File:2023_Okulary_korekcyjne.jpg) | Jacek Halicki | CC BY-SA 4.0 |
-| מראה | [Mirror.jpg](https://commons.wikimedia.org/wiki/File:Mirror.jpg) | Cgs | CC BY-SA 3.0 |
+| מראה | [MC_澳門_Macau_Peninsula_YOHO_Treasure_Island_Hotel_酒店浴室_bathroom_March_2026_N13P_07.jpg](https://commons.wikimedia.org/wiki/File:MC_澳門_Macau_Peninsula_YOHO_Treasure_Island_Hotel_酒店浴室_bathroom_March_2026_N13P_07.jpg) | MCMAZ Lunggma | CC0 (cropped) |
 | כרית | [Pillows_on_a_hotel_bed.jpg](https://commons.wikimedia.org/wiki/File:Pillows_on_a_hotel_bed.jpg) | Amin | CC BY-SA 4.0 |
 | מגבת | [Zusammengelegte_Handtücher.jpg](https://commons.wikimedia.org/wiki/File:Zusammengelegte_Handt%C3%BCcher.jpg) | User:Mattes | Public domain |
 | מטאטא | [BroomsforSale.jpg](https://commons.wikimedia.org/wiki/File:BroomsforSale.jpg) | Edal Anton Lefterov | CC BY-SA 3.0 |
@@ -180,7 +180,7 @@ Click a file name for its page, author and full licence.
 | גרזן | [Felling_axe.jpg](https://commons.wikimedia.org/wiki/File:Felling_axe.jpg) | タクナワン | CC BY-SA 3.0 |
 | עיפרון | [Pencils_hb.jpg](https://commons.wikimedia.org/wiki/File:Pencils_hb.jpg) | Original uploader was Dmgerman at en.wikipedia | CC BY 3.0 |
 | עט | [03-BICcristal2008-03-26.jpg](https://commons.wikimedia.org/wiki/File:03-BICcristal2008-03-26.jpg) | Trounce | CC BY 3.0 |
-| סרגל | [Diverse·Maßstäbe,15.365.jpg](https://commons.wikimedia.org/wiki/File:Diverse%C2%B7Ma%C3%9Fst%C3%A4be,15.365.jpg) | Geof | CC BY-SA 3.0 |
+| סרגל | [20-cm-Holzlineal_PGH_Seiffener_Volkskunst_diagonal_2021.jpg](https://commons.wikimedia.org/wiki/File:20-cm-Holzlineal_PGH_Seiffener_Volkskunst_diagonal_2021.jpg) | VSchagow | CC BY-SA 4.0 |
 | מסמר | [Wrought nails 17. century, Hofburg Vienna 5795.jpg](https://commons.wikimedia.org/wiki/File:Wrought_nails_17._century,_Hofburg_Vienna_5795.jpg) | Hubertl | CC BY-SA 4.0 |
 | בורג | [Screws.jpg](https://commons.wikimedia.org/wiki/File:Screws.jpg) | Brianiac | Public domain |
 | מכחול | [Paintbrushes.jpg](https://commons.wikimedia.org/wiki/File:Paintbrushes.jpg) | Krestavilis at English Wikipedia | Public domain |
@@ -213,7 +213,7 @@ Click a file name for its page, author and full licence.
 | צוללת | [US_Navy_040730-N-1234E-002_PCU_Virginia_(SSN_774)_returns_to_the_General_Dynamics_Electric_Boat_shipyard.jpg](https://commons.wikimedia.org/wiki/File:US_Navy_040730-N-1234E-002_PCU_Virginia_(SSN_774)_returns_to_the_General_Dynamics_Electric_Boat_shipyard.jpg) | U.S. Navy photo by General Dynamics Electric Boat | Public domain |
 | קורקינט | [Алматы, самокатчица на Толе би-Розыбакиева.jpg](https://commons.wikimedia.org/wiki/File:%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B,_%D1%81%D0%B0%D0%BC%D0%BE%D0%BA%D0%B0%D1%82%D1%87%D0%B8%D1%86%D0%B0_%D0%BD%D0%B0_%D0%A2%D0%BE%D0%BB%D0%B5_%D0%B1%D0%B8-%D0%A0%D0%BE%D0%B7%D1%8B%D0%B1%D0%B0%D0%BA%D0%B8%D0%B5%D0%B2%D0%B0.jpg) | Nikolai Bulykin | CC BY-SA 4.0 |
 | כדור פורח | [2006_Ojiya_balloon_festival_011.jpg](https://commons.wikimedia.org/wiki/File:2006_Ojiya_balloon_festival_011.jpg) | Kropsoq | CC BY-SA 3.0 |
-| שמש | [Sky Sun Down.jpg](https://commons.wikimedia.org/wiki/File:Sky_Sun_Down.jpg) | Danny Anyim | CC BY-SA 4.0 |
+| שמש | [Full_cycle_of_a_Sunset_on_the_high_plains_of_the_Mojave_Desert.jpg](https://commons.wikimedia.org/wiki/File:Full_cycle_of_a_Sunset_on_the_high_plains_of_the_Mojave_Desert.jpg) | Jessie Eastland | CC BY-SA 3.0 (cropped) |
 | ירח | [Moonrise_Over_Tree_Tops_(51205170243).jpg](https://commons.wikimedia.org/wiki/File:Moonrise_Over_Tree_Tops_(51205170243).jpg) | John Fisher | Public domain (cropped) |
 | ענן | [Cumulus cloud above Lechtaler Alps at tannheim, Austria.jpg](https://commons.wikimedia.org/wiki/File:Cumulus_cloud_above_Lechtaler_Alps_at_tannheim,_Austria.jpg) | Glg | CC BY-SA 2.0 de |
 | קשת | [Double-alaskan-rainbow.jpg](https://commons.wikimedia.org/wiki/File:Double-alaskan-rainbow.jpg) | Eric Rolph at English Wikipedia | CC BY-SA 2.5 |
@@ -254,7 +254,7 @@ Click a file name for its page, author and full licence.
 | סנדלים | [Nikko_black_sandal.jpg](https://commons.wikimedia.org/wiki/File:Nikko_black_sandal.jpg) | Geoffreyrabbit | CC BY-SA 4.0 |
 | חצאית | [Peasant skirt 1435043608.jpg](https://commons.wikimedia.org/wiki/File:Peasant_skirt_1435043608.jpg) | iluvrhinestones from seattle, oceania, upload by Herrick | CC BY-SA 2.0 |
 | סוודר | [Selburose-sweater.jpg](https://commons.wikimedia.org/wiki/File:Selburose-sweater.jpg) | Nils R. Barth | Public domain |
-| סינר | [Preparing_the_Cake_(5285262061).jpg](https://commons.wikimedia.org/wiki/File:Preparing_the_Cake_(5285262061).jpg) | Serge Melki from Indianapolis, USA | CC BY 2.0 |
+| סינר | [ZM9-04(100%_cotton_apron).JPG](https://commons.wikimedia.org/wiki/File:ZM9-04(100%_cotton_apron).JPG) | Cnssbb | CC BY-SA 3.0 |
 | טבעת | [Keum-boo ring blackened.jpg](https://commons.wikimedia.org/wiki/File:Keum-boo_ring_blackened.jpg) | AnnikaHendriksen | CC BY-SA 4.0 |
 | שרשרת | [Long_pearl_necklace_with_cultured_baroque_saltwater_pearls_4.jpg](https://commons.wikimedia.org/wiki/File:Long_pearl_necklace_with_cultured_baroque_saltwater_pearls_4.jpg) | W.carter | CC BY 4.0 |
 | שעון יד | [Rolex_Oyster_Perpetual_with_a_"Jubliee"_dial.jpg](https://commons.wikimedia.org/wiki/File:Rolex_Oyster_Perpetual_with_a_%22Jubliee%22_dial.jpg) | Camwolf12 | CC0 |
