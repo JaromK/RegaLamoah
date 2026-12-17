@@ -188,6 +188,7 @@
     '.my-card.is-culprit{background:var(--c-yellow-soft);border-color:var(--c-yellow);}',
     '.my-who{display:flex;align-items:center;gap:.3rem;font-weight:900;font-size:1rem;min-width:0;}',
     '.my-who .e{font-size:1.5rem;line-height:1;}',
+    '.my-snug2 .my-slot{min-height:0;height:1.95rem;padding-block:0;line-height:1;}.my-snug2 .my-slot .e{font-size:1rem;}.my-snug2 .my-who .e{font-size:1.2rem;}.my-snug2 .my-clues.is-tight .my-clue{min-height:1.1rem;font-size:.92rem;line-height:1.15;}.my-snug2 .my-story .big{font-size:.95rem;}',
     '.my-snug .my-clues.is-tight{gap:0;}.my-snug .my-cards{gap:.1rem;}.my-snug .my-card{padding-block:0;}.my-snug .my-story{padding-block:.15rem;}.my-snug .my-main{gap:.3rem;}',
     '.my-slot{display:flex;align-items:center;justify-content:center;gap:.25rem;min-height:2.55rem;border-radius:10px;border:2px dashed var(--ink-soft);background:var(--surface);',
     'color:var(--ink);font:inherit;font-weight:800;font-size:.95rem;padding:.05rem .3rem;cursor:pointer;white-space:nowrap;overflow:hidden;min-width:0;min-height:2.05rem;}',
@@ -200,7 +201,11 @@
     'color:var(--ink);font:inherit;font-size:.92rem;font-weight:700;line-height:1.25;cursor:pointer;}',
     '.my-clue .ck{flex:none;width:1.25rem;height:1.25rem;border:2px solid var(--ink-soft);border-radius:4px;display:grid;place-items:center;font-size:.85rem;}',
     '.my-clue.is-done{opacity:.55;}.my-clue.is-done .ck{background:var(--good);border-color:var(--good);color:#fff;}',
-    '.my-clue.is-tip{background:var(--c-purple-soft);box-shadow:inset 0 0 0 3px var(--c-purple);opacity:1;}',
+    '.my-clue.is-tip{background:var(--c-blue-soft);box-shadow:inset 0 0 0 3px #1d4ed8;opacity:1;}',
+    '.my-slot.is-tipslot{border:3px solid var(--c-purple);background:var(--c-purple-soft);}',
+    '.my-slot.is-badslot{border:3px solid var(--c-red);background:var(--c-red-soft);}',
+    '.my-opt.is-tip{border:3px solid var(--c-purple);background:var(--c-purple-soft);}',
+    '.my-acts .btn.is-tip{outline:4px solid var(--c-purple);outline-offset:2px;}',
     '.my-clue.is-broken{background:var(--c-red-soft);box-shadow:inset 0 0 0 3px var(--c-red);opacity:1;}',
     '.my-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:32rem;}.my-acts .btn{flex:1 1 auto;min-width:0;padding:.3rem .4rem;min-height:2.7rem;font-size:.95rem;white-space:nowrap;}',
     /* the chooser at the bottom of the screen */
@@ -215,6 +220,11 @@
     'background:var(--surface-2);color:var(--ink);font:inherit;font-weight:800;font-size:1.1rem;cursor:pointer;}',
     '.my-opt .e{font-size:1.6rem;}.my-opt small{font-size:.8rem;color:var(--ink-soft);font-weight:700;}',
     '.my-opt.is-here{border-color:var(--c-blue);background:var(--c-blue-soft);}',
+    // the last step on a short phone (after the rules above, as specific or more)
+    '.play-board.my-snug3 .my-slot{height:1.7rem;}.play-board.my-snug3 .my-card{padding-block:0;border-width:2px;}.play-board.my-snug3 .my-cards{gap:2px;}',
+    '.play-board.my-snug3 .my-clues.is-tight .my-clue{min-height:0;font-size:.88rem;line-height:1.1;padding-block:1px;}.play-board.my-snug3 .my-clues.is-tight{gap:1px;}',
+    '.play-board.my-snug3 .my-story{padding-block:0;}.play-board.my-snug3 .my-acts .btn{min-height:2.35rem;padding-block:.1rem;}.play-board.my-snug3{gap:.25rem;row-gap:3px;}',
+    '.play-board.my-snug3 .my-clue .ck{width:1rem;height:1rem;font-size:.7rem;}.play-board.my-snug3 .my-main,.play-board.my-snug3 .my-side{gap:3px;}',
     '@media (min-width:900px){.my-main,.my-side{max-width:32rem;width:100%;display:flex;flex-direction:column;gap:.6rem;align-items:center;}}'
   ].join('');
 
@@ -314,12 +324,14 @@
         // the clue lines are tapped (✓): as tall as the screen allows — start roomy, tighten only while the page is too tall
         // (again after a hint: a long hint in the status line takes room, and the clue lines give it back)
         function fitClues() {
-          root.classList.remove('my-snug');
+          root.classList.remove('my-snug', 'my-snug2', 'my-snug3');
           var fits = ['my-clues', 'my-clues is-mid', 'my-clues is-many', 'my-clues is-many is-tight'].some(function (cls) {
             clueList.className = cls;
             return document.documentElement.scrollHeight <= window.innerHeight + 1;
           });
-          if (!fits) root.classList.add('my-snug'); // last: the cards and the story lose their padding (not their size)
+          if (!fits) root.classList.add('my-snug'); // then: the cards and the story lose their padding (not their size)
+          if (!fits && document.documentElement.scrollHeight > window.innerHeight + 1) root.classList.add('my-snug2'); // then: lower places to tap, smaller clue lines
+          if (!fits && document.documentElement.scrollHeight > window.innerHeight + 1) root.classList.add('my-snug3'); // last (4 people, 7 clues): all a little lower still
         }
         setTimeout(fitClues, 0); // once the round is on the screen
         ctx.onScreenChange(clueList, fitClues, 'my-clues');
@@ -388,8 +400,11 @@
           var because = pk.why === 'clue' ? 'לפי הרמז "' + clueEls[pk.clue].textContent.trim() + '"' +
               (taken.length ? ', ו' + taken.join(' ו') + '. לכן ' : ', ')
             : pk.why === 'left' ? 'זה ' + (pk.kind === 'place' ? 'המקום היחיד' : 'הדבר היחיד') + ' שנשאר. לכן '
-            : 'כשמחברים את הרמזים ' + clueEls.map(function (li) { return li.textContent.trim(); }).filter(function (t) { return t.indexOf(S(s)) !== -1; })
-              .slice(0, 3).map(function (t) { return '"' + t + '"'; }).join(' ו-') + ', ';
+            : (function () {
+              var about = clueEls.map(function (li) { return li.textContent.trim(); }).filter(function (t) { return t.indexOf(S(s)) !== -1; }).slice(0, 3);
+              // the clues about them are blue in the list: named there, not quoted (a quote made the hint 3 lines on a phone)
+              return about.length ? 'כשמחברים את הרמזים הכחולים, ' : 'כשמחברים את כל הרמזים, ';
+            })();
           var fact = pk.kind === 'place' ? S(s) + ' ' + was(s) + ' ' + want : S(s) + ' ' + held(s) + ' ' + want;
           // the clue (or clues) the bubble quotes light up in the list, so they are easy to find
           clueEls.forEach(function (li, j) {
@@ -420,7 +435,8 @@
             })) : null,
             el('div', { class: 'my-opts' }, list.map(function (x, j) {
               var who = cur.indexOf(j);
-              return el('button', { class: 'my-opt' + (cur[s] === j ? ' is-here' : ''), type: 'button', onclick: function () { set(s, kind, j); } },
+              var tipHere = hintPick && hintPick.s === s && hintPick.kind === kind && j === (kind === 'place' ? C.sol.pl[s] : C.sol.it[s]);
+              return el('button', { class: 'my-opt' + (cur[s] === j ? ' is-here' : '') + (tipHere ? ' is-tip' : ''), type: 'button', onclick: function () { set(s, kind, j); } },
                 [el('span', { class: 'e', 'aria-hidden': 'true' }, x.e), el('span', null, [x.name, who >= 0 && who !== s ? el('small', null, ' (' + S(who) + ')') : null])]);
             }).concat(cur[s] >= 0 ? [el('button', { class: 'my-opt', type: 'button', onclick: function () { set(s, kind, -1); } }, 'עוד לא יודעים')] : [])),
             el('button', { class: 'btn btn-quiet', type: 'button', onclick: function () { closeSheet(); } }, 'סגירה')
@@ -435,7 +451,7 @@
           var other = j >= 0 ? cur.indexOf(j) : -1;
           if (other >= 0 && other !== s) cur[other] = cur[s];
           cur[s] = j;
-          bad = {}; broken = -1; tipS = -1; tipClue = -1;
+          bad = {}; broken = -1; tipS = -1; tipClue = -1; hintPick = null; checkBtn.classList.remove('is-tip');
           ctx.setStatus(cur.every(function (v) { return v >= 0; }) && (!C.items || (pl.concat(it)).every(function (v) { return v >= 0; })) ? 'כולם במקום? לחצו "בדיקה"' : 'איפה היה כל חשוד? לחצו על "איפה?"');
           draw();
         }
@@ -465,46 +481,43 @@
           acts.hidden = true;
           ctx.feedback(ok || 'fixed', ok ? 'פתרתם את התעלומה!' : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(2600); }).then(nextRound);
         }
-        /* a hint: a card that is wrong first; else the clue that settles one card, and whose card it is */
+        /* a hint (as the guided round explains): a wrong card first (red, with the clue it breaks: red too, and the right
+           value); else the card a clue settles (purple: the place to tap; blue: the clue), or the only one left, or what
+           the clues say together; all full: "בדיקה" */
+        var hintPick = null;
         function hint() {
           if (done) return;
-          hints++; closeSheet(); bad = {}; broken = -1;
+          hints++; closeSheet(); bad = {}; broken = -1; tipS = -1; tipClue = -1; hintPick = null;
           for (var s = 0; s < n; s++) {
-            if ((pl[s] >= 0 && pl[s] !== C.sol.pl[s]) || (C.items && it[s] >= 0 && it[s] !== C.sol.it[s])) {
-              tipS = s; tipClue = -1;
-              ctx.setStatus('רמז: משהו בכרטיס של ' + S(s) + ' לא נכון. קראו שוב את הרמזים עליו'); draw(); return;
+            var kinds = C.items ? ['place', 'item'] : ['place'];
+            for (var q = 0; q < kinds.length; q++) {
+              var kind = kinds[q], mine = kind === 'place' ? pl : it, sol = kind === 'place' ? C.sol.pl : C.sol.it;
+              if (mine[s] < 0 || mine[s] === sol[s]) continue;
+              // the clue it breaks: the answer with this card as written (the one who has it there in the answer swaps)
+              var w = { pl: C.sol.pl.slice(), it: (C.items ? C.sol.it : C.sol.pl).slice() }, arr = kind === 'place' ? w.pl : w.it;
+              var o = arr.indexOf(mine[s]); if (o >= 0) arr[o] = arr[s]; arr[s] = mine[s];
+              if (!C.items) w.it = w.pl;
+              broken = C.clues.findIndex(function (c) { return !holds(c, w); });
+              bad[s] = true; hintPick = { s: s, kind: kind };
+              var name = kind === 'place' ? plc[mine[s]].name : its[mine[s]].name, right = kind === 'place' ? plc[sol[s]].name : its[sol[s]].name;
+              draw(); markSlot(s, kind, 'is-badslot');
+              ctx.setStatus('רמז: בכרטיס של ' + S(s) + ' כתוב ' + name + (broken >= 0 ? ', אבל זה לא מתאים לרמז "' + clueText(C.clues[broken]) + '" (באדום)' : ', אבל זה לא מתאים לרמזים') +
+                '. הנכון: ' + right + '. לחצו על המקום האדום בכרטיס ובחרו ' + right + '.');
+              fitClues();
+              return;
             }
           }
-          // the worlds that fit the right cards so far (and some clues)
-          function fitting(clues) {
-            return C.worlds.filter(function (w) {
-              for (var q = 0; q < n; q++) { if (pl[q] >= 0 && w.pl[q] !== pl[q]) return false; if (C.items && it[q] >= 0 && w.it[q] !== it[q]) return false; }
-              return clues.every(function (c) { return holds(c, w); });
-            });
-          }
-          function settled(ws) { // an empty slot that every fitting world agrees on
-            for (var q = 0; q < n; q++) {
-              if (pl[q] < 0 && ws.length && ws.every(function (w) { return w.pl[q] === ws[0].pl[q]; })) return { s: q, kind: 'place' };
-              if (C.items && it[q] < 0 && ws.length && ws.every(function (w) { return w.it[q] === ws[0].it[q]; })) return { s: q, kind: 'item' };
-            }
-            return null;
-          }
-          for (var k = 0; k < C.clues.length; k++) {
-            var one = settled(fitting([C.clues[k]]));
-            if (one) {
-              tipS = one.s; tipClue = k;
-              ctx.setStatus('רמז: מהרמז המסומן אפשר לדעת ' + (one.kind === 'place' ? 'איפה ' + was(one.s) : 'מה ' + held(one.s)) + ' ' + S(one.s) + '. נסו!');
-              draw(); return;
-            }
-          }
-          var all = settled(fitting(C.clues));
-          if (all) {
-            tipS = all.s; tipClue = -1;
-            ctx.setStatus('רמז: אם מחברים כמה רמזים, אפשר לדעת ' + (all.kind === 'place' ? 'איפה ' + was(all.s) : 'מה ' + held(all.s)) + ' ' + S(all.s) + '. נסו מה מתאים לכולם');
-            draw(); return;
-          }
-          ctx.setStatus('רמז: הכול כבר כתוב. לחצו "בדיקה"');
+          var pk = tutPick();
+          if (!pk) { draw(); checkBtn.classList.add('is-tip'); ctx.setStatus('רמז: כל הכרטיסים מלאים לפי הרמזים. לחצו "בדיקה".'); return; }
+          hintPick = { s: pk.s, kind: pk.kind };
+          tipS = pk.s; tipClue = pk.why === 'clue' ? pk.clue : -1;
+          draw();
+          var t = root.__tutSay(); // (it also marks the clues it quotes)
+          markSlot(pk.s, pk.kind, 'is-tipslot');
+          ctx.setStatus('רמז: ' + t.replace('לחצו על המקום המסומן בכרטיס של', 'לחצו על המקום הסגול בכרטיס של'));
+          fitClues();
         }
+        function markSlot(s, kind, cls) { var card = cardsEl.children[s]; var b = card ? card.querySelectorAll('.my-slot')[kind === 'place' ? 0 : 1] : null; if (b) b.classList.add(cls); }
       }
 
       nextRound();
