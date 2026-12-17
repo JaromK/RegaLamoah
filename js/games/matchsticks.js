@@ -364,6 +364,9 @@
     '.mt-board{display:block;width:var(--mw,20rem);height:auto;touch-action:manipulation;background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);}',
     '.mt-slot{stroke:var(--line);stroke-width:.045;stroke-dasharray:.11 .09;stroke-linecap:round;}',
     '.mt-board.is-lifting .mt-slot{stroke:var(--c-blue);stroke-width:.06;}',
+    '.mt-slot.is-tipslot,.mt-board.is-lifting .mt-slot.is-tipslot{stroke:var(--c-purple);stroke-width:.12;}',
+    '.mt-stick.is-ghost.is-tip{opacity:.6;}',
+    '.btn.is-tip{outline:4px solid var(--c-purple);outline-offset:2px;}',
     '.mt-cell{fill:var(--c-green-soft);}',
     '.mt-halo{stroke:transparent;stroke-width:.34;stroke-linecap:round;}',
     '.mt-wood-o{stroke:#7a4b12;stroke-width:.2;stroke-linecap:round;}',
@@ -514,9 +517,9 @@
           });
           for (var e = 0; e < E; e++) {
             var g = lat.edges[e];
-            if (!has(cur, e) || e === lifted) gSlots.appendChild(svgEl('line', { x1: lat.pts[g.a].x, y1: lat.pts[g.a].y, x2: lat.pts[g.b].x, y2: lat.pts[g.b].y, class: 'mt-slot' }));
-            if (has(cur, e)) gSticks.appendChild(stick(lat, g, (e === lifted ? 'is-up' : '') + (marks[e] ? ' ' + marks[e] : '')));
-            else if ((remove || showSol) && has(P.start, e)) gSticks.appendChild(stick(lat, g, 'is-ghost')); // a removed (or, in the shown solution, moved) match, faint
+            if (!has(cur, e) || e === lifted) gSlots.appendChild(svgEl('line', { x1: lat.pts[g.a].x, y1: lat.pts[g.a].y, x2: lat.pts[g.b].x, y2: lat.pts[g.b].y, class: 'mt-slot' + (e === slotTip ? ' is-tipslot' : ''), 'data-e': e }));
+            if (has(cur, e)) { var stEl = stick(lat, g, (e === lifted ? 'is-up' : '') + (marks[e] ? ' ' + marks[e] : '')); stEl.setAttribute('data-e', e); gSticks.appendChild(stEl); }
+            else if ((remove || showSol) && has(P.start, e)) { var gEl = stick(lat, g, 'is-ghost' + (marks[e] ? ' ' + marks[e] : '')); gEl.setAttribute('data-e', e); gSticks.appendChild(gEl); } // a removed (or, in the shown solution, moved) match, faint
             hits[e].setAttribute('aria-label', has(cur, e) ? 'גפרור' : 'מקום ריק');
           }
           svg.classList.toggle('is-lifting', lifted >= 0);
@@ -531,7 +534,7 @@
 
         function tap(e) {
           if (done || busy) return;
-          marks = {};
+          marks = {}; undoBtn.classList.remove('is-tip');
           if (remove) {
             if (has(cur, e)) {
               hist.push([cur[0], cur[1]]); del(cur, e); ctx.sound('tap');
@@ -555,7 +558,7 @@
           }
           if (lifted < 0) { ctx.setStatus('קודם לחצו על גפרור, ואז על המקום הריק'); return; }
           hist.push([cur[0], cur[1]]);
-          del(cur, lifted); add(cur, e); lifted = -1;
+          del(cur, lifted); add(cur, e); lifted = -1; slotTip = -1;
           ctx.sound('tap');
           ctx.setStatus(baseStatus);
           draw(); check();
@@ -564,38 +567,52 @@
           if (done || busy) return;
           if (lifted >= 0) { lifted = -1; }
           else if (hist.length) cur = hist.pop();
-          marks = {}; ctx.setStatus(baseStatus); draw();
+          marks = {}; slotTip = -1; undoBtn.classList.remove('is-tip'); ctx.setStatus(baseStatus); draw();
         }
         function reset() {
           if (done || busy) return;
           if (hist.length) hist.push([cur[0], cur[1]]);
-          cur = [P.start[0], P.start[1]]; lifted = -1; marks = {};
+          cur = [P.start[0], P.start[1]]; lifted = -1; marks = {}; slotTip = -1; undoBtn.classList.remove('is-tip');
           ctx.setStatus(baseStatus); draw();
         }
 
         // the first press: how to think about this kind of riddle; the next presses: mark a match to move or remove
+        /* a hint: the match to move (purple) and the empty place it goes to (purple dashes), or the match to take off / put
+           back, with why: after the moves of the nearest answer there are exactly K figures (or the picture's shape) */
+        var slotTip = -1;
         function hint() {
           if (done || busy) return;
           hints++;
-          lifted = -1; marks = {};
-          if (hints === 1) {
-            var k = count(lat, cur, P.all), lo = loose(lat, cur, P.all).length, tip;
-            if (copy) tip = 'השוו לתמונה: חפשו בלוח מקום שבו הצורה כבר כמעט בנויה. אילו גפרורים חסרים שם, ואילו מיותרים?';
-            else if (remove) tip = 'גפרור בשפה החיצונית שייך ל' + W1[0] + ' אחד, וגפרור שבין שניים שייך לשניהם. ואסור שיישאר גפרור שלא שייך לאף ' + W1[0] + '.';
-            else if (lo) tip = 'יש גפרור שלא שייך לאף ' + W1[0] + '. התחילו ממנו: איפה הוא יכול לסגור ' + W1[0] + '?';
-            else if (P.K > k) tip = 'כדי לקבל יותר ' + W1[1] + ' מאותם גפרורים, צריך יותר גפרורים משותפים (גפרור אחד שהוא צלע של שני ' + W1[1] + ').';
-            else tip = 'כדי לקבל פחות ' + W1[1] + ', הפרידו ' + W1[1] + ' צמודים: כך גפרור משותף נהיה שניים.';
-            if (P.all && !copy) tip += ' זכרו לספור גם את ה' + W1[1] + ' הגדולים.';
-            ctx.setStatus('רמז: ' + tip);
-            draw(); return;
-          }
+          marks = {}; slotTip = -1;
           var G = nearestGoal(P, cur), bad = toList(cur, E).filter(function (e) { return !has(G, e); });
-          var back = remove ? toList(G, E).filter(function (e) { return !has(cur, e); }) : [];
-          if (back.length) { ctx.setStatus('רמז: אחד הגפרורים שהורדתם צריך לחזור. לחצו "בטל"'); draw(); return; }
-          var e = bad[(hints - 2) % bad.length];
-          marks[e] = 'is-tip';
-          ctx.setStatus(remove ? 'רמז: את הגפרור המסומן בסגול כדאי להוריד. חשבו למה' : 'רמז: את הגפרור המסומן בסגול כדאי להזיז. לאן?');
+          var miss = toList(G, E).filter(function (e) { return !has(cur, e); });
+          var goalTxt = copy ? 'הצורה תהיה כמו בתמונה' : 'יהיו בדיוק ' + many(P.K) + (P.all ? ' (עם הגדולים)' : '') + ', וכל גפרור יהיה צלע של ' + W1[0];
+          if (remove) {
+            if (miss.length) {
+              marks[miss[0]] = 'is-tip'; lifted = -1; draw();
+              ctx.setStatus('רמז: את הגפרור הסגול (החיוור) צריך להחזיר: בלעדיו אי אפשר לקבל ' + many(P.K) + ' בעוד ' + (P.N - moved() + 1 === 1 ? 'הורדה אחת' : (P.N - moved() + 1) + ' הורדות') + '. לחצו עליו כדי להחזיר אותו.');
+              return;
+            }
+            var e0 = bad[0]; marks[e0] = 'is-tip'; draw();
+            ctx.setStatus('רמז: את הגפרור הסגול צריך להוריד: ' + (bad.length === 1 ? 'בלעדיו ' : 'בלעדיו ובלי עוד ' + (bad.length - 1 === 1 ? 'גפרור אחד' : (bad.length - 1) + ' גפרורים') + ', ') + goalTxt + '. לחצו עליו.');
+            return;
+          }
+          // a match to move: one that is out of place (and may still be lifted), to a place the answer needs
+          var canLift = function (e) { return !has(P.start, e) || moved() < P.N || !has(cur, e); };
+          var from = lifted >= 0 && bad.indexOf(lifted) >= 0 ? lifted : bad.filter(canLift)[0];
+          if (from === undefined) {
+            undoBtn.classList.add('is-tip'); lifted = -1; draw();
+            ctx.setStatus('רמז: הזזתם כבר ' + nTxt + ', ומהמקום הזה אי אפשר להגיע לפתרון בלי להזיז עוד. לחצו "↶ בטל".');
+            return;
+          }
+          var to = miss[0];
+          marks[from] = 'is-tip'; slotTip = to;
+          if (lifted >= 0 && lifted !== from) lifted = -1;
           draw();
+          setTimeout(fit, 0);
+          var left = bad.length; // the moves still to make
+          ctx.setStatus('רמז: העבירו את הגפרור הסגול למקום הסגול המקווקו: ' + (left === 1 ? 'אחרי המהלך הזה ' : 'אחרי המהלך הזה ועוד ' + (left - 1 === 1 ? 'מהלך אחד' : (left - 1) + ' מהלכים') + ', ') + goalTxt + '. ' +
+            (lifted === from ? 'לחצו על המקום הסגול.' : 'לחצו על הגפרור ואז על המקום.'));
         }
 
         function check() {
@@ -674,7 +691,7 @@
         root.__mtHits = hits;
 
         draw();
-        function fit() { ctx.fitSize(wrap, '--mw', 'min(calc(100vw - 2.4rem), ' + (32 * vw / Math.max(vw, vh)) + 'rem, calc((100svh - 6rem) * ' + (vw / vh) + '))', 200); }
+        function fit() { ctx.fitSize(wrap, '--mw', 'min(calc(100vw - 2.4rem), ' + (32 * vw / Math.max(vw, vh)) + 'rem, calc((100svh - 6rem) * ' + (vw / vh) + '))', 170); }
         fit(); setTimeout(fit, 0);
         ctx.onScreenChange(wrap, fit, 'mt-fit');
       }
