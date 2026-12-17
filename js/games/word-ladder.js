@@ -87,6 +87,7 @@
     'font-family:var(--font-display);font-weight:900;font-size:calc(var(--rc) * .62);line-height:1;color:var(--ink);padding:0;margin:0;}',
     '.ld-rung.is-start .ld-box{background:var(--c-blue-soft);border-color:var(--c-blue);}',
     '.ld-rung.is-goal .ld-box{background:var(--c-green-soft);border-color:var(--c-green);}',
+    '.ld-rung.is-past .ld-box{background:var(--surface-2);border-color:#8b8578;}',
     '.ld-gap{display:flex;gap:5px;direction:rtl;}.ld-gap span{width:calc(var(--rc) * .42);height:calc(var(--rc) * .42);border:2px dashed #b9b2a5;border-radius:5px;}',
     '.ld-rung.is-cur .ld-box{cursor:pointer;background:var(--surface-2);border-color:#8b8578;}',
     '.ld-rung.is-cur .ld-box.is-sel{background:var(--c-yellow-soft);box-shadow:0 0 0 4px var(--c-yellow);border-color:var(--c-yellow);}',
@@ -115,6 +116,7 @@
       'מתחילים במילה למעלה (כחול) ומגיעים למילה למטה (ירוק). בכל שלב מחליפים אות אחת בלבד, וצריכה לצאת מילה אמיתית.',
       'לחצו על האות שרוצים להחליף (בשורה האחרונה), ואז על האות החדשה במקלדת.',
       'הסולם מראה בכמה שלבים אפשר להגיע. מותר גם בדרך ארוכה יותר.',
+      'כשהמילה שלכם שונה מהמילה למטה באות אחת בלבד, הסולם מושלם לבד, ובסוף מוצגות כל המילים שלו.',
       'יש "רמז", "↶ בטל" ו"מההתחלה". אין שעון.'
     ],
     css: css,
@@ -128,14 +130,7 @@
           wait: function (b) { var x = b.querySelector('.ld-rung.is-cur .ld-box[data-p="0"]'); return x && x.classList.contains('is-sel'); } },
         { say: '…ועכשיו על כ במקלדת.',
           tap: function (b) { return b.querySelector('.ld-key[data-l="כ"]'); },
-          wait: function (b) { return b.__ld && b.__ld.words.length >= 2; },
-          why: 'יפה! יצא "כוס", מילה אמיתית.' },
-        { say: 'עכשיו האות האמצעית: ב"כיס" יש שם י. לחצו על ה-ו…',
-          tap: function (b) { return b.querySelector('.ld-rung.is-cur .ld-box[data-p="1"]'); },
-          wait: function (b) { var x = b.querySelector('.ld-rung.is-cur .ld-box[data-p="1"]'); return x && x.classList.contains('is-sel'); } },
-        { say: '…ועל י במקלדת.',
-          tap: function (b) { return b.querySelector('.ld-key[data-l="י"]'); },
-          why: 'כל הכבוד! סוס ← כוס ← כיס. כך משחקים: בכל שלב אות אחת, ובכל שלב מילה אמיתית.' }
+          why: 'כל הכבוד! יצא "כוס", מילה אמיתית. ו"כוס" שונה מ"כיס" באות אחת בלבד, אז הסולם הושלם לבד: סוס ← כוס ← כיס. כך משחקים: בכל שלב אות אחת, ובכל שלב מילה אמיתית.' }
       ]
     },
     _model: { spec: spec, makePuzzle: makePuzzle, distTo: distTo, LIST: LIST, near: near },
@@ -193,9 +188,11 @@
           ladder.innerHTML = '';
           // the first word, and '⋮' for the words between it and the row being changed (the last word)
           var ws = S.words;
-          if (ws.length > 1) ladder.appendChild(rung(ws[0], 'is-start'));
-          if (ws.length > 2) ladder.appendChild(el('div', { class: 'ld-more', 'aria-label': 'ועוד ' + (ws.length - 2) + ' מילים' }, '⋮'));
-          if (done) ladder.appendChild(rung(P.goal, 'is-goal'));
+          if (done) { // solved: every word of the ladder, top to bottom (user: show them all)
+            ws.forEach(function (w, k) { ladder.appendChild(rung(w, k === 0 ? 'is-start' : k === ws.length - 1 ? 'is-goal' : 'is-past')); });
+          }
+          if (!done && ws.length > 1) ladder.appendChild(rung(ws[0], 'is-start'));
+          if (!done && ws.length > 2) ladder.appendChild(el('div', { class: 'ld-more', 'aria-label': 'ועוד ' + (ws.length - 2) + ' מילים' }, '⋮'));
           if (!done) {
             ladder.appendChild(rung(badWord || cur(), ws.length === 1 ? 'is-start is-cur' : 'is-cur', !badWord, !!badWord));
             var s = stepsLeft();
@@ -203,6 +200,7 @@
             if (s > 1) { var dots = []; for (var k = 1; k < s; k++) dots.push(el('span')); ladder.appendChild(el('div', { class: 'ld-gap', 'aria-label': 'עוד ' + (s - 1) + ' מילים בדרך' }, dots)); }
             if (s !== 0) ladder.appendChild(rung(P.goal, 'is-goal'));
           }
+          kbd.hidden = done; // solved: no more letters to type, and the whole ladder gets the room
           var rungs = ladder.children.length;
           if (rungs !== lastRungs) { lastRungs = rungs; setTimeout(function () { ctx.fitSize(ladder, '--rc', 'min(3rem, calc((100vw - 4rem) / 3.4))', 24); }, 0); }
           keys.forEach(function (b) { b.disabled = done || sel < 0; b.classList.toggle('is-tip', !!(tip && tip.letter && b.dataset.l === tip.letter)); });
@@ -237,16 +235,20 @@
           setWords(S.words.concat([w])); sel = -1; tip = null;
           ctx.sound('tap');
           if (w === P.goal) { win(); return; }
+          if (oneOff(w, P.goal)) { setWords(S.words.concat([P.goal])); win(w); return; } // the last step is only that letter (user)
           draw();
           var s = stepsLeft();
           ctx.setStatus(s < 0 ? 'מ"' + show(w) + '" קשה להמשיך אל "' + show(P.goal) + '". אפשר "↶ בטל" ולנסות אחרת'
             : 'יפה, "' + show(w) + '"! ' + (s === 1 ? 'עוד שלב אחד.' : 'עוד ' + s + ' שלבים.'));
         }
-        function win() {
+        function oneOff(a, b) { var d = 0; for (var p = 0; p < a.length; p++) if (a.charAt(p) !== b.charAt(p)) d++; return d === 1 && a.length === b.length; }
+        function win(last) {
           done = true; draw();
           var n = S.words.length - 1, ok = hints <= 2;
           if (ok) good++;
-          ctx.setStatus('הגעתם! ' + S.words.map(show).join(' ← ') + (n > P.steps ? ' (אפשר גם ב-' + P.steps + ' שלבים)' : ''));
+          // the words are all on the ladder now: the line says only how it ended
+          ctx.setStatus((last ? 'הגעתם! מ"' + show(last) + '" ל"' + show(P.goal) + '" חסרה רק אות אחת, אז הסולם הושלם.' : 'הגעתם ב-' + n + ' שלבים!') +
+            (n > P.steps ? ' (אפשר גם ב-' + P.steps + ' שלבים)' : ''));
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, הגעתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
         function undo() { if (done || busy || S.words.length < 2) return; setWords(past.pop()); sel = -1; tip = null; ctx.sound('tap'); draw(); ctx.setStatus(START); }
@@ -275,7 +277,7 @@
           draw();
           if (!again) {
             ctx.setStatus('רמז: החליפו את האות המסומנת (' + letterAt(w, p) + ')' + (fromGoal ? ': במילה "' + show(P.goal) + '" יש במקום הזה ' + letterAt(P.goal, p) + ' (כחול). ' : '. ') +
-              (fromGoal ? 'נסו אותה.' : 'איזו אות תיתן מילה אחרת? (לחצו שוב "רמז" כדי לדעת)'));
+              (fromGoal ? 'לחצו עליה במקלדת.' : 'לחיצה נוספת על "רמז" תגלה באיזו אות.'));
           } else {
             ctx.setStatus('רמז: החליפו את ה-' + letterAt(w, p) + ' ב-' + l + ' (מסומנת במקלדת): יוצא "' + show(nx) + '". לחצו עליה.');
           }
