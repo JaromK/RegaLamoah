@@ -81,6 +81,7 @@
     '.rf-halo{stroke:var(--surface);stroke-width:16;}',
     '.rf-out{stroke:#5a3612;stroke-width:10;}',
     '.rf-in{stroke:#c98a4b;stroke-width:5;}',
+    '.g-choice.is-tip{outline:4px solid var(--c-purple);outline-offset:2px;}',
     '.rf-show{stroke-width:6;}',
     '.rf-choices{grid-column:1 / -1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;}',
     '.rf-choices .g-choice{min-height:3rem;padding:0;font-size:1.5rem;font-weight:900;min-width:0;}'
@@ -151,20 +152,20 @@
           shown.innerHTML = '';
           shown.appendChild(svgEl('path', { class: 'rf-show', d: ropePath(B, B.ask, halves), stroke: color }));
         }
+        /* a hint: the rope painted all the way (purple), and the box it reaches (purple); the why is how to follow it */
         function hint() {
           if (done) return;
           hints++;
-          // half a stretch at a time, never past the middle of the last crossing stretch
-          var halves = Math.min(2 * B.K - 1, hints * Math.max(1, Math.ceil(B.K / 2)));
-          paint(halves, 'var(--c-purple)');
-          ctx.setStatus('רמז: תחילת החבל של ' + who + ' צבועה. המשיכו לעקוב ממנה, ובכל הצלבה המשיכו ישר באותו כיוון');
-          if (halves >= 2 * B.K - 1) hintBtn.disabled = true;
+          paint(undefined, 'var(--c-purple)');
+          buttons.forEach(function (x, i) { x.classList.toggle('is-tip', i === B.end); });
+          ctx.setStatus('רמז: החבל של ' + who + ' צבוע בסגול: בכל הצלבה הוא ממשיך ישר באותו כיוון, ולא פונה לחבל השני. הוא מגיע לקופסה ' + (B.end + 1) + ': לחצו עליה.');
+          hintBtn.disabled = true;
         }
         function answer(s, b) {
           if (done) return;
           done = true; hintBtn.disabled = true;
           var ok = s === B.end;
-          buttons.forEach(function (x) { x.disabled = true; });
+          buttons.forEach(function (x) { x.disabled = true; x.classList.remove('is-tip'); });
           b.classList.add(ok ? 'is-correct' : 'is-wrong');
           if (!ok) buttons[B.end].classList.add('is-correct');
           paint(undefined, ok ? 'var(--c-green)' : 'var(--c-red)');
