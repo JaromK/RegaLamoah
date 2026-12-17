@@ -167,6 +167,9 @@
 
   var css = [
     '.rc-wrap{position:relative;flex:none;direction:ltr;}',
+    // the line above the board always has room for two lines: what is said while drawing ('סימנתם 6 משבצות...') must not
+    // change its height, or the board is sized again and moves under the finger (user: level 54 on a phone)
+    'body.is-playing:has(.rc-grid) .play-status{min-height:2.65rem;}',
     '.rc-grid{--n:5;--cell:min(calc((100vw - 2.2rem - 14px) / var(--n)), calc((100svh - 19rem) / var(--n)), 4.4rem);display:grid;',
     'grid-template-columns:repeat(var(--n),var(--cell));gap:0;padding:4px;background:var(--surface);border:3px solid var(--ink-soft);border-radius:12px;touch-action:none;',
     '-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}',
