@@ -304,7 +304,7 @@
     '.cw-cell.is-ok{color:var(--c-green);}',
     '.cw-c1{gap:.4rem;}.cw-c1 .cw-kbd{gap:3px;}.cw-c1 .cw-key{min-height:2.3rem;}.cw-c1 .cw-nav{min-height:2.5rem;}.cw-c1 .cw-clue-text{font-size:1.05rem;}',
     '.cw-c2 .cw-key{min-height:2.1rem;}.cw-c2 .cw-acts .btn{min-height:2.5rem;padding-block:.2rem;}',
-    '.cw-c3{gap:.3rem;}.cw-c3 .cw-nav{min-height:2.2rem;}.cw-c3 .cw-clue{padding-block:.1rem;}.cw-c3 .cw-key{min-height:2rem;}.cw-c3 .cw-acts .btn{min-height:2.3rem;}',
+    '.cw-c3{gap:.3rem;}.cw-c3 .cw-nav{min-height:2.2rem;}.cw-c3 .cw-clue{padding-block:.1rem;}.cw-c3 .cw-key{min-height:2rem;}.cw-c3 .cw-acts .btn{min-height:2.3rem;}.cw-c4{gap:.2rem;}.cw-c4 .cw-key{min-height:1.75rem;}.cw-c4 .cw-nav{min-height:2rem;}.cw-c4 .cw-acts .btn{min-height:2.1rem;}',
     '.cw-kbd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:100%;max-width:30rem;direction:rtl;}',
     '.cw-key{min-height:2.6rem;line-height:1;padding:0;border:2px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);',
     'font-size:1.4rem;font-weight:800;cursor:pointer;touch-action:manipulation;}',
@@ -434,13 +434,15 @@
           gridEl.style.removeProperty('--cs');
           if (phone) {
             // the squares as big as the width and the height allow; only when they would get small do the keys get lower
-            root.classList.remove('cw-c1', 'cw-c2', 'cw-c3');
+            root.classList.remove('cw-c1', 'cw-c2', 'cw-c3', 'cw-c4');
             var big = 'min(calc((100vw - 1.7rem) / var(--cols)), 4.4rem)';
             var steps = ['cw-c1', 'cw-c2', 'cw-c3'];
             for (var k = 0; k <= steps.length; k++) {
               if (k) root.classList.add(steps[k - 1]);
               if (ctx.fitSize(gridEl, '--cs', big, 25) >= 36) break;
             }
+            // last (a long hint above a big board): lower keys
+            if (document.documentElement.scrollHeight > window.innerHeight + 1) { root.classList.add('cw-c4'); ctx.fitSize(gridEl, '--cs', big, 25); }
             return;
           }
           // a short phone screen: the keys and the clue line get a little lower before the squares shrink
@@ -585,47 +587,47 @@
         function pattern(w) {
           return w.cells.map(function (x) { return rightAt(x) ? shown(P, x[0], x[1], val[key(x)]) : '_'; }).join(' ');
         }
-        function hint() {
+        /* a hint: a wrong letter first (red, and the right one); then, for the word picked (else the first one not done):
+           another definition and the letters known; pressed again, its first letter (or a letter it still lacks); then
+           the whole word (a hard step) */
+        function hint() { hintNow(); setTimeout(fit, 0); } // a longer line above the board: fit it again
+        function hintNow() {
           if (done) return;
-          // 1. a wrong letter comes first: mark it, without saying what is right
           var bad = null;
           P.words.forEach(function (w) {
-            w.cells.forEach(function (x, i) { if (!bad && val[key(x)] && !fixed[key(x)] && !rightAt(x)) bad = { w: w, i: i, k: key(x) }; });
+            w.cells.forEach(function (x, i) { if (!bad && val[key(x)] && !fixed[key(x)] && !rightAt(x)) bad = { w: w, i: i, k: key(x), x: x }; });
           });
           if (bad) {
             if (bad.k !== badK) hints++; // the same mark again is not another hint
             badK = bad.k; tip = null;
             select(bad.w, bad.i);
-            ctx.setStatus('רמז: האות במשבצת האדומה לא נכונה. מחקו אותה (⌫) וחשבו שוב על ההגדרה');
+            ctx.setStatus('רמז: האות ' + val[bad.k] + ' במשבצת האדומה לא נכונה: ב-' + wname(bad.w) + ' צריך שם ' + P.grid[bad.x[0]][bad.x[1]] + '. המשבצת כבר נבחרה: כתבו ' + P.grid[bad.x[0]][bad.x[1]] + '.');
             return;
           }
           var w = !wordRight(curW) ? curW : P.words.filter(function (x) { return !wordRight(x); })[0];
           if (!w) return;
-          var len = w.cells.length + ' אותיות';
-          if (tip && tip.w === w && tip.step === 2) { select(w); ctx.setStatus(tip.text); return; } // said already: not another hint
           hints++;
-          // 2. pressing again on the same word: the first letter, unless it is known already
-          if (tip && tip.w === w && tip.step === 1) {
-            tip.step = 2;
-            if (!rightAt(w.cells[0])) {
-              ctx.setStatus('רמז ל-' + wname(w) + ': המילה מתחילה באות ' + P.grid[w.cells[0][0]][w.cells[0][1]] + ' (' + len + ': ' + pattern(w) + ')');
-            } else {
-              // the first letter is there: a word that crosses this one gives more letters
-              var cross = P.words.filter(function (o) {
-                return o !== w && !wordRight(o) && o.cells.some(function (x) { return !rightAt(x) && w.cells.some(function (y) { return key(y) === key(x); }); });
-              })[0];
-              ctx.setStatus(cross ? 'רמז: נסו קודם את ' + wname(cross) + '. היא חוצה את המילה הזאת ותיתן לה עוד אות'
-                : 'רמז ל-' + wname(w) + ': ' + pattern(w) + '. חשבו על מילה של ' + len + ' שמתאימה להגדרה. אפשר גם ללחוץ "הראה פתרון"');
-            }
-            tip.text = (document.querySelector('.play-status') || {}).textContent;
+          var len = w.cells.length + ' אותיות';
+          if (tip && tip.w === w && tip.step >= 2) {
+            // the whole word
+            tip.step = 3;
+            var word = w.cells.map(function (x) { return P.grid[x[0]][x[1]]; }).join('');
             select(w);
+            ctx.setStatus('רמז: זה צעד קשה, אז הנה הוא: ' + wname(w) + ' היא "' + word + '". כתבו אותה במשבצות המסומנות.');
             return;
           }
-          // 3. a new word: another clue for it, and the letters already known
+          if (tip && tip.w === w && tip.step === 1) {
+            tip.step = 2;
+            var miss = w.cells.map(function (x, i) { return i; }).filter(function (i) { return !rightAt(w.cells[i]); })[0];
+            var at = w.cells[miss], letter = P.grid[at[0]][at[1]];
+            select(w, miss);
+            ctx.setStatus('רמז ל-' + wname(w) + ': ' + (miss === 0 ? 'המילה מתחילה באות ' + letter : 'האות ה-' + (miss + 1) + ' שלה היא ' + letter) + ' (' + len + ': ' + pattern(w) + '). המשבצת כבר נבחרה: כתבו ' + letter + '.');
+            return;
+          }
           tip = { w: w, step: 1 };
           select(w);
           var other = w.alt && w.alt !== w.clue ? 'הגדרה נוספת: ' + w.alt + '. ' : '';
-          ctx.setStatus('רמז ל-' + wname(w) + ': ' + other + 'יש בה ' + len + ': ' + pattern(w) + (other ? '' : '. מילים שחוצות אותה ייתנו עוד אותיות'));
+          ctx.setStatus('רמז ל-' + wname(w) + ': ' + other + len + ': ' + pattern(w) + '.');
         }
 
         function reveal() {
