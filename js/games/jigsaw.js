@@ -23,8 +23,8 @@
     '.jg-p.is-sel{outline:5px solid var(--sun);outline-offset:-5px;z-index:1;}',
     '.jg-p.is-home::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--c-green);pointer-events:none;}',
     '.jg-p.is-tip{outline:6px solid var(--c-purple);outline-offset:-6px;z-index:2;}',
-    '.jg-p.is-tiprow{box-shadow:inset 0 0 0 4px var(--c-purple);}',
-    '.jg-p.is-tiprow::before{content:"";position:absolute;inset:0;background:var(--c-purple);opacity:.18;pointer-events:none;}',
+    '.jg-p.is-tipto{outline:5px dashed var(--c-purple);outline-offset:-5px;z-index:1;}',
+    '.jg-p.is-tipto::before{content:"";position:absolute;inset:0;background:var(--c-purple);opacity:.18;pointer-events:none;}',
     '.jg-done .jg-board{gap:0;}',
     '.jg-done .jg-p.is-home::after{box-shadow:none;}',
     '.jg-peek{width:5.5rem;height:5.5rem;border-radius:var(--radius-sm);border:2px solid var(--line);background-size:100% 100%;flex:none;}',
@@ -200,7 +200,7 @@
             b.classList.toggle('is-sel', c === sel && !done);
             b.classList.toggle('is-home', sp.mark && home(c));
             b.classList.toggle('is-tip', !!tip && at[c] === tip.p && !done);
-            b.classList.toggle('is-tiprow', !!tip && tip.step === 2 && Math.floor(c / g) === Math.floor(tip.p / g) && !done);
+            b.classList.toggle('is-tipto', !!tip && tip.to === c && at[c] !== tip.p && !done);
             b.disabled = done;
           });
           turnBtn.disabled = done || sel < 0;
@@ -231,8 +231,6 @@
         // the hint marks go away once its piece is in place
         function clearTip() { if (tip && placed(tip.p)) tip = null; }
         function turn() { if (done || sel < 0) return; ctx.sound('tap'); rot[at[sel]] = (rot[at[sel]] + 1) % 4; clearTip(); draw(); check(); }
-        /* A hint that teaches where to look, never moves a piece: it marks one piece and says which part of the
-           picture it comes from; a second tap marks the row it belongs in. A turned piece is pointed out. */
         function rowWords(p) {
           var r = Math.floor(p / g);
           if (g === 2) return r === 0 ? 'לחצי העליון של התמונה' : 'לחצי התחתון של התמונה';
@@ -242,37 +240,27 @@
         }
         function where(p) { return at.indexOf(p); }
         function placed(p) { var c = where(p); return alike(at[c], c) && !rot[p]; }
+        /* a hint: a piece (purple: the one picked, else a corner, else any piece not in place) and its place (purple
+           dashes), with the part of the picture it comes from; a turned piece: how many turns */
         function hint() {
           if (done) return;
-          // the row is marked already: say it again, it is not another hint
-          if (tip && tip.step === 2 && !placed(tip.p)) { ctx.setStatus('רמז: החלק המסומן שייך לשורה המסומנת. באיזה מקום בשורה? גררו אותו לשם'); return; }
           helps++;
-          var look = sp.preview ? ' השוו לתמונה הקטנה.' : ' חשבו מה רואים בו.';
-          // the same piece again: mark the row it belongs in
-          if (tip && tip.step === 1 && !placed(tip.p)) {
-            tip.step = 2;
-            if (alike(at[where(tip.p)], where(tip.p)) && rot[tip.p]) {
-              ctx.setStatus('רמז: החלק המסומן כבר במקום, אבל הפוך. לחצו עליו ואז על "סיבוב ↻" עד שהוא נראה נכון');
-            } else {
-              ctx.setStatus('רמז: החלק המסומן שייך לשורה המסומנת. באיזה מקום בשורה? גררו אותו לשם' + (rot[tip.p] ? ', ואז סובבו אותו' : ''));
-            }
-            draw(); return;
-          }
-          // a new piece: the one picked, or else a corner piece (the easiest to place), or else any piece not in place
           var todo = [];
           for (var p = 0; p < N; p++) if (!placed(p)) todo.push(p);
           if (!todo.length) return;
           var corner = function (x) { return (x % g === 0 || x % g === g - 1) && (x < g || x >= N - g); };
           var pick = sel >= 0 && todo.indexOf(at[sel]) !== -1 ? at[sel] : todo.filter(corner)[0];
           if (pick === undefined) pick = todo[0];
-          tip = { p: pick, step: 1 }; sel = -1;
-          var c0 = where(pick);
+          var c0 = where(pick), turns = (4 - rot[pick]) % 4;
+          var turnTxt = turns ? ' לחצו על "סיבוב ↻" ' + (turns === 1 ? 'פעם אחת' : turns === 2 ? 'פעמיים' : '3 פעמים') : '';
           if (alike(at[c0], c0) && rot[pick]) {
-            ctx.setStatus('רמז: החלק המסומן בסגול נמצא במקום הנכון, אבל הוא הפוך. לחצו עליו ואז על "סיבוב ↻"');
-          } else {
-            ctx.setStatus('רמז: החלק המסומן בסגול שייך ' + rowWords(pick) + '.' + look + (rot[pick] ? ' הוא גם הפוך: אחרי שתזיזו אותו, סובבו אותו.' : '') +
-              ' (לחיצה נוספת על "רמז" תסמן את השורה שלו)');
+            tip = { p: pick, step: 1, to: -1 }; sel = c0;
+            ctx.setStatus('רמז: החלק הסגול כבר במקום הנכון, אבל הוא הפוך. הוא כבר נבחר:' + turnTxt + '.');
+            draw(); return;
           }
+          tip = { p: pick, step: 1, to: pick }; sel = -1;
+          var part = rowWords(pick) + (corner(pick) ? ', בפינה' : '');
+          ctx.setStatus('רמז: החלק הסגול שייך ' + part + ': המקום שלו הוא המשבצת המקווקוות. לחצו עליו ואז עליה' + (turns ? ', ואז' + turnTxt.replace(' לחצו', ' לחצו שוב עליו ועל') : '') + '.');
           draw();
         }
         function peek() {
