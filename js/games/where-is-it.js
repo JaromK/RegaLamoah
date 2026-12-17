@@ -1,5 +1,7 @@
-/* איפה שמתי? — where did I put it: everyday objects are shown in the rooms of a house plan; remember where each one is,
-   then tap the room (or, at higher levels, the piece of furniture). Later levels add a short story in which someone
+/* איפה שמתי? — where did I put it: the player puts everyday objects away in the rooms of a house plan, one at a time
+   ("put the glasses in the bedroom" → tap the bedroom; things one does oneself are remembered far better than things
+   only looked at), then is asked where each one is: tap the room (or, at higher levels, the piece of furniture).
+   (user, 2026-12-17: very hard already at level 10; it showed every object at once to learn by heart.) Later levels add a short story in which someone
    moves things around, and questions the other way round ("what is in the kitchen?"). Memory, untimed. */
 (function () {
   'use strict';
@@ -36,11 +38,13 @@
   function spec(level) {
     var L = Math.max(1, Math.min(100, level));
     // 51–100: more things to keep track of (9, then 10) and three moves
-    if (L > 50) return { rooms: 6, objects: L <= 75 ? 9 : 10, spots: true, moves: 3, which: true, alike: true };
-    if (L <= 20) return { rooms: L <= 3 ? 3 : L <= 7 ? 4 : L <= 12 ? 5 : 6, objects: Math.min(8, 2 + Math.floor((L - 1) / 3)), spots: false, moves: 0, which: false };
-    if (L <= 30) return { rooms: 6, objects: 4 + Math.floor((L - 21) / 2), spots: true, moves: 0, which: L >= 27 };
-    if (L <= 40) return { rooms: 6, objects: 5 + Math.floor((L - 31) / 3), spots: false, moves: L <= 35 ? 1 : 2, which: L >= 34, alike: true };
-    return { rooms: 6, objects: 5 + Math.floor((L - 41) / 3), spots: true, moves: L <= 44 ? 1 : 2, which: true, alike: true };
+    // guide: while putting away, the room to tap is marked (1–8); after that the instruction is in words only
+    if (L > 50) return { rooms: 6, objects: L <= 75 ? 7 : 8, spots: true, moves: L <= 75 ? 2 : 3, which: true, alike: true };
+    if (L <= 20) return { rooms: L <= 4 ? 3 : L <= 9 ? 4 : L <= 14 ? 5 : 6,
+      objects: L <= 4 ? 2 : L <= 12 ? 3 : 4, spots: false, moves: 0, which: L >= 17, guide: L <= 8 };
+    if (L <= 30) return { rooms: 6, objects: L <= 25 ? 3 : 4, spots: true, moves: 0, which: L >= 27 };
+    if (L <= 40) return { rooms: 6, objects: L <= 35 ? 4 : 5, spots: false, moves: L <= 35 ? 1 : 2, which: L >= 34, alike: true };
+    return { rooms: 6, objects: L <= 45 ? 4 : 5, spots: true, moves: L <= 44 ? 1 : 2, which: true, alike: true };
   }
 
   function roundsFor(sp) { return sp.objects <= 3 ? 3 : 2; }
@@ -154,7 +158,14 @@
     '.wi-move .wi-who{font-size:2.2rem;line-height:1;flex:none;}',
     '.wi-opts{width:100%;max-width:26rem;}',
     '.wi-opts .g-choice{display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:1.2rem;font-weight:700;}',
-    '.wi-opts .wi-em{font-size:1.7rem;}'
+    '.wi-opts .wi-em{font-size:1.7rem;}',
+    /* putting away: the thing to put, and (low levels, or after a wrong tap) the place to put it, in thick dashed blue */
+    '.wi-put{font-size:1.25rem;text-align:center;line-height:1.3;}.wi-put .wi-em{font-size:2.4rem;}',
+    '.wi-put-room{min-height:4.4rem;cursor:pointer;}.wi-put-spot{cursor:pointer;}',
+    '.wi-c1 .wi-put{font-size:1.1rem;}.wi-c1 .wi-put .wi-em{font-size:1.9rem;}.wi-c1 .wi-wrap{gap:.3rem;}',
+    '.wi-c2 .wi-spot .wi-in{min-height:1.5rem;}.wi-c2 .wi-it{font-size:1.4rem;}.wi-c2 .wi-plan{gap:.25rem;padding:.25rem;}.wi-c2 .wi-put-room{min-height:3.6rem;}',
+    '.wi-c3 .wi-rh{font-size:.95rem;}.wi-c3 .wi-rh .wi-em{font-size:1.1rem;}.wi-c3 .wi-room{padding:.1rem .2rem;gap:.1rem;}.wi-c3 button.wi-spot{min-height:3rem;}',
+    '.wi-target{outline:4px dashed var(--c-blue);outline-offset:2px;box-shadow:0 0 0 3px var(--c-blue-soft);}'
   ].join('');
 
   BrainGames.register({
@@ -165,14 +176,14 @@
     tagline: 'זכרו איפה בבית נמצא כל חפץ',
     benefit: 'זיכרון של מקומות וחפצים יומיומיים',
     instructions: [
-      'תופיע תוכנית של דירה, ובחדרים חפצים: משקפיים, מפתחות, טלפון ועוד. זכרו איפה כל חפץ נמצא.',
-      'כשתהיו מוכנים לחצו "זכרתי, הלאה".',
+      'תופיע תוכנית של דירה. אתם מסדרים בה חפצים, אחד אחד: "שימו את המשקפיים בחדר השינה", ולוחצים על החדר.',
+      'בזמן הסידור אמרו לעצמכם איפה שמתם, למשל: "המשקפיים על המיטה". כשהכול במקום לחצו "זכרתי, הלאה".',
       'אחר כך נשאל: "איפה שמתם את המשקפיים?" ולוחצים על החדר. ברמות הגבוהות לוחצים גם על הרהיט: על השולחן, במגירה.',
       'ברמות הגבוהות מישהו מעביר חפצים ממקום למקום. זכרו איפה הם עכשיו. אין שעון.'
     ],
     css: css,
     _model: { spec: spec, makeRound: makeRound, roundsFor: roundsFor, ROOMS: ROOMS },
-    tutorial: BrainGames.memoryTutorial('זוכרים איפה נמצא כל חפץ בבית, ואחר כך עונים איפה הוא.', 'הסתכלו איפה כל חפץ. כשזכרתם, לחצו "זכרתי, הלאה".', 'איפה הוא? התשובה המסומנת: לחצו עליה.', 'נכון! טיפ: מחברים כל חפץ לחדר בסיפור קטן.'),
+    tutorial: BrainGames.memoryTutorial('מסדרים חפצים בבית, ואחר כך עונים איפה שמתם אותם.', 'שימו כל חפץ במקום המסומן: לחצו עליו. בסוף לחצו "זכרתי, הלאה".', 'איפה הוא? התשובה המסומנת: לחצו עליה.', 'נכון! טיפ: מחברים כל חפץ לחדר בסיפור קטן.'),
     start: function (root, ctx) {
       var el = ctx.el;
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
@@ -194,45 +205,74 @@
       function roomHead(r) { return el('div', { class: 'wi-rh' }, [em(r.em), el('span', null, r.name)]); }
       function tint(r) { return { background: 'var(' + r.c + '-soft)' }; }
 
-      // the plan with the objects in it (memorise phase)
-      function planWithObjects(R) {
-        return el('div', { class: 'wi-plan', 'aria-label': 'תוכנית הדירה' }, R.rooms.map(function (ri) {
-          var r = ROOMS[ri];
-          function chip(it) { return el('div', { class: 'wi-obj' }, [em(it.obj.em), el('span', null, it.obj.name)]); }
-          var body;
-          if (R.spots) {
-            body = el('div', { class: 'wi-spots' }, r.spots.map(function (s, si) {
-              var here = R.items.filter(function (it) { return it.room === ri && it.spot === si; });
-              // the objects on their own row, the furniture as a small label under them: nothing overlaps
-              return el('div', { class: 'wi-spot' }, [el('div', { class: 'wi-in' }, here.map(function (it) {
-                return el('span', { class: 'wi-it', title: it.obj.name, 'aria-label': it.obj.name }, it.obj.em); })),
-                el('div', { class: 'wi-spot-n wi-shelf' }, [em(s.em), el('span', null, s.name)])]);
-            }));
-          } else {
-            body = el('div', { class: 'wi-objs' }, R.items.filter(function (it) { return it.room === ri; }).map(chip));
-          }
-          return el('div', { class: 'wi-room', style: tint(r) }, [roomHead(r), body]);
-        }));
-      }
-
       function play(R) {
-        root.innerHTML = '';
-        var wrap = el('div', { class: 'wi-wrap' });
-        root.appendChild(wrap);
-        ctx.setStatus('זכרו איפה נמצא כל חפץ');
-        wrap.appendChild(planWithObjects(R));
-        if (R.spots) {
-          var names = el('div', { class: 'wi-legend' },
-            R.items.map(function (it) { return el('span', null, [em(it.obj.em), it.obj.name]); }));
-          wrap.appendChild(names);
+        var placed = 0, wrongAt = -1;
+        var guideAll = sp.guide || ctx.tutorial;
+        var ready = null;
+        function sayPut(i) {
+          var it = R.items[i], r = ROOMS[it.room];
+          return 'שימו את ' + it.obj.the + ' ' + r.inn + (R.spots ? ', ' + r.spots[it.spot].at : '');
         }
-        var ready = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: go }, 'זכרתי, הלאה');
-        wrap.appendChild(el('div', { class: 'g-actions' }, ready));
-        ctx.studyTimer(ready, 4000 + 2500 * R.items.length);
+        function draw(msg) {
+          root.innerHTML = '';
+          var wrap = el('div', { class: 'wi-wrap' });
+          root.appendChild(wrap);
+          var cur = placed < R.items.length ? R.items[placed] : null;
+          if (cur) {
+            ctx.setStatus(msg || 'חפץ ' + (placed + 1) + ' מתוך ' + R.items.length + ': ' + sayPut(placed));
+            wrap.appendChild(el('div', { class: 'wi-q wi-put' }, [em(cur.obj.em), el('span', null, sayPut(placed))]));
+          } else {
+            ctx.setStatus('הכול במקום. הסתכלו עוד רגע, ולחצו "זכרתי, הלאה"');
+          }
+          var mark = cur && (guideAll || wrongAt === placed);
+          function here(ri, si) { return R.items.slice(0, placed).filter(function (it) { return it.room === ri && (si < 0 || it.spot === si); }); }
+          var plan = el('div', { class: 'wi-plan', 'aria-label': 'תוכנית הדירה' }, R.rooms.map(function (ri) {
+            var r = ROOMS[ri];
+            if (!R.spots) {
+              var isT = cur && cur.room === ri;
+              var kids = [roomHead(r), el('div', { class: 'wi-objs' }, here(ri, -1).map(function (it) {
+                return el('div', { class: 'wi-obj' }, [em(it.obj.em), el('span', null, it.obj.name)]); }))];
+              if (!cur) return el('div', { class: 'wi-room', style: tint(r) }, kids);
+              var b = el('button', { class: 'wi-room wi-btn wi-put-room' + (mark && isT ? ' wi-target' : ''), type: 'button', style: tint(r),
+                'data-tut': isT ? 'go' : null, onclick: function () { put(isT, b, r.name); } }, kids);
+              return b;
+            }
+            return el('div', { class: 'wi-room', style: tint(r) }, [roomHead(r), el('div', { class: 'wi-spots' }, r.spots.map(function (s2, si) {
+              var isT = cur && cur.room === ri && cur.spot === si;
+              var kids = [el('div', { class: 'wi-in' }, here(ri, si).map(function (it) {
+                return el('span', { class: 'wi-it', title: it.obj.name, 'aria-label': it.obj.name }, it.obj.em); })),
+                el('div', { class: 'wi-spot-n wi-shelf' }, [em(s2.em), el('span', null, s2.name)])];
+              if (!cur) return el('div', { class: 'wi-spot' }, kids);
+              var b = el('button', { class: 'wi-spot wi-put-spot' + (mark && isT ? ' wi-target' : ''), type: 'button', 'aria-label': r.name + ', ' + s2.name,
+                'data-tut': isT ? 'go' : null, onclick: function () { put(isT, b, r.name + ', ' + s2.name); } }, kids);
+              return b;
+            }))]);
+          }));
+          wrap.appendChild(plan);
+          if (!cur) {
+            ready = el('button', { class: 'btn btn-primary btn-lg', type: 'button', 'data-tut': 'go', onclick: go }, 'זכרתי, הלאה');
+            wrap.appendChild(el('div', { class: 'g-actions' }, ready));
+          }
+          ctx.fitSteps(root, ['wi-c1', 'wi-c2', 'wi-c3']);
+        }
+        function put(ok, b, name) {
+          if (ok) {
+            ctx.sound('tap');
+            placed++;
+            draw(placed < R.items.length ? 'יפה. ' + 'חפץ ' + (placed + 1) + ' מתוך ' + R.items.length + ': ' + sayPut(placed) : null);
+            return;
+          }
+          // a wrong room while putting away is not scored: say which room it was, and mark the right one
+          ctx.sound('tap');
+          wrongAt = placed;
+          var it = R.items[placed], r = ROOMS[it.room];
+          draw('זה ' + name + '. ' + sayPut(placed) + ': ' + (R.spots ? 'במקום' : 'בחדר') + ' המסומן.');
+        }
+        draw();
         var gone = false;
         function go() {
           if (gone) return;
-          gone = true; ready.disabled = true;
+          gone = true; if (ready) ready.disabled = true;
           ctx.sound('tap');
           root.innerHTML = '';
           ctx.wait(300).then(R.moves.length ? story : function () { ask(0); });
@@ -279,7 +319,8 @@
           }
           var it = R.items[q.item];
           ctx.setStatus(R.spots ? 'לחצו על המקום המדויק: חדר ורהיט' : 'לחצו על החדר');
-          w.appendChild(el('div', { class: 'wi-q' }, [em(it.obj.em), el('span', null, (R.moves.length ? 'איפה עכשיו ' : 'איפה שמתם את ') + it.obj.the + '?')]));
+          var qLine;
+          w.appendChild(qLine = el('div', { class: 'wi-q' }, [em(it.obj.em), el('span', null, (R.moves.length ? 'איפה עכשיו ' : 'איפה שמתם את ') + it.obj.the + '?')]));
           var btns = [];
           var plan = el('div', { class: 'wi-plan' }, R.rooms.map(function (ri) {
             var r = ROOMS[ri];
@@ -314,7 +355,8 @@
               if (q.type === 'which') { var a = R.items[q.answer].obj; msg = ROOMS[q.room].inn + ': ' + a.em + ' ' + a.name; }
               else msg = it.obj.the + ': ' + placeText(R, q.answer);
             }
-            ctx.feedback(ok, msg).then(function () { return ok ? ctx.wait(200) : ctx.next(); }).then(function () { ask(qi + 1); });
+            // after a mistake the button takes the place of the question line (the plan stays on the screen)
+            ctx.feedback(ok, msg).then(function () { return ok ? ctx.wait(200) : ctx.next(undefined, q.type === 'which' ? undefined : qLine); }).then(function () { ask(qi + 1); });
           }
         }
       }
