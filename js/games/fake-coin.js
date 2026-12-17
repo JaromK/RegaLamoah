@@ -31,10 +31,15 @@
     else if (L <= 75) s = { type: 'U', n: [12, 13, 14, 16, 18, 20], ref: [0, 1], W: 3, clue: 0.5, cap: [0, 0, 3, 4, 5] };
     else if (L <= 85) s = { type: 'U', n: [12, 13, 14, 15, 16], ref: [0, 1, 2], W: 3, clue: 0.8, cap: [0, 0, 3, 4, 5] };
     else s = { mix: [spec(9), spec(14), spec(18), spec(24), spec(40), spec(55), spec(70), spec(80)] };
-    var marks = L <= 50;
+    // the game marks what the weighings proved only while learning (1–3); after that the player keeps notes (✏️ סימון)
+    // (user, 2026-12-17: "after I do a measurement you practically show me the answer")
+    var marks = L <= 3;
     if (s.mix) s.mix.forEach(function (m) { m.marks = false; });
     s.marks = marks;
     s.rounds = L <= 10 ? 3 : L <= 30 ? 2 : 1;
+    // from 4, one more round at the end: a detective riddle (the weighings were made already; who is the fake?)
+    s.detective = L >= 4;
+    if (s.detective) s.rounds++;
     return s;
   }
 
@@ -73,6 +78,29 @@
     }
     return null;
   }
+  /* A detective riddle: 2–3 weighings already made (each one teaches something), after which exactly one coin (and,
+     when unknown, whether lighter or heavier) fits them all. The player only reads them and names the fake. */
+  function makeDetective(sp, rnd) {
+    var base = sp.mix ? sp.mix[rnd.randInt(0, sp.mix.length - 1)] : sp;
+    for (var t = 0; t < 800; t++) {
+      var n = Math.min(12, Math.max(4, rnd.pick(base.n))), type = base.type === 'HL' ? rnd.pick(['H', 'L']) : base.type;
+      var cand = [];
+      for (var c = 0; c < n; c++) { if (type !== 'H') cand.push({ c: c, t: 'L' }); if (type !== 'L') cand.push({ c: c, t: 'H' }); }
+      var fake = rnd.pick(cand), hist = [];
+      for (var k = 0; k < 3 && cand.length > 1; k++) {
+        var m = rnd.randInt(1, Math.floor(n / 2)), pick = rnd.shuffle(Array.apply(null, Array(n)).map(function (_, i) { return i; }));
+        var R = pick.slice(0, m).sort(function (a, b) { return a - b; }), Lp = pick.slice(m, 2 * m).sort(function (a, b) { return a - b; });
+        var outcome = function (x) { return R.indexOf(x.c) >= 0 ? (x.t === 'H' ? 'R' : 'L') : Lp.indexOf(x.c) >= 0 ? (x.t === 'H' ? 'L' : 'R') : '='; };
+        var o = outcome(fake), next = cand.filter(function (x) { return outcome(x) === o; });
+        if (next.length === cand.length) { k--; if (Math.random() < 0.1) break; continue; } // a weighing that teaches nothing: another
+        cand = next; hist.push({ R: R, L: Lp, o: o });
+      }
+      if (cand.length !== 1 || hist.length < (n <= 5 ? 1 : 2)) continue;
+      return { n: n, ref: 0, type: type, marks: false, W: hist.length, clue: null, cand: cand, cap: 0, detective: hist };
+    }
+    return null;
+  }
+
   /* What a riddle IS, whatever the coins are called: the kind of fake (lighter and heavier count as one), the coins,
      the real ones, and the weighing already done (how many against how many, balanced or not). */
   function riddleKey(P) {
@@ -200,6 +228,8 @@
     '.fc-pan.is-tip{outline:4px solid var(--c-purple);outline-offset:3px;border-radius:14px;}',
     '.fc-coin.is-good{box-shadow:0 0 0 4px var(--c-green);}',
     '.fc-wrap.is-picking .fc-tray .fc-coin:not(.is-real){box-shadow:0 0 0 3px var(--c-blue);}',
+    '.fc-notebtn.is-on{background:var(--c-purple-soft);border-color:var(--c-purple);color:var(--c-purple);}',
+    '.fc-wrap.is-noting .fc-tray .fc-coin:not(.is-ref){outline:3px dashed var(--c-purple);outline-offset:2px;}',
     '.fc-logbox{width:100%;max-width:30rem;display:flex;flex-direction:column;gap:.1rem;padding:.15rem .3rem;border-radius:var(--radius-sm);background:var(--surface-2);}',
     '.fc-logbox .fc-count{font-size:.98rem;}',
     '.fc-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.05rem;}',
@@ -233,10 +263,12 @@
       'אחד המטבעות מזויף: הוא קל יותר, או כבד יותר, מכל האחרים. כל המטבעות האמיתיים שוקלים אותו דבר.',
       'לחצו על מטבעות (או גררו אותם) כדי לשים אותם בכף המסומנת בצהוב. לחיצה על הכף השנייה מעבירה את הסימון אליה. לחיצה על מטבע שבכף מחזירה אותו.',
       'בכל כף צריך אותו מספר מטבעות. "⚖️ שקול" מראה איזו כף כבדה יותר. כשאתם בטוחים, לחצו "מצאתי" ואז על המטבע.',
-      'כתוב בכמה שקילות אפשר. ברמות הגבוהות לא יודעים אם המזויף קל או כבד, וצריך לגלות גם את זה. אין שעון.'
+      'כתוב בכמה שקילות אפשר. ברמות הגבוהות לא יודעים אם המזויף קל או כבד, וצריך לגלות גם את זה. אין שעון.',
+      'מרמה 4 אתם עוקבים בעצמכם: "✏️ סימון" ואז לחיצה על מטבע מסמנת ✓ אמיתי (ובלי לדעת קל או כבד: ⬆ אולי כבד, ⬇ אולי קל).',
+      'בסוף כל רמה, מרמה 4: חידת בלש. השקילות כבר נעשו, ורק קוראים אותן ולוחצים על המזויף.'
     ],
     css: css,
-    _model: { riddleKey: riddleKey, spec: spec, makePuzzle: makePuzzle, solvable: solvable, bestWeighing: bestWeighing, kinds: kinds, weigh: weigh },
+    _model: { makeDetective: makeDetective, riddleKey: riddleKey, spec: spec, makePuzzle: makePuzzle, solvable: solvable, bestWeighing: bestWeighing, kinds: kinds, weigh: weigh },
     tutorial: BrainGames.followTutorial('אחד משלושת המטבעות מזויף, והוא קל יותר. במאזניים אפשר לגלות איזה, בשקילה אחת. בכל כף שמים אותו מספר מטבעות.',
       'לחצו על המסומן.', 'מצוין! הטריק: גם מה שלא על המאזניים מלמד. בשלבים הבאים יש יותר מטבעות, ותמיד כתוב בכמה שקילות אפשר.', { level: 1 }),
     start: function (root, ctx) {
@@ -269,6 +301,7 @@
           play({ n: 3, ref: 0, type: 'L', marks: true, W: 1, clue: null, cand: [{ c: 0, t: 'L' }, { c: 1, t: 'L' }, { c: 2, t: 'L' }] });
           return;
         }
+        if (sp.detective && (round === ROUNDS || window.__fcDetFirst)) { var D = makeDetective(sp, ctx); if (D) { play(D); return; } }
         // a riddle not played lately, in this level or an earlier one; when all were, the one played longest ago
         var P = null, spare = null, spareAt = 1e9;
         for (var t = 0; t < 30 && !P; t++) {
@@ -297,11 +330,15 @@
           P.hist.push({ R: P.clue.R, L: P.clue.L, o: P.clue.o, clue: true });
           log.push('כבר נשקל: ' + said(P.clue.R, P.clue.L, P.clue.o));
         }
+        var det = !!P.detective, note = [], noteMode = false, detStep = 0;
+        if (det) P.detective.forEach(function (w, k) { P.hist.push(w); log.push((k + 1) + '. ' + said(w.R, w.L, w.o)); });
 
         var what = P.type === 'L' ? ['מטבע אחד מזויף, ', el('b', null, 'קל יותר'), '. מצאו אותו.']
           : P.type === 'H' ? ['מטבע אחד מזויף, ', el('b', null, 'כבד יותר'), '. מצאו אותו.']
           : ['מטבע אחד מזויף, ', el('b', null, 'קל או כבד'), '. מצאו אותו ואיזה הוא.'];
         if (P.ref) what = what.concat([P.ref > 1 ? ' האפורים אמיתיים.' : ' האפור אמיתי.']);
+        if (det) what = [el('b', null, '🕵️ חידת בלש: '), 'כבר שקלו בשבילכם. מטבע אחד מזויף, ', el('b', null, P.type === 'L' ? 'קל יותר' : P.type === 'H' ? 'כבד יותר' : 'קל או כבד'),
+          '. לפי השקילות, מי הוא' + (P.type === 'U' ? ', ואיזה?' : '?')];
         if (P.cap) what = what.concat([' בכל כף ', el('b', null, 'עד ' + P.cap), ' ' + (P.cap === 1 ? 'מטבע.' : 'מטבעות.')]);
         CAP = P.cap || 0; // the scale and the hints count with this riddle's pans
         var rule = el('p', { class: 'fc-rule' }, what);
@@ -328,7 +365,9 @@
         var foundBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: startPick }, '🔍 מצאתי');
         var backBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: allBack }, 'החזר');
         var hintBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: hint }, 'רמז');
-        var acts = el('div', { class: 'fc-acts' }, [weighBtn, foundBtn, backBtn, hintBtn]);
+        // the player's own notes (from level 4): in this mode a tap marks a coin ✓ real, ⬆ maybe heavier, ⬇ maybe lighter
+        var noteBtn = el('button', { class: 'btn btn-quiet fc-notebtn', type: 'button', 'aria-pressed': 'false', onclick: toggleNotes }, '✏️ סימון');
+        var acts = el('div', { class: 'fc-acts' }, P.marks ? [weighBtn, foundBtn, backBtn, hintBtn] : [weighBtn, foundBtn, noteBtn, backBtn, hintBtn]);
         var heavyBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: function () { answer(pickCoin, 'H'); } }, 'הוא כבד יותר');
         var lightBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: function () { answer(pickCoin, 'L'); } }, 'הוא קל יותר');
         var cancelBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: stopPick }, 'ביטול');
@@ -348,7 +387,7 @@
            below; a short tap still works as before */
         var drag = null, dragEnd = 0;
         coins.forEach(function (b, i) {
-          b.addEventListener('pointerdown', function (ev) { if (done || busy || picking) return; drag = { i: i, x: ev.clientX, y: ev.clientY, ghost: null }; });
+          b.addEventListener('pointerdown', function (ev) { if (done || busy || picking || noteMode) return; drag = { i: i, x: ev.clientX, y: ev.clientY, ghost: null }; });
         });
         function dropTarget(x, y) {
           var t = document.elementFromPoint(x, y);
@@ -413,10 +452,11 @@
           tray.innerHTML = '';
           ['R', 'L'].forEach(function (s) { pans[s].__bowl.innerHTML = ''; });
           for (var i = 0; i < N; i++) {
-            var b = coins[i], real = i >= P.n || (P.marks && !kd.by[i]);
+            var b = coins[i], real = i >= P.n || (P.marks ? !kd.by[i] : note[i] === 1);
             b.classList.toggle('is-real', real);
             var mark = b.querySelector('i'); if (mark) mark.remove();
             if (P.marks && i < P.n && !real && unknown && kd.by[i].length === 1) b.appendChild(el('i', { 'aria-hidden': 'true' }, kd.by[i] === 'H' ? '⬆' : '⬇'));
+            if (!P.marks && (note[i] === 2 || note[i] === 3)) b.appendChild(el('i', { 'aria-hidden': 'true' }, note[i] === 2 ? '⬆' : '⬇'));
             if (real && i < P.n) b.appendChild(el('i', { 'aria-hidden': 'true' }, '✓'));
             if (where[i]) { pans[where[i]].__bowl.appendChild(b); if (N <= 13) tray.appendChild(el('span', { class: 'fc-slot', 'aria-hidden': 'true' })); } // many coins: no empty places (they would take rows)
             else tray.appendChild(b);
@@ -426,19 +466,32 @@
             pans[s].__tag.textContent = (s === active && !done && !picking ? '⬇ לכאן' : '') + (P.cap ? (s === active && !done && !picking ? ' · ' : '') + 'עד ' + P.cap : '');
           });
           wrap.classList.toggle('is-picking', picking);
+          wrap.classList.toggle('is-noting', noteMode);
+          noteBtn.classList.toggle('is-on', noteMode); noteBtn.setAttribute('aria-pressed', String(noteMode));
+          noteBtn.textContent = noteMode ? '✏️ סיום סימון' : '✏️ סימון';
+          noteBtn.disabled = done || busy || picking;
           countEl.innerHTML = '';
-          countEl.appendChild(el('span', null, ['שקילות: ', el('b', null, String(used)), ' · אפשר ב-' + P.W + (P.clue ? ' מעכשיו' : '')]));
+          countEl.appendChild(el('span', null, det ? [el('b', null, P.detective.length === 1 ? 'שקילה אחת' : P.detective.length + ' שקילות'), ' כבר נעשו:']
+            : ['שקילות: ', el('b', null, String(used)), ' · אפשר ב-' + P.W + (P.clue ? ' מעכשיו' : '')]));
           logEl.innerHTML = '';
-          log.slice(-4).forEach(function (x) { logEl.appendChild(el('li', null, x)); });
+          log.slice(det ? 0 : -4).forEach(function (x) { logEl.appendChild(el('li', null, x)); });
           var r = onPan('R').length, l = onPan('L').length;
           weighBtn.disabled = done || busy || picking || !r || !l || weighed; // the same coins again: nothing new to learn
           againBtn.hidden = done || picking || !used;
           foundBtn.disabled = backBtn.disabled = hintBtn.disabled = done || busy || picking;
+          if (det) hintBtn.disabled = done || busy; // a detective riddle is all picking: the hint stays
           backBtn.disabled = backBtn.disabled || (!r && !l);
         }
         function tapCoin(i) {
           if (done || busy || Date.now() - dragEnd < 350) return; // (the click that ends a drag is not a tap)
           if (picking) { pickAt(i); return; }
+          if (noteMode) { // the player's own note on this coin
+            if (i >= P.n) { ctx.setStatus('המטבע האפור אמיתי בכל מקרה'); return; }
+            note[i] = unknown ? (note[i] + 1) % 4 : note[i] ? 0 : 1;
+            ctx.sound('tap');
+            ctx.setStatus('מטבע ' + label(i) + ': ' + ['בלי סימון', '✓ אמיתי', '⬆ אולי כבד יותר', '⬇ אולי קל יותר'][note[i]] + (unknown ? '. לחיצה נוספת מחליפה' : ''));
+            draw(); return;
+          }
           if (!where[i] && P.cap && onPan(active).length >= P.cap) { // the pan is full
             ctx.setStatus('בכל כף יש מקום רק ל' + (P.cap === 1 ? 'מטבע אחד' : '-' + P.cap + ' מטבעות') + '. לחצו על מטבע בכף כדי להחזיר אותו');
             return;
@@ -456,8 +509,16 @@
           ctx.setStatus('עכשיו המטבעות שתלחצו עליהם יעלו ל' + (s === 'R' ? 'כף הימנית' : 'כף השמאלית'));
           draw();
         }
+        function toggleNotes() {
+          if (done || busy || picking) return;
+          noteMode = !noteMode; ctx.sound('tap'); clearMarks();
+          ctx.setStatus(noteMode ? (unknown ? 'סימון: לחצו על מטבע. פעם אחת ✓ אמיתי, שוב ⬆ אולי כבד, שוב ⬇ אולי קל, ושוב בלי סימון.'
+            : 'סימון: לחצו על מטבע שהשקילות הראו שהוא אמיתי, והוא יסומן ✓. לחיצה נוספת מוחקת.') : baseStatus);
+          draw(); fit();
+        }
         function startOver() {
           if (done || busy || picking) return;
+          note = []; noteMode = false;
           unweigh();
           for (var i = 0; i < N; i++) where[i] = 0;
           P.cand = P.cand0.slice();
@@ -523,6 +584,7 @@
 
         function startPick() {
           if (done || busy) return;
+          noteMode = false;
           unweigh();
           for (var i = 0; i < N; i++) where[i] = 0;
           picking = true; clearMarks();
@@ -573,7 +635,9 @@
           ctx.setStatus(msg);
           askRow.hidden = true;
           ctx.next('הבנתי, ממשיכים', waitRow).then(function () {
-            waitRow.hidden = true; busy = false; picking = false; pickCoin = -1; acts.hidden = false;
+            waitRow.hidden = true; busy = false; pickCoin = -1;
+            if (det) { picking = true; askRow.hidden = false; lightBtn.hidden = heavyBtn.hidden = true; clearMarks(); ctx.setStatus('לחצו על המטבע המזויף'); draw(); return; }
+            picking = false; acts.hidden = false;
             clearMarks(); ctx.setStatus(baseStatus); draw();
           });
         }
@@ -612,6 +676,25 @@
           hints++;
           clearMarks(); clearTip();
           var say = function (t) { ctx.setStatus('רמז: ' + t); setTimeout(fit, 0); };
+          if (det && detStep < P.detective.length) { // one weighing at a time: what it proves (purple: the coins it leaves)
+            var w = P.detective[detStep], at = 'שקילה ' + (detStep + 1) + ': ';
+            detStep++;
+            if (w.o === '=') { say(at + 'המאזניים מאוזנות, אז ' + names(w.R.concat(w.L)) + ' אמיתיים. המזויף בין המטבעות שלא היו עליהן.'); return; }
+            var down = w.o === 'R' ? w.R : w.L, up = w.o === 'R' ? w.L : w.R;
+            var off = []; for (var q0 = 0; q0 < P.n; q0++) if (w.R.indexOf(q0) < 0 && w.L.indexOf(q0) < 0) off.push(q0);
+            var offTxt = off.length ? names(off) + ' לא היו על המאזניים, אז הם אמיתיים. ' : '';
+            if (P.type === 'L') { up.forEach(function (c) { mark(coins[c], 'is-tip'); }); say(at + offTxt + 'המזויף קל, אז הוא בכף שעלתה: ' + names(up) + ' (בסגול).'); return; }
+            if (P.type === 'H') { down.forEach(function (c) { mark(coins[c], 'is-tip'); }); say(at + offTxt + 'המזויף כבד, אז הוא בכף שירדה: ' + names(down) + ' (בסגול).'); return; }
+            say(at + offTxt + 'המזויף על המאזניים: או כבד בכף שירדה (' + names(down) + '), או קל בכף שעלתה (' + names(up) + ').'); return;
+          }
+          if (!P.marks && !det) { // a ✓ on a coin that may still be the fake: red first
+            var kdN = kinds(P, P.cand);
+            for (var qn = 0; qn < P.n; qn++) if (note[qn] === 1 && kdN.by[qn]) {
+              mark(coins[qn], 'is-bad');
+              say('סימנתם ✓ על מטבע ' + label(qn) + ' (באדום), אבל השקילות עוד לא הראו שהוא אמיתי: הוא עדיין יכול להיות המזויף. לחצו "✏️ סימון" ואז עליו כדי לשנות.');
+              return;
+            }
+          }
           var kd = kinds(P, P.cand), left = Math.max(1, P.W - used);
           if (P.cand.length === 1 || (kd.u === 0 && kd.h + kd.l === 1)) {
             var c0 = P.cand[0].c, t0 = P.cand[0].t;
@@ -693,6 +776,13 @@
           return 'לחצו על מטבע ' + label(c) + '.';
         };
 
+        if (det) { // a detective riddle: no scale to use; straight to "who is the fake?"
+          scale.hidden = true; acts.hidden = true;
+          picking = true; askRow.hidden = false; lightBtn.hidden = heavyBtn.hidden = true; cancelBtn.hidden = true;
+          askRow.appendChild(hintBtn);
+          baseStatus = 'קראו את השקילות, ולחצו על המטבע המזויף';
+          ctx.setStatus(baseStatus);
+        }
         draw();
         fit(); setTimeout(fit, 0);
         function fit() { ctx.fitSize(wrap, '--cs', 'min(3.6rem, calc((100vw - 3rem) / ' + Math.min(7, Math.max(4, Math.ceil(N / 2))) + ' - .3rem))', 26); }
