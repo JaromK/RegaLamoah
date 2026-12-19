@@ -663,7 +663,7 @@
           }
           ctx.setStatus(msg);
           (ok ? ctx.feedback(true) : (ctx.sound('bad'), Promise.resolve())).then(function () {
-            if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a success moves on by itself
+            if (ok) { acts.hidden = true; ctx.next('ממשיכים ←', waitRow).then(nextRound); return; } // the player moves on when ready (user: a button to acknowledge)
             acts.hidden = true;
             // mistakes on the way: the same riddle again until it is done without (user); the score counts the first try only
             ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound);
@@ -672,6 +672,7 @@
 
         /* "לימוד הכללים": the match to lift, then the place for it, toward one fixed solution */
         var tutGoal = ctx.tutorial ? nearestGoal(P, P.start) : null;
+        root.__mtSolve = function () { tutGoal = nearestGoal(P, cur); }; // automated tests: let __tutNext solve a normal round
         function tutEdge() {
           if (done || busy || !tutGoal) return -1;
           var want = lifted < 0 ? toList(cur, E).filter(function (e) { return !has(tutGoal, e); })
