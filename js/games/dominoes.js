@@ -367,7 +367,7 @@
           : 'אף אחד לא יכול להמשיך. לכם ' + mine + ' נקודות ביד, למחשב ' + its + '. ' + (won ? 'לכם פחות: ניצחתם!' : tie ? 'תיקו!' : 'למחשב פחות: הפעם הוא ניצח');
         ctx.setStatus(msg);
         var result = { correct: won ? 1 : 0, total: 1, note: won ? 'ניצחתם את המחשב' : tie ? 'תיקו' : 'המחשב ניצח הפעם' };
-        if (won) { ctx.sound('good'); return ctx.feedback(true, 'ניצחתם!').then(function () { return ctx.wait(1500); }).then(function () { ctx.finish(result); }); }
+        if (won) { ctx.sound('good'); return ctx.feedback(true, 'ניצחתם!').then(function () { return ctx.next('לסיכום'); }).then(function () { ctx.finish(result); }); } // the board stays until the player taps (user: too fast to the next game)
         return ctx.feedback(false, tie ? 'תיקו' : 'הפעם המחשב ניצח').then(function () { return ctx.next('לסיכום'); }).then(function () { ctx.finish(result); });
       }
 
