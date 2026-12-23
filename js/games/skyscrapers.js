@@ -107,6 +107,13 @@
     '.sk-cell .bld{position:absolute;left:12%;right:12%;bottom:0;background:var(--c-blue-soft);border:2px solid var(--c-blue);border-bottom:0;border-radius:4px 4px 0 0;}',
     '.sk-cell .num{position:relative;}',
     '.sk-cell.is-fixed{background:var(--surface-2);cursor:default;}',
+    /* small numbers (user: as in Sudoku and Kakuro): up to 5 little digits, 3 a row, 1 at the top right */
+    '.sk-notes{position:absolute;inset:6%;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;direction:rtl;font-family:var(--font-body);',
+    'font-weight:800;font-size:calc(var(--cs) * .27);line-height:1;color:var(--ink-soft);}',
+    '.sk-notes span{display:grid;place-items:center;}',
+    '.sk-notes span.is-no{color:var(--c-red);}', // already standing big in its row or column
+    '.sk-pad.is-notes .g-choice{color:var(--ink-soft);border-style:dashed;}',
+    '.sk-note-btn[aria-pressed="true"]{background:var(--c-purple-soft);border-color:var(--c-purple);color:var(--ink);}',
     '.sk-cell.is-sel{border-color:var(--c-yellow);box-shadow:0 0 0 3px var(--c-yellow);}',
     '.sk-cell.is-bad .num{color:var(--c-red);}',
     '.sk-cell.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
@@ -175,6 +182,7 @@
         root.innerHTML = '';
         root.__sk = P; // read by the automated tests
         var n = P.n, g = P.fixed.slice(), sel = -1, done = false, hints = 0, past = [], tip = null;
+        var notes = {}, noteMode = false; // notes[i] = { 2: true, ... }: the small numbers in square i
         // the squares take the width (thin side margins; the clue strips are .4 of a square) or the height left on the screen
         var cs = 'min(calc((100vw - 1.8rem - ' + (n + 1) * 2 + 'px) / ' + (n + 0.8) + '), calc((100svh - 22rem) / ' + (n + 0.8) + '), 5.5rem)';
         var csMax = 'min(calc((100vw - 1.8rem - ' + (n + 1) * 2 + 'px) / ' + (n + 0.8) + '), 6.5rem)';
@@ -205,7 +213,12 @@
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
         var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: clearAll }, 'נקה');
-        var acts = el('div', { class: 'g-actions sk-acts' }, [hintBtn, undoBtn, clearBtn]);
+        var noteBtn = el('button', { class: 'btn btn-quiet sk-note-btn', type: 'button', 'aria-pressed': 'false', onclick: function () {
+          noteMode = !noteMode; noteBtn.setAttribute('aria-pressed', String(noteMode)); pad.classList.toggle('is-notes', noteMode);
+          ctx.sound('tap');
+          ctx.setStatus(noteMode ? 'טיוטה: לחצו על משבצת ואז על מספר, והוא ייכתב בה קטן. לחיצה נוספת מוחקת אותו. כדי לבנות בניין, לחצו שוב "✏️ טיוטה"' : 'לחצו על משבצת, ואז על גובה הבניין');
+        } }, '✏️ טיוטה');
+        var acts = el('div', { class: 'g-actions sk-acts' }, [hintBtn, noteBtn, undoBtn, clearBtn]);
         // on a computer the number pad and buttons sit beside the city (shared .g-split layout)
         root.classList.add('g-split');
         root.appendChild(grid); root.appendChild(el('div', { class: 'g-side' }, [pad, acts]));
@@ -213,6 +226,12 @@
         draw();
         setTimeout(function () { ctx.fitSize(grid, '--cs', csMax, 34); }, 0); // the city as big as the screen allows
 
+        // height d already stands in the row or column of square i
+        function taken(i, d) {
+          var r = Math.floor(i / n), c = i % n;
+          for (var k = 0; k < n; k++) if (g[r * n + k] === d || g[k * n + c] === d) return true;
+          return false;
+        }
         function dup(i) {
           var v = g[i]; if (!v) return false;
           var r = Math.floor(i / n), c = i % n;
@@ -225,6 +244,10 @@
             if (g[i]) {
               b.appendChild(el('span', { class: 'bld', style: { height: Math.round(g[i] / n * 82) + '%' } }));
               b.appendChild(el('span', { class: 'num' }, String(g[i])));
+            } else if (notes[i] && !done) {
+              var box = el('span', { class: 'sk-notes', 'aria-hidden': 'true' });
+              for (var d = 1; d <= n; d++) box.appendChild(el('span', notes[i][d] && taken(i, d) ? { class: 'is-no' } : null, notes[i][d] ? String(d) : ''));
+              b.appendChild(box);
             }
             b.className = 'sk-cell' + (P.fixed[i] ? ' is-fixed' : '') + (i === sel && !done ? ' is-sel' : '') + (dup(i) ? ' is-bad' : '') +
               (tip && tip.i === i ? (tip.wrong ? ' is-wrong' : ' is-tip') : tip && tip.why === i ? ' is-why' : '');
@@ -247,7 +270,8 @@
             key.setAttribute('aria-label', full ? v + ', כבר בכל השורות' : String(v));
           }
           undoBtn.disabled = done || !past.length;
-          clearBtn.disabled = done || !g.some(function (v, i) { return v && !P.fixed[i]; });
+          clearBtn.disabled = done || (!g.some(function (v, i) { return v && !P.fixed[i]; }) && !Object.keys(notes).length);
+          noteBtn.disabled = done;
           hintBtn.disabled = done;
         }
         // the arrow keys move the picked square (skipping squares that cannot be picked)
@@ -263,14 +287,29 @@
           if (to >= 0) { sel = to; draw(); }
         };
         function pick(i) { if (done || P.fixed[i]) return; ctx.sound('tap'); sel = i; draw(); }
+        function save() { past.push({ g: g.slice(), notes: JSON.parse(JSON.stringify(notes)) }); }
         function put(v) {
-          if (done || sel < 0 || g[sel] === v) return;
-          ctx.sound('tap'); past.push(g.slice()); tip = null;
+          if (done || sel < 0) return;
+          if (noteMode) { // a small number: written or erased; ⌫ clears the square's small numbers
+            if (g[sel]) { ctx.setStatus('במשבצת הזו כבר יש בניין. מחקו אותו (⌫, בלי טיוטה) כדי לכתוב בה מספרים קטנים'); return; }
+            if (!v && !notes[sel]) return;
+            ctx.sound('tap'); save(); tip = null;
+            if (!v) delete notes[sel];
+            else { notes[sel] = notes[sel] || {}; notes[sel][v] = !notes[sel][v]; if (!Object.keys(notes[sel]).some(function (d) { return notes[sel][d]; })) delete notes[sel]; }
+            draw(); return;
+          }
+          if (g[sel] === v) return;
+          ctx.sound('tap'); save(); tip = null;
           g[sel] = v;
+          if (v) { // the small numbers of this square go, and this height from the small numbers in its row and column
+            delete notes[sel];
+            var r = Math.floor(sel / n), c = sel % n;
+            for (var k = 0; k < n; k++) [r * n + k, k * n + c].forEach(function (x) { if (notes[x]) notes[x][v] = false; });
+          }
           draw(); check();
         }
-        function undo() { if (done || !past.length) return; ctx.sound('tap'); g = past.pop(); tip = null; draw(); }
-        function clearAll() { if (done) return; ctx.sound('tap'); past.push(g.slice()); g = P.fixed.slice(); tip = null; ctx.setStatus('העיר נוקתה (אפשר "בטל")'); draw(); }
+        function undo() { if (done || !past.length) return; ctx.sound('tap'); var u = past.pop(); g = u.g; notes = u.notes; tip = null; draw(); }
+        function clearAll() { if (done) return; ctx.sound('tap'); save(); g = P.fixed.slice(); notes = {}; tip = null; ctx.setStatus('העיר נוקתה (אפשר "בטל")'); draw(); }
         function check() {
           if (g.some(function (v) { return !v; })) return;
           var ok1 = !g.some(function (_, i) { return dup(i); }) && ['top', 'bottom', 'left', 'right'].every(function (side) {
