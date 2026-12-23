@@ -1,15 +1,25 @@
 /* דומינו — the draw game against the computer, with a full 0–6 set. Each side gets 7 dominoes, the rest lie in the
    pile. In turn, lay a domino that matches one end of the line; none fits? take from the pile until one does (the pile
    is empty: pass). Whoever lays all their dominoes first wins; when nobody can go on, fewer points in hand wins.
-   The computer gets better with the level. A hint names a domino, the end, and why. Fun, planning. Untimed. */
+   The computer gets a little better every few levels (spec). A hint names a domino, the end, and why. Fun, planning. Untimed. */
 (function () {
   'use strict';
 
-  /* cpu: how the computer chooses (random | heavy | smart); cpuFirst: the computer lays the first domino; show: the
-     dominoes that fit are marked */
+  /* weak / smart: how often the computer plays its worst or its best domino (else a random one); cpuFirst: how often it
+     lays the first domino; show: the dominoes that fit are marked; mine / theirs: dominoes dealt */
   function spec(level) {
     var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
-    return { cpu: L <= 25 ? 'random' : L <= 50 ? 'heavy' : 'smart', cpuFirst: L > 50, show: L <= 40 };
+    /* a little harder every few levels (user, 2026-12-23: "if it is not gradually harder, why do we have levels?"):
+       weak = how often the computer plays its worst move, smart = how often it plays its best move
+       (keeps numbers it holds, blocks numbers the player lacks); the rest of its moves are random */
+    var weak = L <= 20 ? 0.8 * (20 - L) / 19 : 0;           // .8 → 0
+    var smart = L <= 10 ? 0 : L <= 60 ? (L - 10) / 50 : 1;  // 0 → 1
+    return {
+      weak: weak, smart: smart,
+      cpuFirst: L <= 45 ? 0 : L <= 70 ? 0.5 : 1, // how often the computer lays the first domino
+      show: L <= 30,                             // the dominoes that fit are marked
+      mine: L <= 70 ? 7 : 8, theirs: L <= 85 ? 7 : 6 // dominoes dealt: from 71 one more to the player, from 86 one less to the computer
+    };
   }
 
   function fullSet() { var s = []; for (var a = 0; a <= 6; a++) for (var b = a; b <= 6; b++) s.push([a, b]); return s; }
@@ -53,10 +63,11 @@
   function cpuChoose(chain, hand, sp, rnd, lacks) {
     var ms = moves(chain, hand);
     if (!ms.length) return null;
-    if (sp.cpu === 'random') return rnd.pick(ms);
-    if (sp.cpu === 'heavy') { ms.sort(function (a, b) { return pips(hand[b.i]) - pips(hand[a.i]); }); return ms[0]; }
+    if (sp.heavy) { ms.sort(function (a, b) { return pips(hand[b.i]) - pips(hand[a.i]); }); return ms[0]; } // the guided round
+    var x = Math.random(), sign = x < sp.smart ? 1 : x < sp.smart + sp.weak ? -1 : 0;
+    if (!sign) return rnd.pick(ms);
     var best = null, bs = -1e9;
-    ms.forEach(function (m) { var r = rate(chain, hand, m, lacks).score; if (r > bs) { bs = r; best = m; } });
+    ms.forEach(function (m) { var r = sign * rate(chain, hand, m, lacks).score; if (r > bs) { bs = r; best = m; } });
     return best;
   }
 
@@ -71,6 +82,7 @@
     '.dn-wrap{display:flex;flex-direction:column;align-items:center;gap:.45rem;width:100%;}',
     '.dn-info{display:flex;justify-content:center;gap:.8rem;flex-wrap:wrap;font-weight:800;font-size:1rem;color:var(--ink-soft);}',
     '.dn-info b{color:var(--ink);}',
+    '.dn-took{background:var(--c-purple-soft);border:2px solid var(--c-purple);color:var(--ink);border-radius:999px;padding:0 .6rem;}',
     '.dn-tile{display:inline-flex;background:#fffdf7;border:2px solid #3e3a33;border-radius:8px;padding:0;margin:0;color:#2b2722;flex:none;}',
     '.dn-tile svg{display:block;width:100%;height:100%;fill:currentColor;}',
     '.dn-tile .h{display:block;}',
@@ -111,11 +123,13 @@
     maxLevel: 100,
     tagline: 'משחק הדומינו הקלאסי, מול המחשב',
     benefit: 'תכנון, זיכרון של מה ששוחק ומחשבה על היריב',
+    noDrop: true, // a level reached is kept: a lost game (luck plays a part) never takes it down (user, 2026-12-23)
     instructions: [
-      'לכל אחד 7 אבני דומינו, והשאר בקופה. בתורכם מניחים אבן שאחד הצדדים שלה שווה למספר שבקצה של השורה (שמאל או ימין).',
+      'לכל אחד 7 אבני דומינו (ברמות הגבוהות לכם יותר), והשאר בקופה. בתורכם מניחים אבן שאחד הצדדים שלה שווה למספר שבקצה של השורה (שמאל או ימין).',
       'גררו אבן שלכם אל הקצה שהיא מתאימה לו (◀ משמאל או ▶ מימין): היא מסתובבת לבד כך שהמספר המתאים פונה לשורה. אפשר גם רק ללחוץ עליה: אם היא מתאימה לשני הקצוות, לחצו אחר כך על הקצה הרצוי.',
       'אין אבן שמתאימה? לחצו "קח מהקופה" עד שתהיה. הקופה ריקה? לחצו "דלג".',
-      'מי שמניח ראשון את כל האבנים שלו מנצח. אם אף אחד לא יכול להמשיך, מנצח מי שיש לו פחות נקודות ביד. יש "רמז". אין שעון.'
+      'מי שמניח ראשון את כל האבנים שלו מנצח. אם אף אחד לא יכול להמשיך, מנצח מי שיש לו פחות נקודות ביד. יש "רמז". אין שעון.',
+      'בכל כמה רמות המחשב משחק קצת יותר טוב. ניצחון מעלה רמה, והפסד לא מוריד: רמה שהגעתם אליה נשארת. עד רמה 30 האבנים שלכם שמתאימות מסומנות.'
     ],
     css: css,
     tutorial: {
@@ -143,7 +157,7 @@
       var el = ctx.el;
       var sp = spec(ctx.level);
       var T = ctx.tutorial && ctx.tutorial.puzzle;
-      if (T) sp.cpu = 'heavy'; // the guided round: the computer's moves are known
+      if (T) sp.heavy = 1; // the guided round: the computer's moves are known
       var G = { chain: [], hand: [], cpu: [], pile: [], turn: 'me', over: false };
       root.__dn = G; // read by the guided round and the automated tests
       if (T) {
@@ -153,8 +167,8 @@
         fullSet().forEach(function (t) { if (!used[t[0] * 10 + t[1]]) G.pile.push(t); }); // the rest of the pile, in order
       } else {
         var set = ctx.shuffle(fullSet());
-        G.hand = set.slice(0, 7); G.cpu = set.slice(7, 14); G.pile = set.slice(14);
-        if (sp.cpuFirst) G.turn = 'cpu';
+        G.hand = set.slice(0, sp.mine); G.cpu = set.slice(sp.mine, sp.mine + sp.theirs); G.pile = set.slice(sp.mine + sp.theirs);
+        if (Math.random() < sp.cpuFirst) G.turn = 'cpu';
       }
       var lacks = { me: {}, cpu: {} }; // numbers each side could not play on (the other one can block them)
       var hints = 0, sel = -1, tip = null, gotten = -1, lastLaid = -1, busy = false; // tip: { i, side, draw }
@@ -209,6 +223,7 @@
         info.innerHTML = '';
         info.appendChild(el('span', {}, ['🤖 למחשב: ', el('b', {}, String(G.cpu.length)), ' אבנים']));
         info.appendChild(el('span', {}, ['בקופה: ', el('b', {}, String(G.pile.length))]));
+        if (cpuTook && !G.over) info.appendChild(el('span', { class: 'dn-took' }, '🤖 לקח ' + (cpuTook === 1 ? 'אבן אחת' : cpuTook + ' אבנים') + ' מהקופה'));
         handEl.innerHTML = '';
         G.hand.forEach(function (t, i) {
           var ok = fits(G.chain, t).length > 0;
@@ -319,7 +334,7 @@
         sel = -1; tip = null; gotten = -1;
         ctx.sound('tap');
         if (!G.hand.length) { render(); return end('me'); }
-        G.turn = 'cpu'; busy = true; render();
+        G.turn = 'cpu'; busy = true; cpuTook = 0; render();
         ctx.setStatus('המחשב חושב…');
         setTimeout(cpuTurn, 900);
       }
@@ -330,19 +345,34 @@
         if (!G.pile.length) { // pass
           ctx.sound('tap');
           if (!moves(G.chain, G.cpu).length) return end('stuck');
-          G.turn = 'cpu'; busy = true; render(); ctx.setStatus('דילגתם. המחשב משחק…'); setTimeout(cpuTurn, 900); return;
+          G.turn = 'cpu'; busy = true; cpuTook = 0; render(); ctx.setStatus('דילגתם. המחשב משחק…'); setTimeout(cpuTurn, 900); return;
         }
         var t = G.pile.shift(); G.hand.push(t); gotten = G.hand.length - 1;
         ctx.sound('tap'); render();
         ctx.setStatus('לקחתם ' + nm(t) + ' (בכחול). ' + (fits(G.chain, t).length ? 'היא מתאימה! לחצו עליה' : G.pile.length ? 'היא לא מתאימה. קחו עוד אחת' : 'היא לא מתאימה, והקופה ריקה. לחצו "דלג"'));
       }
+      /* the computer's turn. Dominoes taken from the pile are taken one at a time, slowly, with the counts going down
+         and the line saying so (user: one does not notice the computer taking, it is too fast); the number taken stays
+         as a tag above the line during the player's turn */
+      var cpuTook = 0;
       function cpuTurn() {
         if (!ctx.isActive() || G.over) return;
-        var took = 0, m;
-        while (!(m = cpuChoose(G.chain, G.cpu, sp, ctx, lacks.me)) && G.pile.length) {
+        cpuTook = 0;
+        takeStep(0);
+      }
+      function takeStep(took) {
+        if (!ctx.isActive() || G.over) return;
+        var m = cpuChoose(G.chain, G.cpu, sp, ctx, lacks.me);
+        if (!m && G.pile.length) {
           if (G.chain.length && !took) { lacks.cpu = {}; lacks.cpu[endNum('L')] = 1; lacks.cpu[endNum('R')] = 1; }
-          G.cpu.push(G.pile.shift()); took++;
+          G.cpu.push(G.pile.shift()); took++; cpuTook = took;
+          render(); ctx.setStatus('🤖 אין למחשב אבן שמתאימה, אז הוא לוקח מהקופה… ' + took);
+          setTimeout(function () { takeStep(took); }, 750);
+          return;
         }
+        cpuPlay(m, took);
+      }
+      function cpuPlay(m, took) {
         var tookTxt = took ? 'המחשב לקח ' + (took === 1 ? 'אבן אחת' : took + ' אבנים') + ' מהקופה' : '';
         busy = false;
         if (!m) {

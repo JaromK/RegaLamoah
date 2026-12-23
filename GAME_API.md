@@ -34,8 +34,9 @@ never reorder it.
     skill: 'memory',               // 'memory' | 'attention' | 'logic' | 'language' | 'perception' | 'executive'
     tagline: 'מצאו את הזוגות של הקלפים', // one line for the cards
     benefit: 'זיכרון עבודה חזותי',  // optional, "מה זה מאמן"
-    startLevel: 1,                 // optional, level for new players (default 3)
+    startLevel: 1,                 // optional, level for new players (default 1)
     maxLevel: 20,                  // optional, the game's top level (default 50, BrainGames.MAX_LEVEL)
+    noDrop: true,                  // optional, a level reached is never lowered (a game decided partly by luck: dominoes)
     isNew: true,                   // optional, the game card shows a "חדש" label and comes first in its skill group; the topic tile counts it. Only for games added in the last month (user): remove it from older ones
     levelPicker: true,             // optional, the intro screen shows the level path so the player picks a level there
     instructions: ['...', '...', '...'],

@@ -1684,7 +1684,7 @@
     var newLevel = playedLevel;
     var top = BG.maxLevelOf(game.id);
     if (acc >= 0.85) newLevel = Math.min(top, playedLevel + 1);
-    else if (acc < 0.5) newLevel = Math.max(BG.MIN_LEVEL, playedLevel - 1);
+    else if (acc < 0.5 && !game.noDrop) newLevel = Math.max(BG.MIN_LEVEL, playedLevel - 1); // noDrop: a level reached stays (dominoes, user)
 
     var oldBest = getBest(game.id);
     var oldStage = BG.stageOf(playedLevel);
