@@ -72,8 +72,7 @@
     var out = [(s.a !== 7 ? 'שימו לב! הפעם לא 7, אלא ' + s.a + '. ' : '') + '"בום!" = מתחלק ב-' + s.a + (s.contains ? ' או שיש בו את הספרה ' + s.a : '') +
       ' (למשל ' + examples(s.a, s.contains) + ')'];
     if (s.b) out.push('"טראח!" = מתחלק ב-' + s.b + (s.contains ? ' או שיש בו ' + s.b : '') + ' (למשל ' + examples(s.b, s.contains) + '). שניהם: "בום טראח!"');
-    if (s.down) out.push('סופרים לאחור');
-    if (s.step > 1) out.push('סופרים בקפיצות של ' + s.step);
+    if (s.down || s.step > 1) out.push('סופרים' + (s.down ? ' לאחור' : '') + (s.down && s.step > 1 ? ',' : '') + (s.step > 1 ? ' בקפיצות של ' + s.step : '')); // one line: room on a phone
     return out;
   }
 
@@ -92,7 +91,12 @@
     '.sb-you .sb-face{background:var(--c-blue-soft);}',
     '.sb-choices{width:100%;max-width:26rem;}',
     '.sb-choices .g-choice{min-height:4rem;font-size:1.6rem;}',
-    '.sb-choices .g-choice.sb-boom{color:var(--c-red);}'
+    '.sb-choices .g-choice.sb-boom{color:var(--c-red);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;line-height:1.1;}',
+    '.sb-choices .g-choice .sb-means{font-family:var(--font-body);font-size:.85rem;font-weight:700;color:var(--ink-soft);}',
+    // a short phone: the answers, then the faces, then the rule get smaller (ctx.fitSteps)
+    '.sb-c1 .sb-choices .g-choice{min-height:3.2rem;font-size:1.4rem;padding-block:.2rem;}',
+    '.sb-c2 .sb-face{width:2.6rem;height:2.6rem;font-size:1.6rem;}.sb-c2 .sb-bubble{min-height:2.1rem;}.sb-c2 .sb-name{font-size:.9rem;}',
+    '.sb-c3 .sb-rule{font-size:.92rem;line-height:1.2;padding:.25rem .5rem;}'
   ].join('');
 
   BrainGames.register({
@@ -220,11 +224,16 @@
         opts = ctx.shuffle(opts);
         ctx.setStatus('התור שלכם! מה אומרים?');
         opts.forEach(function (o) {
-          var b = el('button', { class: 'g-choice' + (isNaN(Number(o)) ? ' sb-boom' : ''), type: 'button', 'data-tut': ctx.tutorial && o === right ? 'answer' : null,
+          // a word button says what it means (user: טראח is for numbers with 4, בום for numbers with 7)
+          var means = function (k) { return 'מתחלק ב-' + k + (s.contains ? ' או יש בו ' + k : ''); };
+          var sub = o === 'בום!' ? means(s.a) : o === 'טראח!' ? means(s.b) : o === 'בום טראח!' ? 'גם בום וגם טראח' : '';
+          var b = el('button', { class: 'g-choice' + (isNaN(Number(o)) ? ' sb-boom' : ''), type: 'button', 'aria-label': sub ? o + ' (' + sub + ')' : null, 'data-tut': ctx.tutorial && o === right ? 'answer' : null,
             'data-tut-say': ctx.tutorial && o === right ? tutText(v, right).say : null, 'data-tut-why': ctx.tutorial && o === right ? tutText(v, right).why : null,
-            onclick: function () { answer(o, b); } }, o);
+            onclick: function () { answer(o, b); } }, sub ? [el('span', null, o), el('span', { class: 'sb-means' }, sub)] : o);
+          b.dataset.word = o;
           choices.appendChild(b);
         });
+        ctx.fitSteps(root, ['sb-c1', 'sb-c2', 'sb-c3']);
         function answer(o, b) {
           if (choices.dataset.done) return;
           choices.dataset.done = '1';
@@ -234,7 +243,7 @@
           var ok = o === right;
           if (ok) good++;
           b.classList.add(ok ? 'is-correct' : 'is-wrong');
-          if (!ok) [].forEach.call(choices.children, function (x) { if (x.textContent === right) x.classList.add('is-correct'); });
+          if (!ok) [].forEach.call(choices.children, function (x) { if (x.dataset.word === right) x.classList.add('is-correct'); });
           var text = why(v, s);
           ctx.setStatus((ok ? 'נכון! ' : 'לא בדיוק. ') + text);
           // the toast is short; the full reason stays in the status line. After a mistake the game waits for a tap.
