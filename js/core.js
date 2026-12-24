@@ -168,6 +168,7 @@
       version: STATE_VERSION, name: '', welcomed: false,
       levels: {}, best: {}, trophies: {}, history: {}, prefs: { sound: true, bigText: false, timer: false },
       recent: {}, // names, animals and stories each game used lately (ctx.fresh), so the next rounds bring others
+      saved: {}, // a game in progress, by game id, to come back to (בניינים)
       moved: { 'shadow-match-10': true, 'learn-1': true, fresh: true, rewards: true }, // a new player has nothing to move // level renumberings already applied (a new player needs none)
       tutored: {} // games whose "לימוד הכללים" (guided first round) the player has done
     };
@@ -182,6 +183,7 @@
         base.trophies = parsed.trophies || {};
         base.history = parsed.history || {};
         base.recent = parsed.recent && typeof parsed.recent === 'object' ? parsed.recent : {};
+        base.saved = parsed.saved && typeof parsed.saved === 'object' ? parsed.saved : {};
         base.tutored = parsed.tutored && typeof parsed.tutored === 'object' ? parsed.tutored : {};
         // one-time moves of saved levels when a game's levels were renumbered
         base.moved = parsed.moved && typeof parsed.moved === 'object' ? parsed.moved : {};

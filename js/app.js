@@ -1528,6 +1528,7 @@
       cheerWord: function () { return U.pick(FIXED); },
       tutorial: tutorial ? game.tutorial : null,
       endless: endless, // the game goes on to a new board after each one and never calls finish
+      daily: !!daily, // part of the day's workout (a game may then not keep its board for later)
       finish: guard(function (result) {
         if (tutorial) { session.tutor.finished(); return; } // the guided round: the runner says "עכשיו אתם"
         session.active = false;

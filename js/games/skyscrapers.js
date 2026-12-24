@@ -166,23 +166,45 @@
       var level = Math.max(1, Math.min(100, Math.round(Number(ctx.level)) || 1));
       var sp = spec(level);
       var ROUNDS = ctx.tutorial ? 1 : sp.n <= 4 ? 3 : 2, round = 0, good = 0;
+      /* the game in progress is kept (user, 2026-12-24: "save the exact state of a game, and whenever I come back
+         return me to the exact same game and progress"): the level, which city of the level, the ones built, and the
+         city itself with every building, small number and hint so far. Only an ordinary game (not the guided round,
+         the day's workout or free play); gone when the level ends; a game of another level is not resumed. */
+      var KEEP = !ctx.tutorial && !ctx.daily && !ctx.endless;
+      function saved() { var b = BrainGames.state.saved; return KEEP && b && b.skyscrapers && b.skyscrapers.level === level ? b.skyscrapers : null; }
+      function keep(data) {
+        if (!KEEP) return;
+        var b = BrainGames.state.saved || (BrainGames.state.saved = {});
+        if (data) b.skyscrapers = data; else delete b.skyscrapers;
+        try { BrainGames.save(); } catch (e) { /* storage may be off */ }
+      }
+      var resume = saved();
+      if (KEEP && !resume) keep(null); // a game of another level: start afresh
       var move = null; // the arrow keys, for the board on show
       ctx.arrows(function (dx, dy) { if (move) move(dx, dy); });
 
       function nextRound() {
+        if (resume) {
+          var R = resume; resume = null; good = R.good || 0;
+          if (R.next) round = R.round - 1; // the last city was built: on to the next one
+          else { round = R.round; ctx.setProgress(round, ROUNDS); play(R.P, R); return; }
+        }
         round++;
-        if (round > ROUNDS && !ctx.endless) { ctx.finish({ correct: good, total: ROUNDS, note: 'בניתם ' + good + ' מתוך ' + ROUNDS + ' ערים' }); return; }
+        if (round > ROUNDS && !ctx.endless) { keep(null); ctx.finish({ correct: good, total: ROUNDS, note: 'בניתם ' + good + ' מתוך ' + ROUNDS + ' ערים' }); return; }
         ctx.setProgress(round, ROUNDS);
         var P = ctx.tutorial ? JSON.parse(JSON.stringify(ctx.tutorial.puzzle)) // the guided round's own city
           : ctx.noRepeat(function () { return makePuzzle(sp, ctx); }, null, 30); // not a riddle played lately
         play(P);
       }
 
-      function play(P) {
+      function play(P, R) { // R: a kept game to go on with
         root.innerHTML = '';
         root.__sk = P; // read by the automated tests
         var n = P.n, g = P.fixed.slice(), sel = -1, done = false, hints = 0, past = [], tip = null;
         var notes = {}, noteMode = false; // notes[i] = { 2: true, ... }: the small numbers in square i
+        if (R) { g = R.g.slice(); notes = R.notes || {}; hints = R.hints || 0; past = R.past || []; }
+        // after every change: the whole state, for coming back to it
+        function store() { if (!done) keep({ level: level, round: round, good: good, P: P, g: g, notes: notes, hints: hints, past: past.slice(-30) }); }
         // the squares take the width (thin side margins; the clue strips are .4 of a square) or the height left on the screen
         var cs = 'min(calc((100vw - 1.8rem - ' + (n + 1) * 2 + 'px) / ' + (n + 0.8) + '), calc((100svh - 22rem) / ' + (n + 0.8) + '), 5.5rem)';
         var csMax = 'min(calc((100vw - 1.8rem - ' + (n + 1) * 2 + 'px) / ' + (n + 0.8) + '), 6.5rem)';
@@ -222,8 +244,9 @@
         // on a computer the number pad and buttons sit beside the city (shared .g-split layout)
         root.classList.add('g-split');
         root.appendChild(grid); root.appendChild(el('div', { class: 'g-side' }, [pad, acts]));
-        ctx.setStatus('לחצו על משבצת, ואז על גובה הבניין');
+        ctx.setStatus(R ? 'חזרתם לעיר שהתחלתם, בדיוק כפי שהשארתם אותה. לחצו על משבצת, ואז על גובה הבניין' : 'לחצו על משבצת, ואז על גובה הבניין');
         draw();
+        store();
         setTimeout(function () { ctx.fitSize(grid, '--cs', csMax, 34); }, 0); // the city as big as the screen allows
 
         // height d already stands in the row or column of square i
@@ -269,6 +292,7 @@
             key.classList.toggle('is-full', full);
             key.setAttribute('aria-label', full ? v + ', כבר בכל השורות' : String(v));
           }
+          store();
           undoBtn.disabled = done || !past.length;
           clearBtn.disabled = done || (!g.some(function (v, i) { return v && !P.fixed[i]; }) && !Object.keys(notes).length);
           noteBtn.disabled = done;
@@ -320,6 +344,8 @@
           done = true; sel = -1; draw();
           var ok = hints <= 2;
           if (ok) good++;
+          // solved: the kept game goes on at the next city (so coming back now does not bring this one again)
+          if (round < ROUNDS) keep({ level: level, round: round + 1, good: good, next: true }); else keep(null);
           ctx.setStatus('מצוין! העיר בנויה');
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
