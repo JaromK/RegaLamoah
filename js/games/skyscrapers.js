@@ -168,15 +168,18 @@
       var ROUNDS = ctx.tutorial ? 1 : sp.n <= 4 ? 3 : 2, round = 0, good = 0;
       /* the game in progress is kept (user, 2026-12-24: "save the exact state of a game, and whenever I come back
          return me to the exact same game and progress"): the level, which city of the level, the ones built, and the
-         city itself with every building, small number and hint so far. Only an ordinary game (not the guided round,
-         the day's workout or free play); gone when the level ends; a game of another level is not resumed. */
-      var KEEP = !ctx.tutorial && !ctx.daily && !ctx.endless;
-      function saved() { var b = BrainGames.state.saved; return KEEP && b && b.skyscrapers && b.skyscrapers.level === level ? b.skyscrapers : null; }
+         city itself with every building, small number and hint so far. Not the guided round; the ordinary game, free
+         play and the day's workout each keep their own; gone when the level ends; a game of another level is not
+         resumed. It has its own storage key (2026-12-25, user: "still not saved"): a page with an older core.js,
+         still cached by the browser, dropped the part it did not know from the main data when it read it. */
+      var KEEP = !ctx.tutorial, SKEY = 'rega-lamoach-keep', SLOT = ctx.endless ? 'skyscrapers-free' : ctx.daily ? 'skyscrapers-daily' : 'skyscrapers';
+      function kept() { try { var o = JSON.parse(localStorage.getItem(SKEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+      function saved() { var b = kept()[SLOT]; return KEEP && b && b.level === level ? b : null; }
       function keep(data) {
         if (!KEEP) return;
-        var b = BrainGames.state.saved || (BrainGames.state.saved = {});
-        if (data) b.skyscrapers = data; else delete b.skyscrapers;
-        try { BrainGames.save(); } catch (e) { /* storage may be off */ }
+        var o = kept();
+        if (data) o[SLOT] = data; else delete o[SLOT];
+        try { localStorage.setItem(SKEY, JSON.stringify(o)); } catch (e) { /* storage may be off */ }
       }
       var resume = saved();
       if (KEEP && !resume) keep(null); // a game of another level: start afresh
@@ -345,7 +348,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           // solved: the kept game goes on at the next city (so coming back now does not bring this one again)
-          if (round < ROUNDS) keep({ level: level, round: round + 1, good: good, next: true }); else keep(null);
+          if (round < ROUNDS || ctx.endless) keep({ level: level, round: round + 1, good: good, next: true }); else keep(null);
           ctx.setStatus('מצוין! העיר בנויה');
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
         }
