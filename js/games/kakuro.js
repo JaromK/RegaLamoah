@@ -233,6 +233,14 @@
     '.kk-tipbox .btn{min-width:9rem;}',
     '.kk-tip{margin:0;max-width:30rem;font-size:1rem;font-weight:700;line-height:1.35;text-align:center;background:var(--c-purple-soft);',
     'border:2px solid var(--c-purple);border-radius:var(--radius-sm);padding:.4rem .7rem;}',
+    '.kk-combos{display:flex;flex-direction:column;align-items:center;gap:.3rem;width:100%;max-width:30rem;}',
+    '.kk-combos .btn{min-width:9rem;}',
+    '.kk-combo-list{width:100%;box-sizing:border-box;background:var(--c-blue-soft);border:2px solid var(--c-blue);border-radius:var(--radius-sm);padding:.15rem .5rem;}',
+    '.kk-combos[hidden]{display:none;}',
+    '.kk-combo-row{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .55rem;font-size:.95rem;font-weight:700;line-height:1.3;}',
+    '.kk-combo-row span{font-size:1.05rem;font-weight:900;color:var(--c-blue);unicode-bidi:isolate;}',
+    '.kk-combo-row span.is-out{color:var(--ink-soft);text-decoration:line-through;font-weight:700;opacity:.7;}',
+    '.kk-combo-note{margin:0;font-size:.8rem;line-height:1.2;color:var(--ink-soft);}',
     '.kk-pad{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:.35rem;width:100%;max-width:30rem;}',
     '.kk-pad .g-choice{min-height:2.75rem;font-size:1.45rem;padding:0;}'
   ].join('');
@@ -250,6 +258,7 @@
       'אסור לחזור על אותו מספר באותה שורה או באותו טור. לחצו על משבצת ואז על מספר.',
       'אפשר לבחור כמה משבצות יחד: גוררים את האצבע עליהן, ואז לוחצים על מספר (או על ⌫) והוא נכתב בכולן.',
       'רוצים לרשום אפשרויות? לחצו "✏️ טיוטה" ואז על מספרים, והם ייכתבו קטן במשבצת. "↶ בטל" מבטל את הצעד האחרון.',
+      '"🔢 צירופים" מראה את כל הדרכים להגיע לסכומים של המשבצת שבחרתם. למשל 9 בשלוש משבצות: 1+2+6, 1+3+5, 2+3+4.',
       'תקועים? "רמז" מסמן משבצת ומסביר איך לחשוב עליה, בלי לגלות את התשובה. אין שעון.'
     ],
     css: css,
@@ -325,12 +334,26 @@
         var showBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: reveal }, 'פתרון');
         var undoBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: undo }, '↶ בטל');
         var clearBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', 'aria-label': 'נקה הכול', onclick: clearAll }, 'נקה');
-        var actions = el('div', { class: 'g-actions kk-actions' }, [undoBtn, clearBtn, noteBtn, hintBtn, showBtn]);
+        /* the ways to make a sum (user, 2026-12-25: "a button to see the combinations to reach numbers, for example to reach 9
+           there are 3 options 126, 135, 234"): while it is on, the picked square's row and column sums are listed with
+           every set of different numbers that makes them; a set that does not fit the numbers already written is struck out.
+           On a phone there is no room for both, so the list takes the place of the number pad until "סגירה". */
+        var comboOn = false;
+        var comboList = el('div', { class: 'kk-combo-list', 'aria-live': 'polite' });
+        function setCombos(on) {
+          comboOn = on; ctx.sound('tap');
+          pad.hidden = actions.hidden = on;
+          render(); fitBoard();
+        }
+        var comboBox = el('div', { class: 'kk-combos', hidden: true }, [comboList,
+          el('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: function () { setCombos(false); } }, 'סגירה')]);
+        var comboBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: function () { hideTip(); setCombos(true); } }, 'צירופים');
+        var actions = el('div', { class: 'g-actions kk-actions' }, [undoBtn, clearBtn, noteBtn, comboBtn, hintBtn, showBtn]);
         ctx.lastResort(showBtn, hintBtn); // the solution only after trying (two hints)
         var tip = el('p', { class: 'kk-tip', 'aria-live': 'polite' });
         var gotIt = el('button', { class: 'btn btn-primary', type: 'button', onclick: function () { ctx.sound('tap'); hideTip(); } }, 'הבנתי');
         var tipBox = el('div', { class: 'kk-tipbox', hidden: true }, [tip, gotIt]);
-        root.appendChild(grid); root.appendChild(tipBox); root.appendChild(pad); root.appendChild(actions);
+        root.appendChild(grid); root.appendChild(tipBox); root.appendChild(comboBox); root.appendChild(pad); root.appendChild(actions);
         // the board as big as the screen allows (on a computer the board's own rule beside the pad decides)
         function fitBoard() { if (window.innerWidth < 900) ctx.fitSize(grid, '--kw', 'min(calc(100vw - 1.6rem), 30rem)', 250); }
         setTimeout(fitBoard, 0);
@@ -360,7 +383,30 @@
           }
           return sum === run.sum;
         }
+        function drawCombos() {
+          if (done && comboOn) { comboOn = false; pad.hidden = actions.hidden = false; }
+          comboBox.hidden = !comboOn;
+          if (!comboOn) return;
+          comboList.innerHTML = '';
+          if (sel < 0) { comboList.appendChild(el('p', { class: 'kk-combo-row' }, 'בחרו משבצת, ויופיעו כאן כל הדרכים להגיע לסכומים שלה')); return; }
+          var anyOut = false;
+          P.map[sel].forEach(function (ri) {
+            var run = P.runs[ri], len = run.cells.length;
+            var have = 0; run.cells.forEach(function (x) { if (val[x]) have |= 1 << val[x]; });
+            var row = el('p', { class: 'kk-combo-row' }, el('b', null, (run.dir === 'a' ? 'בשורה' : 'בטור') + ' ' + run.sum + ' ב-' + len + ':'));
+            (combosFor(P.dmax)[len * 64 + run.sum] || []).map(function (m) {
+              var ds = []; for (var d = 1; d <= P.dmax; d++) if (m & (1 << d)) ds.push(d);
+              return { m: m, t: ds.join('+') };
+            }).sort(function (a, b) { return a.t < b.t ? -1 : 1; }).forEach(function (o) { // 1+2+6, 1+3+5, 2+3+4
+              var out = (have & o.m) !== have; if (out) anyOut = true;
+              row.appendChild(el('span', { class: out ? 'is-out' : null, dir: 'ltr' }, o.t));
+            });
+            comboList.appendChild(row);
+          });
+          if (anyOut) comboList.appendChild(el('p', { class: 'kk-combo-note' }, 'מחוק: לא מתאים למספרים שכבר כתובים'));
+        }
         function render() {
+          drawCombos();
           var okCells = {};
           P.runs.forEach(function (run) {
             var ok = runOk(run);
