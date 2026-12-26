@@ -11,6 +11,7 @@
 
   var current = null; // { game, cleanup, active, daily }
   var ability = null; // the ability test (js/ability-test.js)
+  var book = null; // the interactive book (js/book.js)
 
   var PRAISE = ['נכון מאוד!', 'יפה מאוד!', 'מצוין!', 'כל הכבוד!', 'בדיוק!', 'איזה יופי!'];
   var ENCOURAGE = ['לא נורא, ממשיכים', 'כמעט! ננסה את הבא', 'זה בסדר, לומדים מכל ניסיון', 'קורה לכולם, ממשיכים בנחת'];
@@ -49,7 +50,7 @@
     screenNo++;
     U.stopSpeaking();
     screenGame = null;
-    document.body.classList.remove('is-playing', 'on-home', 'on-intro', 'on-games', 'on-result');
+    document.body.classList.remove('is-playing', 'on-home', 'on-intro', 'on-games', 'on-result', 'on-book');
     app.innerHTML = '';
     window.scrollTo(0, 0);
   }
@@ -631,6 +632,7 @@
     ]);
 
     if (ability) choose.appendChild(ability.homeButton());
+    if (book) choose.appendChild(book.homeButton());
     app.appendChild(hero);
     app.appendChild(choose);
     // a little progress, in one line
@@ -1129,18 +1131,20 @@
   /* test (js/ability-test.js): the game opens for ONE question of the ability test. { raw: the game's own level, seconds,
      practice: no clock and the answer is shown, progress: the words beside the clock, onAnswer(ok, ms, late), onPracticed(),
      onLeave() }. The first ctx.feedback is the answer; nothing is kept in the player's levels. */
-  function startGame(game, daily, level, tutorial, test) {
+  /* book (js/book.js): the game is a page of the interactive book. { level, rival: the character it is against, onEnd(won),
+     onLeave() }. The player's own levels and medals do not change. */
+  function startGame(game, daily, level, tutorial, test, book) {
     tutorial = !!(tutorial && game.tutorial);
     endCurrent();
     clear();
     screenGame = game;
     setDepth(origin.depth + 3); // back → "leave?", back → instructions, back → where the game was chosen
     refreshScreen = null;
-    level = clampLevel(level || getLevel(game.id), game.id);
+    level = clampLevel(book ? book.level : level || getLevel(game.id), game.id);
     var realLevel = level;
     if (tutorial) level = game.tutorial.level || 1; // the guided round has its own small puzzle
-    var timed = test ? !test.practice : !!BG.state.prefs.timer && !tutorial;
-    var endless = !tutorial && !daily && !test && endlessAt(game.id, realLevel);
+    var timed = test ? !test.practice : !!BG.state.prefs.timer && !tutorial && !book;
+    var endless = !tutorial && !daily && !test && !book && endlessAt(game.id, realLevel);
     var session = { game: game, active: true, daily: daily, cleanup: null, intervals: [], startedAt: Date.now(),
       endless: endless, level: level, boards: 0 };
     current = session;
@@ -1166,6 +1170,7 @@
     session.onBack = function (left) {
       if (confirmBox.hidden && left > origin.depth + 1) askLeave('intro');
       else if (test) test.onLeave();
+      else if (book) book.onLeave();
       else if (left >= origin.depth + 1) renderIntro(game, daily);
       else origin.back();
     };
@@ -1178,10 +1183,10 @@
     var exitBtn = toolBtn(EXIT_SVG, 'יציאה', function () { askLeave('intro'); });
     var homeBtn = toolBtn(document.querySelector('#btn-home svg').outerHTML, 'דף הבית', function () { askLeave('home'); });
     var confirmBox = el('div', { class: 'confirm', hidden: true, role: 'group', 'aria-label': 'יציאה מהמשחק' }, [
-      el('span', null, test ? 'לעצור את המבחן? אפשר להמשיך אותו אחר כך.' : endless ? 'לצאת מהמשחק?' : 'לצאת מהמשחק? הסיבוב הזה לא יישמר.'),
+      el('span', null, test ? 'לעצור את המבחן? אפשר להמשיך אותו אחר כך.' : book ? 'לחזור לספר בלי לסיים את המשחק?' : endless ? 'לצאת מהמשחק?' : 'לצאת מהמשחק? הסיבוב הזה לא יישמר.'),
       el('span', { class: 'confirm-actions' }, [
         el('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: keepPlaying }, 'להמשיך לשחק'),
-        el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: function () { if (test) test.onLeave(); else if (leaveTo === 'home') renderHome(); else renderIntro(game, daily); } }, test ? 'כן, לעצור' : 'כן, לצאת')
+        el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: function () { if (test) test.onLeave(); else if (book) book.onLeave(); else if (leaveTo === 'home') renderHome(); else renderIntro(game, daily); } }, test ? 'כן, לעצור' : book ? 'כן, לספר' : 'כן, לצאת')
       ])
     ]);
 
@@ -1191,13 +1196,13 @@
     var progressRow = el('div', { class: 'play-progress-row' }, [
       el('span', { class: 'play-bar', 'aria-hidden': 'true' }, progressBar),
       progressText,
-      test ? null : tutorial ? el('span', { class: 'level-pill tut-pill' }, '🎓 לימוד') : levelPill(level), // beside the progress, not the name
+      test ? null : tutorial ? el('span', { class: 'level-pill tut-pill' }, '🎓 לימוד') : book ? el('span', { class: 'level-pill' }, 'מול ' + book.rival.name) : levelPill(level), // beside the progress, not the name
       clock
     ]);
     var head = el('div', { class: 'play-head' }, [
       el('div', { class: 'play-title' }, [gameIcon(game), el('div', { class: 'play-title-text' }, [el('span', { class: 'play-name' }, game.name), progressRow])]),
-      test ? null : homeBtn,
-      test ? null : settingsBtn,
+      test || book ? null : homeBtn,
+      test || book ? null : settingsBtn,
       exitBtn
     ]);
 
@@ -1502,6 +1507,7 @@
          instead of moving on by itself. Resolves when tapped. place: an element the game emptied (its own button
          row), so the button takes that room instead of adding a row under the board. */
       next: function (label, place) {
+        if (book && label === 'לסיכום') label = 'בחזרה לספר';
         return new Promise(function (resolve) {
           if (!session.active) return;
           var b = el('button', { class: 'btn btn-primary btn-lg g-next', type: 'button', onclick: function () {
@@ -1543,6 +1549,7 @@
       }),
       // a long line (a hint, an explanation) is set a little smaller, so it takes two lines instead of three
       setStatus: guard(function (text) {
+        if (book) text = book.words(text); // the character's name instead of "המחשב"
         var h = status.offsetHeight;
         status.textContent = text || ''; status.classList.toggle('is-long', String(text || '').length > 45);
         status.classList.remove('is-cheer');
@@ -1553,6 +1560,7 @@
       // ok: true, false, or 'fixed' (solved after a mistake or with help: the happy sound and a green pop-up all the same)
       feedback: function (ok, message) {
         if (!session.active) return new Promise(function () {});
+        if (book) message = book.words(message);
         if (test && !test.practice) { answered(ok === true, false); return new Promise(function () {}); }
         var fixed = ok === 'fixed';
         U.playSound(fixed ? 'fixed' : ok ? 'good' : 'bad');
@@ -1581,9 +1589,14 @@
       test: !!test && !test.practice, // a question of the ability test: no hints, right and wrong are not shown
       cards: test ? test.cards || 0 : 0, // the ability test: this many cards make one question (games of quick cards)
       endless: endless, // the game goes on to a new board after each one and never calls finish
-      daily: !!daily, // part of the day's workout (a game may then not keep its board for later)
+      daily: !!daily || !!book, // part of the day's workout (a game may then not keep its board for later)
       finish: guard(function (result) {
         if (tutorial) { session.tutor.finished(); return; } // the guided round: the runner says "עכשיו אתם"
+        if (book) {
+          session.active = false; stopTimers(session);
+          if (typeof session.cleanup === 'function') { try { session.cleanup(); } catch (e) { console.error(e); } }
+          current = null; book.onEnd(!!result && result.total > 0 && result.correct >= result.total); return;
+        }
         if (test) { // a run of cards ended (the ability test): right when at most one card was wrong
           if (!test.practice) { answered(result.correct >= result.total - 1, false); return; }
           session.active = false; stopTimers(session); test.onPracticed(); return;
@@ -1602,7 +1615,7 @@
         if (!session.active) return;
         session.tutor = Tutor(game, board, function () {
           BG.state.tutored[game.id] = true; BG.save();
-          startGame(game, daily, realLevel);
+          startGame(game, daily, realLevel, false, null, book);
         });
       }, 60);
     }
@@ -1843,6 +1856,19 @@
       return app;
     },
     startGame: function (game, test) { startGame(game, false, 1, false, test); }
+  }) : null;
+  // the interactive book (js/book.js): its own screens, and games against its characters through startGame's `book`
+  book = BG.Book ? BG.Book.create({
+    el: el, home: function () { renderHome(); },
+    screen: function (n, back) {
+      endCurrent(); clear();
+      document.body.classList.add('on-book');
+      origin = { depth: 0, back: function () { book.open(); } };
+      setDepth(n); screenBack = back; refreshScreen = null;
+      return app;
+    },
+    loading: function (text) { showLoading(text); },
+    startGame: function (game, how, learn) { startGame(game, false, how.level, learn, null, how); }
   }) : null;
 
   applyPrefs();
