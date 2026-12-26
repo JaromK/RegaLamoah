@@ -241,6 +241,12 @@
     '.kk-combo-row span{font-size:1.05rem;font-weight:900;color:var(--c-blue);unicode-bidi:isolate;}',
     '.kk-combo-row span.is-out{color:var(--ink-soft);text-decoration:line-through;font-weight:700;opacity:.7;}',
     '.kk-combo-note{margin:0;font-size:.8rem;line-height:1.2;color:var(--ink-soft);}',
+    '.kk-combo-acts{display:flex;gap:.4rem;justify-content:center;}',
+    '.kk-magic-tabs{display:flex;align-items:center;gap:.3rem;margin:.15rem 0 .25rem;font-weight:700;font-size:.95rem;}',
+    '.kk-magic-tabs button{flex:1 1 0;min-width:0;min-height:2.5rem;padding:0;border:2px solid var(--c-blue);border-radius:10px;background:var(--surface);color:var(--c-blue);font:inherit;font-weight:900;font-size:1.15rem;cursor:pointer;}',
+    '.kk-magic-tabs button[aria-pressed="true"]{background:var(--c-blue);color:#fff;}',
+    '.kk-magic{display:grid;grid-template-columns:1fr 1fr;gap:0 .6rem;}.kk-magic.is-three{grid-template-columns:repeat(3,1fr);}',
+    '.kk-magic .kk-combo-row{gap:0 .35rem;flex-wrap:nowrap;white-space:nowrap;}.kk-magic b{min-width:1.4rem;}',
     '.kk-pad{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:.35rem;width:100%;max-width:30rem;}',
     '.kk-pad .g-choice{min-height:2.75rem;font-size:1.45rem;padding:0;}'
   ].join('');
@@ -258,7 +264,7 @@
       'אסור לחזור על אותו מספר באותה שורה או באותו טור. לחצו על משבצת ואז על מספר.',
       'אפשר לבחור כמה משבצות יחד: גוררים את האצבע עליהן, ואז לוחצים על מספר (או על ⌫) והוא נכתב בכולן.',
       'רוצים לרשום אפשרויות? לחצו "✏️ טיוטה" ואז על מספרים, והם ייכתבו קטן במשבצת. "↶ בטל" מבטל את הצעד האחרון.',
-      '"🔢 צירופים" מראה את כל הדרכים להגיע לסכומים של המשבצת שבחרתם. למשל 9 בשלוש משבצות: 1+2+6, 1+3+5, 2+3+4.',
+      '"🔢 צירופים" מראה את כל הדרכים להגיע לסכומים של המשבצת שבחרתם. למשל 9 בשלוש משבצות: 1+2+6, 1+3+5, 2+3+4. "טבלת הקסם" שם מראה, בלי לבחור משבצת, את הסכומים שיש להם רק דרך אחת.',
       'תקועים? "רמז" מסמן משבצת ומסביר איך לחשוב עליה, בלי לגלות את התשובה. אין שעון.'
     ],
     css: css,
@@ -338,15 +344,21 @@
            there are 3 options 126, 135, 234"): while it is on, the picked square's row and column sums are listed with
            every set of different numbers that makes them; a set that does not fit the numbers already written is struck out.
            On a phone there is no room for both, so the list takes the place of the number pad until "סגירה". */
-        var comboOn = false;
+        /* "טבלת הקסם" (user, 2026-12-26: switch to it without choosing a square): the sums that only one set of different
+           numbers makes, by the number of squares. magic: null = the table while no square is picked, else the picked square's sums. */
+        var comboOn = false, magic = null, magicLen = 0;
+        function magicOn() { return magic === null ? sel < 0 : magic; }
         var comboList = el('div', { class: 'kk-combo-list', 'aria-live': 'polite' });
         function setCombos(on) {
-          comboOn = on; ctx.sound('tap');
+          comboOn = on; magic = null; ctx.sound('tap');
           pad.hidden = actions.hidden = on;
           render(); fitBoard();
         }
-        var comboBox = el('div', { class: 'kk-combos', hidden: true }, [comboList,
-          el('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: function () { setCombos(false); } }, 'סגירה')]);
+        var magicBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button', onclick: function () {
+          magic = !magicOn(); ctx.sound('tap'); render(); fitBoard();
+        } });
+        var comboBox = el('div', { class: 'kk-combos', hidden: true }, [comboList, el('div', { class: 'kk-combo-acts' }, [magicBtn,
+          el('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: function () { setCombos(false); } }, 'סגירה')])]);
         var comboBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: function () { hideTip(); setCombos(true); } }, 'צירופים');
         var actions = el('div', { class: 'g-actions kk-actions' }, [undoBtn, clearBtn, noteBtn, comboBtn, hintBtn, showBtn]);
         ctx.lastResort(showBtn, hintBtn); // the solution only after trying (two hints)
@@ -383,11 +395,35 @@
           }
           return sum === run.sum;
         }
+        function drawMagic() {
+          var lens = [], D = P.dmax;
+          P.runs.forEach(function (run) { if (lens.indexOf(run.cells.length) === -1) lens.push(run.cells.length); }); // only lengths this board has
+          lens.sort(function (a, b) { return a - b; });
+          if (lens.indexOf(magicLen) === -1) magicLen = lens[0];
+          comboList.appendChild(el('p', { class: 'kk-combo-note' }, magicLen >= 7 && magicLen < D
+            ? 'רק דרך אחת. "בלי 9" = כל המספרים חוץ מ-9' : 'סכומים שיש להם רק דרך אחת. כמה משבצות בסכום?'));
+          comboList.appendChild(el('div', { class: 'kk-magic-tabs' }, lens.map(function (n) {
+            return el('button', { type: 'button', 'aria-label': n + ' משבצות', 'aria-pressed': String(n === magicLen),
+              onclick: function () { magicLen = n; ctx.sound('tap'); drawCombos(); fitBoard(); } }, String(n));
+          })));
+          var all = D * (D + 1) / 2, table = combosFor(D), rows = [];
+          for (var s = 1; s <= all; s++) {
+            var ms = table[magicLen * 64 + s];
+            if (!ms || ms.length !== 1) continue;
+            var ds = [], no = []; for (var d = 1; d <= D; d++) (ms[0] & (1 << d) ? ds : no).push(d);
+            // 7 or 8 of the 9 numbers: shorter to say which are missing, and it fits a phone
+            rows.push(el('p', { class: 'kk-combo-row' }, [el('b', null, String(s)),
+              magicLen >= 7 && no.length ? el('span', null, 'בלי ' + no.join(', ')) : el('span', { dir: 'ltr' }, ds.join('+'))]));
+          }
+          comboList.appendChild(el('div', { class: 'kk-magic' + (magicLen === 8 ? ' is-three' : '') }, rows));
+        }
         function drawCombos() {
           if (done && comboOn) { comboOn = false; pad.hidden = actions.hidden = false; }
           comboBox.hidden = !comboOn;
           if (!comboOn) return;
           comboList.innerHTML = '';
+          magicBtn.textContent = magicOn() ? 'צירופים למשבצת' : 'טבלת הקסם';
+          if (magicOn()) { drawMagic(); return; }
           if (sel < 0) { comboList.appendChild(el('p', { class: 'kk-combo-row' }, 'בחרו משבצת, ויופיעו כאן כל הדרכים להגיע לסכומים שלה')); return; }
           var anyOut = false;
           P.map[sel].forEach(function (ri) {
