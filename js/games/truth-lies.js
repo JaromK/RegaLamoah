@@ -361,7 +361,7 @@
         var list = el('div', { class: 'tl-list' + (k >= 4 ? ' tl-many' : '') }, cards);
         var checkBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: check }, 'בדיקה');
         var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
-        var acts = el('div', { class: 'g-actions tl-acts' }, [checkBtn, hintBtn]);
+        var acts = el('div', { class: 'g-actions tl-acts' }, [checkBtn, ctx.test ? null : hintBtn]); // no hints in the ability test
         root.appendChild(list); root.appendChild(acts);
         ctx.setStatus('מי אומר אמת ומי משקר?');
         draw();

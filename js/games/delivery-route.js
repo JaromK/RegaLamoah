@@ -236,7 +236,7 @@
       'לחצו על משבצת שכנה כדי לנסוע אליה. אי אפשר לעבור דרך עצים.',
       'בקרו בכל הבתים וחזרו לסניף בכמה שפחות צעדים.',
       'אפשר לחזור צעד אחורה או להתחיל מחדש בכל רגע.',
-      'ברמות הגבוהות יש חבילות דחופות: לבית ① מגיעים ראשון (ואחריו לבית ②), ורק אחר כך לשאר הבתים.'
+      'ברמות הגבוהות יש חבילות דחופות: לבית ① מגיעים ראשון (ואחריו לבית ②, ואז ③), ורק אחר כך לשאר הבתים.'
     ],
     css: css,
     _model: { LEVELS: LEVELS, makeMap: makeMap, bestTour: bestTour, riddleKey: riddleKey },
@@ -277,7 +277,7 @@
         var best = map.tour.steps;
         var K = map.houses.length;
         var urg = map.houses.slice(0, spec.urgent || 0); // ① (and ②) must be delivered first, in order
-        var URG_MARK = ['①', '②'];
+        var URG_MARK = ['①', '②', '③'];
 
         var pos = depot;
         var trail = [depot];     // cells visited, in order
@@ -357,7 +357,7 @@
             var left = remaining();
             if (left === 0 && pos !== depot) cells[depot].classList.add('dr-goal');
             var urgLeft = urg.filter(function (h) { return !delivered[h]; }).length;
-            ctx.setStatus((left === 0 ? 'חזרו לסניף · ' : urgLeft ? (urgLeft === urg.length ? 'קודם לבית ①' : 'עכשיו לבית ②') + ' · ' : '') +
+            ctx.setStatus((left === 0 ? 'חזרו לסניף · ' : urgLeft ? (urgLeft === urg.length ? 'קודם לבית ①' : 'עכשיו לבית ' + URG_MARK[urg.length - urgLeft]) + ' · ' : '') +
               'צעדים: ' + steps() + (spec.hideBest ? '' : ' · אפשר ב-' + best));
           }
           undoBtn.disabled = !accepting || trail.length <= 1;

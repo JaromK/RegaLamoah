@@ -321,6 +321,7 @@
             foundHere++;
             if (wrongTries < 2) found++;
             trio.forEach(function (i) { buttons[i].classList.remove('is-picked'); buttons[i].classList.add('is-correct'); });
+            if (ctx.test && foundHere < need) { ctx.sound('tap'); ctx.wait(500).then(afterFound); return; } // the ability test: the answer is all of them
             ctx.setStatus('נכון! השלושה מתאימים לכלל');
             ctx.feedback(true).then(function () { return ctx.wait(600); }).then(afterFound);
             return;

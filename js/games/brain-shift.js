@@ -6,7 +6,6 @@
 (function () {
   'use strict';
 
-  var TRIALS = 16;
   var NUMS = [1, 2, 3, 4, 6, 7, 8, 9]; // 5 is left out so "greater than 5" is never in doubt
 
   var RULE = {
@@ -42,18 +41,19 @@
     return s;
   }
 
-  /* The rule for each of the 16 cards, with exactly s.switches changes. With few changes, runs are long. */
-  function makeRules(s, R) {
+  /* The rule for each of the 16 cards, with exactly s.switches changes (a short run: its share of them). With few changes, runs are long. */
+  function makeRules(s, R, n) { // n = how many cards (the ability test asks for a short run)
+    var TRIALS = n || 16, switches = n ? Math.max(1, Math.min(n - 1, Math.round(s.switches * n / 16))) : s.switches;
     var points = [];
     for (var i = 1; i < TRIALS; i++) points.push(i);
     var chosen = null;
     for (var a = 0; a < 300 && !chosen; a++) {
-      var pick = R.shuffle(points).slice(0, s.switches).sort(function (x, y) { return x - y; });
-      var minGap = s.switches <= 3 ? 3 : s.switches <= 6 ? 2 : 1;
+      var pick = R.shuffle(points).slice(0, switches).sort(function (x, y) { return x - y; });
+      var minGap = n ? 1 : switches <= 3 ? 3 : switches <= 6 ? 2 : 1;
       var okGap = pick.every(function (p, j) { return j === 0 ? p >= minGap : p - pick[j - 1] >= minGap; });
       if (okGap) chosen = pick;
     }
-    if (!chosen) chosen = R.shuffle(points).slice(0, s.switches);
+    if (!chosen) chosen = R.shuffle(points).slice(0, switches);
     var sw = {};
     chosen.forEach(function (p) { sw[p] = true; });
     var rule = R.pick(s.rules), out = [];
@@ -137,7 +137,7 @@
     '.bsh-card text{font-family:var(--font-display);}',
     /* cue by place: three rows, each one a rule */
     '.bsh-rows{width:100%;display:flex;flex-direction:column;gap:.35rem;}',
-    '.bsh-row{display:flex;align-items:center;gap:.5rem;height:6.3rem;border:3px solid var(--line);border-radius:var(--radius);background:var(--surface-2);padding:0 .6rem;}',
+    '.bsh-row{display:flex;align-items:center;gap:.5rem;height:min(6.3rem,14.5svh);border:3px solid var(--line);border-radius:var(--radius);background:var(--surface-2);padding:0 .6rem;}',
     '.bsh-row-lab{width:5rem;flex:none;display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:1.15rem;color:var(--ink-soft);}',
     '.bsh-row-lab .bsh-ico{font-size:1.5rem;color:var(--ink);}',
     '.bsh-row-slot{flex:1;display:grid;place-items:center;height:100%;}',
@@ -175,13 +175,14 @@
     start: function (root, ctx) {
       var el = ctx.el;
       var s = spec(ctx.level);
-      var rules = makeRules(s, ctx);
+      var TRIALS = ctx.cards || 16;
+      var rules = makeRules(s, ctx, ctx.cards);
       var buttons = makeButtons(s, ctx);
       var showNum = s.rules.indexOf('num') !== -1;
       var trial = 0, score = 0, switchTotal = 0, switchRight = 0, accepting = false, prevCard = null;
       var ROW_ORDER = ['color', 'shape', 'num'];
 
-      var stage = el('div', { class: 'bsh-stage', style: { '--bsh-stage': s.cue === 'pos' ? '20.2rem' : '16.5rem' } });
+      var stage = el('div', { class: 'bsh-stage', style: { '--bsh-stage': s.cue === 'pos' ? 'min(20.2rem,49svh)' : '16.5rem' } });
       var btnEls = buttons.map(function (b, i) {
         var kids = [el('span', { class: 'bsh-mini', html: shapeSvg(b.color, b.shape) })];
         if (showNum) kids.push(el('span', { class: 'bsh-word' }, NUM_NAME[b.num]));
@@ -241,6 +242,7 @@
         var switched = trial > 0 && rules[trial - 1] !== rule;
         if (switched) switchTotal++;
         if (ok) { score++; if (switched) switchRight++; }
+        if (ctx.test) { ctx.sound('tap'); ctx.wait(150).then(function () { trial++; showTrial(); }); return; } // the ability test: on to the next card
         btnEls[i].classList.add(ok ? 'is-correct' : 'is-wrong');
         if (ok) {
           ctx.sound('good');

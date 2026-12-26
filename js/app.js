@@ -1523,7 +1523,10 @@
       },
       setProgress: guard(function (cur, total) {
         if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' }); // each round starts at the top
-        if (test) return; // the test says which question this is
+        if (test) { // the test says which question this is; in a run of cards, also which card
+          if (test.cards) progressText.textContent = test.progress + ' · כרטיס ' + cur + '/' + total;
+          return;
+        }
         progressText.innerHTML = '';
         if (endless) { // board after board: just its number
           session.boards = cur - 1;
@@ -1575,10 +1578,16 @@
       },
       cheerWord: function () { return U.pick(FIXED); },
       tutorial: tutorial ? game.tutorial : null,
+      test: !!test && !test.practice, // a question of the ability test: no hints, right and wrong are not shown
+      cards: test ? test.cards || 0 : 0, // the ability test: this many cards make one question (games of quick cards)
       endless: endless, // the game goes on to a new board after each one and never calls finish
       daily: !!daily, // part of the day's workout (a game may then not keep its board for later)
       finish: guard(function (result) {
         if (tutorial) { session.tutor.finished(); return; } // the guided round: the runner says "עכשיו אתם"
+        if (test) { // a run of cards ended (the ability test): right when at most one card was wrong
+          if (!test.practice) { answered(result.correct >= result.total - 1, false); return; }
+          session.active = false; stopTimers(session); test.onPracticed(); return;
+        }
         session.active = false;
         stopTimers(session);
         if (typeof session.cleanup === 'function') { try { session.cleanup(); } catch (e) { console.error(e); } }

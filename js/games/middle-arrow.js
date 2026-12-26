@@ -2,8 +2,6 @@
 (function () {
   'use strict';
 
-  var TRIALS = 16;
-
   // Formations: cells as [col, row] offsets from the middle arrow (which is always [0, 0]).
   var FORMS = {
     row3: [[-1, 0], [1, 0]],
@@ -89,8 +87,8 @@
   var RULES = {
     mid: { label: 'הכלל: החץ שבאמצע', status: 'לאן מצביע החץ שבאמצע?', cls: '' },
     outer: { label: 'הכלל: החיצים שמסביב', status: 'שימו לב: לאן מצביעים החיצים שמסביב?', cls: ' is-outer' },
-    anti: { label: 'הכלל: הפוך מהחץ שבאמצע', status: 'שימו לב: לחצו לכיוון ההפוך מהחץ שבאמצע', cls: ' is-anti' },
-    antiOuter: { label: 'הכלל: הפוך מהחיצים שמסביב', status: 'שימו לב: לחצו לכיוון ההפוך מהחיצים שמסביב', cls: ' is-anti-outer' }
+    anti: { label: 'הכלל: הפוך מהחץ שבאמצע', status: 'שימו לב: לוחצים הפוך מהחץ שבאמצע', cls: ' is-anti' },
+    antiOuter: { label: 'הכלל: הפוך מהחיצים שמסביב', status: 'לוחצים הפוך מהחיצים שמסביב', cls: ' is-anti-outer' }
   };
   var ARROW = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
     '<path d="M10 40h46V18l36 32-36 32V60H10z" fill="currentColor"/></svg>';
@@ -141,8 +139,9 @@
     return { kind: kind, mid: mid, form: form, vertical: vertical, cols: cols, rows: rows, items: items };
   }
 
-  function makeSession(spec, rand) {
+  function makeSession(spec, rand, n) { // n = how many cards (the ability test asks for a short run)
     rand = rand || Math.random;
+    var TRIALS = n || 16;
     var nInc = Math.round(spec.inc * TRIALS);
     var nMixed = spec.dirs === 4 ? Math.round(spec.mixed * nInc) : 0;
     var kinds = [];
@@ -226,7 +225,8 @@
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = LEVELS[level - 1];
-      var trials = makeSession(spec);
+      var TRIALS = ctx.cards || 16;
+      var trials = makeSession(spec, null, TRIALS);
       var idx = 0;
       var score = 0;
 
@@ -293,6 +293,7 @@
         function answer(d) {
           btns.forEach(function (b) { b.disabled = true; });
           var ok = d === tr.answer;
+          if (ctx.test) { if (ok) score++; ctx.sound('tap'); ctx.wait(150).then(next); return; } // the ability test: on to the next card
           if (ok) {
             score++;
             buttons[d].classList.add('is-correct');

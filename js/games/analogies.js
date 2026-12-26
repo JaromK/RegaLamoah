@@ -186,6 +186,8 @@
       var kinds = [];
       for (var k = 0; k < ROUNDS - 1; k++) kinds.push(k < (spec.rev || 0) ? 'rev' : k < (spec.rev || 0) + (spec.back || 0) ? 'back' : 'fwd');
       kinds = ['fwd'].concat(ctx.shuffle(kinds));
+      var harder = kinds.filter(function (x) { return x !== 'fwd'; });
+      if (ctx.test && harder.length) kinds[0] = ctx.pick(harder); // the ability test asks one question: the level's harder kind
       var round = 0, correct = 0, usedRel = {};
 
       function pair(a, b) {
