@@ -89,11 +89,11 @@
     '.bk-btn{border-color:#c2410c;margin-top:.9rem;}.bk-btn .choose-icon{background:var(--accent-soft);}'
   ].join('');
 
-  function fresh(read) { return { page: 0, items: [], flags: {}, seen: {}, clues: [], match: null, puz: {}, been: {}, mem: {}, won: {}, read: !!read, v: 3 }; }
+  function fresh(read) { return { page: 0, items: [], flags: {}, seen: {}, clues: [], match: null, puz: {}, been: {}, mem: {}, won: {}, read: !!read, v: 4 }; }
   function load() {
     try {
       var d = JSON.parse(window.localStorage.getItem(KEY) || 'null');
-      if (d && d.v === 3 && Array.isArray(d.items) && d.flags && d.seen) return Object.assign(fresh(), d);
+      if (d && d.v === 4 && Array.isArray(d.items) && d.flags && d.seen) return Object.assign(fresh(), d);
     } catch (e) { /* start afresh */ }
     return fresh();
   }
@@ -214,6 +214,7 @@
     function show(n) {
       var P = story.PAGES[n], first = !s.seen[n] || s.page !== n, got = null;
       if (s.page !== n || !s.seen[n]) { // reached now (not reopened)
+        if (P.drop) s.items = s.items.filter(function (i) { return i !== P.drop; });
         if (P.gain && !has(P.gain)) { s.items.push(P.gain); got = story.ITEMS[P.gain]; }
       }
       var puzzle = P.cipher || P.cross, doneFlag = 'done' + n, solved = !!(puzzle && s.flags[doneFlag]);
