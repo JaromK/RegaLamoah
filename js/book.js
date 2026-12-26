@@ -60,7 +60,7 @@
     // the map
     '.bk-map{flex:1;min-height:0;background:var(--paper);display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:.5rem;animation:bk-turn .35s ease-out;overflow:auto;}',
     '.bk-map>p{margin:0;font-weight:700;text-align:center;font-size:1.08rem;line-height:1.3;}',
-    '.bk-mapbox{position:relative;aspect-ratio:600/560;width:min(100%,calc((100svh - 18.4rem)*600/560));flex:none;}.bk-mapbox svg{width:100%;height:100%;display:block;border-radius:10px;}',
+    '.bk-mapbox{position:relative;aspect-ratio:600/560;width:min(100%,calc((100svh - 17rem)*600/560));flex:none;}.bk-mapbox svg{width:100%;height:100%;display:block;border-radius:10px;}',
     '.bk-place{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;border:3px solid #c2410c;border-radius:14px;background:#fffaf0;color:var(--pink);font:inherit;font-weight:800;font-size:.92rem;line-height:1.12;padding:.2rem .45rem;min-width:4.4rem;min-height:3.2rem;box-shadow:0 3px 8px #0004;white-space:nowrap;}',
     '.bk-place i{font-style:normal;font-size:1.3rem;line-height:1.15;}.bk-place small{font-size:.76rem;font-weight:700;color:#7d6038;}',
     '.bk-place:not(.is-been){border-color:#a08a62;background:#efe2c4;}.bk-place.is-here{outline:4px solid #1a5fd6;outline-offset:2px;}',
@@ -71,7 +71,7 @@
     '.bk-text{flex:1 1 50%;border:0;padding:1.6rem 2rem 1rem;gap:.9rem;overflow:auto;background:linear-gradient(to left,#0000002e,transparent 7%),var(--paper);}',
     '.bk-text p{font-size:1.32rem;line-height:1.55;}.bk-choices{margin-top:auto;gap:.6rem;}.bk-choice{font-size:1.2rem;min-height:3.4rem;}.bk-num{display:block;font-size:1.05rem;}.bk-pagein{display:none;}',
     '.bk-pic.is-low{flex-basis:50%;}.bk-sign{width:3.1rem;}.bk-sign i{font-size:1.8rem;}.bk-sign b{font-size:1.9rem;}.bk-cross button{width:3rem;height:3rem;font-size:1.6rem;}.bk-abc button{min-height:2.9rem;font-size:1.35rem;}.bk-chain span{min-width:3.1rem;height:3.1rem;font-size:1.4rem;}',
-    '.bk-dial button{min-height:3rem;}.bk-map{width:min(calc(100% - 2.4rem),78rem);margin-inline:auto;border-radius:14px;}.bk-mapbox{width:min(100%,calc((100svh - 22rem)*600/560));}.bk-place{font-size:1.05rem;}.bk-place small{font-size:.9rem;}',
+    '.bk-dial button{min-height:3rem;}.bk-map{width:min(calc(100% - 2.4rem),78rem);margin-inline:auto;border-radius:14px;}.bk-mapbox{width:min(100%,calc((100svh - 19rem)*600/560));}.bk-place{font-size:1.05rem;}.bk-place small{font-size:.9rem;}',
     '}',
     '@media (max-width:480px){.bk-place{font-size:.8rem;min-width:3.9rem;padding:.12rem .3rem;}.bk-tool .bk-word,.bk-title small{display:none;}.bk-title{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.bk-pic{min-height:5rem;}.bk-bar{gap:.3rem;padding:.3rem .5rem;}.bk-tool{padding:.1rem .35rem;min-width:2.45rem;justify-content:center;}}',
     // life in the pictures
@@ -80,6 +80,7 @@
     '@keyframes bk-tw{50%{opacity:.25}}@keyframes bk-flick{0%,100%{filter:brightness(1)}40%{filter:brightness(.86)}60%{filter:brightness(1.08)}}@keyframes bk-wave{50%{transform:translateX(12px)}}@keyframes bk-bob{50%{translate:0 5px}}@keyframes bk-drift{to{transform:translateX(34px)}}',
     '@keyframes bk-spin{to{transform:rotate(360deg)}}@keyframes bk-tail{50%{transform:rotate(9deg)}}@keyframes bk-swing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}@keyframes bk-turn{from{opacity:0;transform:translateX(-22px)}}',
     '@media (prefers-reduced-motion:reduce){.bk *,.bk{animation:none !important;}}',
+    '.bk-reset{display:flex;flex-wrap:wrap;gap:.5rem;}',
     '.bk-btn{border-color:#c2410c;margin-top:.9rem;}.bk-btn .choose-icon{background:var(--accent-soft);}'
   ].join('');
 
@@ -514,27 +515,36 @@
       });
       var notes = el('div', { class: 'bk-notes' }, [el('b', null, '📓 הפנקס')].concat(s.clues.length ? s.clues.map(function (c) { return el('span', null, c); }) : el('span', null, 'עוד לא מצאתם רמזים.')).concat(el('span', null, 'סופים שמצאתם: ' + foundEnds() + ' מתוך ' + endings())));
       screen([bar(true), el('div', { class: 'bk-map' }, [line, el('div', { class: 'bk-mapbox', html: art.map() }, pins), notes,
-        el('div', { class: 'bk-choices' }, el('button', { class: 'bk-choice', type: 'button', onclick: function () { show(s.page); } }, 'חוזרים לעמוד ' + s.page)),
-        el('button', { class: 'bk-learn', type: 'button', onclick: askRestart }, 'מתחילים את הספר מההתחלה')])], function () { show(s.page); });
+        el('div', { class: 'bk-choices' }, el('button', { class: 'bk-choice', type: 'button', onclick: function () { show(s.page); } }, 'חוזרים לעמוד ' + s.page))])], function () { show(s.page); });
       listenKeys();
       readNow = function () { read([line.textContent, 'בפנקס'].concat(s.clues.length ? s.clues : 'עוד לא מצאתם רמזים', 'אפשרות 1: חוזרים לסיפור')); };
       readNow();
     }
 
-    // from the map: read again from page 1, with or without what was found so far
-    function askRestart() {
-      var ask = 'להתחיל את הספר מההתחלה?', n = foundEnds();
-      function way(t, sub, fn) { return el('button', { class: 'bk-choice', type: 'button', onclick: fn }, el('span', null, [t, sub ? el('small', null, sub) : null])); }
-      screen([bar(true), el('div', { class: 'bk-map' }, [el('p', { class: 'bk-end' }, ask), el('div', { class: 'bk-choices' }, [
-        way('לא, ממשיכים מעמוד ' + s.page, null, function () { show(s.page); }),
-        way('כן, מההתחלה', 'הסופים והמקומות שמצאתם נשמרים (' + n + ')', restart),
-        way('כן, ומוחקים הכול', 'כאילו לא קראתם אף פעם', function () { s = fresh({}, s.read); save(); cover(); })])])], showMap);
-      listenKeys();
-      readNow = function () { read([ask, 'אפשרות 1: לא, ממשיכים', 'אפשרות 2: כן, מההתחלה, והסופים שמצאתם נשמרים', 'אפשרות 3: כן, ומוחקים הכול']); };
-      readNow();
+    /* the site's settings: start the book again (user, 2026-12-26: this belongs in the settings). null when it was not begun.
+       done() = redraw the screen behind the settings */
+    function settings(done) {
+      var n = Object.keys(s.ends).length;
+      if (!s.page && !n) return null;
+      var box = el('div', { class: 'bk-reset' }), line = el('p', { class: 'settings-hint', role: 'status' });
+      function btn(t, cls, fn) { return el('button', { class: 'btn btn-sm ' + cls, type: 'button', onclick: fn }, t); }
+      function set(text, kids) { line.textContent = text; box.innerHTML = ''; kids.forEach(function (k) { box.appendChild(k); }); }
+      function reset(all) {
+        var been = s.been; s = fresh(all ? {} : s.ends, s.read); if (!all) s.been = been;
+        save(); set(all ? 'הספר נמחק, ויתחיל מההתחלה.' : 'הספר יתחיל מההתחלה. הסופים שמצאתם נשמרו.', []); done();
+      }
+      function first() {
+        set((s.page ? 'אתם בעמוד ' + s.page + '. ' : '') + 'סופים שמצאתם: ' + n + '.', [
+          s.page ? btn('להתחיל מההתחלה', 'btn-secondary', function () { reset(false); }) : null,
+          btn('למחוק הכול', 'btn-quiet', function () {
+            set('למחוק גם את הסופים והמקומות שמצאתם?', [btn('לא', 'btn-secondary', first), btn('כן, למחוק', 'btn-quiet', function () { reset(true); })]);
+          })].filter(Boolean));
+      }
+      first();
+      return [line, box];
     }
 
-    return { homeButton: homeButton, open: open };
+    return { homeButton: homeButton, open: open, settings: settings };
   }
   BG.Book = { create: create };
 })();

@@ -389,6 +389,7 @@
       el('p', { class: 'settings-hint' }, 'העיגול המלא הוא הרמה הנוכחית, והעיגולים המסומנים הם רמות שכבר הגעתם אליהן. הרמה עדיין עולה ויורדת לבד לפי ההצלחה.')
     ]);
 
+    var bookPart = book && book.settings(function () { dirty = true; }); // start the book again
     var dialog = el('dialog', { class: 'settings', 'aria-labelledby': 'settings-title' }, el('div', { class: 'settings-body' }, [
       el('div', { class: 'settings-head' }, [
         el('h2', { class: 'settings-title', id: 'settings-title' }, 'הגדרות'),
@@ -412,6 +413,7 @@
         // takes effect from the next game started, so a running round never changes mid-way
         el('p', { class: 'settings-hint' }, 'כשהשעון כבוי אין שום לחץ זמן. כשהוא פועל רואים כמה זמן עבר, וזמן הזכירה מוגבל. השינוי חל מהמשחק הבא.')
       ]),
+      bookPart ? settingsSection('הספר: השעון של יפו', bookPart) : null,
       levelSection
     ]));
 
