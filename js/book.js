@@ -46,10 +46,13 @@
     '.bk-text .bk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}',
     '.bk-end{text-align:center;font-family:var(--font-display);font-weight:900;font-size:1.25rem;color:#7a3a10;}',
     '.bk-notes{display:flex;flex-direction:column;gap:.15rem;width:min(100%,34rem);background:#f3e0b4;border-radius:10px;padding:.35rem .7rem;font-weight:700;font-size:1.02rem;line-height:1.35;}.bk-map .bk-choices{margin:0;}',
-    '.bk-score{text-align:center;font-weight:800 !important;font-size:1.35rem !important;}',
+    '.bk-rule{background:#fff3d0;border:2px solid #e0a73a;border-radius:12px;padding:.4rem .6rem;display:flex;flex-direction:column;gap:.3rem;}.bk-text .bk-rule p{font-weight:800;}',
+    '.bk-scores{display:flex;justify-content:center;gap:1.6rem;font-weight:800;font-size:1.05rem;}.bk-row{display:inline-flex;align-items:center;gap:.35rem;}.bk-row i{width:1.15rem;height:1.15rem;border-radius:50%;border:3px solid #b98a45;background:#fff;}.bk-row i.is-won{background:#14803c;border-color:#14803c;}',
+    '.bk-choice>span{flex:1;}.bk-choice em{flex:none;font-style:normal;font-size:.86rem;font-weight:800;border-radius:999px;padding:.1rem .55rem;background:#e4efff;color:#123f78;}.bk-choice.is-over{background:#ece3cd;border-color:#b9a888;border-style:dashed;color:#6b5a45;}.bk-choice.is-over em{background:#14803c;color:#fff;}.bk-choice.is-over.is-game small,.bk-choice.is-over::before{color:#6b5a45;}',
+    '.bk-choice.is-learn::before{content:"🎓";}',
     '.bk-pic.is-low{flex-basis:4rem;min-height:3.4rem;}.bk-pic.is-low .bk-bag{display:none;}',
     // puzzles
-    '.bk-chain{display:flex;justify-content:center;align-items:center;gap:.3rem;flex-wrap:wrap;}.bk-chain span{min-width:2.35rem;height:2.35rem;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#1a5fd6;color:#fff;font-weight:800;font-size:1.15rem;}.bk-chain .is-q{background:#c2410c;}',
+    '.bk-chain{direction:ltr;display:flex;justify-content:center;align-items:center;gap:.3rem;flex-wrap:wrap;}.bk-chain span{min-width:2.35rem;height:2.35rem;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#1a5fd6;color:#fff;font-weight:800;font-size:1.15rem;}.bk-chain .is-q{background:#c2410c;}',
     '.bk-code{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.1rem;}.bk-word1{display:flex;gap:.25rem;}',
     '.bk-sign{width:2.3rem;border:2px solid #b98a45;border-radius:10px;background:#fffaf0;color:var(--pink);font:inherit;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;}.bk-sign i{font-style:normal;font-size:1.35rem;line-height:1.5;background:#5b3a9e;color:#fff;font-family:"Segoe UI Symbol","Noto Sans Symbols","Noto Sans Symbols 2",sans-serif;}.bk-sign b{font-size:1.45rem;line-height:1.45;min-height:1.45em;}',
     '.bk-sign.is-given{opacity:1;}.bk-sign.is-given b{color:#14703a;}.bk-sign.is-on{border-color:#c2410c;box-shadow:0 0 0 3px #f2a65a;}.bk-sign.is-bad b{background:#d3202e;color:#fff;}',
@@ -85,7 +88,7 @@
     '.bk-btn{border-color:#c2410c;margin-top:.9rem;}.bk-btn .choose-icon{background:var(--accent-soft);}'
   ].join('');
 
-  function fresh(ends, read) { return { page: 0, items: [], flags: {}, seen: {}, path: [], back: 0, clues: [], match: null, puz: {}, been: {}, ends: ends || {}, read: !!read, v: 2 }; }
+  function fresh(ends, read) { return { page: 0, items: [], flags: {}, seen: {}, path: [], ever: {}, clues: [], match: null, puz: {}, been: {}, ends: ends || {}, read: !!read, v: 2 }; }
   function load() {
     try {
       var d = JSON.parse(window.localStorage.getItem(KEY) || 'null');
@@ -179,7 +182,7 @@
     // the opening page: what kind of book this is
     function cover() {
       var lines = ['בספר הזה אתם מחליטים מה קורה. בוחרים לאן ללכת, פותרים חידות, ומשחקים מול הדמויות.',
-        'כל בחירה מובילה למקום אחר, ולכן יש ' + endings() + ' סופים שונים. גם טעות היא סיפור. המקום שלכם בספר נשמר.'];
+        'כל בחירה מובילה לסיפור אחר, עם סוף אחר. כשמגיעים לסוף, אפשר לחזור אחורה, לבחור אחרת ולגלות עוד סופים. המקום שלכם נשמר.'];
       lines.push('הכפתור 🔊 למעלה מקריא את הספר בקול.');
       screen([bar(), el('div', { class: 'bk-spread bk-cover' }, [el('figure', { class: 'bk-pic', html: art.scene('square') }),
         el('article', { class: 'bk-text' }, [el('p', { class: 'bk-end' }, story.title + ' · ' + story.chapter)].concat(lines.map(function (t) { return el('p', null, t); }),
@@ -191,13 +194,26 @@
 
     /* ---------- moving on ---------- */
     function snap() { return JSON.parse(JSON.stringify({ page: s.page, items: s.items, flags: s.flags, seen: s.seen })); }
-    function mark() { s.path = s.path.filter(function (p) { return p.page !== s.page; }).concat(snap()); s.back = 0; } // a decision is made here
+    function mark() { s.path = s.path.filter(function (p) { return p.page !== s.page; }).concat(snap()); } // a decision is made here
     function choose(c, junction) { if (junction) mark(); save(); show(c.to); }
-    function backToJunction() {
-      var j = s.path.pop(); if (!j) { restart(); return; }
-      s.page = j.page; s.items = j.items; s.flags = j.flags; s.seen = j.seen; s.match = null; s.back = j.page; save(); show(s.page);
+    // the endings a page can lead to, and whether all of them were found
+    function endsUnder(n) {
+      var P = story.PAGES[n];
+      if (P.end) return [P.end.id];
+      return ways(P).reduce(function (all, t) { return all.concat(endsUnder(t)); }, []);
     }
-    function restart() { var been = s.been; s = fresh(s.ends, s.read); s.been = been; save(); show(story.start); }
+    function ways(P) { return (P.c || []).map(function (c) { return c.to; }).concat(P.game ? [P.game.win, P.game.lose] : [], P.riddle ? [P.riddle.answer] : []); }
+    function done(n) { return endsUnder(n).every(function (id) { return s.ends[id]; }); }
+    // the nearest junction of this reading that has a way not finished yet
+    function nearestOpen() {
+      for (var i = s.path.length - 1; i >= 0; i--) if (!done(s.path[i].page)) return i;
+      return -1;
+    }
+    function toOpenWay() {
+      var i = nearestOpen(), j = s.path[i]; if (!j) { restart(); return; }
+      s.path = s.path.slice(0, i); s.page = j.page; s.items = j.items; s.flags = j.flags; s.seen = j.seen; s.match = null; save(); show(s.page);
+    }
+    function restart() { var been = s.been, ever = s.ever; s = fresh(s.ends, s.read); s.been = been; s.ever = ever; save(); show(story.start); }
 
     function show(n) {
       var P = story.PAGES[n], first = !s.seen[n] || s.page !== n, got = null;
@@ -210,9 +226,10 @@
       s.page = n; s.seen[n] = true; save();
       if (got || P.end) U.playSound('good');
 
-      var place = placeOf(n); s.been[place.id] = true; save();
+      var place = placeOf(n); s.been[place.id] = true; s.ever[n] = true; save();
       var box = el('div', { class: 'bk-choices' }), say = text.slice(), count = 0;
       var kids = text.map(function (t) { return el('p', null, t); });
+      if (result) { kids.unshift(el('p', { class: 'bk-new' }, '🏆 ' + result)); say.unshift(result); result = ''; }
       if (got) { kids.push(el('p', { class: 'bk-new' }, 'קיבלתם: ' + got.icon + ' ' + got.name)); say.push('קיבלתם: ' + got.name); }
       function add(t, sub, fn, cls, off) {
         var b = el('button', { class: 'bk-choice' + (cls || ''), type: 'button', disabled: !!off, onclick: fn }, el('span', null, [t, sub ? el('small', null, sub) : null]));
@@ -222,9 +239,10 @@
       if (P.end) {
         var total = endings(), found = foundEnds();
         kids.unshift(el('p', { class: 'bk-end' }, P.end.icon + ' סוף: ' + P.end.name));
-        kids.push(el('p', { class: 'bk-new' }, found >= total ? 'מצאתם את כל ' + total + ' הסופים של הפרק! פרק ב\' עוד ייכתב.' : 'זה סוף אחד מתוך ' + total + '. עד עכשיו מצאתם ' + found + '.'));
+        kids.push(el('p', { class: 'bk-new' }, found >= total ? 'מצאתם את כל ' + total + ' הסופים של הפרק! פרק ב\' עוד ייכתב.' : 'הסיפור שבחרתם נגמר כאן. בחירות אחרות מובילות לסופים אחרים: גיליתם ' + found + ' מתוך ' + total + '.'));
         say.unshift('סוף: ' + P.end.name); say.push(kids[kids.length - 1].textContent);
-        if (s.path.length) add('חוזרים לצומת הקודם', null, backToJunction);
+        var i = nearestOpen(), to = i >= 0 ? s.path[i].page : 0;
+        if (to) add('🧭 לדרך שעוד לא גיליתם', 'חוזרים ישר לעמוד ' + to + ', ' + placeOf(to).name, toOpenWay);
         add('מההתחלה', null, restart, ' is-half');
         add('לדף הבית', null, leave, ' is-half');
         box.classList.add('is-end');
@@ -233,18 +251,17 @@
         if (puzzle) (P.cipher ? cipher : cross)(puzzle, n, solved, kids, say, function () { s.flags[doneFlag] = true; delete s.puz[n]; if (s.clues.indexOf(P.clue) === -1) s.clues.push(P.clue); save(); U.playSound('fixed'); show(n); });
         if (solved) { kids.push(el('p', { class: 'bk-new' }, '📓 נרשם בפנקס: ' + P.clue)); say.push('נרשם בפנקס: ' + P.clue); }
         if (P.game) {
-          var G = P.game, game = BG.getGame(G.id), M = s.match && s.match.p === n ? s.match : null;
-          var rule = M ? 'התוצאה עד עכשיו: אתם ' + M.me + ', ' + story.RIVALS[G.rival].short + ' ' + M.them : 'הראשון שמנצח בשני משחקים';
-          add(M ? 'ממשיכים לסיבוב הבא' : G.t, rule, function () { play(G, n, false); }, ' is-game'); say.push(rule);
-          if (s.read) add('חידון בקול, במקום המשחק', null, function () { quiz(G, n); });
-          if (game && !M) box.appendChild(el('button', { class: 'bk-learn', type: 'button', onclick: function () { play(G, n, true); } }, 'לא מכירים ' + game.name + '? לימוד קצר'));
+          var G = P.game, M = s.match && s.match.p === n ? s.match : null;
+          add(M ? 'ממשיכים במשחק מול ' + story.RIVALS[G.rival].name : G.t, null, function () { matchScreen(G, n); }, ' is-game' + (done(G.win) && done(G.lose) ? ' is-over' : ''));
+          if (!M && (s.ever[G.win] || s.ever[G.lose]) && !done(G.lose)) add('ומה היה קורה אם הייתם מפסידים?', null, function () { mark(); save(); show(G.lose); });
+          if (!M && s.ever[G.win] && !done(G.win)) add('ממשיכים מהניצחון שלכם', null, function () { mark(); save(); show(G.win); });
         }
-                var ways = puzzle && !solved ? [] : P.c || [], junction = ways.length + (P.game ? 1 : 0) > 1;
-        ways.forEach(function (c) {
-          add(c.t, null, function () { choose(c, junction); });
+                var roads = puzzle && !solved ? [] : P.c || [], junction = roads.length + (P.game ? 1 : 0) > 1;
+        roads.forEach(function (c) {
+          var over = done(c.to), b = add(c.t, null, function () { choose(c, junction); }, over ? ' is-over' : '');
+          // a way whose endings were all found is marked, so it is not taken again by mistake (user)
+          if (over || (s.ever[c.to] && junction)) { b.appendChild(el('em', null, over ? '✓ סיימתם' : 'יש עוד')); say[say.length - 1] += over ? '. את הדרך הזו כבר סיימתם' : '. הייתם כאן, ויש עוד מה לגלות'; }
         });
-        // came back from an ending: one more junction back
-        if (s.back === n && s.path.length) box.appendChild(el('button', { class: 'bk-learn', type: 'button', onclick: backToJunction }, 'עוד צומת אחורה'));
       }
       var bag = s.items.filter(function (i) { return i !== 'map'; }); // the map has its own button above
       var pic = el('figure', { class: 'bk-pic' + (P.cold ? ' is-frozen' : '') + (puzzle && !solved ? ' is-low' : ''), html: art.scene(P.pic) }, [
@@ -450,7 +467,7 @@
         var M = s.match && s.match.p === page ? s.match : s.match = { p: page, me: 0, them: 0, lv: typeof G.level === 'function' ? G.level(s) : G.level };
         save(); tie = false;
         api.startGame(BG.getGame(G.id) || game, {
-          level: M.lv, rival: { name: R.name + (M.me + M.them ? ' · ' + M.me + ':' + M.them : '') },
+          level: M.lv, rival: { name: R.name + ' · משחק ' + (M.me + M.them + 1) },
           words: function (t) { if (/^תיקו/.test(t || '')) tie = true; return words(t, R); }, // the games say a draw only in words
           onLeave: function () { show(page); },
           onEnd: function (won) { round(G, page, won); }
@@ -468,22 +485,46 @@
       fix(play);
       new MutationObserver(function (list) { list.forEach(function (m) { if (m.type === 'characterData') fix(m.target); else [].forEach.call(m.addedNodes, fix); }); }).observe(play, { childList: true, characterData: true, subtree: true });
     }
-    var tie = false;
+    var tie = false, result = ''; // result: how a match ended, shown once on the page it led to
+    // the match so far, as circles: two filled ones win
+    function scores(M, R) {
+      function row(name, k) { return el('span', { class: 'bk-row' }, [name, el('i', { class: k > 0 ? 'is-won' : '' }), el('i', { class: k > 1 ? 'is-won' : '' })]); }
+      return el('div', { class: 'bk-scores', role: 'img', 'aria-label': 'אתם ' + M.me + ', ' + R.short + ' ' + M.them }, [row('אתם', M.me), row(R.short, M.them)]);
+    }
+    function standing(M, R) {
+      if (M.me && M.them) return 'שוויון, 1:1. מי שינצח במשחק הבא, מנצח!';
+      if (M.me) return 'ניצחתם במשחק אחד. עוד ניצחון אחד, וניצחתם את ' + R.short + '.';
+      if (M.them) return R.short + (R.f ? ' ניצחה' : ' ניצח') + ' במשחק אחד. כדי לנצח, צריך עכשיו לנצח בשני המשחקים הבאים.';
+      return 'כדי לנצח את ' + R.short + ' צריך לנצח ב-2 משחקים.';
+    }
     function ended(G, won) { s.match = null; save(); show(won ? G.win : G.lose); }
     // a game of the match ended
     function round(G, page, won) {
       var M = s.match, R = story.RIVALS[G.rival];
       if (won) { M.me++; M.lv = Math.min(100, M.lv + G.step); } else if (!tie) M.them++;
-      if (M.me === 2 || M.them === 2) { ended(G, won); return; }
+      if (M.me === 2 || M.them === 2) { result = (won ? 'ניצחתם את ' + R.short : R.short + (R.f ? ' ניצחה' : ' ניצח') + ' אתכם') + ', 2 משחקים מול ' + (won ? M.them : M.me) + '.'; ended(G, won); return; }
       save();
-      var line = won ? 'הסיבוב שלכם!' : tie ? 'תיקו! הסיבוב הזה לא נספר.' : R.short + (R.f ? ' לקחה' : ' לקח') + ' את הסיבוב.';
-      var more = won ? R.name + (R.f ? ' מתחילה' : ' מתחיל') + ' להתאמץ: הסיבוב הבא קצת יותר קשה.' : 'עוד לא נגמר. מי שמנצח בשני משחקים, מנצח.';
-      var score = 'אתם ' + M.me + ', ' + R.short + ' ' + M.them;
+      var line = won ? 'ניצחתם במשחק הזה!' : tie ? 'תיקו! המשחק הזה לא נספר.' : R.short + (R.f ? ' ניצחה' : ' ניצח') + ' במשחק הזה.';
+      var harder = won ? 'המשחק הבא קצת יותר קשה.' : '';
+      matchScreen(G, page, line, harder);
+    }
+    /* before a match and between its games: what it takes to win, the score, and (as before every game of the site) the guided
+       round as the big button with "דלג" beside it, until it was done or skipped once (user) */
+    function matchScreen(G, page, line, harder) {
+      var R = story.RIVALS[G.rival], game = BG.getGame(G.id), M = s.match && s.match.p === page ? s.match : { me: 0, them: 0 }, begun = M.me + M.them > 0;
+      var learnt = begun || !!(BG.state.tutored && BG.state.tutored[G.id]), title = line || game.name + ' מול ' + R.name, rule = standing(M, R), box = el('div', { class: 'bk-choices' }), say = [title, rule, harder || ''], k = 0;
+      function way(t, cls, fn) { say.push('אפשרות ' + (++k) + ': ' + t); box.appendChild(el('button', { class: 'bk-choice' + cls, type: 'button', onclick: fn }, el('span', null, t))); }
+      if (learnt) way(!begun ? 'מתחילים לשחק' : M.me && M.them ? 'למשחק המכריע' : 'למשחק הבא', ' is-game', function () { play(G, page, false); });
+      else {
+        way('לימוד הכללים (דקה), ואז משחקים', ' is-game is-learn', function () { play(G, page, true); });
+        way('דלג, ישר למשחק', '', function () { BG.state.tutored = BG.state.tutored || {}; BG.state.tutored[G.id] = true; BG.save(); play(G, page, false); });
+      }
+      if (s.read && !begun) way('חידון בקול, במקום המשחק', '', function () { quiz(G, page); });
+      way(begun ? 'הפסקה. חוזרים לסיפור' : 'חוזרים לסיפור', '', function () { show(page); });
+      if (learnt && !begun) box.appendChild(el('button', { class: 'bk-learn', type: 'button', onclick: function () { play(G, page, true); } }, '🎓 לימוד הכללים שוב'));
       screen([bar(), el('div', { class: 'bk-spread' }, [el('figure', { class: 'bk-pic', html: art.scene(story.PAGES[page].pic) }, el('span', { class: 'bk-where' }, 'מול ' + R.name)),
-        el('article', { class: 'bk-text' }, [el('p', { class: 'bk-end' }, line), el('p', { class: 'bk-score' }, score), el('p', null, more),
-          el('div', { class: 'bk-choices' }, [el('button', { class: 'bk-choice is-game', type: 'button', onclick: function () { play(G, page, false); } }, M.me + M.them === 2 ? 'לסיבוב המכריע' : 'לסיבוב הבא'),
-            el('button', { class: 'bk-choice', type: 'button', onclick: function () { show(page); } }, 'הפסקה. חוזרים לסיפור')])])])], function () { show(page); });
-      listenKeys(); readNow = function () { read([line, score, more, 'אפשרות 1: לסיבוב הבא', 'אפשרות 2: הפסקה']); }; readNow();
+        el('article', { class: 'bk-text' }, [el('p', { class: 'bk-end' }, title), el('div', { class: 'bk-rule' }, [el('p', null, '🏆 ' + rule), scores(M, R)]), harder ? el('p', null, harder) : null, box])])], function () { show(page); });
+      listenKeys(); readNow = function () { read(say); }; readNow();
     }
 
     /* a board cannot be played by ear: when the pages are read aloud, the character also offers a spoken quiz instead of
@@ -532,7 +573,7 @@
         return el('div', { class: 'bk-place' + (p === here ? ' is-here' : '') + (been ? ' is-been' : ''), role: 'img', style: { left: p.x + '%', top: p.y + '%' }, 'aria-label': (known ? p.name + ', עמודים ' + p.from + ' עד ' + p.to : 'מקום שעוד לא גיליתם') + (p === here ? '. אתם כאן' : '') },
           [el('i', null, known ? p.icon : '❓'), known ? p.name : 'עוד לא ידוע', el('small', null, p === here ? 'אתם כאן' : 'עמודים ' + p.from + '–' + p.to)]);
       });
-      var notes = el('div', { class: 'bk-notes' }, [el('b', null, '📓 הפנקס')].concat(s.clues.length ? s.clues.map(function (c) { return el('span', null, c); }) : el('span', null, 'עוד לא מצאתם רמזים.')).concat(el('span', null, 'סופים שמצאתם: ' + foundEnds() + ' מתוך ' + endings())));
+      var notes = el('div', { class: 'bk-notes' }, [el('b', null, '📓 הפנקס')].concat(s.clues.length ? s.clues.map(function (c) { return el('span', null, c); }) : el('span', null, 'עוד לא מצאתם רמזים.')).concat(el('span', null, 'סופים שגיליתם: ' + foundEnds() + ' מתוך ' + endings())));
       screen([bar(true), el('div', { class: 'bk-map' }, [line, el('div', { class: 'bk-mapbox', html: art.map() }, pins), notes,
         el('div', { class: 'bk-choices' }, el('button', { class: 'bk-choice', type: 'button', onclick: function () { show(s.page); } }, 'חוזרים לעמוד ' + s.page))])], function () { show(s.page); });
       listenKeys();
@@ -548,7 +589,7 @@
       function btn(t, cls, fn) { return el('button', { class: 'btn btn-sm ' + cls, type: 'button', onclick: fn }, t); }
       function set(text, kids) { line.textContent = text; box.innerHTML = ''; kids.forEach(function (k) { box.appendChild(k); }); }
       function reset(all) {
-        var been = s.been; s = fresh(all ? {} : s.ends, s.read); if (!all) s.been = been;
+        var been = s.been, ever = s.ever; s = fresh(all ? {} : s.ends, s.read); if (!all) { s.been = been; s.ever = ever; }
         save(); set(all ? 'הספר נמחק, ויתחיל מההתחלה.' : 'הספר יתחיל מההתחלה. הסופים שמצאתם נשמרו.', []); done();
       }
       function first() {
