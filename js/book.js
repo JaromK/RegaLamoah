@@ -521,11 +521,10 @@
       readNow();
     }
 
-    /* the site's settings: start the book again (user, 2026-12-26: this belongs in the settings). null when it was not begun.
+    /* the site's settings: start the book again (user, 2026-12-26: this belongs in the settings). Always there, so it can be found.
        done() = redraw the screen behind the settings */
     function settings(done) {
       var n = Object.keys(s.ends).length;
-      if (!s.page && !n) return null;
       var box = el('div', { class: 'bk-reset' }), line = el('p', { class: 'settings-hint', role: 'status' });
       function btn(t, cls, fn) { return el('button', { class: 'btn btn-sm ' + cls, type: 'button', onclick: fn }, t); }
       function set(text, kids) { line.textContent = text; box.innerHTML = ''; kids.forEach(function (k) { box.appendChild(k); }); }
@@ -534,6 +533,7 @@
         save(); set(all ? 'הספר נמחק, ויתחיל מההתחלה.' : 'הספר יתחיל מההתחלה. הסופים שמצאתם נשמרו.', []); done();
       }
       function first() {
+        if (!s.page && !n) { set('עוד לא התחלתם לקרוא. אחרי שתתחילו, אפשר יהיה לחזור מכאן להתחלה.', []); return; }
         set((s.page ? 'אתם בעמוד ' + s.page + '. ' : '') + 'סופים שמצאתם: ' + n + '.', [
           s.page ? btn('להתחיל מההתחלה', 'btn-secondary', function () { reset(false); }) : null,
           btn('למחוק הכול', 'btn-quiet', function () {
