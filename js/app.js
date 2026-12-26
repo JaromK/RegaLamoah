@@ -10,6 +10,7 @@
   var app = document.getElementById('app');
 
   var current = null; // { game, cleanup, active, daily }
+  var ability = null; // the ability test (js/ability-test.js)
 
   var PRAISE = ['נכון מאוד!', 'יפה מאוד!', 'מצוין!', 'כל הכבוד!', 'בדיוק!', 'איזה יופי!'];
   var ENCOURAGE = ['לא נורא, ממשיכים', 'כמעט! ננסה את הבא', 'זה בסדר, לומדים מכל ניסיון', 'קורה לכולם, ממשיכים בנחת'];
@@ -629,6 +630,7 @@
       ])
     ]);
 
+    if (ability) choose.appendChild(ability.homeButton());
     app.appendChild(hero);
     app.appendChild(choose);
     // a little progress, in one line
@@ -1124,7 +1126,10 @@
     };
   }
 
-  function startGame(game, daily, level, tutorial) {
+  /* test (js/ability-test.js): the game opens for ONE question of the ability test. { raw: the game's own level, seconds,
+     practice: no clock and the answer is shown, progress: the words beside the clock, onAnswer(ok, ms, late), onPracticed(),
+     onLeave() }. The first ctx.feedback is the answer; nothing is kept in the player's levels. */
+  function startGame(game, daily, level, tutorial, test) {
     tutorial = !!(tutorial && game.tutorial);
     endCurrent();
     clear();
@@ -1134,14 +1139,14 @@
     level = clampLevel(level || getLevel(game.id), game.id);
     var realLevel = level;
     if (tutorial) level = game.tutorial.level || 1; // the guided round has its own small puzzle
-    var timed = !!BG.state.prefs.timer && !tutorial;
-    var endless = !tutorial && !daily && endlessAt(game.id, realLevel);
+    var timed = test ? !test.practice : !!BG.state.prefs.timer && !tutorial;
+    var endless = !tutorial && !daily && !test && endlessAt(game.id, realLevel);
     var session = { game: game, active: true, daily: daily, cleanup: null, intervals: [], startedAt: Date.now(),
       endless: endless, level: level, boards: 0 };
     current = session;
 
     var clock = el('span', { class: 'play-clock', hidden: !timed, 'aria-label': 'זמן שעבר' }, '0:00');
-    if (timed) {
+    if (timed && !test) {
       session.intervals.push(setInterval(function () {
         clock.textContent = formatTime(Date.now() - session.startedAt);
       }, 1000));
@@ -1160,6 +1165,7 @@
     // the phone's back button: first it asks "leave?"; pressed again, it leaves the game for its instructions
     session.onBack = function (left) {
       if (confirmBox.hidden && left > origin.depth + 1) askLeave('intro');
+      else if (test) test.onLeave();
       else if (left >= origin.depth + 1) renderIntro(game, daily);
       else origin.back();
     };
@@ -1172,10 +1178,10 @@
     var exitBtn = toolBtn(EXIT_SVG, 'יציאה', function () { askLeave('intro'); });
     var homeBtn = toolBtn(document.querySelector('#btn-home svg').outerHTML, 'דף הבית', function () { askLeave('home'); });
     var confirmBox = el('div', { class: 'confirm', hidden: true, role: 'group', 'aria-label': 'יציאה מהמשחק' }, [
-      el('span', null, endless ? 'לצאת מהמשחק?' : 'לצאת מהמשחק? הסיבוב הזה לא יישמר.'),
+      el('span', null, test ? 'לעצור את המבחן? אפשר להמשיך אותו אחר כך.' : endless ? 'לצאת מהמשחק?' : 'לצאת מהמשחק? הסיבוב הזה לא יישמר.'),
       el('span', { class: 'confirm-actions' }, [
         el('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: keepPlaying }, 'להמשיך לשחק'),
-        el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: function () { if (leaveTo === 'home') renderHome(); else renderIntro(game, daily); } }, 'כן, לצאת')
+        el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: function () { if (test) test.onLeave(); else if (leaveTo === 'home') renderHome(); else renderIntro(game, daily); } }, test ? 'כן, לעצור' : 'כן, לצאת')
       ])
     ]);
 
@@ -1185,18 +1191,18 @@
     var progressRow = el('div', { class: 'play-progress-row' }, [
       el('span', { class: 'play-bar', 'aria-hidden': 'true' }, progressBar),
       progressText,
-      tutorial ? el('span', { class: 'level-pill tut-pill' }, '🎓 לימוד') : levelPill(level), // beside the progress, not the name
+      test ? null : tutorial ? el('span', { class: 'level-pill tut-pill' }, '🎓 לימוד') : levelPill(level), // beside the progress, not the name
       clock
     ]);
     var head = el('div', { class: 'play-head' }, [
       el('div', { class: 'play-title' }, [gameIcon(game), el('div', { class: 'play-title-text' }, [el('span', { class: 'play-name' }, game.name), progressRow])]),
-      homeBtn,
-      settingsBtn,
+      test ? null : homeBtn,
+      test ? null : settingsBtn,
       exitBtn
     ]);
 
     document.body.classList.add('is-playing');
-    app.appendChild(el('section', { class: 'play' }, [
+    app.appendChild(el('section', { class: 'play' + (test ? ' is-test' : '') }, [
       head,
       confirmBox,
       status,
@@ -1225,12 +1231,40 @@
       session.unfit = function () { clearTimeout(t); window.removeEventListener('resize', onResize); if (unfit) unfit(); };
     })();
 
+    /* the test's clock: the seconds left, and the bar getting shorter. It waits while the game's own studying time runs. */
+    var testClock = { left: test ? test.seconds * 1000 : 0, used: 0, paused: false };
+    function answered(ok, late) { // the one answer of a test question
+      session.active = false;
+      stopTimers(session);
+      document.querySelector('.play').style.visibility = 'hidden'; // right or wrong is not shown
+      setTimeout(function () { test.onAnswer(ok, testClock.used, late); }, 0); // after the game finished its own click
+    }
+    if (test) {
+      progressText.textContent = test.progress;
+      if (timed) {
+        var lastTick = Date.now();
+        var showLeft = function () {
+          clock.textContent = '⏱ ' + formatTime(Math.ceil(testClock.left / 1000) * 1000);
+          clock.classList.toggle('is-low', testClock.left <= 10000);
+          progressBar.style.width = Math.max(0, testClock.left / (test.seconds * 10)) + '%';
+        };
+        showLeft();
+        session.intervals.push(setInterval(function () {
+          var now = Date.now(), d = now - lastTick; lastTick = now;
+          if (testClock.paused || !session.active) return;
+          testClock.left -= d; testClock.used += d;
+          if (testClock.left <= 0) { answered(false, true); return; }
+          showLeft();
+        }, 200));
+      }
+    }
+
     function guard(fn) {
       return function () { if (session.active) return fn.apply(null, arguments); };
     }
 
     var ctx = {
-      level: tutorial ? level : BG.gameLevel(game.id, level), // the game's own level scale (some skip their easy start)
+      level: test ? test.raw : tutorial ? level : BG.gameLevel(game.id, level), // the game's own level scale (some skip their easy start)
       timed: timed,
       /* Timer mode only: a countdown bar above `button`'s row that presses it when time runs out.
          With the timer off (the default) it does nothing and the player sets the pace. */
@@ -1240,24 +1274,29 @@
         var label = el('span', { class: 'study-timer-label' }, '');
         var wrap = el('div', { class: 'study-timer', role: 'timer' }, [el('span', { class: 'study-timer-bar', 'aria-hidden': 'true' }, fill), label]);
         var row = button.parentNode && button.parentNode !== board ? button.parentNode : button;
-        if (row.parentNode) row.parentNode.insertBefore(wrap, row);
+        if (row.parentNode && !test) row.parentNode.insertBefore(wrap, row); // the ability test shows it in its own clock
+        clock.classList.toggle('is-study', !!test);
         var end = Date.now() + ms;
         var id = null;
         function stop() {
           if (id !== null) { clearInterval(id); id = null; }
           wrap.remove();
+          testClock.paused = false;
+          if (test) { clock.classList.remove('is-study'); showLeft(); }
           button.removeEventListener('click', stop);
         }
         function tick() {
           var left = end - Date.now();
           fill.style.width = Math.max(0, left / ms * 100) + '%';
           label.textContent = 'נותרו ' + Math.max(0, Math.ceil(left / 1000)) + ' שניות';
+          if (test) { clock.textContent = '👁 ' + formatTime(Math.max(0, Math.ceil(left / 1000) * 1000)); progressBar.style.width = fill.style.width; }
           if (left <= 0) {
             stop();
             if (session.active && button.isConnected && !button.disabled) button.click();
           }
         }
         button.addEventListener('click', stop);
+        testClock.paused = true; // (the ability test) answering time starts after the studying time
         id = setInterval(tick, 200);
         session.intervals.push(id);
         tick();
@@ -1484,6 +1523,7 @@
       },
       setProgress: guard(function (cur, total) {
         if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' }); // each round starts at the top
+        if (test) return; // the test says which question this is
         progressText.innerHTML = '';
         if (endless) { // board after board: just its number
           session.boards = cur - 1;
@@ -1510,11 +1550,19 @@
       // ok: true, false, or 'fixed' (solved after a mistake or with help: the happy sound and a green pop-up all the same)
       feedback: function (ok, message) {
         if (!session.active) return new Promise(function () {});
+        if (test && !test.practice) { answered(ok === true, false); return new Promise(function () {}); }
         var fixed = ok === 'fixed';
         U.playSound(fixed ? 'fixed' : ok ? 'good' : 'bad');
         toast.textContent = message || U.pick(fixed ? FIXED : ok ? PRAISE : ENCOURAGE);
         toast.className = 'toast ' + (ok ? 'is-good' : 'is-bad');
         toast.hidden = false;
+        if (test) { // the practice question: its answer stays to look at, and one button goes on
+          session.active = false;
+          setTimeout(function () { toast.hidden = true; }, 1800);
+          board.classList.add('ab-done');
+          board.parentNode.insertBefore(el('div', { class: 'ab-next' }, el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { test.onPracticed(); } }, 'הבנתי, לשאלות')), board);
+          return new Promise(function () {});
+        }
         return ctx.wait(1500).then(function () { toast.hidden = true; });
       },
       // solved after a mistake or with help, and a button waits ("ממשיכים"): the happy sound, and the words in green
@@ -1775,6 +1823,18 @@
   document.getElementById('btn-settings').addEventListener('click', function () { openSettings(); });
   document.getElementById('brand-home').addEventListener('click', renderHome);
   document.getElementById('btn-home').addEventListener('click', renderHome);
+
+  // the ability test (js/ability-test.js) draws its own screens and opens games through startGame's `test`
+  ability = BG.AbilityTest ? BG.AbilityTest.create({
+    el: el, icon: gameIcon, emoji: function (skill) { return SKILL_EMOJI[skill] || ''; }, home: function () { renderHome(); }, screenNo: function () { return screenNo; },
+    screen: function (n, back) {
+      endCurrent(); clear();
+      origin = { depth: 0, back: function () { ability.open(); } };
+      setDepth(n); screenBack = back; refreshScreen = null;
+      return app;
+    },
+    startGame: function (game, test) { startGame(game, false, 1, false, test); }
+  }) : null;
 
   applyPrefs();
   renderHome();
