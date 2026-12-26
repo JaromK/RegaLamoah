@@ -19,6 +19,7 @@
     '.bk-bar{display:flex;align-items:center;gap:.4rem;padding:.35rem .6rem;color:#fff;flex:none;}',
     '.bk-title{flex:1;min-width:0;font-family:var(--font-display);font-weight:800;font-size:1.05rem;line-height:1.15;}.bk-title small{display:block;font-size:.8rem;font-weight:600;color:#d8cff5;}',
     '.bk-tool{min-height:2.7rem;min-width:2.7rem;border-radius:12px;border:2px solid #ffffff40;background:#ffffff1c;color:#fff;font-weight:800;font-size:.95rem;cursor:pointer;padding:.1rem .55rem;display:inline-flex;align-items:center;gap:.3rem;}',
+    '.bk-novoice{position:fixed;z-index:5;top:4rem;inset-inline:.6rem;max-width:34rem;margin-inline:auto;background:#1c1838;color:#fff;border:3px solid #f2c34e;border-radius:14px;padding:.7rem .9rem;font-weight:700;font-size:1.08rem;line-height:1.4;display:flex;flex-direction:column;gap:.6rem;align-items:flex-start;}',
     '.bk-tool[aria-pressed="true"]{background:#f2c34e;color:#2b1a08;border-color:#f2c34e;}.bk-tool:hover{border-color:#fff;}',
     '.bk-spread{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--paper);animation:bk-turn .35s ease-out;overflow:auto;}',
     '.bk-pic{position:relative;flex:1 1 9rem;min-height:6.6rem;margin:0;overflow:hidden;background:#1c1838;}',
@@ -133,18 +134,36 @@
     /* ---------- reading aloud: the page, then its choices ---------- */
     function stopReading() { U.stopSpeaking(); if (onKey) { document.removeEventListener('keydown', onKey); onKey = null; } }
     function plain(t) { return String(t).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]/gu, '').replace(/["…]/g, ' ').replace(/\s+/g, ' ').trim(); }
-    function read(parts) { if (s.read) U.speak(parts.map(plain).filter(Boolean).join('. ')); }
+    function read(parts) {
+      if (!s.read) return;
+      if (!U.canSpeak()) { var mine = readNow; voices(function (ok) { if (ok && s.read && readNow && readNow === mine && document.body.classList.contains('on-book')) readNow(); }); return; } // the voices are still on their way
+      U.speak(parts.map(plain).filter(Boolean).join('. ')); }
     var readNow = null, inPage = false; // readNow reads the screen on show; inPage: it is a page of the story
 
     function placeOf(n) { return story.PLACES.filter(function (p) { return (n >= p.from && n <= p.to) || (p.more && n >= p.more[0] && n <= p.more[1]); })[0]; }
     function endings() { return Object.keys(story.PAGES).filter(function (n) { return story.PAGES[n].end; }).length; }
     function foundEnds() { return Object.keys(story.PAGES).filter(function (n) { var e = story.PAGES[n].end; return e && s.ends[e.id]; }).length; }
     function has(x) { return s.items.indexOf(x) !== -1; }
+    function turn(b) {
+      s.read = !s.read; save();
+      if (inPage) show(s.page); else { b.setAttribute('aria-pressed', String(s.read)); if (s.read && readNow) readNow(); else U.stopSpeaking(); }
+    }
+    // the browser brings its voices a little late: wait up to two seconds for a Hebrew one
+    function voices(then) {
+      var n = 0; (function look() { if (U.canSpeak()) then(true); else if (++n > 20) then(false); else setTimeout(look, 100); })();
+    }
+    function noVoice() {
+      var old = document.querySelector('.bk-novoice'); if (old) old.remove();
+      var box = el('div', { class: 'bk-novoice', role: 'alert' }, [el('span', null, 'בדפדפן הזה אין קול בעברית. במחשב אפשר לפתוח את האתר בדפדפן Edge, ושם יש הקראה בעברית.'),
+        el('button', { class: 'bk-tool', type: 'button', onclick: function () { box.remove(); } }, 'הבנתי')]);
+      document.querySelector('.bk-bar').insertAdjacentElement('afterend', box);
+    }
     function bar(mapOpen) {
-      var sound = U.canSpeak() ? el('button', { class: 'bk-tool', type: 'button', 'aria-pressed': String(!!s.read), 'aria-label': 'הקראה בקול', onclick: function () {
-        s.read = !s.read; save();
-        if (inPage) show(s.page); else { this.setAttribute('aria-pressed', String(s.read)); if (s.read && readNow) readNow(); else U.stopSpeaking(); }
-      } }, ['🔊', el('span', { class: 'bk-word' }, 'הקראה')]) : null;
+      // always there; without a Hebrew voice it says what to do (user, 2026-12-26: the button was missing)
+      var sound = el('button', { class: 'bk-tool', type: 'button', 'aria-pressed': String(!!s.read), 'aria-label': 'הקראה בקול', onclick: function () {
+        var b = this;
+        if (!s.read && !U.canSpeak()) { b.disabled = true; voices(function (ok) { b.disabled = false; if (!b.isConnected) return; if (ok) turn(b); else noVoice(); }); } else turn(b);
+      } }, ['🔊', el('span', { class: 'bk-word' }, 'הקראה')]);
       return el('header', { class: 'bk-bar' }, [
         el('div', { class: 'bk-title' }, [story.title, el('small', null, story.chapter)]),
         sound,
@@ -161,7 +180,7 @@
     function cover() {
       var lines = ['בספר הזה אתם מחליטים מה קורה. בוחרים לאן ללכת, פותרים חידות, ומשחקים מול הדמויות.',
         'כל בחירה מובילה למקום אחר, ולכן יש ' + endings() + ' סופים שונים. גם טעות היא סיפור. המקום שלכם בספר נשמר.'];
-      if (U.canSpeak()) lines.push('הכפתור 🔊 למעלה מקריא את הספר בקול.');
+      lines.push('הכפתור 🔊 למעלה מקריא את הספר בקול.');
       screen([bar(), el('div', { class: 'bk-spread bk-cover' }, [el('figure', { class: 'bk-pic', html: art.scene('square') }),
         el('article', { class: 'bk-text' }, [el('p', { class: 'bk-end' }, story.title + ' · ' + story.chapter)].concat(lines.map(function (t) { return el('p', null, t); }),
           el('div', { class: 'bk-choices' }, el('button', { class: 'bk-choice', type: 'button', onclick: function () { show(story.start); } }, 'מתחילים לקרוא'))))])]);
