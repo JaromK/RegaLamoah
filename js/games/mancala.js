@@ -49,29 +49,21 @@
     return best;
   }
 
-  /* Level 1–50: seeds = seeds in each pit at the start, depth = how far the computer looks ahead (0 = it plays at random),
-     slip = how often it plays a careless move instead */
+  /* A little harder at every level (user: every game gets harder every few levels). seeds = seeds in each pit at the
+     start; depth = how far the computer looks ahead (2.3 = mostly 2, in 3 moves of 10 it looks 3 ahead); slip = how often
+     it plays any pit without thinking. Between the levels listed here both change evenly. */
+  var STEPS = [[1, 0, 1], [20, 1.5, 0.5], [50, 4, 0.2], [80, 7, 0.05], [100, 9.7, 0]]; // level, depth, slip
   function spec(level) {
-    var L = Math.max(1, Math.min(100, level));
-    if (L <= 8) return { seeds: 3, depth: 0, slip: 0 };
-    if (L <= 14) return { seeds: 3, depth: 1, slip: 0.3 };
-    if (L <= 20) return { seeds: 3, depth: 2, slip: 0.3 };
-    if (L <= 26) return { seeds: 4, depth: 2, slip: 0.15 };
-    if (L <= 32) return { seeds: 4, depth: 3, slip: 0.2 };
-    if (L <= 38) return { seeds: 4, depth: 4, slip: 0.15 };
-    if (L <= 44) return { seeds: 4, depth: 5, slip: 0.05 };
-    if (L <= 50) return { seeds: 4, depth: 8, slip: 0 };
-    return { seeds: 5, depth: L <= 75 ? 10 : 12, slip: 0 }; // 51–100: more seeds, the computer looks further ahead
+    var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1)), k = 1;
+    while (L > STEPS[k][0]) k++;
+    var a = STEPS[k - 1], b = STEPS[k], t = (L - a[0]) / (b[0] - a[0]);
+    return { seeds: L <= 20 ? 3 : L <= 50 ? 4 : 5, depth: a[1] + (b[1] - a[1]) * t, slip: a[2] + (b[2] - a[2]) * t };
   }
   function computerMove(s, sp, rnd) {
-    var ms = legal(s, 1);
-    if (!sp.depth) {
-      // the weakest computer: mostly any pit, sometimes one that gives it another turn
-      var again = ms.filter(function (m) { return sow(s, m, 1).again; });
-      return again.length && rnd.randInt(0, 2) === 0 ? again[0] : rnd.pick(ms);
-    }
-    if (sp.slip && rnd.randInt(0, 99) < sp.slip * 100) return rnd.pick(ms); // now and then a careless move
-    return search(s, 1, sp.depth, -1e9, 1e9).m;
+    if (rnd.randInt(0, 999) < sp.slip * 1000) return rnd.pick(legal(s, 1)); // a careless move
+    var d = Math.floor(sp.depth);
+    if (rnd.randInt(0, 999) < (sp.depth - d) * 1000) d++;
+    return search(s, 1, Math.max(1, d), -1e9, 1e9).m;
   }
 
   // where each pit stands: on a phone two columns (yours on the right, going down), on a computer two rows
