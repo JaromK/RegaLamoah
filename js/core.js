@@ -368,12 +368,11 @@
   /* ---------- speech (Hebrew voice when available) ---------- */
   function hebrewVoice() {
     if (!('speechSynthesis' in window)) return null;
-    var voices = window.speechSynthesis.getVoices() || [];
-    for (var i = 0; i < voices.length; i++) {
-      if (/^(he|iw)/i.test(voices[i].lang)) return voices[i];
-    }
-    return null;
+    var voices = (window.speechSynthesis.getVoices() || []).filter(function (v) { return /^(he|iw)/i.test(v.lang); });
+    return voices.filter(isMan)[0] || voices[0] || null; // a man's voice where there is one (user, 2026-12-26)
   }
+  // the known men among the Hebrew voices: Avri (Edge) and Asaf (Windows)
+  function isMan(v) { return /avri|asaf|אברי|אסף|\bmale\b/i.test(v.name); }
 
   function canSpeak() { return !!hebrewVoice(); }
 
@@ -382,7 +381,7 @@
     if (!v) return false;
     window.speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
-    u.voice = v; u.lang = v.lang; u.rate = 0.85;
+    u.voice = v; u.lang = v.lang; u.rate = 0.85; if (!isMan(v)) u.pitch = 0.7; // only a woman's voice on this device: at least a lower one
     window.speechSynthesis.speak(u);
     return true;
   }

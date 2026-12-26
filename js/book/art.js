@@ -272,6 +272,32 @@
         rect(0, 330, 800, 270, '#7a4d30') + [0, 1, 2, 3, 4, 5].map(function (i) { return line('M0 ' + (346 + i * i * 9) + 'h800', '#4f2f1c', 4); }).join('') + path('M250 392l70 -20 60 12 70 -16 90 24 -18 70 -70 18 -100 -8 -90 6z', '#05070f') + path('M262 398l58 -14 60 12 72 -16 74 20 -14 50 -64 14 -98 -8 -78 6z', '#12325a') + line('M320 420q30 -8 60 0M400 440q30 -8 60 0', '#7fb2e8', 3, 'class="bk-wave"') +
         lantern(S, 300, 270, 1.15) + crate(436, 250, 96, 84) + glow(S, 484, 206, 90, .9) + gear(484, 208, 32, '#f2c34e', '#a86a14', 14);
     },
+    boxes: function (S) { // the back room of the market: a box with a star, a box with an anchor
+      function box(x, sign) { return rect(x, 262, 190, 150, '#a06a3c', 'rx="8" stroke="#5f3a1e" stroke-width="7"') + path('M' + (x - 8) + ' 266q103 -74 206 0z', '#8a5530', 'stroke="#5f3a1e" stroke-width="7"') + rect(x + 82, 252, 26, 34, '#f2c34e', 'rx="5"') + circ(x + 95, 346, 44, '#3d2213') + sign; }
+      var star = 'M', i, a, q;
+      for (i = 0; i < 10; i++) { a = i * Math.PI / 5; q = i % 2 ? 14 : 35; star += (i ? 'L' : '') + n(275 + Math.sin(a) * q) + ' ' + n(346 - Math.cos(a) * q); }
+      return rect(0, 0, 800, 600, S.lin('bx', [[0, '#241a3d'], [1, '#5a3626']])) + [80, 240, 560, 720].map(function (x) { return line('M' + x + ' 0v420', '#3d2418', 14); }).join('') + rect(0, 412, 800, 190, '#7a4d30') + line('M0 440h800M0 484h800M0 544h800', '#4f2f1c', 4) + glow(S, 400, 230, 380, .8) + clock(400, 120, 34, 11, 45, { rim: '#c98a2b' }) +
+        box(180, path(star + 'z', '#ffd75e')) + box(430, circ(525, 316, 8, 'none', 'stroke="#9fd0ff" stroke-width="6"') + line('M525 325v54M506 336h38M494 356q6 26 31 24q25 2 31 -24', '#9fd0ff', 7)) + lantern(S, 400, 330, .8) + at(660, 470, .75, cat());
+    },
+    cellar: function (S) { // the jars of stolen sounds
+      var o = rect(0, 0, 800, 600, S.lin('ce', [[0, '#17122e'], [1, '#43304f']])), R = rnd(33), i, y;
+      function jar(x, y, k, col, sign) { return glow(S, x, y - 24 * k, 62 * k, .5) + rect(x - 20 * k, y - 50 * k, 40 * k, 50 * k, col, 'rx="' + n(9 * k) + '" opacity=".9"') + rect(x - 14 * k, y - 45 * k, 6 * k, 38 * k, '#fff', 'opacity=".45" rx="3"') + rect(x - 15 * k, y - 60 * k, 30 * k, 11 * k, '#8a5530', 'rx="3"') + (sign || ''); }
+      [214, 300, 386, 472].forEach(function (yy) { o += rect(70, yy, 660, 13, '#8a5530') + rect(70, yy + 13, 660, 6, '#3d2213'); });
+      for (y = 0; y < 3; y++) for (i = 0; i < 11; i++) o += jar(110 + i * 58 + R() * 8, 300 + y * 86, .72 + R() * .22, ['#8fd0e8', '#d9a0e8', '#f2c34e', '#8fe0b0', '#f29a8a'][Math.floor(R() * 5)]);
+      return o + jar(290, 214, 1.55, '#ffd75e', path('M290 146q-20 4 -21 30q-1 12 -9 18h60q-8 -6 -9 -18q-1 -26 -21 -30z', '#7a4a10') + circ(290, 199, 6, '#7a4a10')) + jar(510, 214, 1.55, '#7fc4f0', line('M486 168q12 -13 24 0t24 0M486 186q12 -13 24 0t24 0', '#123f78', 6)) + at(560, 560, .8, cat());
+    },
+    machine: function (S) { // under the tower
+      return rect(0, 0, 800, 600, S.lin('ma', [[0, '#17122e'], [1, '#4a3040']])) + glow(S, 560, 180, 330, .7) + gear(250, 270, 128, '#8a5a34', '#4f2f1c', 40) + gear(452, 200, 84, '#c98a2b', '#6b4310', -26) + gear(420, 366, 62, '#a8743e', '#5f3a1e', 20) + gear(100, 130, 70, '#6b4a3a', '#33211a', -22) + gear(96, 440, 80, '#6b4a3a', '#33211a', 25) +
+        rect(0, 470, 800, 140, '#33233a') + rect(0, 470, 800, 9, '#8f6f86') + rect(530, 420, 96, 52, '#5d5f7a', 'rx="8"') + line('M578 426L604 292', '#c9d2dc', 14) + circ(606, 284, 24, '#d7261e') + lantern(S, 540, 130, .7) + at(330, 545, .75, cat());
+    },
+    lamproom: function (S) { // the top of the lighthouse
+      return sky(S, 'night', 30) + sea(S, 400, 150, true) + path('M400 260L-60 60v360z', '#ffe7a3', 'opacity=".42" class="bk-flick"') + path('M400 260L860 60v360z', '#ffe7a3', 'opacity=".42" class="bk-flick"') + glow(S, 400, 260, 300, 1) +
+        rect(318, 430, 164, 60, '#2b2348') + ell(400, 262, 92, 150, '#fff3c0', 'stroke="#c98a2b" stroke-width="12"') + [170, 200, 230, 262, 294, 324, 354].map(function (y, i) { var w = [58, 76, 86, 90, 86, 76, 58][i]; return line('M' + (400 - w) + ' ' + y + 'h' + (w * 2), '#e0a73a', 4); }).join('') + circ(400, 262, 34, '#fff') +
+        line('M120 0v480M680 0v480', '#2b2348', 18) + rect(0, 476, 800, 130, '#3d3358') + rect(0, 476, 800, 10, '#8f88c9') + at(230, 545, .85, cat());
+    },
+    boatnight: function (S) { // a boat on the water at night
+      return sky(S, 'night', 41) + moon(S, 540, 170, 44) + clouds('#8f88c9', .3, 210) + sea(S, 330, 540, true) + hill(S, 336, true) + tower(S, 180, 346, .28, 12, 0) + boat(330, 430, 1.35, '#a3303f', true) + line('M120 500q40 -12 80 0t80 0M430 520q40 -12 80 0t80 0', '#7fb2e8', 4, 'class="bk-wave" opacity=".7"') + at(290, 398, .5, cat());
+    },
     water: function (S) {
       return rect(0, 0, 800, 600, S.lin('wt', [[0, '#1c3f6e'], [.5, '#0c1d42'], [1, '#04070f']])) + path('M300 0h200l130 600h-460z', '#7fb2e8', 'opacity=".12"') + path('M360 0h80l40 600h-160z', '#cfe6ff', 'opacity=".12"') + [[250, 200, 6], [280, 260, 10], [540, 180, 8], [520, 300, 5], [330, 130, 7], [470, 110, 11], [580, 400, 7]].map(function (b) { return circ(b[0], b[1], b[2], 'none', 'stroke="#bfe0ff" stroke-width="2.5" opacity=".7"'); }).join('') +
         clock(400, 310, 96, 9, 0, { face: '#cfe0ee', rim: '#4f6f92', hand: '#2a3f5c' }) + line('M330 250l50 40 -14 40 60 50', '#4f6f92', 4) + line('M190 600q20 -80 -10 -150M610 600q-30 -70 10 -130M650 600q-10 -60 10 -100', '#1f6a5c', 11);
