@@ -514,9 +514,23 @@
       });
       var notes = el('div', { class: 'bk-notes' }, [el('b', null, '📓 הפנקס')].concat(s.clues.length ? s.clues.map(function (c) { return el('span', null, c); }) : el('span', null, 'עוד לא מצאתם רמזים.')).concat(el('span', null, 'סופים שמצאתם: ' + foundEnds() + ' מתוך ' + endings())));
       screen([bar(true), el('div', { class: 'bk-map' }, [line, el('div', { class: 'bk-mapbox', html: art.map() }, pins), notes,
-        el('div', { class: 'bk-choices' }, el('button', { class: 'bk-choice', type: 'button', onclick: function () { show(s.page); } }, 'חוזרים לעמוד ' + s.page))])], function () { show(s.page); });
+        el('div', { class: 'bk-choices' }, el('button', { class: 'bk-choice', type: 'button', onclick: function () { show(s.page); } }, 'חוזרים לעמוד ' + s.page)),
+        el('button', { class: 'bk-learn', type: 'button', onclick: askRestart }, 'מתחילים את הספר מההתחלה')])], function () { show(s.page); });
       listenKeys();
       readNow = function () { read([line.textContent, 'בפנקס'].concat(s.clues.length ? s.clues : 'עוד לא מצאתם רמזים', 'אפשרות 1: חוזרים לסיפור')); };
+      readNow();
+    }
+
+    // from the map: read again from page 1, with or without what was found so far
+    function askRestart() {
+      var ask = 'להתחיל את הספר מההתחלה?', n = foundEnds();
+      function way(t, sub, fn) { return el('button', { class: 'bk-choice', type: 'button', onclick: fn }, el('span', null, [t, sub ? el('small', null, sub) : null])); }
+      screen([bar(true), el('div', { class: 'bk-map' }, [el('p', { class: 'bk-end' }, ask), el('div', { class: 'bk-choices' }, [
+        way('לא, ממשיכים מעמוד ' + s.page, null, function () { show(s.page); }),
+        way('כן, מההתחלה', 'הסופים והמקומות שמצאתם נשמרים (' + n + ')', restart),
+        way('כן, ומוחקים הכול', 'כאילו לא קראתם אף פעם', function () { s = fresh({}, s.read); save(); cover(); })])])], showMap);
+      listenKeys();
+      readNow = function () { read([ask, 'אפשרות 1: לא, ממשיכים', 'אפשרות 2: כן, מההתחלה, והסופים שמצאתם נשמרים', 'אפשרות 3: כן, ומוחקים הכול']); };
       readNow();
     }
 
