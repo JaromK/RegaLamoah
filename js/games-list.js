@@ -125,5 +125,6 @@ BrainGames.listGames([
     ['word-hive', "כוורת מילים", 'words', ['games/word-points']],
     ['hive-questions'],
     ['hive-quiz', "פיצוחים", 'language', ['hive-questions']],
-    ['mahbusa', "מחבוסה", 'fun']
+    ['mahbusa', "מחבוסה", 'fun'],
+    ['rummy-tiles', "רמי אבנים", 'fun']
 ]);
