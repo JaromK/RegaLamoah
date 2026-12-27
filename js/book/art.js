@@ -368,5 +368,7 @@
       return o + rect(5, 5, 590, 550, 'none', 'stroke="#7a5a34" stroke-width="6" rx="8"') + rect(14, 14, 572, 532, 'none', 'stroke="#7a5a34" stroke-width="1.6" rx="4"');
     }).replace('viewBox="0 0 800 600"', 'viewBox="0 0 600 560"');
   }
-  BG.BookArt = { scene: function (name) { return scene(SCENES[name] || SCENES.square); }, map: map, names: Object.keys(SCENES) };
+  BG.BookArt = { scene: function (name) { return scene(SCENES[name] || SCENES.square); }, map: map, names: Object.keys(SCENES), scenes: SCENES,
+    kit: { scene: scene, rnd: rnd, n: n, rect: rect, circ: circ, ell: ell, path: path, line: line, at: at, arch: arch, sky: sky, moon: moon, clouds: clouds, sea: sea, glow: glow, house: house, clock: clock, tower: tower, person: person,
+      margalit: margalit, captain: captain, tamar: tamar, aharon: aharon, silence: silence, cat: cat, boat: boat, lantern: lantern, key: key, cobbles: cobbles } }; // js/book/art2.js draws with them
 })();

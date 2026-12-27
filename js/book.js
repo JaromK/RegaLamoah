@@ -5,7 +5,7 @@
    Always forward (user, 2026-12-26): no way back to an earlier page; starting again is in the site's settings.
    Kept under its own storage key: { page, items, flags, seen, read, clues, match, puz, been, mem, won }.
      match = a game of best of three in progress { p: page, me, them, lv }; puz = letters written in an unsolved puzzle;
-     mem = what the reader said and did { key: { v, note } }, won = { rival: true | false }: the pages and next chapters use them. */
+     ends = the page each chapter ended on; mem = what the reader said and did { key: { v, note, ch } }, won = { rival: true | false }: the pages and next chapters use them. */
 (function () {
   'use strict';
   var BG = window.BrainGames, U = BG.util;
@@ -48,6 +48,7 @@
     '.bk-notes{display:flex;flex-direction:column;gap:.15rem;width:min(100%,34rem);background:#f3e0b4;border-radius:10px;padding:.35rem .7rem;font-weight:700;font-size:1.02rem;line-height:1.35;}.bk-map .bk-choices{margin:0;}',
     '.bk-rule{background:#fff3d0;border:2px solid #e0a73a;border-radius:12px;padding:.4rem .6rem;display:flex;flex-direction:column;gap:.3rem;}.bk-text .bk-rule p{font-weight:800;}',
     '.bk-scores{display:flex;justify-content:center;gap:1.6rem;font-weight:800;font-size:1.05rem;}.bk-row{display:inline-flex;align-items:center;gap:.35rem;}.bk-row i{width:1.15rem;height:1.15rem;border-radius:50%;border:3px solid #b98a45;background:#fff;}.bk-row i.is-won{background:#14803c;border-color:#14803c;}',
+    '@media (max-width:859px){.bk-rule.is-notes span:nth-last-child(n+6){display:none;}}', // a phone has room for five
     '.bk-rule.is-notes{gap:.1rem;font-weight:700;font-size:1.02rem;line-height:1.35;}',
     '.bk-choice.is-talk::before{content:"💬";font-size:1rem;}',
     '.bk-choice.is-learn::before{content:"🎓";}',
@@ -76,7 +77,7 @@
     '.bk-text{flex:1 1 50%;border:0;padding:1.6rem 2rem 1rem;gap:.9rem;overflow:auto;background:linear-gradient(to left,#0000002e,transparent 7%),var(--paper);}',
     '.bk-text p{font-size:1.32rem;line-height:1.55;}.bk-choices{margin-top:auto;gap:.6rem;}.bk-choice{font-size:1.2rem;min-height:3.4rem;}.bk-num{display:block;font-size:1.05rem;}.bk-pagein{display:none;}',
     '.bk-pic.is-low{flex-basis:50%;}.bk-sign{width:3.1rem;}.bk-sign i{font-size:1.8rem;}.bk-sign b{font-size:1.9rem;}.bk-cross button{width:3rem;height:3rem;font-size:1.6rem;}.bk-abc button{min-height:2.9rem;font-size:1.35rem;}.bk-chain span{min-width:3.1rem;height:3.1rem;font-size:1.4rem;}',
-    '.bk-dial button{min-height:3rem;}.bk-map{width:min(calc(100% - 2.4rem),78rem);margin-inline:auto;border-radius:14px;}.bk-mapbox{width:min(100%,calc((100svh - 19rem)*600/560));}.bk-place{font-size:1.05rem;}.bk-place small{font-size:.9rem;}',
+    '.bk-dial button{min-height:3rem;}.bk-map{width:min(calc(100% - 2.4rem),78rem);margin-inline:auto;border-radius:14px;}.bk-mapbox{width:min(100%,calc((100svh - 19.6rem)*600/560));}.bk-place{font-size:1.05rem;}.bk-place small{font-size:.9rem;}',
     '}',
     '@media (max-width:480px){.bk-place{font-size:.8rem;min-width:3.9rem;padding:.12rem .3rem;}.bk-tool .bk-word,.bk-title small{display:none;}.bk-title{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.bk-pic{min-height:5rem;}.bk-bar{gap:.3rem;padding:.3rem .5rem;}.bk-tool{padding:.1rem .35rem;min-width:2.45rem;justify-content:center;}}',
     // life in the pictures
@@ -89,11 +90,11 @@
     '.bk-btn{border-color:#c2410c;margin-top:.9rem;}.bk-btn .choose-icon{background:var(--accent-soft);}'
   ].join('');
 
-  function fresh(read) { return { page: 0, items: [], flags: {}, seen: {}, clues: [], match: null, puz: {}, been: {}, mem: {}, won: {}, read: !!read, v: 4 }; }
+  function fresh(read) { return { page: 0, items: [], flags: {}, seen: {}, clues: [], match: null, puz: {}, been: {}, mem: {}, won: {}, wonIn: {}, ends: {}, read: !!read, v: 5 }; }
   function load() {
     try {
       var d = JSON.parse(window.localStorage.getItem(KEY) || 'null');
-      if (d && d.v === 4 && Array.isArray(d.items) && d.flags && d.seen) return Object.assign(fresh(), d);
+      if (d && d.v === 5 && Array.isArray(d.items) && d.flags && d.seen) return Object.assign(fresh(), d);
     } catch (e) { /* start afresh */ }
     return fresh();
   }
@@ -114,14 +115,14 @@
 
     function open() {
       story = BG.BookStory; art = BG.BookArt;
-      if (story && art) { if (s.page && story.PAGES[s.page]) show(s.page); else cover(); return; }
+      if (story && art && !wanted) { if (s.page && story.PAGES[s.page]) show(s.page); else cover(); return; }
       api.screen(1, leave); api.loading('רגע, הספר נפתח…');
       if (wanted) return;
       wanted = true;
-      var left = 2, failed = false;
-      ['story', 'art'].forEach(function (f) {
+      var files = ['story', 'art', 'art2', 'ch2', 'ch3'], left = files.length, failed = false;
+      files.forEach(function (f) {
         var tag = document.createElement('script');
-        tag.src = 'js/book/' + f + '.js';
+        tag.src = 'js/book/' + f + '.js'; tag.async = false; // in this order
         tag.onload = tag.onerror = function (e) {
           if (e.type === 'error') failed = true;
           if (--left) return;
@@ -144,6 +145,8 @@
       U.speak(parts.map(plain).filter(Boolean).join('. ')); }
     var readNow = null, inPage = false; // readNow reads the screen on show; inPage: it is a page of the story
 
+    function chapterOf(n) { return story.CHAPTERS.filter(function (c) { return n >= c.from && n <= c.to; })[0]; }
+    function chapterName(c) { return c.name + ': ' + c.title; }
     function placeOf(n) { return story.PLACES.filter(function (p) { return p.pages.some(function (r) { return n >= r[0] && n <= r[1]; }); })[0]; }
     function has(x) { return s.items.indexOf(x) !== -1; }
     function turn(b) {
@@ -167,7 +170,7 @@
         if (!s.read && !U.canSpeak()) { b.disabled = true; voices(function (ok) { b.disabled = false; if (!b.isConnected) return; if (ok) turn(b); else noVoice(); }); } else turn(b);
       } }, ['🔊', el('span', { class: 'bk-word' }, 'הקראה')]);
       return el('header', { class: 'bk-bar' }, [
-        el('div', { class: 'bk-title' }, [story.title, el('small', null, story.chapter)]),
+        el('div', { class: 'bk-title' }, [story.title, el('small', null, chapterName(chapterOf(s.page || 1)))]),
         sound,
         has('map') && !mapOpen ? el('button', { class: 'bk-tool', type: 'button', 'aria-label': 'המפה והפנקס', onclick: showMap }, ['🗺️', el('span', { class: 'bk-word' }, 'מפה')]) : null,
         el('button', { class: 'bk-tool', type: 'button', onclick: leave }, 'יציאה')]);
@@ -184,31 +187,37 @@
         'הולכים תמיד קדימה, ואי אפשר להיכשל. הספר זוכר מה בחרתם ומה אמרתם, והדמויות יתייחסו אליכם בהתאם. גם המקום שלכם נשמר.'];
       lines.push('הכפתור 🔊 למעלה מקריא את הספר בקול.');
       screen([bar(), el('div', { class: 'bk-spread bk-cover' }, [el('figure', { class: 'bk-pic', html: art.scene('square') }),
-        el('article', { class: 'bk-text' }, [el('p', { class: 'bk-end' }, story.title + ' · ' + story.chapter)].concat(lines.map(function (t) { return el('p', null, t); }),
+        el('article', { class: 'bk-text' }, [el('p', { class: 'bk-end' }, story.title)].concat(lines.map(function (t) { return el('p', null, t); }),
           el('div', { class: 'bk-choices' }, el('button', { class: 'bk-choice', type: 'button', onclick: function () { show(story.start); } }, 'מתחילים לקרוא'))))])]);
       listenKeys();
-      readNow = function () { read([story.title, story.chapter].concat(lines, 'אפשרות 1: מתחילים לקרוא. במקלדת: מקש 1 בוחר באפשרות הראשונה, 2 בשנייה, ו-0 קורא שוב')); };
+      readNow = function () { read([story.title].concat(lines, 'אפשרות 1: מתחילים לקרוא. במקלדת: מקש 1 בוחר באפשרות הראשונה, 2 בשנייה, ו-0 קורא שוב')); };
       readNow();
     }
 
     /* ---------- moving on ---------- */
     function choose(c) {
-      if (c.mem) s.mem[c.mem[0]] = { v: c.mem[1], note: c.mem[2] };
+      if (c.mem) s.mem[c.mem[0]] = { v: c.mem[1], note: c.mem[2], ch: story.CHAPTERS.indexOf(chapterOf(s.page)) };
       save(); show(c.to);
     }
     // the chapter's end: what the next one will remember, the newest first
-    function remembered() {
-      var notes = Object.keys(s.mem).map(function (k) { return s.mem[k].note; });
-      Object.keys(s.won).forEach(function (k) { var R = story.RIVALS[k]; notes.push(s.won[k] ? 'ניצחתם את ' + R.name : R.name + (R.f ? ' ניצחה' : ' ניצח') + ' אתכם'); });
+    function remembered(ch) {
+      var notes = Object.keys(s.mem).filter(function (k) { return s.mem[k].ch === ch; }).map(function (k) { return s.mem[k].note; });
+      Object.keys(s.wonIn[ch] || {}).forEach(function (k) { var R = story.RIVALS[k]; notes.push(s.won[k] ? 'ניצחתם את ' + R.name : R.name + (R.f ? ' ניצחה' : ' ניצח') + ' אתכם'); });
       return notes;
     }
 
+    // ends = { chapter: the page it ended on }: the next chapter opens by it
     function chapterEnd(n) {
-      var E = story.PAGES[n].end, notes = remembered(), title = 'סוף ' + story.chapter.split(':')[0] + ': ' + E.name, next = story.next + ' עוד נכתב. הסיפור שלכם ימשיך בדיוק מכאן, והדמויות יזכרו אתכם.';
+      var C = chapterOf(n), ch = story.CHAPTERS.indexOf(C), N = story.CHAPTERS[ch + 1], E = story.PAGES[n].end, notes = remembered(ch).slice(-7);
+      s.ends[ch] = n; save();
+      var title = 'סוף ' + C.name + ': ' + E.name, head = N ? '📓 הספר יזכור:' : '📓 הספר לא ישכח:';
+      var next = N ? 'הדמויות זוכרות אתכם, והסיפור ממשיך בדיוק מכאן.' : 'סוף הספר, תודה שקראתם! בפעם הבאה אפשר לבחור אחרת.';
+      var ways = N ? [['ממשיכים ל' + N.name + ': ' + N.title, function () { s.items = ['map']; s.clues = []; show(N.start); }], ['הפסקה. לדף הבית', leave]]
+        : [['לדף הבית', leave], ['קוראים שוב מההתחלה', function () { s = fresh(s.read); save(); show(story.start); }]];
       screen([bar(), el('div', { class: 'bk-spread' }, [el('figure', { class: 'bk-pic', html: art.scene(story.PAGES[n].pic) }), el('article', { class: 'bk-text' }, [
-        el('p', { class: 'bk-end' }, E.icon + ' ' + title), el('div', { class: 'bk-rule is-notes' }, [el('p', null, '📓 הספר יזכור:')].concat(notes.slice(-7).map(function (t) { return el('span', null, '• ' + t); }))), el('p', { class: 'bk-new' }, next),
-        el('div', { class: 'bk-choices' }, el('button', { class: 'bk-choice', type: 'button', onclick: leave }, 'לדף הבית'))])])], function () { show(n); });
-      listenKeys(); readNow = function () { read([title, 'הספר יזכור'].concat(notes, next, 'אפשרות 1: לדף הבית')); }; readNow();
+        el('p', { class: 'bk-end' }, E.icon + ' ' + title), el('div', { class: 'bk-rule is-notes' }, [el('p', null, head)].concat(notes.map(function (t) { return el('span', null, '• ' + t); }))), el('p', { class: 'bk-new' }, next),
+        el('div', { class: 'bk-choices' }, ways.map(function (w) { return el('button', { class: 'bk-choice', type: 'button', onclick: w[1] }, w[0]); }))])])], function () { show(n); });
+      listenKeys(); readNow = function () { read([title, head].concat(notes, next, ways.map(function (w, i) { return 'אפשרות ' + (i + 1) + ': ' + w[0]; }))); }; readNow();
     }
 
     function show(n) {
@@ -477,7 +486,7 @@
       if (M.them) return R.short + (R.f ? ' ניצחה' : ' ניצח') + ' במשחק אחד. כדי לנצח, צריך עכשיו לנצח בשני המשחקים הבאים.';
       return 'כדי לנצח את ' + R.short + ' צריך לנצח ב-2 משחקים.';
     }
-    function ended(G, won) { s.match = null; s.won[G.rival] = won; save(); show(won ? G.win : G.lose); }
+    function ended(G, won) { s.match = null; s.won[G.rival] = won; var ch = story.CHAPTERS.indexOf(chapterOf(s.page)); s.wonIn[ch] = s.wonIn[ch] || {}; s.wonIn[ch][G.rival] = true; save(); show(won ? G.win : G.lose); }
     // a game of the match ended
     function round(G, page, won) {
       var M = s.match, R = story.RIVALS[G.rival];
@@ -548,13 +557,13 @@
     /* ---------- the map ---------- */
     function showMap() { // where the reader is, and what was found; the roads themselves are on the pages
       var here = placeOf(s.page), line = el('p', { role: 'status' }, 'אתם כאן: ' + (here ? here.name : '') + '.');
-      var pins = story.PLACES.map(function (p) {
+      var C = chapterOf(s.page), pins = story.PLACES.filter(function (p) { return story.CHAPTERS[p.ch] === C; }).map(function (p) {
         var been = !!s.been[p.id], known = been;
         return el('div', { class: 'bk-place' + (p === here ? ' is-here' : '') + (been ? ' is-been' : ''), role: 'img', style: { left: p.x + '%', top: p.y + '%' }, 'aria-label': (known ? p.name + ', הייתם כאן' : 'מקום שעוד לא גיליתם') + (p === here ? '. אתם כאן' : '') },
           [el('i', null, known ? p.icon : '❓'), known ? p.name : 'עוד לא ידוע', el('small', null, p === here ? 'אתם כאן' : been ? '✓ הייתם' : 'מחכה לכם')]);
       });
       var notes = el('div', { class: 'bk-notes' }, [el('b', null, '📓 הפנקס')].concat(s.clues.length ? s.clues.map(function (c) { return el('span', null, c); }) : el('span', null, 'עוד לא מצאתם רמזים.')));
-      screen([bar(true), el('div', { class: 'bk-map' }, [line, el('div', { class: 'bk-mapbox', html: art.map() }, pins), notes,
+      screen([bar(true), el('div', { class: 'bk-map' }, [line, el('div', { class: 'bk-mapbox', html: art.maps[C.map]() }, pins), notes,
         el('div', { class: 'bk-choices' }, el('button', { class: 'bk-choice', type: 'button', onclick: function () { show(s.page); } }, 'חוזרים לעמוד ' + s.page))])], function () { show(s.page); });
       listenKeys();
       readNow = function () { read([line.textContent, 'בפנקס'].concat(s.clues.length ? s.clues : 'עוד לא מצאתם רמזים', 'אפשרות 1: חוזרים לסיפור')); };
