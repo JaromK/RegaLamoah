@@ -120,5 +120,7 @@ BrainGames.listGames([
     ['dominosa', "דומינו נסתר", 'grid'],
     ['tracks', "פסי רכבת", 'grid'],
     ['word-ladder', "סולם מילים", 'words'],
-    ['dominoes', "דומינו", 'fun']
+    ['dominoes', "דומינו", 'fun'],
+    ['one-loop', "לולאה אחת", 'classic'],
+    ['word-hive', "כוורת מילים", 'words', ['games/word-points']]
 ]);
