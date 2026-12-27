@@ -122,5 +122,7 @@ BrainGames.listGames([
     ['word-ladder', "סולם מילים", 'words'],
     ['dominoes', "דומינו", 'fun'],
     ['one-loop', "לולאה אחת", 'classic'],
-    ['word-hive', "כוורת מילים", 'words', ['games/word-points']]
+    ['word-hive', "כוורת מילים", 'words', ['games/word-points']],
+    ['hive-questions'],
+    ['hive-quiz', "פיצוחים", 'language', ['hive-questions']]
 ]);
