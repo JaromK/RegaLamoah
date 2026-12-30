@@ -272,12 +272,25 @@
         rect(0, 330, 800, 270, '#7a4d30') + [0, 1, 2, 3, 4, 5].map(function (i) { return line('M0 ' + (346 + i * i * 9) + 'h800', '#4f2f1c', 4); }).join('') + path('M250 392l70 -20 60 12 70 -16 90 24 -18 70 -70 18 -100 -8 -90 6z', '#05070f') + path('M262 398l58 -14 60 12 72 -16 74 20 -14 50 -64 14 -98 -8 -78 6z', '#12325a') + line('M320 420q30 -8 60 0M400 440q30 -8 60 0', '#7fb2e8', 3, 'class="bk-wave"') +
         lantern(S, 300, 270, 1.15) + crate(436, 250, 96, 84) + glow(S, 484, 206, 90, .9) + gear(484, 208, 32, '#f2c34e', '#a86a14', 14);
     },
-    boxes: function (S) { // the back room of the market: a box with a star, a box with an anchor
-      function box(x, sign) { return rect(x, 262, 190, 150, '#a06a3c', 'rx="8" stroke="#5f3a1e" stroke-width="7"') + path('M' + (x - 8) + ' 266q103 -74 206 0z', '#8a5530', 'stroke="#5f3a1e" stroke-width="7"') + rect(x + 82, 252, 26, 34, '#f2c34e', 'rx="5"') + circ(x + 95, 346, 44, '#3d2213') + sign; }
+    boxes: function (S) { // the back room of the market: five boxes of the clockmaker, each with its own sign
+      function box(k, sign) { var x = 104 + k * 120; return rect(x, 270, 108, 112, '#a06a3c', 'rx="8" stroke="#5f3a1e" stroke-width="6"') + path('M' + (x - 5) + ' 274q59 -52 118 0z', '#8a5530', 'stroke="#5f3a1e" stroke-width="6"') + rect(x + 45, 262, 18, 22, '#f2c34e', 'rx="4"') + circ(x + 54, 334, 35, '#3d2213') + '<g transform="translate(' + (x + 54) + ' 334)">' + sign + '</g>'; }
       var star = 'M', i, a, q;
-      for (i = 0; i < 10; i++) { a = i * Math.PI / 5; q = i % 2 ? 14 : 35; star += (i ? 'L' : '') + n(275 + Math.sin(a) * q) + ' ' + n(346 - Math.cos(a) * q); }
-      return rect(0, 0, 800, 600, S.lin('bx', [[0, '#241a3d'], [1, '#5a3626']])) + [80, 240, 560, 720].map(function (x) { return line('M' + x + ' 0v420', '#3d2418', 14); }).join('') + rect(0, 412, 800, 190, '#7a4d30') + line('M0 440h800M0 484h800M0 544h800', '#4f2f1c', 4) + glow(S, 400, 230, 380, .8) + clock(400, 120, 34, 11, 45, { rim: '#c98a2b' }) +
-        box(180, path(star + 'z', '#ffd75e')) + box(430, circ(525, 316, 8, 'none', 'stroke="#9fd0ff" stroke-width="6"') + line('M525 325v54M506 336h38M494 356q6 26 31 24q25 2 31 -24', '#9fd0ff', 7)) + lantern(S, 400, 330, .8) + at(660, 470, .75, cat());
+      for (i = 0; i < 10; i++) { a = i * Math.PI / 5; q = i % 2 ? 11 : 27; star += (i ? 'L' : '') + n(Math.sin(a) * q) + ' ' + n(-Math.cos(a) * q); }
+      var signs = [circ(0, 0, 13, '#ffb020') + [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { return '<g transform="rotate(' + k * 45 + ')">' + line('M0 -18v-9', '#ffb020', 5) + '</g>'; }).join(''),
+        circ(0, -20, 6, 'none', 'stroke="#9fd0ff" stroke-width="4"') + line('M0 -14v38M-13 -5h26M-22 8q4 18 22 16q18 2 22 -16', '#9fd0ff', 5), path(star + 'z', '#ffd75e'),
+        path('M8 -26a27 27 0 1 0 0 52a21 21 0 0 1 0 -52z', '#e8e4ff'), path('M-26 0q20 -22 38 0l14 -12v24l-14 -12q-18 22 -38 0z', '#8fe0c8') + circ(-14, -2, 3, '#123')];
+      return rect(0, 0, 800, 600, S.lin('bx', [[0, '#241a3d'], [1, '#5a3626']])) + [40, 250, 550, 760].map(function (x) { return line('M' + x + ' 0v390', '#3d2418', 14); }).join('') + rect(0, 382, 800, 220, '#7a4d30') + line('M0 410h800M0 464h800M0 534h800', '#4f2f1c', 4) + glow(S, 400, 230, 400, .8) + clock(400, 130, 34, 11, 45, { rim: '#c98a2b' }) +
+        signs.map(function (g, k) { return box(k, g); }).join('') + at(620, 470, .7, cat());
+    },
+    pier: function (S) { // a fishing rod left at the end of the pier
+      return sky(S, 'night', 12) + moon(S, 540, 130, 34) + clouds('#8f88c9', .3, 190) + sea(S, 300, 540, true) + rect(0, 430, 800, 170, '#5a4256') + rect(0, 430, 800, 9, '#a98aa0') + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return line('M' + (i * 88) + ' 440l-24 160', '#3a2a44', 3); }).join('') +
+        rect(318, 372, 26, 78, '#3a2a44', 'rx="5"') + line('M330 440L470 190', '#d9a35c', 8) + line('M470 190q30 90 24 190', '#e8f1ff', 2) + '<g class="bk-bob" transform="translate(494 372)">' + path('M-6 0q26 -30 52 0l20 -16v32l-20 -16q-26 30 -52 0z', '#bfe3f5', 'stroke="#2f5f7e" stroke-width="3"') + circ(8, -3, 4, '#123') + '</g>' + at(250, 470, .85, cat());
+    },
+    fishstall: function (S) { // the fishmonger's stall, about to close
+      function fish(x, y, k, f) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')">' + path('M-34 0q34 -36 66 0l24 -18v36l-24 -18q-32 36 -66 0z', f, 'stroke="#2f5f7e" stroke-width="3"') + circ(-18, -4, 4, '#123') + '</g>'; }
+      return rect(0, 0, 800, 600, S.lin('fs', [[0, '#1a1c3d'], [1, '#2f4a5e']])) + house(S, -30, 0, 190, 560, { night: true, seed: 4 }) + house(S, 650, 0, 190, 560, { night: true, seed: 8 }) + glow(S, 400, 230, 400, .7) + rect(140, 180, 520, 240, '#23384a') +
+        [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { return path('M' + (144 + k * 64) + ' 130h64v56q-32 26 -64 0z', k % 2 ? '#eef6fa' : '#2d7fb0'); }).join('') + rect(138, 120, 524, 14, '#17405c') + [260, 540].map(function (x) { return line('M' + x + ' 134v40', '#17202b', 3) + glow(S, x, 190, 80, .9) + circ(x, 190, 11, '#ffe7a3'); }).join('') +
+        fish(300, 270, 1.1, '#9fc9dd') + fish(420, 250, 1.3, '#bfe3f5') + fish(530, 280, 1, '#f0a58a') + rect(120, 350, 560, 60, '#dfeef5') + [170, 260, 350, 440, 530, 620].map(function (x, k) { return fish(x, 366, .8, k % 2 ? '#8fb8cc' : '#bcd9e6'); }).join('') + rect(120, 392, 560, 200, '#2d5f7e') + line('M120 440h560M120 500h560', '#1f465e', 4) + at(330, 480, .9, cat());
     },
     cellar: function (S) { // the jars of stolen sounds
       var o = rect(0, 0, 800, 600, S.lin('ce', [[0, '#17122e'], [1, '#43304f']])), R = rnd(33), i, y;

@@ -31,6 +31,7 @@
     '.bk-text p{margin:0;font-size:1.1rem;line-height:1.38;font-weight:600;text-wrap:pretty;}',
     '.bk-text .bk-ask{font-weight:800;background:#f3e0b4;border-radius:10px;padding:.35rem .6rem;}',
     '.bk-text .bk-new{font-weight:800;color:#7a3a10;background:#f8dfa6;border-radius:10px;padding:.2rem .6rem;font-size:1.02rem;}',
+    '.bk-text .bk-memo{font-size:.95rem;font-weight:700;color:#7d6038;line-height:1.25;}',
     '.bk-num{text-align:center;font-weight:800;font-size:.9rem;color:#7d6038;display:none;}',
     '.bk-choices{display:flex;flex-direction:column;gap:.4rem;}',
     '.bk-choice{min-height:2.9rem;border-radius:14px;border:2px solid #b98a45;background:#fffaf0;color:var(--pink);font:inherit;font-weight:800;font-size:1.06rem;line-height:1.2;padding:.35rem .8rem;text-align:start;cursor:pointer;display:flex;align-items:center;gap:.5rem;}',
@@ -52,17 +53,22 @@
     '.bk-rule.is-notes{gap:.1rem;font-weight:700;font-size:1.02rem;line-height:1.35;}',
     '.bk-choice.is-talk::before{content:"💬";font-size:1rem;}',
     '.bk-choice.is-learn::before{content:"🎓";}',
-    '.bk-pic.is-low{flex-basis:4rem;min-height:3.4rem;}.bk-pic.is-low .bk-bag{display:none;}',
+    '.bk-pic.is-low{flex-basis:4rem;min-height:3rem;}.bk-again{position:absolute;z-index:2;top:.4rem;inset-inline-end:.4rem;min-height:2.2rem;border-radius:12px;border:2px solid #b98a45;background:#fffaf0;color:var(--pink);font:inherit;font-weight:800;font-size:.95rem;padding:0 .6rem;cursor:pointer;}.bk-pic.is-low .bk-bag{display:none;}',
     // puzzles
     '.bk-chain{direction:ltr;display:flex;justify-content:center;align-items:center;gap:.3rem;flex-wrap:wrap;}.bk-chain span{min-width:2.35rem;height:2.35rem;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#1a5fd6;color:#fff;font-weight:800;font-size:1.15rem;}.bk-chain .is-q{background:#c2410c;}',
     '.bk-code{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.1rem;}.bk-word1{display:flex;gap:.25rem;}',
     '.bk-sign{width:2.3rem;border:2px solid #b98a45;border-radius:10px;background:#fffaf0;color:var(--pink);font:inherit;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;}.bk-sign i{font-style:normal;font-size:1.35rem;line-height:1.5;background:#5b3a9e;color:#fff;font-family:"Segoe UI Symbol","Noto Sans Symbols","Noto Sans Symbols 2",sans-serif;}.bk-sign b{font-size:1.45rem;line-height:1.45;min-height:1.45em;}',
     '.bk-sign.is-given{opacity:1;}.bk-sign.is-given b{color:#14703a;}.bk-sign.is-on{border-color:#c2410c;box-shadow:0 0 0 3px #f2a65a;}.bk-sign.is-bad b{background:#d3202e;color:#fff;}',
-    '.bk-cross{display:grid;gap:3px;align-self:center;}.bk-cross button{width:2.25rem;height:2.25rem;padding:0;border:2px solid #b98a45;border-radius:7px;background:#fffaf0;color:var(--pink);font:inherit;font-weight:800;font-size:1.3rem;line-height:1;cursor:pointer;}',
-    '.bk-cross .is-row{background:#e4efff;border-color:#1a5fd6;}.bk-cross .is-key{background:#ffd75e;border-color:#b7791f;}.bk-cross .is-ok{color:#14703a;}.bk-cross .is-on{box-shadow:0 0 0 3px #1a5fd6;}.bk-cross .is-bad{background:#d3202e;color:#fff;}',
+    '.bk-cross{--q:2.1rem;display:grid;gap:3px;align-self:center;}.bk-cross.is-tall{--q:1.85rem;}.bk-cross button{position:relative;width:var(--q);height:var(--q);padding:0;border:2px solid #b98a45;border-radius:6px;background:#fffaf0;color:var(--pink);font:inherit;font-weight:800;font-size:calc(var(--q) * .6);line-height:1;cursor:pointer;}.bk-cross i{position:absolute;top:0;inset-inline-start:2px;font-style:normal;font-size:.62rem;line-height:1.1;color:#7d6038;}',
+    '.bk-cross .is-row{background:#e4efff;border-color:#1a5fd6;}.bk-cross .is-key{background:#ffd75e;border-color:#b7791f;}.bk-cross .is-ok b{color:#14703a;}.bk-cross .is-on{box-shadow:0 0 0 3px #1a5fd6;z-index:1;}.bk-cross .is-bad{background:#d3202e;color:#fff;}',
+    '.bk-secret{display:flex;justify-content:center;align-items:center;gap:.25rem;font-size:1.02rem;}.bk-secret span{width:1.75rem;height:1.75rem;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;border:2px solid #b7791f;background:#ffd75e;font-weight:800;font-size:1.15rem;}',
+    '.bk-clue{display:flex;gap:.3rem;align-items:stretch;}.bk-clue p{flex:1;display:block;font-weight:700 !important;}.bk-clue button{width:2.5rem;border-radius:10px;border:2px solid #b98a45;background:#fffaf0;color:#c2410c;font-size:1rem;cursor:pointer;padding:0;}',
+    '.bk-tunebtns{display:flex;gap:.35rem;}.bk-tunebtns button{flex:1 1 auto;min-height:2.8rem;border-radius:12px;border:2px solid #b98a45;background:#fffaf0;color:var(--pink);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;padding:0 .4rem;}.bk-tunebtns .bk-hint{border-color:#8a2fd0;background:#f1e4fb;color:#5b1c91;}.bk-go.is-wide{flex:1;min-height:2.9rem;font-size:1.1rem;}',
+    '.bk-tune{display:flex;justify-content:center;gap:1rem;}.bk-bell{display:flex;flex-direction:column;gap:.2rem;width:4.4rem;border-radius:12px;padding:.2rem;border:3px solid transparent;}.bk-bell button{min-height:2.3rem;border-radius:10px;border:2px solid #b98a45;background:#fffaf0;color:#c2410c;font-size:1.05rem;cursor:pointer;padding:0;}.bk-bell button:disabled{opacity:.35;}.bk-bell.is-bad{border-color:#d3202e;}.bk-bell.is-lit .bk-track{background:#ffe39a;}',
+    '.bk-track{display:grid;grid-template-rows:repeat(5,1.3rem);background:#efe2c4;border-radius:10px;padding:.15rem;}.bk-track span{display:flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;border-radius:6px;border-bottom:1px dashed #cdb27c;}.bk-track .is-goal{background:#d9b8f5;outline:2px solid #8a2fd0;}',
     '.bk-abc{display:grid;gap:.25rem;}.bk-abc.is-8{grid-template-columns:repeat(8,1fr);}.bk-abc.is-6{grid-template-columns:repeat(7,1fr);}.bk-abc button{min-height:2.45rem;border-radius:9px;border:2px solid #b98a45;background:#fffaf0;color:var(--pink);font:inherit;font-weight:800;font-size:1.2rem;line-height:1;cursor:pointer;padding:0;}.bk-abc button:hover{background:#ffeec4;}.bk-abc .bk-hint{border-color:#8a2fd0;background:#f1e4fb;color:#5b1c91;font-size:1rem;}',
     '.bk-choices.is-end{display:grid;grid-template-columns:1fr 1fr;}.bk-choices.is-end>:not(.is-half){grid-column:1/-1;}',
-    '@media (max-width:859px){.bk-cross.is-done button{width:1.55rem;height:1.55rem;font-size:1rem;}.bk-code.is-done .bk-sign{width:1.6rem;}.bk-code.is-done .bk-sign i{font-size:.9rem;}.bk-code.is-done .bk-sign b{font-size:1.1rem;line-height:1.3;}.bk-code.is-done{gap:.3rem .8rem;}.bk-abc button{min-height:2.2rem;}.bk-choice.is-half{justify-content:center;}}',
+    '@media (max-width:859px){.bk-code.is-done .bk-sign{width:1.6rem;}.bk-code.is-done .bk-sign i{font-size:.9rem;}.bk-code.is-done .bk-sign b{font-size:1.1rem;line-height:1.3;}.bk-code.is-done{gap:.3rem .8rem;}.bk-abc button{min-height:2.2rem;}.bk-choice.is-half{justify-content:center;}}',
     // the map
     '.bk-map{flex:1;min-height:0;background:var(--paper);display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:.5rem;animation:bk-turn .35s ease-out;overflow:auto;}',
     '.bk-map>p{margin:0;font-weight:700;text-align:center;font-size:1.08rem;line-height:1.3;}',
@@ -76,7 +82,7 @@
     '.bk-pic{flex:1 1 50%;min-height:0;}.bk-pic::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to left,transparent 90%,#0006);pointer-events:none;}',
     '.bk-text{flex:1 1 50%;border:0;padding:1.6rem 2rem 1rem;gap:.9rem;overflow:auto;background:linear-gradient(to left,#0000002e,transparent 7%),var(--paper);}',
     '.bk-text p{font-size:1.32rem;line-height:1.55;}.bk-choices{margin-top:auto;gap:.6rem;}.bk-choice{font-size:1.2rem;min-height:3.4rem;}.bk-num{display:block;font-size:1.05rem;}.bk-pagein{display:none;}',
-    '.bk-pic.is-low{flex-basis:50%;}.bk-sign{width:3.1rem;}.bk-sign i{font-size:1.8rem;}.bk-sign b{font-size:1.9rem;}.bk-cross button{width:3rem;height:3rem;font-size:1.6rem;}.bk-abc button{min-height:2.9rem;font-size:1.35rem;}.bk-chain span{min-width:3.1rem;height:3.1rem;font-size:1.4rem;}',
+    '.bk-pic.is-low{flex-basis:50%;}.bk-sign{width:3.1rem;}.bk-sign i{font-size:1.8rem;}.bk-sign b{font-size:1.9rem;}.bk-cross,.bk-cross.is-tall{--q:2.7rem;}.bk-cross i{font-size:.8rem;}.bk-track{grid-template-rows:repeat(5,1.8rem);}.bk-bell{width:6rem;}.bk-abc button{min-height:2.9rem;font-size:1.35rem;}.bk-chain span{min-width:3.1rem;height:3.1rem;font-size:1.4rem;}',
     '.bk-dial button{min-height:3rem;}.bk-map{width:min(calc(100% - 2.4rem),78rem);margin-inline:auto;border-radius:14px;}.bk-mapbox{width:min(100%,calc((100svh - 19.6rem)*600/560));}.bk-place{font-size:1.05rem;}.bk-place small{font-size:.9rem;}',
     '}',
     '@media (max-width:480px){.bk-place{font-size:.8rem;min-width:3.9rem;padding:.12rem .3rem;}.bk-tool .bk-word,.bk-title small{display:none;}.bk-title{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.bk-pic{min-height:5rem;}.bk-bar{gap:.3rem;padding:.3rem .5rem;}.bk-tool{padding:.1rem .35rem;min-width:2.45rem;justify-content:center;}}',
@@ -90,11 +96,13 @@
     '.bk-btn{border-color:#c2410c;margin-top:.9rem;}.bk-btn .choose-icon{background:var(--accent-soft);}'
   ].join('');
 
-  function fresh(read) { return { page: 0, items: [], flags: {}, seen: {}, clues: [], match: null, puz: {}, been: {}, mem: {}, won: {}, wonIn: {}, ends: {}, read: !!read, v: 5 }; }
+  function fresh(read) { return { page: 0, items: [], flags: {}, seen: {}, clues: [], match: null, puz: {}, been: {}, mem: {}, won: {}, wonIn: {}, ends: {}, read: !!read, v: 6 }; }
   function load() {
     try {
       var d = JSON.parse(window.localStorage.getItem(KEY) || 'null');
-      if (d && d.v === 5 && Array.isArray(d.items) && d.flags && d.seen) return Object.assign(fresh(), d);
+      // chapter 1 was written anew (2026-12-30): whoever was in it starts it again; later chapters go on from their place
+      if (d && d.v === 5) { if (d.page >= 200) { d.v = 6; d.puz = {}; } else return fresh(d.read); }
+      if (d && d.v === 6 && Array.isArray(d.items) && d.flags && d.seen) return Object.assign(fresh(), d);
     } catch (e) { /* start afresh */ }
     return fresh();
   }
@@ -119,7 +127,7 @@
       api.screen(1, leave); api.loading('רגע, הספר נפתח…');
       if (wanted) return;
       wanted = true;
-      var files = ['story', 'art', 'art2', 'ch2', 'ch3'], left = files.length, failed = false;
+      var files = ['cross', 'story', 'art', 'art2', 'ch2', 'ch3'], left = files.length, failed = false;
       files.forEach(function (f) {
         var tag = document.createElement('script');
         tag.src = 'js/book/' + f + '.js'; tag.async = false; // in this order
@@ -195,7 +203,13 @@
     }
 
     /* ---------- moving on ---------- */
+    /* a choice may bring an item (gain), use one up (drop), or need one (need; without it the choice is shown locked, and `why` says so);
+       the next page says at once what was gained and what the book will remember (user: choices must change something) */
+    var fresh1 = { got: [], note: '' };
+    function take(list) { [].concat(list || []).forEach(function (i) { if (!has(i)) { s.items.push(i); fresh1.got.push(story.ITEMS[i]); } }); }
+    function lose(list) { s.items = s.items.filter(function (i) { return [].concat(list || []).indexOf(i) === -1; }); }
     function choose(c) {
+      lose(c.drop); take(c.gain); if (c.mem) fresh1.note = c.mem[2];
       if (c.mem) s.mem[c.mem[0]] = { v: c.mem[1], note: c.mem[2], ch: story.CHAPTERS.indexOf(chapterOf(s.page)) };
       save(); show(c.to);
     }
@@ -221,21 +235,24 @@
     }
 
     function show(n) {
-      var P = story.PAGES[n], first = !s.seen[n] || s.page !== n, got = null;
+      var P = story.PAGES[n], first = !s.seen[n] || s.page !== n;
       if (s.page !== n || !s.seen[n]) { // reached now (not reopened)
-        if (P.drop) s.items = s.items.filter(function (i) { return i !== P.drop; });
-        if (P.gain && !has(P.gain)) { s.items.push(P.gain); got = story.ITEMS[P.gain]; }
+        lose(P.drop); take(P.gain);
       }
+      var got = fresh1.got, noted = fresh1.note; fresh1 = { got: [], note: '' };
       var puzzle = P.cipher || P.cross, doneFlag = 'done' + n, solved = !!(puzzle && s.flags[doneFlag]);
-      var text = solved ? P.done : typeof P.t === 'function' ? P.t(s) : P.t; // before `seen`: a page may speak of an earlier visit
+      // a crossword or a clock to tune has the page to itself, after the story (`goFlag`); the back button returns to the story
+      var alone = P.tune || (P.cross && !solved), goFlag = 'go' + n, inside = !!(alone && s.flags[goFlag]);
+      var text = inside ? [] : solved ? P.done : typeof P.t === 'function' ? P.t(s) : P.t; // before `seen`: a page may speak of an earlier visit
       s.page = n; s.seen[n] = true; save();
-      if (got || P.end) U.playSound('good');
+      if (got.length || P.end) U.playSound('good');
 
       var place = placeOf(n); s.been[place.id] = true; save();
       var box = el('div', { class: 'bk-choices' }), say = text.slice(), count = 0;
       var kids = text.map(function (t) { return el('p', null, t); });
       if (result) { kids.unshift(el('p', { class: 'bk-new' }, '🏆 ' + result)); say.unshift(result); result = ''; }
-      if (got) { kids.push(el('p', { class: 'bk-new' }, 'קיבלתם: ' + got.icon + ' ' + got.name)); say.push('קיבלתם: ' + got.name); }
+      if (noted && !P.end) { kids.unshift(el('p', { class: 'bk-memo' }, '📓 ' + noted)); say.unshift('הספר יזכור: ' + noted); }
+      if (got.length) { kids.push(el('p', { class: 'bk-new' }, 'קיבלתם: ' + got.map(function (g) { return g.icon + ' ' + g.name; }).join(', '))); say.push('קיבלתם: ' + got.map(function (g) { return g.name; }).join(', ')); }
       function add(t, sub, fn, cls, off) {
         var b = el('button', { class: 'bk-choice' + (cls || ''), type: 'button', disabled: !!off, onclick: fn }, el('span', null, [t, sub ? el('small', null, sub) : null]));
         box.appendChild(b); if (!off) say.push('אפשרות ' + (++count) + ': ' + t); return b;
@@ -245,20 +262,23 @@
         add('לסיום הפרק', null, function () { chapterEnd(n); });
       } else {
         if (P.riddle) riddle(P.riddle, kids, say);
-        if (puzzle) (P.cipher ? cipher : cross)(puzzle, n, solved, kids, say, function () { s.flags[doneFlag] = true; delete s.puz[n]; if (s.clues.indexOf(P.clue) === -1) s.clues.push(P.clue); save(); U.playSound('fixed'); show(n); });
+        if (alone && !inside) add(P.tune ? '⏰ מכוונים את השעון' : '✏️ פותרים את התשבץ', null, function () { s.flags[goFlag] = true; save(); U.playSound('tap'); show(n); });
+        else if (P.tune) tune(P.tune, kids, say);
+        else if (puzzle) (P.cipher ? cipher : cross)(puzzle, n, solved, kids, say, function () { s.flags[doneFlag] = true; delete s.puz[n]; if (s.clues.indexOf(P.clue) === -1) s.clues.push(P.clue); save(); U.playSound('fixed'); show(n); });
         if (solved) { kids.push(el('p', { class: 'bk-new' }, '📓 נרשם בפנקס: ' + P.clue)); say.push('נרשם בפנקס: ' + P.clue); }
         if (P.game) {
           var G = P.game, M = s.match && s.match.p === n ? s.match : null;
           add(M ? 'ממשיכים במשחק מול ' + story.RIVALS[G.rival].name : G.t, null, function () { matchScreen(G, n); }, ' is-game');
         }
-        (puzzle && !solved ? [] : P.c || []).forEach(function (c) { add(c.t, null, function () { choose(c); }, c.mem ? ' is-talk' : ''); });
+        (puzzle && !solved ? [] : P.c || []).forEach(function (c) { var off = c.need && !has(c.need); add(c.t, off ? c.why : null, function () { choose(c); }, c.talk ? ' is-talk' : '', off); });
       }
       var bag = s.items.filter(function (i) { return i !== 'map'; }); // the map has its own button above
-      var pic = el('figure', { class: 'bk-pic' + (P.cold ? ' is-frozen' : '') + (puzzle && !solved ? ' is-low' : ''), html: art.scene(P.pic) }, [
+      var pic = el('figure', { class: 'bk-pic' + (P.cold ? ' is-frozen' : '') + ((alone ? inside : puzzle && !solved) ? ' is-low' : ''), html: art.scene(P.pic) }, [
         el('span', { class: 'bk-where' }, (place ? place.icon + ' ' + place.name + ' · ' : '') + 'עמוד ' + n),
+        inside ? el('button', { class: 'bk-again', type: 'button', onclick: function () { delete s.flags[goFlag]; save(); show(n); } }, '📖 לסיפור') : null,
         bag.length ? el('span', { class: 'bk-bag', role: 'img', 'aria-label': 'בתיק: ' + bag.map(function (i) { return story.ITEMS[i].name; }).join(', ') }, bag.map(function (i) { return el('span', { title: story.ITEMS[i].name }, story.ITEMS[i].icon); })) : null]);
-      screen([bar(), el('div', { class: 'bk-spread' }, [pic, el('article', { class: 'bk-text', tabindex: '-1' }, kids.concat(box.children.length ? box : null, el('div', { class: 'bk-num' }, 'עמוד ' + n)))])], null, true);
-      if (P.riddle) listenDigits(); else if (puzzle && !solved) document.addEventListener('keydown', onKey = puzzleKey); else listenKeys();
+      screen([bar(), el('div', { class: 'bk-spread' }, [pic, el('article', { class: 'bk-text', tabindex: '-1' }, kids.concat(box.children.length ? box : null, el('div', { class: 'bk-num' }, 'עמוד ' + n)))])], inside ? function () { delete s.flags[goFlag]; save(); show(n); } : null, true);
+      if (P.riddle) listenDigits(); else if (puzzle && !solved && (inside || !alone)) document.addEventListener('keydown', onKey = puzzleKey); else listenKeys();
       readNow = function () { read(['עמוד ' + n].concat(say)); };
       if (first) { try { document.querySelector('.bk-text').focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
       readNow();
@@ -275,7 +295,7 @@
       document.addEventListener('keydown', onKey);
     }
 
-    /* ---------- a riddle: its answer is the page to turn to ---------- */
+    /* ---------- a riddle: a number to find; solving it opens the way (user, 2026-12-30: no turning to a page number) ---------- */
     var press = null; // the number pad on show: press(digit | 'del' | 'go')
     function listenDigits() {
       onKey = function (e) {
@@ -287,11 +307,11 @@
     }
     function riddle(R, kids, say) {
       var num = '', tries = 0, hint = 0;
-      var out = el('b', null, ''), goBtn = el('button', { class: 'bk-go', type: 'button', disabled: true, onclick: function () { press('go'); } }, 'עוברים');
+      var out = el('b', null, ''), goBtn = el('button', { class: 'bk-go', type: 'button', disabled: true, onclick: function () { press('go'); } }, 'בדיקה');
       var line = el('p', { class: 'bk-new', role: 'status', hidden: true });
       var hintBtn = el('button', { class: 'bk-hint', type: 'button', onclick: function () {
         if (hint < R.hints.length) { tell('רמז: ' + R.hints[hint++]); if (hint === R.hints.length) hintBtn.textContent = 'פתרון'; }
-        else { num = String(R.answer); draw(); tell('התשובה היא ' + R.answer + '. לחצו "עוברים".'); }
+        else { num = String(R.answer); draw(); tell('התשובה היא ' + R.answer + '. לחצו "בדיקה".'); }
       } }, 'רמז');
       function tell(t) { line.hidden = false; line.textContent = t; read([t]); }
       function draw() { out.textContent = num || '__'; goBtn.disabled = !num; }
@@ -299,9 +319,9 @@
         if (k === 'del') num = num.slice(0, -1);
         else if (k === 'go') {
           if (!num) return;
-          if (Number(num) === R.answer) { U.playSound('good'); choose({ to: R.answer }); return; }
+          if (Number(num) === R.answer) { U.playSound('good'); choose({ to: R.to || R.answer }); return; }
           tries++; U.playSound('bad'); num = '';
-          tell(tries === 1 ? 'זה לא העמוד הנכון. נסו שוב, אין מה להפסיד.' : 'גם לא זה. אולי רמז?');
+          tell(tries === 1 ? 'זה לא המספר. נסו שוב, אין מה להפסיד.' : 'גם לא זה. אולי רמז?');
         } else if (num.length < 3) { num += k; read([k]); }
         draw();
       };
@@ -310,8 +330,64 @@
       });
       if (R.chain) kids.push(el('div', { class: 'bk-chain', role: 'img', 'aria-label': 'שרשרת המספרים: ' + R.chain.join(', ') + ', ומה הלאה?' }, R.chain.concat('?').map(function (x) { return el('span', { class: x === '?' ? 'is-q' : '' }, String(x)); })));
       kids.push(el('p', { class: 'bk-ask' }, R.ask), line,
-        el('div', { class: 'bk-turnto' }, [el('output', null, ['לעמוד', out]), goBtn, hintBtn]), el('div', { class: 'bk-dial' }, keys));
-      if (R.chain) say.push('המספרים: ' + R.chain.join(', ')); say.push(R.ask); if (R.seen) { say.push('בתמונה: ' + R.seen); kids.push(el('p', { class: 'bk-sr' }, 'בתמונה: ' + R.seen)); } // for a screen reader say.push('התשובה היא מספר העמוד. מקישים אותו, ואז לוחצים עוברים');
+        el('div', { class: 'bk-turnto' }, [el('output', null, ['התשובה:', out]), goBtn, hintBtn]), el('div', { class: 'bk-dial' }, keys));
+      if (R.chain) say.push('המספרים: ' + R.chain.join(', ')); say.push(R.ask); if (R.seen) { say.push('בתמונה: ' + R.seen); kids.push(el('p', { class: 'bk-sr' }, 'בתמונה: ' + R.seen)); } // for a screen reader
+      say.push('מקישים את המספר, ואז לוחצים בדיקה');
+      draw();
+    }
+
+    /* ---------- tuning a clock: three little bells, each at one of five heights, must ring like the tune that is remembered.
+       It is played by ear; the first hint also shows the tune as a drawing, for whoever does not hear well ---------- */
+    var TONES = [330, 392, 494, 587, 740], PLACE = ['הראשון', 'האמצעי', 'האחרון'], audio = null;
+    function ring(f, at) {
+      try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume();
+        [1, 2.76].forEach(function (k, i) { // a small bell: the note, and a short high overtone
+          var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+          o.frequency.value = f * k; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(i ? 0.06 : 0.3, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + (i ? 0.25 : 0.75));
+          o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.8);
+        });
+      } catch (e) { /* no sound here: the drawing still helps */ }
+    }
+    function tune(R, kids, say) {
+      var now = (typeof R.start === 'function' ? R.start(s) : R.start).slice(), eye = false, red = -1, busy = 0, note = teller();
+      var cols = now.map(function (_, i) {
+        var up = el('button', { type: 'button', onclick: function () { turnBell(i, 1); } }, '▲'), down = el('button', { type: 'button', onclick: function () { turnBell(i, -1); } }, '▼');
+        var track = el('div', { class: 'bk-track' }, [4, 3, 2, 1, 0].map(function () { return el('span'); }));
+        return { up: up, down: down, track: track, el: el('div', { class: 'bk-bell' }, [up, track, down]) };
+      });
+      function draw(lit) {
+        cols.forEach(function (c, i) {
+          c.el.className = 'bk-bell' + (i === red ? ' is-bad' : '') + (i === lit ? ' is-lit' : '');
+          [].forEach.call(c.track.children, function (x, k) { var h = 4 - k; x.textContent = h === now[i] ? '🔔' : ''; x.className = eye && h === R.notes[i] ? 'is-goal' : ''; });
+          c.up.disabled = now[i] === 4; c.down.disabled = now[i] === 0;
+          c.up.setAttribute('aria-label', 'הפעמון ' + PLACE[i] + ', גובה ' + (now[i] + 1) + ' מתוך 5. להגביה'); c.down.setAttribute('aria-label', 'הפעמון ' + PLACE[i] + ', גובה ' + (now[i] + 1) + ' מתוך 5. להנמיך');
+        });
+      }
+      function turnBell(i, d) { now[i] = Math.max(0, Math.min(4, now[i] + d)); red = -1; note.say(''); ring(TONES[now[i]], 0); draw(i); }
+      function play(list, show) {
+        var my = ++busy; U.stopSpeaking();
+        list.forEach(function (h, i) { ring(TONES[h], i * 0.6); if (show) setTimeout(function () { if (busy === my) draw(i); }, i * 600); });
+        setTimeout(function () { if (busy === my) draw(); }, 1900);
+      }
+      function wrong() { return now.map(function (h, i) { return h === R.notes[i] ? -1 : i; }).filter(function (i) { return i >= 0; }); }
+      function check() {
+        var w = wrong(), here = s.page; play(now, true);
+        if (w.length) { note.say(w.length === 1 ? 'כמעט! פעמון אחד עוד לא נשמע נכון.' : 'עוד לא. הקשיבו שוב לשתי המנגינות, והשוו.'); return; }
+        note.say(R.right); setTimeout(function () { if (s.page === here && note.el.isConnected) { U.playSound('fixed'); choose({ to: R.to }); } }, 1900);
+      }
+      function hint() {
+        var w = wrong();
+        if (!eye) { eye = true; draw(); note.say('רמז: הריבוע הסגול מראה לאיזה גובה כל פעמון צריך להגיע.'); return; }
+        if (!w.length) { note.say('כל הפעמונים במקום. לחצו "' + R.go + '".'); return; }
+        if (red === w[0]) { now[red] = R.notes[red]; note.say('הפעמון ' + PLACE[red] + ' במקום.'); red = -1; draw(); return; }
+        red = w[0]; draw(); note.say('הפעמון ' + PLACE[red] + ' ' + (now[red] < R.notes[red] ? 'נמוך מדי. לחצו ▲' : 'גבוה מדי. לחצו ▼'));
+      }
+      kids.push(el('p', { class: 'bk-ask' }, R.ask), el('div', { class: 'bk-tunebtns' }, [
+        el('button', { type: 'button', onclick: function () { play(R.notes); note.say('כך שרה ' + R.from + '.'); } }, R.icon + ' ' + R.from), el('button', { type: 'button', onclick: function () { play(now, true); note.say(''); } }, '⏰ השעון'),
+        el('button', { class: 'bk-hint', type: 'button', onclick: hint }, 'רמז')]),
+        el('div', { class: 'bk-tune' }, cols.map(function (c) { return c.el; })), note.el, el('div', { class: 'bk-turnto' }, el('button', { class: 'bk-go is-wide', type: 'button', onclick: check }, R.go)));
+      say.push(R.ask, 'הכפתור ' + R.from + ' משמיע את המנגינה הנכונה, והכפתור השעון משמיע מה כיוונתם');
       draw();
     }
 
@@ -388,60 +464,81 @@
       draw();
     }
 
-    // a small crossword: rows only; the coloured column spells the word
-    function cross(X, n, solved, kids, say, win) {
-      var rows = X.rows.map(function (R) { return { w: plainWord(R.w), i: R.i, q: R.q }; });
-      var before = Math.max.apply(null, rows.map(function (R) { return R.i; })), width = before + 1 + Math.max.apply(null, rows.map(function (R) { return R.w.length - 1 - R.i; }));
-      var val = s.puz[n] || {}, row = 0, col = 0, bad = {}, note = teller(), cells = [];
-      function key(r, c) { return r + ',' + c; }
-      function right(r) { return rows[r].w.split('').every(function (l, c) { return val[key(r, c)] === l; }); }
-      function full(r) { return rows[r].w.split('').every(function (l, c) { return val[key(r, c)]; }); }
-      function firstEmpty(r) { for (var c = 0; c < rows[r].w.length; c++) if (!val[key(r, c)]) return c; return 0; }
-      var grid = el('div', { class: 'bk-cross' + (solved ? ' is-done' : ''), style: { gridTemplateColumns: 'repeat(' + width + ', 1fr)' } });
-      rows.forEach(function (R, r) {
-        R.w.split('').forEach(function (l, c) {
-          var b = el('button', { type: 'button', disabled: solved, style: { gridRow: String(r + 1), gridColumn: String(before - R.i + c + 1) }, onclick: function () { go(r, c); } });
-          cells.push({ b: b, r: r, c: c, key: c === R.i }); grid.appendChild(b);
-        });
-      });
+    /* a small real crossword, clues across and down (js/book/cross.js); the coloured squares, row by row, spell the secret word */
+    function cross(C, n, solved, kids, say, win) {
+      var X = BG.BookCross[C.word], val = s.puz[n] || {}, bad = {}, note = teller(), at = 0, pos = 0, starts = [], ran = 0, ranAt = '';
+      function secret(give) { return el('div', { class: 'bk-secret', role: 'img', 'aria-label': 'המילה הסודית' }, [el('b', null, 'המילה הסודית:')].concat(X.key.map(function (k, i) { return el('span', null, give ? C.word[i] : val[k[0] + ',' + k[1]] || ''); }))); }
+      if (solved) { kids.push(secret(true)); say.push('המילה הסודית: ' + C.word); return; }
+      X.words.forEach(function (w) { var k = w[1] + ',' + w[2]; if (starts.indexOf(k) === -1) starts.push(k); }); // they are in reading order
+      var words = X.words.map(function (w) {
+        return { w: plainWord(w[0]), q: w[4], down: !!w[3], no: starts.indexOf(w[1] + ',' + w[2]) + 1, k: w[0].split('').map(function (l, i) { return w[3] ? (w[1] + i) + ',' + w[2] : w[1] + ',' + (w[2] + i); }) };
+      }).sort(function (a, b) { return a.down - b.down || a.no - b.no; });
+      var cells = {}, keys = X.key.map(function (k) { return k[0] + ',' + k[1]; });
+      function right(x) { return x.k.every(function (k, i) { return val[k] === x.w[i]; }); }
+      function full(x) { return x.k.every(function (k) { return val[k]; }); }
+      function locked(k) { return words.some(function (x) { return x.k.indexOf(k) !== -1 && right(x); }); }
+      function gap(x) { for (var i = 0; i < x.k.length; i++) if (!val[x.k[i]]) return i; for (i = 0; i < x.k.length; i++) if (!locked(x.k[i])) return i; return 0; }
+      function dir(x) { return x.down ? 'מאונך' : 'מאוזן'; }
+      var grid = el('div', { class: 'bk-cross' + (X.rows > 5 ? ' is-tall' : ''), style: { gridTemplateColumns: 'repeat(' + X.cols + ', auto)' } }), box = el('div');
+      words.forEach(function (x) { x.k.forEach(function (k) {
+        if (cells[k]) return; var rc = k.split(',');
+        var no = starts.indexOf(k), b = el('b'), t = el('button', { type: 'button', style: { gridRow: String(+rc[0] + 1), gridColumn: String(+rc[1] + 1) }, onclick: function () { press1(k); } }, [no >= 0 ? el('i', { 'aria-hidden': 'true' }, String(no + 1)) : null, b]);
+        cells[k] = { t: t, b: b }; grid.appendChild(t);
+      }); });
       var clue = el('p', { class: 'bk-ask' });
-      function go(r, c) { row = r; col = c; note.say(''); draw(); read(['שורה ' + (r + 1), rows[r].q, rows[r].w.length + ' אותיות']); }
-      function draw() {
-        cells.forEach(function (x) {
-          var v = solved ? rows[x.r].w[x.c] : val[key(x.r, x.c)] || '', ok = solved || right(x.r);
-          x.b.textContent = v; x.b.className = (x.key ? 'is-key ' : '') + (ok ? 'is-ok ' : '') + (!solved && x.r === row ? 'is-row ' : '') + (!solved && x.r === row && x.c === col ? 'is-on ' : '') + (bad[key(x.r, x.c)] ? 'is-bad' : '');
-          x.b.setAttribute('aria-label', 'שורה ' + (x.r + 1) + ', אות ' + (x.c + 1) + ': ' + (v || 'ריק'));
-        });
-        clue.textContent = 'שורה ' + (row + 1) + ': ' + rows[row].q + ' (' + rows[row].w.length + ')';
+      function step(d) { return function () { go((at + d + words.length) % words.length); }; }
+      var line = el('div', { class: 'bk-clue' }, [el('button', { type: 'button', 'aria-label': 'ההגדרה הקודמת', onclick: step(-1) }, '▶'), clue, el('button', { type: 'button', 'aria-label': 'ההגדרה הבאה', onclick: step(1) }, '◀')]);
+      function told() { var x = words[at]; return [dir(x) + ' ' + x.no, x.q, x.w.length + ' אותיות']; }
+      function go(i, p) { at = i; pos = p === undefined ? gap(words[i]) : p; note.say(''); draw(); read(told()); }
+      // a square of two words: a second press turns from across to down
+      function press1(k) {
+        var mine = words.map(function (x, i) { return i; }).filter(function (i) { return words[i].k.indexOf(k) !== -1; });
+        var i = words[at].k[pos] === k && mine.length > 1 ? mine.filter(function (x) { return x !== at; })[0] : mine.indexOf(at) !== -1 ? at : mine.filter(function (x) { return !right(words[x]); })[0];
+        if (i === undefined) i = mine[0]; go(i, words[i].k.indexOf(k));
       }
-      function after() { // a row was filled
-        if (rows.every(function (R, r) { return right(r); })) { win(); return true; }
-        if (right(row)) { U.playSound('good'); for (var k = 1; k <= rows.length; k++) { var r = (row + k) % rows.length; if (!right(r)) { go(r, firstEmpty(r)); return true; } } }
-        note.say('השורה מלאה, אבל זו לא המילה. אפשר למחוק ולנסות שוב.'); return false;
+      function draw() {
+        var x = words[at];
+        Object.keys(cells).forEach(function (k) {
+          var c = cells[k], v = val[k] || '';
+          c.b.textContent = v; c.t.className = (keys.indexOf(k) !== -1 ? 'is-key ' : '') + (locked(k) ? 'is-ok ' : '') + (x.k.indexOf(k) !== -1 ? 'is-row ' : '') + (x.k[pos] === k ? 'is-on ' : '') + (bad[k] ? 'is-bad' : '');
+          var rc = k.split(','); c.t.setAttribute('aria-label', 'שורה ' + (+rc[0] + 1) + ', משבצת ' + (+rc[1] + 1) + ': ' + (v || 'ריק'));
+        });
+        clue.innerHTML = ''; clue.appendChild(el('b', null, dir(x) + (x.down ? ' ↓ ' : ' ← ') + x.no + ': ')); clue.appendChild(document.createTextNode(x.q + ' (' + x.w.length + ')'));
+        box.innerHTML = ''; box.appendChild(secret());
+      }
+      function after() { // a word was filled
+        if (words.every(right)) { win(); return true; }
+        if (right(words[at])) { U.playSound('good'); for (var k = 1; k < words.length; k++) { var i = (at + k) % words.length; if (!right(words[i])) { go(i); return true; } } }
+        note.say('המילה מלאה, אבל היא לא מתאימה להגדרה. אפשר למחוק ולנסות שוב.'); return false;
       }
       function put(l) {
-        if (right(row)) return;
-        note.say('');
-        if (!l) { if (!val[key(row, col)] && col > 0) col--; delete val[key(row, col)]; delete bad[key(row, col)]; }
-        else { val[key(row, col)] = l; delete bad[key(row, col)]; read([l]); }
+        var x = words[at], k = x.k[pos], i; note.say('');
+        if (right(x)) return;
+        if (!l) {
+          if (!val[k] || locked(k)) for (i = pos - 1; i >= 0; i--) if (!locked(x.k[i])) { pos = i; break; }
+          k = x.k[pos]; if (!locked(k)) { delete val[k]; delete bad[k]; }
+        } else {
+          // the cursor skips letters that a crossing word has already filled; whoever types the whole word types them too: let them pass
+          if (ranAt !== at + ',' + pos) { ranAt = at + ',' + pos; for (ran = pos; ran > 0 && locked(x.k[ran - 1]); ran--); }
+          if (ran < pos && l !== x.w[pos] && l === val[x.k[ran]]) { ran++; read([l]); return; }
+          if (locked(k)) { for (i = pos + 1; i < x.k.length && locked(x.k[i]); i++); if (i >= x.k.length) i = gap(x); pos = i; k = x.k[i]; } // that letter is already right
+          val[k] = l; delete bad[k]; read([l]);
+        }
         s.puz[n] = val; save(); U.playSound('tap');
-        if (l && full(row)) { if (after()) return; } else if (l && col < rows[row].w.length - 1) col++;
+        if (l) { if (full(x)) { if (after()) return; } else { for (i = pos + 1; i < x.k.length && val[x.k[i]]; i++); pos = i < x.k.length ? i : gap(x); } }
         draw();
       }
       function hint() {
-        var w = rows[row].w, wrong = w.split('').map(function (l, c) { return c; }).filter(function (c) { return val[key(row, c)] && val[key(row, c)] !== w[c]; });
-        if (wrong.length && !wrong.every(function (c) { return bad[key(row, c)]; })) { wrong.forEach(function (c) { bad[key(row, c)] = true; }); col = wrong[0]; draw(); note.say(wrong.length === 1 ? 'האות שבאדום לא מתאימה.' : 'האותיות שבאדום לא מתאימות.'); return; }
-        var c = wrong.length ? wrong[0] : firstEmpty(row);
-        val[key(row, c)] = w[c]; delete bad[key(row, c)]; s.puz[n] = val; save(); col = c;
-        if (full(row) && after()) return;
-        col = full(row) ? c : firstEmpty(row); draw(); note.say('האות ' + (c + 1) + ' בשורה היא ' + w[c] + '.');
+        var x = words[at], wrong = x.k.filter(function (k, i) { return val[k] && val[k] !== x.w[i]; });
+        if (wrong.length && !wrong.every(function (k) { return bad[k]; })) { wrong.forEach(function (k) { bad[k] = true; }); pos = x.k.indexOf(wrong[0]); draw(); note.say(wrong.length === 1 ? 'האות שבאדום לא מתאימה.' : 'האותיות שבאדום לא מתאימות.'); return; }
+        if (right(x)) { after(); return; }
+        var i = wrong.length ? x.k.indexOf(wrong[0]) : gap(x); val[x.k[i]] = x.w[i]; delete bad[x.k[i]]; s.puz[n] = val; save(); pos = i;
+        if (full(x) && after()) return;
+        if (!full(x)) pos = gap(x); draw(); note.say('האות ' + (i + 1) + ' היא ' + x.w[i] + '.');
       }
-      kids.push(grid);
-      if (solved) { say.push('המילה בעמודה הצבועה: ' + X.word); draw(); return; }
-      while (row < rows.length - 1 && right(row)) row++;
-      col = firstEmpty(row);
-      kids.push(clue, note.el, letters(ABC.split(''), 'is-8', put, hint));
-      say.push('שורה ' + (row + 1), rows[row].q, rows[row].w.length + ' אותיות. כותבים במקלדת');
+      for (at = 0; at < words.length - 1 && right(words[at]); at++); pos = gap(words[at]);
+      kids.push(grid, box, line, note.el, letters(ABC.split(''), 'is-8', put, hint));
+      say.push.apply(say, told().concat('כותבים במקלדת. הכפתור ההגדרה הבאה עובר למילה אחרת'));
       draw();
     }
 
