@@ -331,8 +331,9 @@
       return;
     }
     var p = BG.state.prefs;
-    var games = BG.all();
-    var gameId = opts.gameId || (screenGame && screenGame.id) || (games[0] && games[0].id);
+    var games = BG.all().filter(function (g) { return !g.noLevels; }); // the list is for choosing a level
+    var gameId = opts.gameId || (screenGame && screenGame.id);
+    if (!games.some(function (g) { return g.id === gameId; })) gameId = games[0] && games[0].id;
     var dirty = false;
 
     var nameInput = el('input', {
@@ -427,7 +428,7 @@
     document.body.appendChild(dialog);
     dialog.showModal();
     dialogEntry = 1; setDepth(want); // opened by a tap: back closes it
-    if (opts.gameId || screenGame) levelSection.scrollIntoView({ block: 'start' });
+    if ((opts.gameId || screenGame) && !(BG.getGame(opts.gameId || screenGame.id) || {}).noLevels) levelSection.scrollIntoView({ block: 'start' });
   }
 
   /* ---------- home ---------- */
@@ -457,11 +458,11 @@
         }) : null
       ])]),
       el('span', { class: 'game-card-tag' }, g.tagline),
-      el('span', { class: 'game-card-level' }, [
+      g.noLevels ? el('span', { class: 'game-card-level' }, el('span', { class: 'level-pill' }, 'משחק חופשי')) : el('span', { class: 'game-card-level' }, [
         levelPill(lv),
         el('span', { class: 'game-card-stage' }, BG.stageOf(lv).name)
       ]),
-      el('span', { class: 'mini-bar', 'aria-hidden': 'true' },
+      g.noLevels ? null : el('span', { class: 'mini-bar', 'aria-hidden': 'true' },
         el('span', { class: 'mini-bar-fill', style: { width: Math.round(lv / BG.maxLevelOf(g.id) * 100) + '%' } }))
     ]));
   }
@@ -727,7 +728,7 @@
       var n = BG.all().filter(function (g) { var t = BG.state.trophies[g.id]; return t && t[tr.kind]; }).length;
       return n ? el('span', null, [el('span', { class: 'trophy-icon' + trophyClass(tr.kind), html: rewardSvg(tr.kind) }), tr.label + ': ' + n]) : null;
     });
-    var atTop = won.some(function (g) { return !ENDLESS[g.id] && trophyKind(g.id) === trophyForLevel(g.id, BG.maxLevelOf(g.id)); });
+    var atTop = won.some(function (g) { return !ENDLESS[g.id] && !g.noLevels && trophyKind(g.id) === trophyForLevel(g.id, BG.maxLevelOf(g.id)); });
     return el('section', { class: 'section trophies' }, [
       el('h2', { class: 'section-title' }, 'המדליות והגביעים שלי'),
       el('p', { class: 'trophy-counts' }, counts),
@@ -794,7 +795,7 @@
     var speakText = game.name + '. ' + game.instructions.join(' ');
 
     var startBtn = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { startGame(game, daily, level); } },
-      'התחלה ברמה ' + level);
+      game.noLevels ? 'התחל' : 'התחלה ברמה ' + level);
     // a game with "לימוד הכללים": the first time it is the big button, later a small one
     var tutBtn = null;
     if (game.tutorial) {
@@ -803,7 +804,7 @@
         onclick: function () { startGame(game, daily, level, true); } }, learnt ? '🎓 לימוד הכללים שוב' : '🎓 לימוד הכללים (דקה)');
       if (!learnt) {
         // skipping counts as seen: next time the tutorial is the small button, not the big one
-        startBtn.className = 'btn btn-secondary'; startBtn.textContent = 'דלג, התחלה ברמה ' + level;
+        startBtn.className = 'btn btn-secondary'; startBtn.textContent = game.noLevels ? 'דלג, התחל' : 'דלג, התחלה ברמה ' + level;
         startBtn.onclick = function () { BG.state.tutored[game.id] = true; BG.save(); startGame(game, daily, level); };
       }
     }
@@ -832,7 +833,7 @@
         el('div', { class: 'intro-head' }, [
           gameIcon(game),
           el('div', null, [
-            el('div', { class: 'intro-chips' }, [skillChip(game.skill), el('span', { class: 'level-pill' }, 'רמה ' + level + ' מתוך ' + BG.maxLevelOf(game.id))]),
+            el('div', { class: 'intro-chips' }, [skillChip(game.skill), el('span', { class: 'level-pill' }, game.noLevels ? 'משחק חופשי' : 'רמה ' + level + ' מתוך ' + BG.maxLevelOf(game.id))]),
             el('h1', { class: 'intro-title' }, game.name),
             el('p', { class: 'intro-tag' }, game.tagline)
           ])
@@ -850,7 +851,7 @@
         ]) : null
       ]),
       el('div', { class: 'intro-side' }, [
-        game.levelPicker ? null : el('div', { class: 'level-box level-box-compact' }, [
+        game.levelPicker || game.noLevels ? null : el('div', { class: 'level-box level-box-compact' }, [
           el('p', { class: 'level-now' }, [
             el('strong', null, 'הרמה שלכם:'),
             el('span', { class: 'level-pill' }, 'רמה ' + level + ' מתוך ' + BG.maxLevelOf(game.id)),
@@ -1199,7 +1200,7 @@
     var progressRow = el('div', { class: 'play-progress-row' }, [
       el('span', { class: 'play-bar', 'aria-hidden': 'true' }, progressBar),
       progressText,
-      test ? null : tutorial ? el('span', { class: 'level-pill tut-pill' }, '🎓 לימוד') : book ? el('span', { class: 'level-pill' }, 'מול ' + book.rival.name) : levelPill(level), // beside the progress, not the name
+      test ? null : tutorial ? el('span', { class: 'level-pill tut-pill' }, '🎓 לימוד') : book ? el('span', { class: 'level-pill' }, 'מול ' + book.rival.name) : game.noLevels ? null : levelPill(level), // beside the progress, not the name
       clock
     ]);
     var head = el('div', { class: 'play-head' }, [
@@ -1540,6 +1541,7 @@
         if (endless) { // board after board: just its number
           session.boards = cur - 1;
           progressBar.parentNode.hidden = true;
+          if (game.noLevels) { progressText.appendChild(el('span', null, 'משחק חופשי')); return; } // the game counts by itself
           progressText.setAttribute('aria-label', 'משחק חופשי, לוח ' + cur);
           progressText.appendChild(el('span', { 'aria-hidden': 'true' }, 'משחק חופשי · לוח ' + cur));
           return;
@@ -1713,6 +1715,7 @@
      daily training) brings board after board with no end, and no more levels or rewards to ask for. */
   var ENDLESS = { kakuro: true, lamps: true, skyscrapers: true, boxes: true }; // after the top level: 'משחק חופשי'
   function endlessAt(id, level) {
+    if ((BG.getGame(id) || {}).noLevels) return true; // a game with no levels at all (trios)
     var top = BG.maxLevelOf(id);
     return !!ENDLESS[id] && level >= top && !!(BG.state.trophies[id] || {})[trophyForLevel(id, top)];
   }
@@ -1757,7 +1760,8 @@
     var acc = total ? correct / total : 0;
     var newLevel = playedLevel;
     var top = BG.maxLevelOf(game.id);
-    if (acc >= 0.85) newLevel = Math.min(top, playedLevel + 1);
+    if (game.noLevels) newLevel = playedLevel;
+    else if (acc >= 0.85) newLevel = Math.min(top, playedLevel + 1);
     else if (acc < 0.5 && !game.noDrop) newLevel = Math.max(BG.MIN_LEVEL, playedLevel - 1); // noDrop: a level reached stays (dominoes, user)
 
     var oldBest = getBest(game.id);
@@ -1765,7 +1769,7 @@
     var newStage = BG.stageOf(newLevel);
     // Winning level 10, 20, 30 or 40 earns a medal; 50, 70, 85 or 100 a trophy (BG.TROPHIES)
     // (each once per game; replays still show the card)
-    var won = acc >= 0.85;
+    var won = acc >= 0.85 && !game.noLevels;
     var wonTop = playedLevel === top && won;
     var trophyWon = won ? trophyForLevel(game.id, playedLevel) : null;
     if (trophyWon) {
@@ -1784,7 +1788,8 @@
     U.playSound(leveledUp || wonTop ? 'win' : 'done'); // a level won: the happy fanfare
     var headline = acc >= 0.85 ? 'מצוין!' : acc >= 0.6 ? 'עבודה טובה!' : 'כל הכבוד על ההתמדה!';
     var levelMsg;
-    if (wonTop) levelMsg = 'סיימתם בהצלחה את רמה ' + top + '!';
+    if (game.noLevels) levelMsg = '';
+    else if (wonTop) levelMsg = 'סיימתם בהצלחה את רמה ' + top + '!';
     else if (leveledUp && newStage !== oldStage) levelMsg = 'עליתם לרמה ' + newLevel + ' ונכנסתם לשלב חדש: ' + newStage.name + '!';
     else if (leveledUp && newLevel === top) levelMsg = 'הגעתם לרמה הגבוהה ביותר, ' + top + '. מדהים!';
     else if (leveledUp) levelMsg = 'עליתם לרמה ' + newLevel + '. בפעם הבאה יהיה קצת יותר מאתגר.';
@@ -1807,7 +1812,7 @@
       onclick: function () { startGame(game, daily, getLevel(game.id)); } });
     function showPick() {
       var lv = getLevel(game.id);
-      againBtn.textContent = lv > playedLevel ? 'להמשיך לרמה ' + lv : !daily && endlessAt(game.id, lv) ? 'למשחק חופשי' : 'לשחק שוב (רמה ' + lv + ')';
+      againBtn.textContent = game.noLevels ? 'לשחק שוב' : lv > playedLevel ? 'להמשיך לרמה ' + lv : !daily && endlessAt(game.id, lv) ? 'למשחק חופשי' : 'לשחק שוב (רמה ' + lv + ')';
     }
     actions.push(againBtn);
     showPick();
@@ -1815,12 +1820,12 @@
     // home, and beside it the settings of this game (the way to pick another level now that − / + are gone)
     var setBtn = el('button', { class: 'btn btn-quiet with-icon', type: 'button', onclick: function () { openSettings({ gameId: game.id }); } }, [
       el('span', { class: 'btn-ico', 'aria-hidden': 'true', html: document.querySelector('#btn-settings svg').outerHTML }), el('span', null, 'שינוי רמה')]);
-    actions.push(el('div', { class: 'result-row' }, [homeButton('btn-quiet', renderHome), setBtn]));
+    actions.push(el('div', { class: 'result-row' }, [homeButton('btn-quiet', renderHome), game.noLevels ? null : setBtn]));
 
     app.appendChild(el('section', { class: 'result' }, [
       // which game this was, and at which level
       el('div', { class: 'result-game' }, [gameIcon(game), el('div', null, [
-        el('div', { class: 'result-game-name' }, game.name), el('div', { class: 'result-game-lv' }, 'רמה ' + playedLevel)])]),
+        el('div', { class: 'result-game-name' }, game.name), game.noLevels ? null : el('div', { class: 'result-game-lv' }, 'רמה ' + playedLevel)])]),
       el('h1', { class: 'result-title' }, headline),
       el('p', { class: 'result-score' }, [
         'עניתם נכון על ',
@@ -1833,7 +1838,7 @@
       result.note ? el('p', { class: 'result-note' }, result.note) : null,
       elapsedMs !== null && elapsedMs !== undefined ? el('p', { class: 'result-time' }, 'זמן המשחק: ' + formatTime(elapsedMs)) : null,
       trophyWon ? trophyCard(game, trophyWon, playedLevel) : null,
-      el('p', { class: 'result-level' + (leveledUp || wonTop ? ' is-up' : '') }, levelMsg),
+      levelMsg ? el('p', { class: 'result-level' + (leveledUp || wonTop ? ' is-up' : '') }, levelMsg) : null,
       el('div', { class: 'result-actions' }, actions)
     ]));
 

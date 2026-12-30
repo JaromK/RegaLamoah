@@ -12,7 +12,8 @@
   var COLOR_WORDS = [['אדום', 'אדומים'], ['ירוק', 'ירוקים'], ['סגול', 'סגולים']];
   var FILL_WORDS = [['מלא', 'מלאים'], ['ריק', 'ריקים'], ['עם פסים', 'עם פסים']];
 
-  /* Per level (1–50): f = features in play (2: shape + colour, 3: + count, 4: + fill), n = cards,
+  /* The levels are used only by the ability test (js/ability-test.js); the game itself has none, see playOn below.
+     Per level (1–50): f = features in play (2: shape + colour, 3: + count, 4: + fill), n = cards,
      give = one card of a trio is already chosen, uniq = the board has exactly one trio,
      find = trios to find on one board, exact = the board has exactly that many,
      hard = every trio on the board differs in at least three features (fewer easy "same" clues),
@@ -173,6 +174,157 @@
     return bad.length ? 'ב' + bad.join(' וב') + ': שניים זהים ואחד שונה' : '';
   }
 
+  /* ---------- the game itself (user, 2026-12-30): like the real card game, with no levels and no end ----------
+     12 cards from the full pack of 81; a trio found leaves the table and three new cards take its place. No trio on
+     the table: three more cards are added. When the pack runs out, the cards that left are shuffled and come back.
+     In the daily training it ends after DAILY trios. */
+  var TABLE = 12, DAILY = 6;
+  function newGame(shuffle) {
+    var S = { cards: [], pack: shuffle(deck(4)), out: [], shuffle: shuffle };
+    fill(S);
+    return S;
+  }
+  function draw(S) {
+    if (!S.pack.length) { S.pack = S.shuffle(S.out); S.out = []; }
+    return S.pack.pop();
+  }
+  // up to 12 cards, and three more while there is no trio; returns how many were added past the 12
+  function fill(S) {
+    var extra = 0;
+    while (S.cards.length < TABLE) S.cards.push(draw(S));
+    while (!allTrios(S.cards, 4).length) { for (var k = 0; k < 3; k++) S.cards.push(draw(S)); extra += 3; }
+    return extra;
+  }
+  // a trio leaves: new cards in the same places, or (more than 12 on the table) the last cards move into the holes
+  function take(S, trio) {
+    var fresh = [], n = S.cards.length;
+    trio.forEach(function (i) { S.out.push(S.cards[i]); });
+    if (n - 3 < TABLE) trio.forEach(function (i) { S.cards[i] = draw(S); fresh.push(S.cards[i]); });
+    else {
+      var last = S.cards.splice(n - 3, 3).filter(function (c, k) { return trio.indexOf(n - 3 + k) === -1; });
+      trio.forEach(function (i) { if (i < n - 3) S.cards[i] = last.shift(); });
+    }
+    var before = S.cards.length, extra = fill(S);
+    return { fresh: fresh.concat(S.cards.slice(before)), extra: extra };
+  }
+  // the trio that is easiest to see (most features the same), with the cards already chosen when there is one
+  function easiest(cards, chosen) {
+    var ts = allTrios(cards, 4), withAll = ts.filter(function (t) { return chosen.every(function (i) { return t.indexOf(i) !== -1; }); });
+    return (withAll.length ? withAll : ts).sort(function (x, y) {
+      return sameCount(cards[y[0]], cards[y[1]], cards[y[2]], 4) - sameCount(cards[x[0]], cards[x[1]], cards[x[2]], 4);
+    })[0];
+  }
+  function why(a, b, c) {
+    var words = { shape: SHAPE_WORDS, color: COLOR_WORDS, fill: FILL_WORDS };
+    return FEATS.map(function (ft, i) {
+      if (a[i] === b[i] && b[i] === c[i]) return NAMES[ft] + ': ' + (ft === 'count' ? 'בכולם ' + (a[i] + 1) : 'כולם ' + words[ft][a[i]][1]);
+      return NAMES[ft] + ': כולם שונים';
+    }).join('; ');
+  }
+
+  function playOn(root, ctx) {
+    var el = ctx.el, T = ctx.tutorial, G = newGame(ctx.shuffle), found = 0, goal = T ? 2 : DAILY;
+    // the guided round: first an easy trio, then one that differs in most features
+    if (T) while (sameCount.apply(null, easiest(G.cards, []).map(function (i) { return G.cards[i]; }).concat([4])) < 3) G = newGame(ctx.shuffle);
+    var picked = [], wrong = false, busy = false, fresh = [], tip = null;
+    var countLine = el('p', { class: 'tr-count', 'aria-live': 'polite' });
+    var table = el('div', { class: 'tr-board tr-live' });
+    var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
+    root.__tr = G; // read by the automated tests
+    root.appendChild(countLine); root.appendChild(table);
+    root.appendChild(el('div', { class: 'g-actions' }, [hintBtn]));
+    count(); render();
+    ctx.setStatus('מצאו שלושה קלפים שמתאימים');
+    setTimeout(fit, 0);
+
+    function fit() { ctx.fitSize(table, '--trh', '8.5rem', 44); }
+    function count() {
+      countLine.textContent = 'שלישיות שמצאתם: ' + found;
+      ctx.setProgress(found + 1, goal);
+    }
+    function render() {
+      table.innerHTML = '';
+      table.style.setProperty('--trc', String(G.cards.length / 3)); // columns on a wide screen: three rows, as on a real table
+      G.cards.forEach(function (c, i) {
+        var on = picked.indexOf(i) !== -1;
+        table.appendChild(el('button', {
+          class: 'tr-card' + (on ? wrong ? ' is-wrong' : ' is-picked' : '') + (tip && tip.shown.indexOf(i) !== -1 ? ' is-shown' : '') + (fresh.indexOf(c) !== -1 ? ' is-fresh' : ''),
+          type: 'button', 'aria-pressed': String(on), 'aria-label': describe(c, 4), html: shapeSvg(c, 4), onclick: function () { tap(i); }
+        }));
+      });
+    }
+    function mark() { // the same cards: only their looks change
+      [].forEach.call(table.children, function (b, i) {
+        var on = picked.indexOf(i) !== -1;
+        b.classList.toggle('is-picked', on && !wrong); b.classList.toggle('is-wrong', on && wrong);
+        b.classList.toggle('is-shown', !!tip && tip.shown.indexOf(i) !== -1); b.classList.remove('is-fresh');
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
+    function tap(i) {
+      if (busy) return;
+      ctx.sound('tap');
+      if (wrong) { wrong = false; picked = []; ctx.setStatus('מצאו שלושה קלפים שמתאימים'); }
+      var at = picked.indexOf(i);
+      if (at !== -1) picked.splice(at, 1); else picked.push(i);
+      if (picked.length === 3) check(); else mark();
+    }
+    function check() {
+      var c = picked.map(function (i) { return G.cards[i]; });
+      if (!isTrio(c[0], c[1], c[2], 4)) { // the red cards stay until the next press
+        wrong = true; mark(); ctx.sound('bad');
+        ctx.setStatus('לא שלישייה. ' + whyNot(c[0], c[1], c[2], 4));
+        return;
+      }
+      busy = true; tip = null; mark();
+      picked.forEach(function (i) { table.children[i].classList.remove('is-picked'); table.children[i].classList.add('is-correct'); });
+      hintBtn.disabled = true;
+      ctx.sound('good'); ctx.setStatus('שלישייה! ' + why(c[0], c[1], c[2]));
+      ctx.wait(1600).then(function () {
+        found++;
+        if (!ctx.endless && found >= goal) { ctx.finish({ correct: goal, total: goal, note: 'מצאתם ' + goal + ' שלישיות. מחוץ לאימון היומי אפשר לשחק בלי סוף.' }); return; }
+        var size = G.cards.length, r = take(G, picked.slice());
+        picked = []; fresh = r.fresh; busy = false; hintBtn.disabled = false;
+        count(); render(); if (G.cards.length !== size) fit();
+        ctx.setStatus(r.extra ? 'לא הייתה שלישייה על השולחן, לכן נוספו ' + r.extra + ' קלפים' : r.fresh.length ? 'נכנסו 3 קלפים חדשים. מצאו עוד שלישייה' : 'מצאו עוד שלישייה');
+      });
+    }
+    /* a hint, one step at a press: a card of a trio; a second one, and what the third must look like; the third, and why */
+    function hint() {
+      if (busy) return;
+      if (wrong) { wrong = false; picked = []; }
+      if (!tip) { tip = { trio: easiest(G.cards, picked), shown: [] }; picked = []; }
+      if (tip.shown.length < 3) tip.shown.push(tip.trio[tip.shown.length]);
+      var c = tip.trio.map(function (i) { return G.cards[i]; });
+      mark(); ctx.sound('tap');
+      ctx.setStatus(tip.shown.length === 1 ? 'רמז: הקלף הצהוב שייך לשלישייה. אילו שניים מתאימים לו?'
+        : tip.shown.length === 2 ? 'רמז: שני הצהובים שייכים לשלישייה. הקלף השלישי: ' + describe(c[2], 4)
+          : 'אלה השלושה. ' + why(c[0], c[1], c[2]) + '. לחצו עליהם');
+    }
+
+    // "לימוד הכללים": card by card, and why the three fit
+    function lesson() {
+      if (busy || found >= goal) return null;
+      if (!lesson.at || lesson.n !== found) {
+        lesson.n = found;
+        lesson.at = found ? allTrios(G.cards, 4).sort(function (x, y) { return same(x) - same(y); })[0] : easiest(G.cards, []);
+      }
+      return lesson.at;
+    }
+    function same(t) { return sameCount(G.cards[t[0]], G.cards[t[1]], G.cards[t[2]], 4); }
+    root.__tutNext = function () {
+      if (busy && found < goal) return countLine; // the trio is leaving
+      var t = lesson(); if (!t) return null;
+      var next = t.filter(function (i) { return picked.indexOf(i) === -1; })[0];
+      return next === undefined ? null : table.children[next];
+    };
+    root.__tutSay = function () {
+      if (busy) return 'השלישייה יוצאת מהשולחן, ובמקומה נכנסים קלפים חדשים.';
+      var t = lesson(); if (!t) return null;
+      return (found ? 'והנה עוד אחת. ' : '') + 'לחצו על שלושת הקלפים המסומנים, אחד אחד. ' + why(G.cards[t[0]], G.cards[t[1]], G.cards[t[2]]) + '.';
+    };
+  }
+
   var css = [
     '.tr-rule{margin:0;font-size:1.1rem;font-weight:700;text-align:center;color:var(--ink-soft);text-wrap:balance;}',
     '.tr-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;width:100%;max-width:24rem;}',
@@ -189,29 +341,36 @@
     '.tr-card.is-correct{border-color:var(--good);background:var(--good-soft);}',
     '.tr-card.is-wrong{border-color:var(--bad);background:var(--bad-soft);}',
     '.tr-card.is-shown{border-color:var(--sun);background:var(--sun-soft);}',
+    '.tr-live{max-width:26rem;gap:.45rem;}.tr-live .tr-card{height:var(--trh,5rem);}',
+    '@media (min-width:700px){.tr-live{grid-template-columns:repeat(var(--trc,4),minmax(0,1fr));max-width:calc(var(--trc,4) * 11.5rem);gap:.7rem;}}',
+    '@media (prefers-reduced-motion:no-preference){.tr-card.is-fresh{animation:tr-in .6s ease-out;}}@keyframes tr-in{from{opacity:0;transform:scale(.7);}}',
     '.tr-count{margin:0;font-size:1.15rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;}',
     '.tr-found{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem .8rem;margin:0;font-size:1rem;color:var(--ink-soft);}'
   ].join('');
 
   BrainGames.register({
     id: 'trios',
-    maxLevel: 100,
+    maxLevel: 100,  // for the ability test
+    noLevels: true, // one game that goes on and on (user, 2026-12-30)
     name: 'שלישיות',
     skill: 'logic',
     tagline: 'מצאו שלושה קלפים שמתאימים לפי הכלל',
     benefit: 'חשיבה לוגית, השוואה וקשב לפרטים',
     instructions: [
-      'על הלוח יש קלפים עם צורות. לכל קלף צורה, צבע, ובהמשך גם מספר ומילוי (מלא, ריק או עם פסים).',
+      'על השולחן 12 קלפים. לכל קלף יש צורה, צבע, מספר (1, 2 או 3) ומילוי (מלא, ריק או עם פסים).',
       'מצאו שלושה קלפים שבכל תכונה הם או כולם זהים, או כולם שונים.',
       'למשל: שלושה עיגולים בשלושה צבעים שונים. שני אדומים ואחד ירוק, לא מתאים.',
-      'לחצו על שלושת הקלפים. אין שעון. ברמות הגבוהות מוצאים כמה שלישיות בכל לוח.',
-      'ברמות הגבוהות ביותר יש 15 קלפים, ורבות מהשלישיות שונות בכל ארבע התכונות.'
+      'לחצו על שלושת הקלפים. השלישייה יוצאת, ובמקומה נכנסים שלושה קלפים חדשים.',
+      'אין שלישייה על השולחן? נוספים לבד עוד שלושה קלפים.',
+      'אין רמות, אין שעון ואין סוף: משחקים כמה שרוצים, ויוצאים בכפתור "יציאה". באימון היומי מוצאים 6 שלישיות.'
     ],
     css: css,
     _levels: LEVELS,
-    _model: { isTrio: isTrio, allTrios: allTrios, makeBoard: makeBoard, sameCount: sameCount },
-    tutorial: BrainGames.followTutorial('שלישייה = שלושה קלפים שבכל תכונה (צורה, צבע, מספר, מילוי) הם או כולם שווים, או כולם שונים.', 'לחצו על שלושת הקלפים המסומנים, אחד אחד.', 'שלישייה! בדקו: בכל תכונה, או שלושתם שווים, או שלושתם שונים. ממשיכים כך לבד.'),
+    _model: { isTrio: isTrio, allTrios: allTrios, makeBoard: makeBoard, sameCount: sameCount, newGame: newGame, take: take, easiest: easiest },
+    tutorial: BrainGames.followTutorial('שלישייה = שלושה קלפים שבכל תכונה (צורה, צבע, מספר, מילוי) הם או כולם שווים, או כולם שונים.', 'לחצו על שלושת הקלפים המסומנים, אחד אחד.', 'שלישייה! כל שלישייה שמוצאים יוצאת, ונכנסים קלפים חדשים. ממשיכים כך כמה שרוצים, ואם נתקעים יש "רמז".'),
     start: function (root, ctx) {
+      if (ctx.endless || ctx.daily || ctx.tutorial) return playOn(root, ctx);
+      // a question of the ability test, or its practice: one board of a level
       var el = ctx.el;
       var level = Math.max(1, Math.min(LEVELS.length, Math.round(Number(ctx.level)) || 1));
       var spec = LEVELS[level - 1];
