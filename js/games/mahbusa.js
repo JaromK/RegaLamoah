@@ -130,6 +130,7 @@
   ].join('');
 
   function pt(i) { return function (b) { return b.querySelector('.mb-pt[data-p="' + i + '"]'); }; }
+  function off(i) { return function (b) { return b.__mb.sel === i ? b.querySelector('.mb-out') : pt(i)(b); }; } // the piece, then the way out
   function roll(b) { return b.querySelector('.mb-roll'); }
 
   BrainGames.register({
@@ -159,13 +160,15 @@
         { say: 'יצאו 3 ו-2: שני מהלכים. לחצו על הכלי המסומן.', tap: pt(8), wait: function (b) { return b.__mb.sel === 8; } },
         { say: 'המקומות הצהובים הם לאן שהוא יכול להגיע. שלושה צעדים קדימה עומד כלי אדום בודד. לחצו עליו!', tap: pt(5), wait: function (b) { return b.__mb.s.pin[5] === 1; },
           why: 'כלאתם אותו! הכלי האדום תקוע עד שתעזבו. והכלי שלכם שכולא אותו הוא כבר "בית": המחשב לא יכול לנחות שם.' },
-        { say: 'נשארה הקובייה 2. הכלי המסומן לבד, ואפשר לכלוא אותו. לחצו עליו, והוא יצטרף לכלי אחר שלכם.', tap: pt(4), wait: function (b) { return b.__mb.s.n[0][2] === 2; },
+        { say: 'נשארה הקובייה 2. הכלי המסומן לבד, ואפשר לכלוא אותו. לחצו עליו.', tap: pt(4), wait: function (b) { return b.__mb.sel === 4; } },
+        { say: 'ועכשיו לחצו לאן להעביר אותו: ליד כלי אחר שלכם.', tap: pt(2), wait: function (b) { return b.__mb.s.n[0][2] === 2; },
           why: 'גם שני כלים יחד הם "בית". עכשיו תור המחשב, ואת הכלי הכלוא הוא לא יכול להזיז.' },
         { say: function (b) { return b.__mb.turn === 0 ? 'שוב תורכם. הטילו קוביות.' : 'המחשב משחק…'; }, tap: function (b) { return b.__mb.turn === 0 ? roll(b) : null; }, wait: function (b) { return b.__mb.dice.length === 4; },
           why: 'דאבל 6! כשיוצא אותו מספר בשתי הקוביות, משחקים אותו ארבע פעמים.' },
-        { say: 'כל הכלים שלכם כבר ברבע האחרון, אז אפשר להוציא אותם מהלוח. לחצו על כלי כדי להוציא אותו.', tap: pt(5), wait: function (b) { return b.__mb.s.out[0] >= 1; } },
-        { say: 'ועוד אחד.', tap: pt(2), wait: function (b) { return b.__mb.s.out[0] >= 2; } },
-        { say: 'והאחרון. קובייה גדולה מוציאה גם כלי שקרוב ליציאה.', tap: pt(2), wait: function (b) { return b.__mb.s.out[0] >= 3; },
+        { say: 'כל הכלים שלכם כבר ברבע האחרון, אז אפשר להוציא אותם מהלוח. לחצו על הכלי המסומן.', tap: pt(5), wait: function (b) { return b.__mb.sel === 5; } },
+        { say: 'ועכשיו לחצו "הוצא מהלוח".', tap: '.mb-out', wait: function (b) { return b.__mb.s.out[0] >= 1; } },
+        { say: 'ועוד אחד: לחצו עליו, ואז "הוצא מהלוח".', tap: off(2), wait: function (b) { return b.__mb.s.out[0] >= 2; } },
+        { say: 'והאחרון. קובייה גדולה מוציאה גם כלי שקרוב ליציאה.', tap: off(2), wait: function (b) { return b.__mb.s.out[0] >= 3; },
           why: 'הוצאתם את כל הכלים ראשונים, וניצחתם! המחשב לא הוציא אף כלי: זה מארס. במשחק עצמו יש לכל צד 15 כלים, וכולם מתחילים יחד במקום אחד.' }
       ]
     },
@@ -278,8 +281,7 @@
           G.sel = -1; ctx.sound('bad'); draw();
           ctx.setStatus(G.s.pin[p] === 0 ? 'הכלי הזה כלוא: כלי אדום עומד עליו' : 'הכלי הזה לא יכול לזוז עם ' + (G.dice.length > 1 ? 'הקוביות האלה' : 'הקובייה הזאת') + '. נסו אחר'); return;
         }
-        if (qs.length === 1) return walk(to[qs[0]]);
-        G.sel = p; ctx.sound('tap'); draw(); ctx.setStatus(to[24] ? 'לחצו "הוצא מהלוח", או על מקום צהוב' : 'לאן? לחצו על מקום צהוב');
+        G.sel = p; ctx.sound('tap'); draw(); ctx.setStatus(!to[24] ? 'לאן? לחצו על ' + (qs.length === 1 ? 'המקום הצהוב' : 'מקום צהוב') : qs.length === 1 ? 'לחצו "הוצא מהלוח"' : 'לחצו "הוצא מהלוח", או על מקום צהוב'); // the player says where, even when there is one place only (user)
       }
       function walk(way) {
         past.push({ s: G.s, dice: G.dice.slice() });
@@ -331,11 +333,11 @@
           if (x.q !== 24 && G.s.n[1][x.q] === 1 && who[x.q] === -1 && legal(G.s, 0, G.dice).some(function (y) { return y.p === x.p && y.q === x.q; })) { m = x; return true; }
           return false;
         });
-        G.sel = Object.keys(goals(m.p)).length > 1 ? m.p : -1; tip = [m.p, m.q]; draw();
+        G.sel = m.p; tip = [m.p, m.q]; draw();
         var why = m.q === 24 ? 'מוציאים כלי מהלוח.' : G.s.n[1][m.q] === 1 && who[m.q] === -1 ? 'שם עומד כלי אדום בודד, והוא ייכלא!'
           : a[m.q] === 1 ? 'שני כלים יחד הם "בית", והמחשב לא יוכל לכלוא אף אחד מהם.' : a[m.q] > 1 || who[m.q] === 1 ? 'שם כבר יש לכם "בית", וזה מקום בטוח.'
           : a[m.p] === 1 ? 'הכלי הזה לבד. שם פחות סיכוי שיכלאו אותו.' : 'זה מקדם אתכם, ומפזר את הכלים שלכם.';
-        ctx.setStatus('רמז: הזיזו ' + (m.d === 1 ? 'צעד אחד' : m.d + ' צעדים') + ', מהמקום הסגול ' + (m.q === 24 ? 'והחוצה. ' : 'למקום הסגול השני. ') + why + (G.sel >= 0 ? (m.q === 24 ? ' לחצו "הוצא מהלוח"' : ' לחצו על היעד') : ' לחצו על הכלי'));
+        ctx.setStatus('רמז: הזיזו ' + (m.d === 1 ? 'צעד אחד' : m.d + ' צעדים') + ', מהמקום הסגול ' + (m.q === 24 ? 'והחוצה. ' : 'למקום הסגול השני. ') + why + (m.q === 24 ? ' לחצו "הוצא מהלוח"' : ' לחצו על היעד'));
       }
       function end(who) {
         G.over = true; token++; draw();

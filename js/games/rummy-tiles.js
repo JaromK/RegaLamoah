@@ -1,19 +1,13 @@
 /* רמי אבנים — the tile rummy known as Rummikub, against the computer. Sets on the table: the same number in different
    colours (3–4), or a run of one colour (3 or more). A turn: lay at least one tile of your own, and everything on the
-   table must be whole at its end, whoever laid it; or take a tile. The first to lay all wins. In the higher levels the
-   first lay must be worth 30. Simple moves (lay a set, add a tile, split a run, borrow a spare tile) are found one by
+   table must be whole at its end, whoever laid it; or take a tile. The first to lay all wins. The first lay must be
+   worth 30. No levels (user, 2026-12-31): numbers up to 13, 14 tiles each, and a computer that plays its best. Simple moves (lay a set, add a tile, split a run, borrow a spare tile) are found one by
    one: the computer plays chains of them, and a hint tells the first. Planning. Untimed. */
 (function () {
   'use strict';
   var COL = ['שחור', 'אדום', 'כחול', 'ירוק'];
 
-  /* top: the highest number; hand: tiles at the start; open: worth of the first lay; skip: how often the computer misses
-     what it could lay; ways: 1 whole sets, 2 also adds and splits, 3 also borrows from the table */
-  function spec(level) {
-    var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1));
-    return { top: L <= 10 ? 7 : L <= 25 ? 8 : L <= 45 ? 9 : L <= 70 ? 11 : 13, hand: L <= 25 ? 7 : L <= 70 ? 9 : 14, open: L <= 50 ? 0 : 30,
-      skip: L <= 45 ? 0.6 - 0.35 * (L - 1) / 44 : 0.6 * (100 - L) / 54, ways: L <= 45 ? 2 : 3 };
-  }
+  var TOP = 13, HAND = 14, OPEN = 30, LOOKS = 160; // the highest number, tiles at the start, worth of the first lay, how far the computer searches
   function N(t) { return Math.floor(t / 10); }        // a tile = number * 10 + colour * 2 + copy; a joker = 1 or 2
   function K(t) { return Math.floor((t % 10) / 2); }
   function J(t) { return t < 10; }
@@ -146,8 +140,7 @@
     name: 'רמי אבנים',
     skill: 'fun',
     isNew: true,
-    maxLevel: 100,
-    noDrop: true, // luck plays a part: a lost game keeps the level
+    noLevels: 'match', // no levels; a game ends with a winner
     tagline: 'משחק המספרים והצבעים של ימי שישי, מול המחשב',
     benefit: 'תכנון, גמישות וזיהוי סדרות',
     instructions: [
@@ -158,21 +151,21 @@
       'סיימתם להניח? "סיים תור". אין מה להניח? "קח אבן", והתור עובר.',
       'הקופה נגמרה ואף אחד לא יכול להניח? מנצח מי שנשארו לו פחות נקודות ביד.',
       "ג'וקר (★) מחליף כל אבן. אם הוא נשאר ביד בסוף, הוא נספר כמו 30 נקודות.",
-      'ברמות הראשונות המספרים הם רק עד 7, ובהמשך עד 13. מרמה 51, בהנחה הראשונה צריך לפחות 30 נקודות (סכום המספרים), ורק מהאבנים שלכם. יש "רמז", "↶ בטל" ו"סדר". אין שעון.'
+      'המספרים הם מ-1 עד 13, ולכל אחד 14 אבנים בהתחלה. בהנחה הראשונה שלכם צריך לפחות 30 נקודות (סכום המספרים), ורק מהאבנים שלכם. יש "רמז", "↶ בטל" ו"סדר". אין שעון.'
     ],
     css: css,
     // red 5 6 7 and three 2s, and a blue 9 for the run the computer lays
     tutorial: (function () {
       var t = BrainGames.followTutorial('המטרה: להיפטר ראשונים מכל האבנים. מניחים על השולחן קבוצות של 3 אבנים או יותר: סדרה באותו צבע (5, 6, 7 אדום), או אותו מספר בצבעים שונים (2, 2, 2).',
-        'לחצו על המקום המסומן.', 'הנחתם את כל האבנים ראשונים, וניצחתם! במשחק עצמו, כשאין מה להניח לוחצים "קח אבן". ג\'וקר (★) מחליף כל אבן.');
+        'לחצו על המקום המסומן.', 'הנחתם את כל האבנים ראשונים, וניצחתם! במשחק עצמו, ההנחה הראשונה צריכה להיות 30 נקודות לפחות, וכשאין מה להניח לוחצים "קח אבן". ג\'וקר (★) מחליף כל אבן.');
       t.puzzle = { rack: [52, 62, 72, 94, 20, 24, 26], cpu: [104, 114, 124, 30, 82], lay: [104, 114, 124] };
       return t;
     })(),
-    _model: { spec: spec, deck: deck, arrange: arrange, steps: steps, best: best, opening: opening, whole: whole, worthOf: worthOf, points: points, minus: minus, name: name },
+    _model: { deck: deck, arrange: arrange, steps: steps, best: best, opening: opening, whole: whole, worthOf: worthOf, points: points, minus: minus, name: name },
     start: function (root, ctx) {
-      var el = ctx.el, T = ctx.tutorial && ctx.tutorial.puzzle, sp = spec(T ? 11 : ctx.level), top = T ? 13 : sp.top;
+      var el = ctx.el, T = ctx.tutorial && ctx.tutorial.puzzle, need = T ? 0 : OPEN, top = TOP;
       var d = ctx.shuffle(deck(top));
-      var G = { rack: d.splice(0, sp.hand), cpu: d.splice(0, sp.hand), pile: d, sets: [], turn: 0, opened: !sp.open, cpuOpened: !sp.open, over: false, busy: false };
+      var G = { rack: d.splice(0, HAND), cpu: d.splice(0, HAND), pile: d, sets: [], turn: 0, opened: !need, cpuOpened: !need, over: false, busy: false };
       if (T) { G.rack = T.rack.slice(); G.cpu = T.cpu.slice(); G.pile = minus(deck(13), T.rack.concat(T.cpu)).slice(0, 14); }
       root.__ru = G; // read by the guided round and the automated tests
       var base = null, past = [], sel = [], fresh = [], tip = null, hints = 0, passes = 0, byColour = true, took = 0;
@@ -203,7 +196,7 @@
         table.classList.toggle('is-many', G.sets.reduce(function (a, s) { return a + s.length; }, 0) > 27);
         G.sets.forEach(function (s, k) {
           var ok = whole(s, top), fits = sel.length && !inSet(k) && whole(s.concat(sel), top);
-          table.appendChild(el('div', { class: 'ru-set' + (ok ? '' : ' is-bad') + (my && fits && (sp.top < 13 || T || sel.length === 1) ? ' is-go' : '') + (tip && tip.to === k ? ' is-tip' : ''), 'data-k': k, onclick: function () { toSet(k); } },
+          table.appendChild(el('div', { class: 'ru-set' + (ok ? '' : ' is-bad') + (my && fits ? ' is-go' : '') + (tip && tip.to === k ? ' is-tip' : ''), 'data-k': k, onclick: function () { toSet(k); } },
             s.map(function (t) {
               return tile(t, (sel.indexOf(t) !== -1 ? ' is-sel' : '') + (tip && tip.tiles.indexOf(t) !== -1 ? ' is-tip' : '') + (fresh.indexOf(t) !== -1 ? ' is-fresh' : '') + (base && base.rack.indexOf(t) !== -1 ? ' is-mine' : ''),
                 function (e) { e.stopPropagation(); onTable(t, k); });
@@ -258,7 +251,7 @@
         if (k < 0) table.scrollTop = table.scrollHeight;
         var bad = G.sets.filter(function (s) { return !whole(s, top); }).length;
         if (!G.rack.length && !bad && ready()) return finishTurn();
-        ctx.setStatus(bad ? 'הקבוצה באדום עוד לא שלמה. השלימו אותה, או לחצו "↶ בטל"' : !G.opened ? 'הנחתם ' + firstWorth() + ' נקודות' + (firstWorth() >= sp.open ? '. אפשר להמשיך, או "סיים תור"' : ' מתוך 30') : 'יפה! אפשר להניח עוד, או ללחוץ "סיים תור"');
+        ctx.setStatus(bad ? 'הקבוצה באדום עוד לא שלמה. השלימו אותה, או לחצו "↶ בטל"' : !G.opened ? 'הנחתם ' + firstWorth() + ' נקודות' + (firstWorth() >= need ? '. אפשר להמשיך, או "סיים תור"' : ' מתוך 30') : 'יפה! אפשר להניח עוד, או ללחוץ "סיים תור"');
       }
       function toSet(k) {
         if (G.turn || G.busy || G.over || !sel.length || inSet(k)) return;
@@ -274,7 +267,7 @@
         if (G.turn || G.busy || G.over || !past.length) return;
         var x = past.pop(); G.rack = x.rack; G.sets = x.sets; sel = []; tip = null; ctx.sound('tap'); sort(); draw(); ctx.setStatus('חזרנו צעד אחד אחורה');
       }
-      function ready() { return G.opened || firstWorth() >= sp.open; }
+      function ready() { return G.opened || firstWorth() >= need; }
       function main() {
         if (G.turn || G.busy || G.over) return;
         tip = null;
@@ -299,8 +292,7 @@
         G.turn = 1; G.busy = true; fresh = []; took = 0; base = null; draw(); ctx.setStatus('המחשב חושב…');
         ctx.wait(T ? 500 : 900).then(function () {
           var way = T ? (G.sets.length === 1 ? steps({ rack: T.lay, sets: G.sets }, top, 1).filter(function (m) { return m.use.length === 3; }).slice(0, 1) : [])
-            : !G.cpuOpened ? opening(G.cpu, top, sp.open) : best({ rack: G.cpu, sets: G.sets }, top, sp.ways, 160);
-          if (!T && Math.random() < sp.skip) way = way.slice(0, G.cpuOpened && Math.random() < 0.4 ? 1 : 0);
+            : !G.cpuOpened ? opening(G.cpu, top, need) : best({ rack: G.cpu, sets: G.sets }, top, 3, LOOKS);
           if (!way.length) {
             if (G.pile.length) { G.cpu.push(G.pile.shift()); took = 1; passes = 0; ctx.sound('tap'); myTurn('המחשב לקח אבן.'); return; }
             passes++; if (passes >= 2) return end(-1); myTurn('המחשב דילג.'); return;
@@ -326,7 +318,7 @@
         hints++; sel = [];
         var bad = G.sets.filter(function (s) { return s.length && !whole(s, top); });
         if (bad.length) { tip = { tiles: bad[0].slice(), to: -2 }; draw(); ctx.setStatus('רמז: הקבוצה המסומנת לא שלמה. הכי פשוט: לחצו "↶ בטל", ואז שוב "רמז"'); return; }
-        var way = G.opened ? best({ rack: G.rack, sets: G.sets }, top, 3, 220) : opening(G.rack, top, Math.max(1, sp.open - firstWorth())), m = way[0];
+        var way = G.opened ? best({ rack: G.rack, sets: G.sets }, top, 3, 220) : opening(G.rack, top, Math.max(1, need - firstWorth())), m = way[0];
         if (!m) {
           tip = { tiles: [], to: -2, main: true }; 
           if (past.length && !ready()) { tip = null; draw(); ctx.setStatus('רמז: אין לכם עוד קבוצה כדי להגיע ל-30 נקודות. לחצו "↶ בטל", ואז "קח אבן"'); return; }
