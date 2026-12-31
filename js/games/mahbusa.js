@@ -1,15 +1,12 @@
 /* מחבוסה (Mahbouseh; Plakoto and Tapa are its relatives) — the backgammon in which nothing is sent back: a lone piece is
    locked under the piece that lands on it, and cannot move until that piece leaves. Against the computer. Everybody
    starts with all the pieces on one point and goes round the board; doubles are played four times; both dice must be
-   used when possible; no "mother piece" rule. Fewer pieces in the first levels: a shorter game. Planning. Untimed. */
+   used when possible; no "mother piece" rule. No levels (user, 2026-12-31): always all 15 pieces, and a computer that
+   plays its best from the first game. Planning. Untimed. */
 (function () {
   'use strict';
 
-  // men: pieces a side; noise: how blurred the computer's judgement is; show: the pieces that can move are marked
-  function spec(level) {
-    var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1)), t = (L - 1) / 99;
-    return { men: L <= 12 ? 5 : L <= 35 ? 7 : L <= 65 ? 10 : 15, noise: 90 * Math.pow(1 - t, 2), show: L <= 40 };
-  }
+  var MEN = 15; // pieces a side
 
   /* points 0–23. The player (0) goes down the numbers, from 23 to 0 and out; the computer (1) goes up, from 0 to 23.
      n[who][point] = pieces; pin[point] = who is locked there (0 / 1), or -1 */
@@ -101,9 +98,9 @@
     }
     return v + (s.out[who] - s.out[he]) * 3;
   }
-  function choose(s, who, dice, noise) {
+  function choose(s, who, dice) {
     var best = null;
-    plays(s, who, dice).forEach(function (x) { var v = worth(x.s, who) + (noise ? (Math.random() + Math.random() - 1) * noise : 0); if (!best || v > best.v) best = { v: v, moves: x.moves, s: x.s }; });
+    plays(s, who, dice).forEach(function (x) { var v = worth(x.s, who); if (!best || v > best.v) best = { v: v, moves: x.moves, s: x.s }; });
     return best;
   }
 
@@ -111,7 +108,7 @@
   function dieSvg(n) { return '<svg viewBox="0 0 100 100" aria-hidden="true">' + DOTS[n].map(function (k) { return '<circle cx="' + (22 + (k % 3) * 28) + '" cy="' + (22 + Math.floor(k / 3) * 28) + '" r="10"/>'; }).join('') + '</svg>'; }
 
   var css = [
-    '.mb-board{--h:9rem;--w:min(calc((100vw - 2.2rem) / 12),3.6rem);display:grid;grid-template-columns:repeat(6,var(--w)) 6px repeat(6,var(--w));grid-template-rows:var(--h) auto var(--h);background:#7a4a22;border:5px solid #5d3616;border-radius:12px;flex:none;margin-inline:-.8rem;}',
+    '.mb-board{position:relative;--h:9rem;--w:min(calc((100vw - 2.2rem) / 12),3.6rem);display:grid;grid-template-columns:repeat(6,var(--w)) 6px repeat(6,var(--w));grid-template-rows:var(--h) auto var(--h);background:#7a4a22;border:5px solid #5d3616;border-radius:12px;flex:none;margin-inline:-.8rem;}',
     '.mb-mid{grid-column:1 / -1;display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.1rem;padding:.2rem;}',
     '.mb-bar{background:#5d3616;}',
     '.mb-pt{position:relative;padding:0;border:0;margin:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:0;}',
@@ -119,13 +116,15 @@
     '.mb-pt.odd::before{background:#b9844c;}.mb-pt.low::before{clip-path:polygon(0 100%,100% 100%,50% 12%);}',
     '.mb-pt:disabled{cursor:default;}.mb-pt:focus-visible{outline:4px solid var(--focus);outline-offset:-4px;z-index:3;}',
     '.mb-man{position:absolute;left:50%;width:var(--w);height:var(--w);max-width:3rem;max-height:3rem;transform:translateX(-50%);border-radius:50%;box-sizing:border-box;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.5);display:grid;place-items:center;font-weight:900;font-size:1.05rem;color:#fff;line-height:1;}',
-    '.mb-man.m0{background:#1a5fd6;}.mb-man.m1{background:#d7261e;}.mb-man.is-pin{border-color:#1b1b1b;}',
+    '.mb-man.m0{background:#1a5fd6;}.mb-man.m1{background:#d7261e;}',
     '.mb-pt.is-can .mb-man.is-top{box-shadow:0 0 0 3px #45d16e;}.mb-pt.is-sel .mb-man.is-top{box-shadow:0 0 0 4px #ffd23a;}',
-    '.mb-pt.is-go{background:rgba(255,210,58,.85);}.mb-pt.is-tip{background:rgba(192,140,255,.95);}.mb-pt.is-was{background:rgba(255,255,255,.35);}',
+    '.mb-pt.is-go{background:rgba(255,210,58,.85);}.mb-pt.is-tip{background:rgba(192,140,255,.95);}.mb-pt.is-was::before{background:#fff6dc;}',
+    // the guided round: the way each side goes round the board
+    '.mb-way{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;}.mb-way path{fill:none;stroke-linecap:round;stroke-linejoin:round;}',
     '.mb-die{width:2.6rem;height:2.6rem;background:#fffdf7;border-radius:9px;border:2px solid #3e3a33;color:#2b2722;flex:none;}.mb-die svg{display:block;width:100%;height:100%;fill:currentColor;}',
     '.mb-die.is-used{opacity:.3;}.mb-dice{display:flex;gap:.35rem;direction:ltr;}',
     '.mb-mid .btn{min-height:2.7rem;padding:.2rem .9rem;font-size:1.05rem;}.mb-mid .btn.is-tip{box-shadow:0 0 0 4px #c08cff;}',
-    '.mb-who{color:#fff;font-weight:800;font-size:.95rem;}',
+    '.mb-who{color:#fff;font-weight:800;font-size:.9rem;line-height:1.2;white-space:nowrap;}',
     '.mb-info{display:flex;justify-content:center;gap:.6rem;font-weight:800;font-size:1rem;white-space:nowrap;}.mb-info span{padding:.05rem .6rem;border-radius:999px;border:2px solid var(--c-blue);}.mb-info span+span{border-color:var(--c-red);}',
     '.mb-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:24rem;}.mb-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.4rem;font-size:.95rem;white-space:nowrap;min-height:2.8rem;}'
   ].join('');
@@ -138,43 +137,42 @@
     name: 'מחבוסה',
     skill: 'fun',
     isNew: true,
-    maxLevel: 100,
-    noDrop: true, // luck plays a part: a lost game keeps the level
+    noLevels: 'match', // no levels; a game ends with a winner
     tagline: 'שש־בש שבו לא אוכלים כלים, אלא כולאים אותם',
     benefit: 'תכנון, חשבון קל וקבלת החלטות',
     instructions: [
       'הכלים הכחולים שלכם. הם מתחילים למעלה בצד ימין, הולכים שמאלה, יורדים, וחוזרים ימינה עד הרבע הימני התחתון. המחשב (אדום) הולך בכיוון ההפוך.',
       'הטילו שתי קוביות. כל קובייה היא מהלך: לחצו על כלי, ואז על המקום המסומן בצהוב. דאבל (אותו מספר בשתיהן)? משחקים אותו ארבע פעמים.',
       'נחתתם על כלי אדום בודד? הוא כלוא: הוא לא זז עד שתעזבו את המקום. גם המחשב יכול לכלוא כלי בודד שלכם.',
-      'שני כלים יחד, או כלי שכולא, הם "בית": הצד השני לא יכול לנחות שם.',
+      '"בית" הוא מקום שהצד השני לא יכול לנחות בו: שני כלים שלכם יחד, או אפילו כלי אחד שלכם שכולא כלי אדום.',
       'כשכל הכלים שלכם ברבע הימני התחתון, מוציאים אותם מהלוח. מי שמוציא ראשון את כולם מנצח. אם הצד השני עוד לא הוציא אף כלי, זה מארס!',
-      'חייבים להשתמש בשתי הקוביות אם אפשר. אי אפשר לזוז? התור עובר. יש "רמז" ו"↶ בטל". אין שעון.',
-      'ברמות הראשונות יש לכל צד רק 5 כלים, ומרמה 66 כל ה־15.'
+      'חייבים להשתמש בשתי הקוביות אם אפשר. אי אפשר לזוז? התור עובר. יש "רמז" ו"↶ בטל". אין שעון.'
     ],
     css: css,
     tutorial: {
       level: 1, free: true,
-      puzzle: { men: 3, a: { 8: 1, 7: 1, 2: 1 }, b: { 5: 1, 20: 2 }, dice: [[3, 2], [6, 6]], cpu: [[2, 1]] },
+      puzzle: { men: 3, a: { 8: 1, 4: 1, 2: 1 }, b: { 5: 1, 20: 2 }, dice: [[3, 2], [6, 6]], cpu: [[2, 1]] },
       steps: [
-        { say: 'הכלים הכחולים שלכם. הם מתחילים למעלה מימין, הולכים שמאלה, יורדים, וחוזרים ימינה למטה. כאן אנחנו כבר לקראת הסוף. האדומים הולכים הפוך.', show: '.mb-board' },
-        { say: 'מתחילים בהטלת קוביות. לחצו.', tap: roll, wait: function (b) { return b.__mb.dice.length === 2; } },
+        { say: 'הכחולים שלכם. עקבו אחרי החץ הכחול.', show: '.mb-board' },
+        { say: 'האדומים של המחשב. הם הולכים הפוך.', show: '.mb-board' },
+        { say: 'כאן אנחנו כבר לקראת הסוף. מתחילים בהטלת קוביות. לחצו.', tap: roll, wait: function (b) { return b.__mb.dice.length === 2; } },
         { say: 'יצאו 3 ו-2: שני מהלכים. לחצו על הכלי המסומן.', tap: pt(8), wait: function (b) { return b.__mb.sel === 8; } },
         { say: 'המקומות הצהובים הם לאן שהוא יכול להגיע. שלושה צעדים קדימה עומד כלי אדום בודד. לחצו עליו!', tap: pt(5), wait: function (b) { return b.__mb.s.pin[5] === 1; },
-          why: 'כלאתם אותו! הכלי האדום תקוע מתחת לשלכם, ולא יזוז עד שתעזבו.' },
-        { say: 'נשארה הקובייה 2. הכלי המסומן יגיע איתה לאותו מקום. לחצו עליו.', tap: pt(7), wait: function (b) { return b.__mb.s.n[0][5] === 2; },
-          why: 'שני כלים יחד הם "בית", והמחשב לא יכול לנחות שם. עכשיו תורו, ואת הכלי הכלוא הוא לא יכול להזיז.' },
+          why: 'כלאתם אותו! הכלי האדום תקוע עד שתעזבו. והכלי שלכם שכולא אותו הוא כבר "בית": המחשב לא יכול לנחות שם.' },
+        { say: 'נשארה הקובייה 2. הכלי המסומן לבד, ואפשר לכלוא אותו. לחצו עליו, והוא יצטרף לכלי אחר שלכם.', tap: pt(4), wait: function (b) { return b.__mb.s.n[0][2] === 2; },
+          why: 'גם שני כלים יחד הם "בית". עכשיו תור המחשב, ואת הכלי הכלוא הוא לא יכול להזיז.' },
         { say: function (b) { return b.__mb.turn === 0 ? 'שוב תורכם. הטילו קוביות.' : 'המחשב משחק…'; }, tap: function (b) { return b.__mb.turn === 0 ? roll(b) : null; }, wait: function (b) { return b.__mb.dice.length === 4; },
           why: 'דאבל 6! כשיוצא אותו מספר בשתי הקוביות, משחקים אותו ארבע פעמים.' },
         { say: 'כל הכלים שלכם כבר ברבע האחרון, אז אפשר להוציא אותם מהלוח. לחצו על כלי כדי להוציא אותו.', tap: pt(5), wait: function (b) { return b.__mb.s.out[0] >= 1; } },
-        { say: 'ועוד אחד.', tap: pt(5), wait: function (b) { return b.__mb.s.out[0] >= 2; } },
-        { say: 'והאחרון. קובייה גדולה מוציאה את הכלי הרחוק ביותר שנשאר.', tap: pt(2), wait: function (b) { return b.__mb.s.out[0] >= 3; },
-          why: 'הוצאתם את כל הכלים ראשונים, וניצחתם! המחשב לא הוציא אף כלי: זה מארס.' }
+        { say: 'ועוד אחד.', tap: pt(2), wait: function (b) { return b.__mb.s.out[0] >= 2; } },
+        { say: 'והאחרון. קובייה גדולה מוציאה גם כלי שקרוב ליציאה.', tap: pt(2), wait: function (b) { return b.__mb.s.out[0] >= 3; },
+          why: 'הוצאתם את כל הכלים ראשונים, וניצחתם! המחשב לא הוציא אף כלי: זה מארס. במשחק עצמו יש לכל צד 15 כלים, וכולם מתחילים יחד במקום אחד.' }
       ]
     },
-    _model: { spec: spec, board: board, legal: legal, move: move, choose: choose, plays: plays, worth: worth, goal: goal, jammed: jammed, left: left },
+    _model: { board: board, legal: legal, move: move, choose: choose, plays: plays, worth: worth, goal: goal, jammed: jammed, left: left },
     start: function (root, ctx) {
-      var el = ctx.el, sp = spec(ctx.level), T = ctx.tutorial && ctx.tutorial.puzzle, i;
-      var G = { s: board(T ? T.men : sp.men), dice: [], rolled: [], turn: 0, sel: -1, over: false, busy: false };
+      var el = ctx.el, T = ctx.tutorial && ctx.tutorial.puzzle, i;
+      var G = { s: board(T ? T.men : MEN), dice: [], rolled: [], turn: 0, sel: -1, over: false, busy: false };
       if (T) { for (i = 0; i < 24; i++) { G.s.n[0][i] = T.a[i] || 0; G.s.n[1][i] = T.b[i] || 0; } T = { dice: T.dice.slice(), cpu: T.cpu.slice() }; }
       root.__mb = G; // read by the guided round and the automated tests
       var past = [], tip = [], was = [], hints = 0, token = 0;
@@ -193,7 +191,15 @@
       var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
       var acts = el('div', { class: 'g-actions mb-acts' }, [hintBtn, undoBtn]);
       root.appendChild(info); root.appendChild(boardEl); root.appendChild(acts);
+      if (T) ways();
       startTurn();
+      /* two curved arrows, in the guided round until the dice are rolled: blue from the top right round to the bottom right, red the other way */
+      function ways() {
+        function arrow(c, d, head) { return '<path d="' + d + '" stroke="#fff" stroke-width="13"/><path d="' + head + '" stroke="#fff" stroke-width="13"/><path d="' + d + '" stroke="' + c + '" stroke-width="7"/><path d="' + head + '" stroke="' + c + '" stroke-width="7"/>'; }
+        boardEl.appendChild(el('span', { html: '<svg class="mb-way" viewBox="0 0 340 340" preserveAspectRatio="none" aria-hidden="true">' +
+          arrow('#1a5fd6', 'M322 62H90Q26 62 26 170Q26 278 90 278H316', 'M300 262L318 278L300 294') +
+          arrow('#d7261e', 'M322 236H112Q68 236 68 170Q68 104 112 104H316', 'M300 88L318 104L300 120') + '</svg>' }));
+      }
       function fit() { ctx.fitSize(boardEl, '--h', '15rem', 90); draw(); }
       fit(); setTimeout(fit, 0);
 
@@ -210,10 +216,10 @@
           b.innerHTML = '';
           men.forEach(function (m, k) {
             var top = k === men.length - 1, st = {}; st[low ? 'bottom' : 'top'] = (k * stepPx) + 'px';
-            b.appendChild(el('span', { class: 'mb-man m' + m.w + (m.pin ? ' is-pin' : '') + (top ? ' is-top' : ''), style: st }, m.pin ? '🔒' : top && men.length > 3 ? String(men.length - (under >= 0 ? 1 : 0)) : ''));
+            b.appendChild(el('span', { class: 'mb-man m' + m.w + (top ? ' is-top' : ''), style: st }, top && !m.pin && men.length > 3 ? String(men.length - (under >= 0 ? 1 : 0)) : ''));
           });
           var movable = can.some(function (m) { return m.p === p; });
-          b.className = b.className.replace(/ is-\w+/g, '') + (sp.show && movable && G.sel < 0 ? ' is-can' : '') + (G.sel === p ? ' is-sel' : '') + (go[p] ? ' is-go' : '') +
+          b.className = b.className.replace(/ is-\w+/g, '') + (movable && G.sel < 0 ? ' is-can' : '') + (G.sel === p ? ' is-sel' : '') + (go[p] ? ' is-go' : '') +
             (tip.indexOf(p) !== -1 ? ' is-tip' : '') + (was.indexOf(p) !== -1 ? ' is-was' : '');
           b.disabled = !mine;
           b.setAttribute('aria-label', 'מקום ' + (p + 1) + ': ' + (a ? a + ' שלכם' : '') + (c ? ' ' + c + ' של המחשב' : '') + (a || c ? '' : 'ריק') + (under >= 0 ? ', כלי כלוא' : ''));
@@ -231,7 +237,7 @@
           })));
           if (go[24]) mid.appendChild(el('button', { class: 'btn btn-primary mb-out' + (tip.indexOf(24) !== -1 ? ' is-tip' : ''), type: 'button', onclick: function () { walk(go[24]); } }, 'הוצא מהלוח'));
         }
-        hintBtn.disabled = G.turn !== 0 || G.busy || G.over || !G.dice.length;
+        hintBtn.disabled = !can.length; // also in the moment when a die is left with no move for it
         undoBtn.disabled = G.turn !== 0 || !past.length || G.over;
       }
       function dice() { var a = ctx.randInt(1, 6), b = ctx.randInt(1, 6); return a === b ? [a, a, a, a] : [a, b]; }
@@ -243,6 +249,7 @@
       }
       function rollMine() {
         if (G.turn !== 0 || G.rolled.length || G.over) return;
+        var w = boardEl.querySelector('.mb-way'); if (w) w.parentNode.remove();
         was = []; G.dice = T ? four(T.dice.shift()) : dice(); G.rolled = G.dice.slice(); ctx.sound('tap'); draw();
         if (!legal(G.s, 0, G.dice).length) { G.busy = true; draw(); ctx.setStatus('יצא ' + names() + ', ואין לכם לאן לזוז. התור עובר למחשב'); ctx.wait(2600).then(computer); return; }
         ctx.setStatus((G.rolled.length === 4 ? 'דאבל ' + G.rolled[0] + '! ארבעה מהלכים. ' : 'יצא ' + names() + '. ') + 'לחצו על כלי שלכם');
@@ -298,7 +305,7 @@
         G.turn = 1; G.busy = true; past = []; tip = []; was = []; G.sel = -1;
         G.dice = T ? four(T.cpu.shift()) : dice(); G.rolled = G.dice.slice(); draw();
         ctx.setStatus('המחשב הטיל ' + names());
-        var best = choose(G.s, 1, G.dice, T ? 0 : sp.noise), ms = best ? best.moves : [];
+        var best = choose(G.s, 1, G.dice), ms = best ? best.moves : [];
         if (!ms.length) { ctx.setStatus('המחשב הטיל ' + names() + ', ואין לו לאן לזוז'); ctx.wait(2400).then(startTurn); return; }
         var k = 0, caught = 0, trail = [];
         ctx.wait(1000).then(function step() {
@@ -316,9 +323,9 @@
       }
       /* a hint: the first move of the best way to play the roll, and what it is good for */
       function hint() {
-        if (G.turn !== 0 || G.busy || G.over || !G.dice.length) return;
+        if (G.turn !== 0 || G.busy || G.over || !G.dice.length || !legal(G.s, 0, G.dice).length) return;
         hints++;
-        var best = choose(G.s, 0, G.dice, 0), m = best.moves[0], a = G.s.n[0], who = G.s.pin;
+        var best = choose(G.s, 0, G.dice), m = best.moves[0], a = G.s.n[0], who = G.s.pin;
         // of the moves of this plan, tell first the one with the clearest reason
         best.moves.some(function (x) {
           if (x.q !== 24 && G.s.n[1][x.q] === 1 && who[x.q] === -1 && legal(G.s, 0, G.dice).some(function (y) { return y.p === x.p && y.q === x.q; })) { m = x; return true; }

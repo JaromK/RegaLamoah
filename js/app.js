@@ -1715,7 +1715,8 @@
      daily training) brings board after board with no end, and no more levels or rewards to ask for. */
   var ENDLESS = { kakuro: true, lamps: true, skyscrapers: true, boxes: true }; // after the top level: 'משחק חופשי'
   function endlessAt(id, level) {
-    if ((BG.getGame(id) || {}).noLevels) return true; // a game with no levels at all (trios)
+    var none = (BG.getGame(id) || {}).noLevels;
+    if (none) return none !== 'match'; // a game with no levels at all: trios goes on for ever; a 'match' (mahbusa) ends with a winner
     var top = BG.maxLevelOf(id);
     return !!ENDLESS[id] && level >= top && !!(BG.state.trophies[id] || {})[trophyForLevel(id, top)];
   }
@@ -1785,7 +1786,7 @@
     BG.state.history[dk][game.id] = { correct: correct, total: total, level: playedLevel };
     BG.save();
     var leveledUp = newLevel > playedLevel;
-    U.playSound(leveledUp || wonTop ? 'win' : 'done'); // a level won: the happy fanfare
+    U.playSound(leveledUp || wonTop || (game.noLevels && acc >= 0.85) ? 'win' : 'done'); // a level won: the happy fanfare
     var headline = acc >= 0.85 ? 'מצוין!' : acc >= 0.6 ? 'עבודה טובה!' : 'כל הכבוד על ההתמדה!';
     var levelMsg;
     if (game.noLevels) levelMsg = '';
