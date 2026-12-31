@@ -281,6 +281,7 @@
   var css = [
     '.tr-grid{--cell:3.4rem;display:grid;grid-template-columns:calc(var(--cell) * .55) repeat(var(--m),var(--cell)) calc(var(--cell) * .7);',
     'grid-template-rows:calc(var(--cell) * .7) repeat(var(--m),var(--cell)) calc(var(--cell) * .55);gap:3px;direction:ltr;flex:none;}',
+    '.tr-train{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cell) * .66);line-height:1;z-index:2;pointer-events:none;}',
     '.tr-cell{position:relative;width:var(--cell);height:var(--cell);padding:0;margin:0;border-radius:6px;border:2px solid var(--line);',
     'background:#eef3e6;cursor:pointer;overflow:visible;}',
     '.tr-cell:focus-visible{outline:4px solid var(--focus);outline-offset:-4px;}',
@@ -482,8 +483,24 @@
           done = true; tip = null; draw();
           var ok = hints <= 2;
           if (ok) good++;
-          ctx.setStatus('הרכבת יכולה לנסוע! 🚂');
-          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          // the end is shown, not rushed (user): a train goes along the whole track, then it is said why this is right,
+          // and the board stays until the player goes on
+          ctx.setStatus('המסילה שלמה! הרכבת יוצאת לדרך 🚂');
+          ride().then(function () {
+            rule.textContent = 'הרכבת הגיעה ליציאה, ובכל שורה ובכל טור יש מסילה בדיוק לפי המספר.';
+            return ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏');
+          }).then(function () {
+            if (ctx.tutorial) return null; // the guided round has its own button
+            ctx.setStatus('פתרתם את הלוח! 🎉');
+            return ctx.next(round >= ROUNDS ? 'לסיכום' : 'ללוח הבא', acts);
+          }).then(nextRound);
+        }
+        function ride() {
+          var train = el('span', { class: 'tr-train', 'aria-hidden': 'true' }, '🚂'), k = 0, p = S.path;
+          var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (still) k = p.length - 1;
+          var ms = Math.max(90, Math.min(260, 3200 / p.length));
+          return (function go() { cells[p[k]].appendChild(train); return ctx.wait(ms).then(function () { return ++k < p.length ? go() : null; }); })();
         }
         function undo() { if (done || !past.length) return; S.path = past.pop(); tip = null; ctx.sound('tap'); draw(); say0(); }
         function reset() { if (done || S.path.length <= 1) return; past.push(S.path.slice()); S.path = [P.S]; follow(); tip = null; ctx.sound('tap'); draw(); say0(); }
