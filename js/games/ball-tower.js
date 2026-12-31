@@ -367,7 +367,7 @@
           ctx.setStatus(msg);
           ctx.feedback(ok, msg).then(function () {
             // the fewest: on at once; more: 'אפשר גם ב-' long enough to read; not counted: explained, and on after a tap
-            return !ok ? ctx.next('הבנתי, ממשיכים') : ctx.wait(moves === opt ? ctx.SOLVED_MS : ctx.readMs(msg) + 1500);
+            return !ok ? ctx.next('הבנתי, ממשיכים') : ctx.solved();
           }).then(nextRound);
         }
 

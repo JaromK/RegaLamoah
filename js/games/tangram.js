@@ -594,7 +594,7 @@
           if (hints) hintRounds++;
           draw();
           ctx.setStatus(hints > 1 ? 'הצללית מלאה, בעזרת רמזים' : 'מצוין! הצללית מלאה');
-          ctx.feedback(hints <= 1 || 'fixed', hints > 1 ? 'כל הכבוד, הצללית מלאה! (עם קצת עזרה) 👏' : undefined).then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(hints <= 1 || 'fixed', hints > 1 ? 'כל הכבוד, הצללית מלאה! (עם קצת עזרה) 👏' : undefined).then(function () { return ctx.solved(); }).then(nextRound);
         }
 
         /* a hint: a piece on the board that sticks out of the silhouette or covers another goes back to the tray (and why);

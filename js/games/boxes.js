@@ -441,7 +441,7 @@
           ctx.setStatus(msg);
           ctx.feedback(true).then(function () {
             // the fewest: on at once; more: 'אפשר גם ב-' long enough to read
-            return ctx.wait(pushes <= P.need ? 1500 : ctx.readMs(msg) + 1500);
+            return ctx.solved();
           }).then(nextRound);
         }
         /* a hint: a stuck box, or no way on from here: how many times to press "בטל"; else the next push on a shortest

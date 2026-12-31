@@ -373,7 +373,7 @@
           // too many turns: said warmly with the happy sound (user), and on after a tap
           if (over) { ctx.cheer('כל הכבוד, המים הגיעו לכל הבתים! 👏 אפשר היה גם ב-' + need + ' סיבובים. בפעם הבאה ננסה, כדי שייספר'); ctx.next('ממשיכים ←', acts).then(nextRound); return; }
           ctx.setStatus('המים הגיעו לכל הבתים!');
-          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
         }
         /* a hint: the next piece the logic decides that does not stand right yet (purple), with why (blue: the pieces
            already in place that decide it) and how many taps: its other ways point off the board or do not join the

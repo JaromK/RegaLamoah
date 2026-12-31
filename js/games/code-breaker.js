@@ -332,7 +332,7 @@
           if (ok) good++;
           if (won) {
             ctx.setStatus('פיצחתם את הקוד ב-' + guesses.length + ' ניחושים!');
-            ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פיצחתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+            ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פיצחתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
             return;
           }
           ctx.setStatus('נגמרו הניחושים. הקוד הסודי נפתח למעלה');

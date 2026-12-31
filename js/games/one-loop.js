@@ -296,7 +296,7 @@
         function win() {
           done = true; good++; draw();
           ctx.setStatus('הלולאה נסגרה, וכל המספרים מסתדרים!');
-          ctx.feedback(true).then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(true).then(function () { return ctx.solved(); }).then(nextRound);
         }
         function undo() { if (done || !past.length) return; S.E = past.pop(); tip = null; ctx.sound('tap'); draw(); say(); }
         function reset() { if (done) return; past.push(S.E.slice()); S.E = first.slice(); tip = null; ctx.sound('tap'); draw(); say(); }

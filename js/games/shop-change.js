@@ -513,8 +513,8 @@
           }, round >= ROUNDS ? 'לסיכום' : 'לשאלה הבאה');
           root.appendChild(nextBtn);
           ctx.feedback(ok, ok ? 'נכון! ' + moneyText(q.answer) : 'התשובה הנכונה: ' + moneyText(q.answer));
-          // a correct answer moves on by itself after the toast; after a mistake the button waits
-          if (ok) { nextBtn.hidden = true; ctx.wait(ctx.readMs('')).then(function () { if (!nextBtn.disabled) { nextBtn.disabled = true; nextRound(); } }); }
+          // right or wrong, a button waits (ctx.solved after a right answer)
+          if (ok) { nextBtn.hidden = true; ctx.solved().then(function () { if (!nextBtn.disabled) { nextBtn.disabled = true; nextRound(); } }); }
         }
       }
 

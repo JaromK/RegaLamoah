@@ -465,7 +465,7 @@
           acts.innerHTML = '';
           setTimeout(fit, 0);
           ctx.feedback(ok || (showAll ? false : 'fixed'), ok ? undefined : showAll ? 'המילה: ' + word : 'כל הכבוד, גיליתם! 👏').then(function () { // found after many wrong letters: a success all the same (user)
-            if (!showAll) { ctx.wait(ctx.SOLVED_MS).then(next); return; } // a found word moves on by itself
+            if (!showAll) { ctx.solved().then(next); return; }
             var go = ctx.next(round >= ROUNDS ? 'לסיכום' : 'למילה הבאה', acts);
             fit();
             go.then(next);

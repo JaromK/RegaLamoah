@@ -1433,8 +1433,7 @@
         }, true);
       },
       isActive: function () { return session.active; },
-      /* after a puzzle board is solved: how long it stays on the screen after the praise, before the next board
-         (about 4 s in all), so the player can look at what they built */
+      // how long a solved board stays where no button can wait (see `solved` below)
       SOLVED_MS: 2500,
       /* after a right answer with an explanation on the board: time to read it before the next question
          (3.5 s for a short line, longer for a long one, at most 7 s) */
@@ -1531,7 +1530,43 @@
           setTimeout(function () { try { b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 50);
         });
       },
+      /* A solved board, or a right answer with an explanation: it stays on the screen until the player goes on (user: a
+         timer hurries the elderly, who do not see what happened). The button takes the room of the game's own buttons, so
+         nothing moves. In the guided round and in the ability test: a short wait, they have their own way on.
+         Resolves when tapped. */
+      solved: function (label) {
+        if (tutorial || test) return ctx.wait(ctx.SOLVED_MS);
+        return new Promise(function (resolve) {
+          if (!session.active) return;
+          var since = Date.now(), last = !endless && session.cur >= session.total;
+          // the row of the game's own buttons: .g-actions, or else the last row that has nothing but buttons
+          var rows = [].filter.call(board.querySelectorAll('.g-actions'), function (x) { return x.offsetHeight > 0; });
+          if (!rows.length) [].forEach.call(board.querySelectorAll('.btn'), function (x) {
+            var p = x.parentNode; if (x.offsetHeight && p !== board && [].every.call(p.children, function (k) { return k.tagName === 'BUTTON'; })) rows.push(p);
+          });
+          var row = rows[rows.length - 1], kids = row ? [].slice.call(row.children) : [], was = kids.map(function (k) { return k.style.display; });
+          if (row) { row.style.minHeight = row.offsetHeight + 'px'; row.style.minWidth = Math.min(board.clientWidth, Math.max(row.offsetWidth, 224)) + 'px'; kids.forEach(function (k) { k.style.display = 'none'; }); }
+          var b = el('button', { class: 'btn btn-primary g-next' + (row ? ' g-solved' : ' btn-lg g-float'), type: 'button', onclick: function () {
+            b.remove();
+            if (row) { row.style.minHeight = row.style.minWidth = ''; kids.forEach(function (k, i) { k.style.display = was[i]; }); }
+            session.startedAt += Date.now() - since; // looking at the board is not counted in the time
+            if (session.active) resolve();
+          } }, label || (last ? (book ? 'בחזרה לספר' : 'לסיכום') : 'ממשיכים'));
+          (row || board.querySelector('.g-side') || board).appendChild(b);
+          status.classList.add('is-cheer');
+          setTimeout(function () {
+            try {
+              if (row) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+              else { // the floating button covers the last lines: a little scroll brings them above it
+                var more = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+                if (more > 0 && more <= 170) window.scrollBy({ top: more, behavior: 'smooth' });
+              }
+            } catch (e) { /* ignore */ }
+          }, 50);
+        });
+      },
       setProgress: guard(function (cur, total) {
+        session.cur = cur; session.total = total;
         if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' }); // each round starts at the top
         if (test) { // the test says which question this is; in a run of cards, also which card
           if (test.cards) progressText.textContent = test.progress + ' · כרטיס ' + cur + '/' + total;

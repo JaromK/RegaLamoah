@@ -322,7 +322,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('מצוין! כל הכתרים במקום');
-          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
         }
         /* a hint: a wrong mark (red) first; else the next step and why (purple: the square, blue: the row, column
            or area that decides it): a group with one square left, a crown that would leave a group no room ('what if'),

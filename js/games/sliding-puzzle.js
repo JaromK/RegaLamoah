@@ -384,7 +384,7 @@
           ctx.setStatus('מצוין! הכול מסודר');
           ctx.feedback(true, 'כל הכבוד!').then(function () {
             actions.innerHTML = '';
-            if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
+            if (ok) { ctx.solved().then(nextRound); return; }
             ctx.next('הבנתי, ממשיכים', actions).then(nextRound); return; // not counted: the reason stays until a tap
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
               round >= ROUNDS ? 'לסיכום' : 'ללוח הבא');

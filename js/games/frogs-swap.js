@@ -343,7 +343,7 @@
           // a success: praise and on by itself ("אפשר גם ב-" long enough to read); not counted: no pop-up, the reason
           // stays in the status line until the button
           (ok ? ctx.feedback(true, best ? undefined : msg) : (ctx.sound('bad'), Promise.resolve())).then(function () {
-            if (ok) { ctx.wait(best ? ctx.SOLVED_MS : ctx.readMs(msg) + 1500).then(nextRound); return; }
+            if (ok) { ctx.solved().then(nextRound); return; }
             acts.hidden = true;
             ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound);
           });

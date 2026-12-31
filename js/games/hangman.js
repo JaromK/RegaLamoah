@@ -356,7 +356,7 @@
           ctx.setStatus(won ? 'נכון! "' + s + '"' : wrong >= sp.allowed ? 'הציור שלם. הפתגם הוא: "' + s + '"' : 'הפתגם הוא: "' + s + '"');
           setTimeout(fit, 0);
           ctx.feedback(won, won ? undefined : 'הפתגם: ' + s).then(function () {
-            return won ? ctx.wait(ctx.readMs(item.m)) : ctx.next(round >= ROUNDS ? 'לסיכום' : 'לפתגם הבא', acts);
+            return won ? ctx.solved() : ctx.next(round >= ROUNDS ? 'לסיכום' : 'לפתגם הבא', acts);
           }).then(nextRound);
         }
       }

@@ -373,7 +373,7 @@
           ctx.setStatus(msg);
           ctx.feedback(true).then(function () {
             // the fewest: on at once; more: 'אפשר גם ב-' long enough to read
-            return ctx.wait(moves <= P.t ? 1500 : ctx.readMs(msg) + 1500);
+            return ctx.solved();
           }).then(nextRound);
         }
         /* a hint marks the car that has to move now on a shortest way (not where to) */

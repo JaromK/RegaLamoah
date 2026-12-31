@@ -703,7 +703,7 @@
           ctx.setStatus(ok ? (best ? 'מצוין! כולם עברו, בדרך הכי קצרה' : 'כל הכבוד! כולם עברו ב-' + used + ' ' + unit + '. אפשר גם ב-' + P.opt + '.') : 'כולם עברו' + (hints > 1 ? ', בעזרת רמזים' : '') + '. ' + unit + ': ' + used + ', ואפשר ב-' + P.opt);
           (ok ? ctx.feedback(ok, best ? 'בכמה שפחות ' + unit + '!' : 'אפשר גם ב-' + P.opt + ' ' + unit) : (ctx.sound('bad'), Promise.resolve())).then(function () {
             // a success moves on by itself; "אפשר גם ב-" stays long enough to read
-            if (ok) { ctx.wait(best ? ctx.SOLVED_MS : ctx.readMs('כולם עברו ב-' + used + ' ' + unit + '. אפשר גם ב-' + P.opt) + 1500).then(nextRound); return; }
+            if (ok) { ctx.solved().then(nextRound); return; }
             acts.hidden = true;
             ctx.next('הבנתי, ממשיכים', waitRow).then(nextRound); // after a long way: the numbers stay on screen until the player is ready
           });

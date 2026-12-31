@@ -385,7 +385,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('מצוין! הלוח פתור');
-          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
         }
         /* a hint: a wrong colour first; else the next step, its colour and why (purple: the square, green frame: why):
            two in a row next to it, between two, half of a line, every way to fill a line, 'what if', and only then the

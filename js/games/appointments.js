@@ -501,7 +501,7 @@
           if (fixed) ctx.cheer('כל הכבוד, תיקנתם, ועכשיו כל הכללים מתקיימים! 👏'); else ctx.setStatus(msg || 'כל הכללים מתקיימים!');
           (fixed ? Promise.resolve() : ctx.feedback(ok, msg)).then(function () {
             actions.innerHTML = '';
-            if (ok) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
+            if (ok) { ctx.solved().then(nextRound); return; }
             var nb = el('button', { class: 'btn btn-primary ap-check', type: 'button', onclick: function () { nb.disabled = true; nextRound(); } },
               round >= ROUNDS ? 'לסיכום' : 'ליומן הבא');
             actions.appendChild(nb);

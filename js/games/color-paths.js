@@ -356,7 +356,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('כל הזוגות מחוברים והלוח מלא!');
-          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
         }
 
         // the next square of line k along the solution (the guided round taps them one by one)

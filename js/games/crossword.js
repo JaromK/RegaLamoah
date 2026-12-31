@@ -649,7 +649,7 @@
           ctx.feedback(shownAll ? false : ok || 'fixed', shownAll ? 'הנה הפתרון' : ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () {
             kbd.remove();
             acts.innerHTML = ''; acts.hidden = false;
-            if (!shownAll) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
+            if (!shownAll) { ctx.solved().then(nextRound); return; }
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
               round >= ROUNDS ? 'לסיכום' : 'לתשבץ הבא');
             acts.appendChild(next);

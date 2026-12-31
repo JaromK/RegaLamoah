@@ -263,7 +263,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('כל הסכומים מתאימים!');
-          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
         }
 
         /* a hint: a wrong mark first; else one number that a row or a column decides (the ways to its sum are said

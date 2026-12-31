@@ -431,7 +431,7 @@
             : r.kind === 'plus' ? 'בכל סלסלה ' + r.each : r.kind === 'mixneed' ? 'צריך להוסיף ' + r.answer
             : adding ? 'חסרים ' + r.answer : (r.rest ? 'נשארים ' + r.rest : 'מתחלק בדיוק'));
           ctx.feedback(ok, ok ? undefined : explain(r)).then(function () {
-            if (ok) return ctx.wait(900).then(nextRound);
+            if (ok) return ctx.solved().then(nextRound);
             // After a mistake the player decides when to move on.
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: nextRound }, 'הבנתי, ממשיכים'); // the same words as every game after a mistake
             actions.appendChild(next);

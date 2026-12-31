@@ -302,7 +302,7 @@
             ctx.feedback(false, 'כמעט! חסרו ' + missed.length).then(function () { return ctx.next(round >= ROUNDS ? 'לסיכום' : 'הבנתי, ממשיכים', acts); }).then(next);
             return;
           }
-          if (ok) { ctx.feedback(true).then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(next); return; }
+          if (ok) { ctx.feedback(true).then(function () { return ctx.solved(); }).then(next); return; }
           // all found, after mistakes or with hints: a success all the same (user: gentle, a happy sound); on after a tap
           ctx.cheer('כל הכבוד, מצאתם את כולם! 👏 בפעם הבאה ' + (misses > sp.miss ? 'בודקים כל אחד לפני הלחיצה' : 'ננסה עם פחות רמזים') + ', כדי שייספר');
           ctx.next(round >= ROUNDS ? 'לסיכום' : 'ממשיכים ←', acts).then(next);

@@ -445,7 +445,7 @@
             actions.innerHTML = '';
             if (tapRow) tapRow.remove();
             // the fewest: on at once; more: 'אפשר גם ב-' long enough to read; not counted: explained, and on after a tap
-            if (ok) { ctx.wait(best ? 2500 : ctx.readMs(msg) + 1500).then(nextRound); return; }
+            if (ok) { ctx.solved().then(nextRound); return; }
             ctx.next('הבנתי, ממשיכים', actions).then(nextRound); return;
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
               round >= ROUNDS ? 'לסיכום' : 'לחידה הבאה');

@@ -612,7 +612,7 @@
           if (ok) ctx.setStatus('יפה!');
           else if (asked) ctx.setStatus('בפעם הבאה: חשבו על הפתגם כולו לפני שמסדרים');
           else { ctx.cheer('תיקנתם והצלחתם! בפעם הבאה ננסה ' + (wrongs ? 'בלי טעויות' : 'עם רמז אחד לכל היותר') + ', כדי שייספר'); nextBtn.textContent = 'ממשיכים ←'; }
-          if (ok) { ctx.sound('good'); ctx.wait(Math.max(2200, ctx.readMs(item.m))).then(function () { if (!nextBtn.disabled) { nextBtn.disabled = true; nextRound(); } }); }
+          if (ok) { ctx.sound('good'); ctx.solved().then(function () { if (!nextBtn.disabled) { nextBtn.disabled = true; nextRound(); } }); }
           else { nextBtn.hidden = false; nextBtn.focus(); }
         }
       }

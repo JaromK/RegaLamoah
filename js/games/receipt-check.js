@@ -231,7 +231,7 @@
           ctx.fitSteps(root, ['rk-tight', 'rk-tight2', 'rk-tight3']);
           if (right) good++;
           ctx.feedback(right).then(function () {
-            if (right) return ctx.wait(ctx.readMs(say)).then(nextRound);
+            if (right) return ctx.solved().then(nextRound);
             // the button takes the place of the cart (the explanation already says what was in it), else of the button row
             if (cartEl) acts.hidden = true;
             var go = ctx.next(round >= ROUNDS ? 'לסיכום' : 'הבנתי, ממשיכים', cartEl || acts).then(nextRound);

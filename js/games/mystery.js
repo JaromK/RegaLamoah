@@ -479,7 +479,7 @@
           var why = C.fact.t === 'place' ? S(c) + ' ' + was(c) + ' ' + plc[C.fact.v].in : S(c) + ' ' + held(c) + ' את ' + IT(C.fact.v);
           ctx.setStatus('פתרתם! ' + why + ', אז ' + S(c) + ' ' + (ppl[c].f ? 'עשתה' : 'עשה') + ' את זה 🕵️');
           acts.hidden = true;
-          ctx.feedback(ok || 'fixed', ok ? 'פתרתם את התעלומה!' : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(2600); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? 'פתרתם את התעלומה!' : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
         }
         /* a hint (as the guided round explains): a wrong card first (red, with the clue it breaks: red too, and the right
            value); else the card a clue settles (purple: the place to tap; blue: the clue), or the only one left, or what

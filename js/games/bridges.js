@@ -405,7 +405,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('מצוין! כל האיים מחוברים');
-          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, חיברתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, חיברתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
         }
         /* a hint: a wrong bridge first (red, and how to fix it); else the next bridge and why (purple: the line, blue:
            the islands that decide it): an island with one neighbour left, or with just as much room as it needs, or

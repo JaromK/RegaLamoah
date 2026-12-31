@@ -550,7 +550,7 @@
           else ctx.setStatus(clean ? 'מצוין! זה הסדר הנכון' : rev ? 'כך הסדר מהסוף להתחלה' : 'כך הסדר הנכון');
           checkBtn.hidden = true;
           (clean ? ctx.feedback(true) : (fixed || ctx.sound('bad'), Promise.resolve())).then(function () {
-            if (clean) return ctx.wait(ctx.SOLVED_MS).then(nextRound);
+            if (clean) return ctx.solved().then(nextRound);
             // Let the player read the right order at their own pace.
             var nextBtn = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () {
               nextBtn.disabled = true;

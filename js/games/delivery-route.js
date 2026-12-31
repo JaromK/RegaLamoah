@@ -409,7 +409,7 @@
           ctx.feedback(ok || 'fixed', ok ? (s === best ? 'מסלול מושלם!' : undefined) : 'כל הכבוד, כל החבילות נמסרו! 👏').then(function () {
             ctx.setStatus(msg);
             // the shortest: on at once; a little longer: 'אפשר ב-' long enough to read; too long: stays until a tap
-            return ok ? ctx.wait(s === best ? ctx.SOLVED_MS : ctx.readMs(msg) + 1500) : ctx.next();
+            return ok ? ctx.solved() : ctx.next();
           }).then(nextRound);
         }
       }

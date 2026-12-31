@@ -363,7 +363,7 @@
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, הגעתם הביתה! 👏').then(function () {
             pad.remove();
             var hintP = root.querySelector('.mz-keys'); if (hintP) hintP.remove();
-            { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
+            { ctx.solved().then(nextRound); return; }
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
               round >= ROUNDS ? 'לסיכום' : 'למבוך הבא');
             root.appendChild(el('div', { class: 'g-actions' }, next));

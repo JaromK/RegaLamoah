@@ -249,7 +249,7 @@
           // the words are all on the ladder now: the line says only how it ended
           ctx.setStatus((last ? 'הגעתם! מ"' + show(last) + '" ל"' + show(P.goal) + '" חסרה רק אות אחת, אז הסולם הושלם.' : 'הגעתם ב-' + n + ' שלבים!') +
             (n > P.steps ? ' (אפשר גם ב-' + P.steps + ' שלבים)' : ''));
-          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, הגעתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, הגעתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
         }
         function undo() { if (done || busy || S.words.length < 2) return; setWords(past.pop()); sel = -1; tip = null; ctx.sound('tap'); draw(); ctx.setStatus(START); }
         function reset() { if (done || busy || S.words.length < 2) return; past.push(S.words.slice()); setWords([P.start]); sel = -1; tip = null; ctx.sound('tap'); draw(); ctx.setStatus(START); }

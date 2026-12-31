@@ -236,11 +236,11 @@
           // the first of two games: on to the next one
           wins++;
           ctx.setStatus('ניצחתם! ארבע ' + dirName(win) + '. עכשיו המשחק הבא');
-          return ctx.feedback(true, 'ניצחתם!').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(function () { gameNo++; reset(); });
+          return ctx.feedback(true, 'ניצחתם!').then(function () { return ctx.solved(); }).then(function () { gameNo++; reset(); });
         }
         if (who === ME) {
           ctx.setStatus('ניצחתם! ארבע ' + dirName(win));
-          return ctx.feedback(true, 'ניצחתם!').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(function () { ctx.finish(result); });
+          return ctx.feedback(true, 'ניצחתם!').then(function () { return ctx.solved(); }).then(function () { ctx.finish(result); });
         }
         // a loss or a draw: say what happened, and wait
         ctx.setStatus(who === CPU ? 'המחשב חיבר ארבע ' + dirName(win) + ' (מסומן). כשיש לו שלוש עם מקום פנוי, חוסמים אותו שם' : 'תיקו: הלוח התמלא ואף אחד לא חיבר ארבע');

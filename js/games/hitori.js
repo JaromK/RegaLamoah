@@ -235,7 +235,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('מצוין! אין יותר כפולים');
-          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
         }
         /* a hint: a wrong mark first; else one square to blacken or keep (purple) and the reason (blue): a circled number's twins,
            next to a black square, between two equal numbers, a pair side by side, cutting the white apart, 'what if'; else it is said */

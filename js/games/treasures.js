@@ -294,7 +294,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('מצאתם את כל האוצרות!');
-          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, מצאתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, מצאתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
         }
         /* a hint: a wrong mark first (red, and how to fix it); else the next step and why (purple: the squares, blue: the
            numbers that decide them): one number; two numbers compared; the count of treasures; 'what if'; only then the

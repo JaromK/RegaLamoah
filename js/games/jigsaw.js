@@ -288,7 +288,7 @@
           ctx.setStatus('התמונה שלמה: ' + photo.w + '!');
           ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, התמונה שלמה! (עם קצת עזרה) 👏').then(function () {
             actions.innerHTML = '';
-            { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
+            { ctx.solved().then(nextRound); return; }
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
               round >= ROUNDS ? 'לסיכום' : 'לתמונה הבאה');
             actions.appendChild(next);

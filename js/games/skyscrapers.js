@@ -350,7 +350,7 @@
           // solved: the kept game goes on at the next city (so coming back now does not bring this one again)
           if (round < ROUNDS || ctx.endless) keep({ level: level, round: round + 1, good: good, next: true }); else keep(null);
           ctx.setStatus('מצוין! העיר בנויה');
-          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
         }
         /* a hint: a wrong building first; else a square with few heights possible, and why */
         function hint() {

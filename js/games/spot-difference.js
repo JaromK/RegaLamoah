@@ -257,7 +257,7 @@
           if (!left) {
             done = true; hintBtn.disabled = true;
             ctx.feedback(true, diffs.length === 1 ? 'מצאתם את ההבדל!' : 'מצאתם את כל ' + diffs.length + ' ההבדלים!')
-              .then(function () { return ctx.wait(400); }).then(nextRound);
+              .then(function () { return ctx.solved(); }).then(nextRound);
           }
         }
 

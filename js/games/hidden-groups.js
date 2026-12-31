@@ -382,7 +382,7 @@
           if (ok) good++;
           if (ok) {
             ctx.setStatus('מצאתם את כל הקבוצות!' + (wrongs ? ' (עם ' + (wrongs === 1 ? 'טעות אחת' : wrongs + ' טעויות') + ')' : ''));
-            ctx.feedback(true).then(function () { return ctx.wait(ctx.SOLVED_MS + 1200); }).then(nextRound);
+            ctx.feedback(true).then(function () { return ctx.solved(); }).then(nextRound);
             return;
           }
           if (asked) ctx.setStatus('אלה הקבוצות. בפעם הבאה נסו קודם את הרמזים');

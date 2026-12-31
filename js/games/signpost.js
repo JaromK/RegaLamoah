@@ -357,7 +357,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('השרשרת שלמה: 1 עד ' + N + '!');
-          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
         }
 
         /* a hint: a number in the wrong place first (how far back to go); else where the next number goes and why:

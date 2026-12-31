@@ -314,7 +314,7 @@
           story.hidden = false;
           fit();
           ctx.feedback(ok, ok ? undefined : 'התשובה הנכונה מסומנת בירוק').then(function () {
-            if (ok) return ctx.wait(ctx.readMs(story.textContent)).then(next);
+            if (ok) return ctx.solved().then(next);
             var go = ctx.next(round >= ROUNDS ? 'לסיכום' : 'הבנתי, ממשיכים', acts);
             fit();
             return go.then(next);

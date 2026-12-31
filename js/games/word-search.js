@@ -325,7 +325,7 @@
           ctx.setStatus(hints === 99 ? 'המילים שנשארו מסומנות' : ok ? 'מצאתם את כל המילים!' : 'מצאתם הכול, בעזרת רמזים');
           ctx.feedback(hints === 99 ? false : ok || 'fixed', hints === 99 ? 'הנה המילים' : ok ? undefined : 'כל הכבוד, מצאתם הכול! (עם קצת עזרה) 👏').then(function () {
             actions.innerHTML = '';
-            if (hints !== 99) { ctx.wait(ctx.SOLVED_MS).then(nextRound); return; } // a correct answer moves on by itself
+            if (hints !== 99) { ctx.solved().then(nextRound); return; }
             var next = el('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: function () { next.disabled = true; nextRound(); } },
               round >= ROUNDS ? 'לסיכום' : 'ללוח הבא');
             actions.appendChild(next);

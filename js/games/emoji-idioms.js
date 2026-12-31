@@ -279,7 +279,7 @@
           explain.hidden = false;
           ctx.fitSteps(root, ['emj-c1', 'emj-c2', 'emj-c3']);
           ctx.feedback(ok, ok ? undefined : 'התשובה הנכונה מסומנת בירוק').then(function () {
-            if (ok) return ctx.wait(ctx.readMs(explain.textContent)).then(next); // right: on by itself
+            if (ok) return ctx.solved().then(next);
             var go = ctx.next(round >= ROUNDS ? 'לסיכום' : 'הבנתי, ממשיכים', acts);
             ctx.fitSteps(root, ['emj-c1', 'emj-c2', 'emj-c3']); // the button is in: fit once more
             return go.then(next);

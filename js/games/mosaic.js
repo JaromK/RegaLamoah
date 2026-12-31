@@ -227,7 +227,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('הציור מוכן!');
-          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(ctx.SOLVED_MS + 500); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פתרתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
         }
 
         /* a hint: a wrong mark first; else a number that decides the squares around it; else 'what if'; else it is

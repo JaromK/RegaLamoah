@@ -262,7 +262,7 @@
           var ok = hints <= 2;
           if (ok) good++;
           ctx.setStatus('השולחן ריק!');
-          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פיניתם! (עם קצת עזרה) 👏').then(function () { return ctx.wait(1200); }).then(nextRound);
+          ctx.feedback(ok || 'fixed', ok ? undefined : 'כל הכבוד, פיניתם! (עם קצת עזרה) 👏').then(function () { return ctx.solved(); }).then(nextRound);
         }
         /* a hint: a free pair that keeps the table clearable (purple: both tiles) and why; a dead end: how many times to
            tap "↶ בטל" */

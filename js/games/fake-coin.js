@@ -659,7 +659,7 @@
           }
           ctx.setStatus(msg);
           ctx.feedback(true).then(function () {
-            ctx.wait(ctx.SOLVED_MS).then(nextRound);
+            ctx.solved().then(nextRound);
           });
         }
 

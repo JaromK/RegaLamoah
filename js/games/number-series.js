@@ -434,8 +434,8 @@
           }, round >= ROUNDS ? 'לסיכום' : 'לשאלה הבאה');
           after.appendChild(nextBtn);
           ctx.feedback(ok, ok ? 'נכון! ' + q.explain : 'התשובה הנכונה: ' + (isTwo ? ltr(q.answer) : q.answer));
-          // a correct answer moves on by itself after the toast; after a mistake the button waits
-          if (ok) { nextBtn.hidden = true; ctx.wait(ctx.readMs(q.explain)).then(function () { if (!nextBtn.disabled) { nextBtn.disabled = true; nextRound(); } }); }
+          // right or wrong, a button waits (ctx.solved after a right answer)
+          if (ok) { nextBtn.hidden = true; ctx.solved().then(function () { if (!nextBtn.disabled) { nextBtn.disabled = true; nextRound(); } }); }
           ctx.wait(50).then(function () { try { nextBtn.focus({ preventScroll: true }); } catch (e) { /* ignore */ } });
         }
       }

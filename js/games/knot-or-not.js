@@ -308,7 +308,7 @@
           var why = P.knot ? 'יש קשר: לפי המספרים, החבל עובר מעל ומתחת לסירוגין כל הדרך. כשמושכים, הלולאות ננעלות זו בזו.'
             : 'החבל נפתח: ב-' + (tw.i + 1) + ' וב-' + (tw.i + 2) + ' (בעיגולים) הוא עובר פעמיים ברצף ' + (tw.over ? 'מעל' : 'מתחת') + '. שם הלולאה מחליקה החוצה, וכשמושכים הכול נפתח.';
           ctx.setStatus((ok ? 'נכון! ' : '') + why);
-          ctx.feedback(ok).then(function () { return ok ? ctx.wait(ctx.readMs(why)) : ctx.next('הבנתי, ממשיכים', acts); }).then(nextRound);
+          ctx.feedback(ok).then(function () { return ok ? ctx.solved() : ctx.next('הבנתי, ממשיכים', acts); }).then(nextRound);
         }
       }
 
