@@ -132,7 +132,8 @@
     '.ru-rack{--rw:min(2.5rem,calc((100vw - 3.2rem) / 8 - 4px));display:flex;flex-wrap:wrap;gap:4px;justify-content:center;direction:ltr;width:100%;max-width:46rem;}',
     '.ru-rack .ru-tile{width:var(--rw);height:calc(var(--rw) * 1.22);font-size:calc(var(--rw) * .6);border-width:2px;}.ru-rack .ru-tile.is-sel{transform:translateY(-3px);}',
     '.ru-rack.is-many{--rw:min(2.3rem,calc((100vw - 3.2rem) / 10 - 4px));}',
-    '.ru-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:30rem;}.ru-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.3rem;font-size:.95rem;white-space:nowrap;min-height:2.8rem;}.ru-acts .btn.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
+    '.ru-acts{flex-wrap:nowrap;gap:.3rem;width:100%;max-width:30rem;}.ru-acts .btn{flex:1 1 auto;min-width:0;padding-inline:.2rem;font-size:.95rem;white-space:nowrap;min-height:2.8rem;}.ru-acts .btn.is-tip{box-shadow:0 0 0 4px var(--c-purple);}',
+    '@media (max-width:345px){.ru-acts .btn{font-size:.82rem;}}',
     '@media (min-width:700px){.ru-table{--tw:2.3rem;}.ru-table.is-many{--tw:2rem;}.ru-rack,.ru-rack.is-many{--rw:2.8rem;}}',
     '.app:has(.ru-table){max-width:56rem;}'
   ].join('');
@@ -173,12 +174,18 @@
       root.__ru = G; // read by the guided round and the automated tests
       var base = null, past = [], sel = [], fresh = [], tip = null, hints = 0, passes = 0, byColour = true, took = 0;
       ctx.setProgress(1, 1);
+      var game = 0; // "מהתחלה" starts another game: what the last one was still waiting to do is dropped
+      function pause(ms) { var my = game; return new Promise(function (go) { ctx.wait(ms).then(function () { if (my === game) go(); }); }); }
       var info = el('div', { class: 'ru-info' }), table = el('div', { class: 'ru-table', 'aria-label': 'השולחן' }), rackEl = el('div', { class: 'ru-rack', 'aria-label': 'האבנים שלכם' });
       var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
       var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
       var sortBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: function () { byColour = !byColour; sort(); ctx.sound('tap'); draw(); } }, 'סדר');
       var mainBtn = el('button', { class: 'btn btn-primary ru-main', type: 'button', onclick: main });
       var acts = el('div', { class: 'g-actions ru-acts' }, [hintBtn, undoBtn, sortBtn, mainBtn]);
+      var newBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: restart }, 'מהתחלה');
+      newBtn.addEventListener('click', function () { if (newBtn.textContent === 'מהתחלה' && !G.over) ctx.setStatus('להתחיל משחק חדש? לחצו שוב על "בטוחים?"'); }, true);
+      ctx.confirmTap(newBtn, 'בטוחים?');
+      if (!T) acts.insertBefore(newBtn, mainBtn);
       root.appendChild(info); root.appendChild(table); root.appendChild(rackEl); root.appendChild(acts);
       sort(); myTurn();
 
@@ -198,6 +205,12 @@
         return free.length && whole(now, top) ? { set: now, free: free } : { set: s.concat(add), free: [] };
       }
       function joins(s, add) { return whole(join(s, add).set, top); }
+      function restart() { // new tiles for both (user, 2027-01-02)
+        if (G.over) return;
+        game++; d = ctx.shuffle(deck(top));
+        G.rack = d.splice(0, HAND); G.cpu = d.splice(0, HAND); G.pile = d; G.sets = []; G.opened = G.cpuOpened = !need; G.got = 0;
+        fresh = []; hints = passes = took = 0; ctx.sound('tap'); sort(); myTurn('משחק חדש.');
+      }
       function placed() { return base ? base.rack.length - G.rack.length : 0; }
       function firstWorth() { return G.sets.slice(base.sets.length).reduce(function (a, s) { return a + worthOf(s, top); }, 0); }
       function tile(t, extra, fn) {
@@ -300,7 +313,7 @@
           sel = []; G.got = 0;
           if (G.pile.length) { var t = G.pile.shift(); G.rack.push(t); G.got = t; passes = 0; sort(); ctx.sound('tap'); G.busy = true; draw(); ctx.setStatus('לקחתם ' + name(t) + ' (בצהוב). התור עובר למחשב'); }
           else { passes++; G.busy = true; draw(); ctx.setStatus('דילגתם. התור עובר למחשב'); if (passes >= 2) return end(-1); }
-          ctx.wait(T ? 700 : 1800).then(computer); return;
+          pause(T ? 700 : 1800).then(computer); return;
         }
         var bad = G.sets.filter(function (s) { return s.length && !whole(s, top); }).length;
         if (bad) { ctx.sound('bad'); draw(); ctx.setStatus((bad === 1 ? 'הקבוצה באדום לא שלמה' : 'הקבוצות באדום לא שלמות') + ': צריך 3 אבנים או יותר, ברצף באותו צבע או אותו מספר. השלימו, או "↶ בטל"'); return; }
@@ -312,11 +325,11 @@
       function finishTurn() {
         G.opened = true; passes = 0; sel = []; past = []; base = null; G.got = 0;
         if (!G.rack.length) return end(0);
-        G.busy = true; draw(); ctx.setStatus('כל הכבוד! עכשיו תור המחשב'); ctx.wait(T ? 500 : 1000).then(computer);
+        G.busy = true; draw(); ctx.setStatus('כל הכבוד! עכשיו תור המחשב'); pause(T ? 500 : 1000).then(computer);
       }
       function computer() {
         G.turn = 1; G.busy = true; fresh = []; took = 0; base = null; draw(); ctx.setStatus('המחשב חושב…');
-        ctx.wait(T ? 500 : 900).then(function () {
+        pause(T ? 500 : 900).then(function () {
           var way = T ? (G.sets.length === 1 ? steps({ rack: T.lay, sets: G.sets }, top, 1).filter(function (m) { return m.use.length === 3; }).slice(0, 1) : [])
             : !G.cpuOpened ? opening(G.cpu, top, need) : best({ rack: G.cpu, sets: G.sets }, top, 3, LOOKS);
           if (!way.length) {
@@ -333,7 +346,7 @@
               : was.map(function (s) { return minus(s, m.take); }).concat([arrange(m.use.concat(m.take), top).list]);
             G.cpu = minus(G.cpu, m.use); n += m.use.length; fresh = fresh.concat(m.use, m.take); ctx.sound('tap'); draw();
             var at = table.children[m.to >= 0 ? m.to : G.sets.length - 1]; if (at) table.scrollTop = at.offsetTop - table.offsetTop - 40;
-            ctx.wait(T ? 700 : 1300).then(step);
+            pause(T ? 700 : 1300).then(step);
           })();
         });
       }
@@ -371,7 +384,7 @@
         G.over = true; G.busy = false; tip = null; sel = []; base = null; draw();
         var a = points(G.rack), b = points(G.cpu), win = who === 0 || (who < 0 && a < b), tie = who < 0 && a === b;
         ctx.setStatus(who === 0 ? 'הנחתם את כל האבנים. ניצחתם!' : who === 1 ? 'המחשב הניח את כל האבנים שלו. הפעם הוא ניצח' : 'הקופה ריקה, ואין מה להניח. לכם נשארו ' + a + ' נקודות ביד, למחשב ' + b + '. ' + (win ? 'לכם פחות: ניצחתם!' : tie ? 'תיקו!' : 'הפעם המחשב ניצח'));
-        if (T) { ctx.wait(400).then(function () { ctx.finish({ correct: 1, total: 1 }); }); return; }
+        if (T) { pause(400).then(function () { ctx.finish({ correct: 1, total: 1 }); }); return; }
         ctx.feedback(win, win ? 'ניצחתם!' : tie ? 'תיקו' : 'הפעם המחשב ניצח').then(function () { acts.innerHTML = ''; return ctx.next('לסיכום', acts); })
           .then(function () { ctx.finish({ correct: win ? 1 : 0, total: 1, note: win ? left(G.cpu, 'למחשב') : left(G.rack, 'לכם') }); });
       }
