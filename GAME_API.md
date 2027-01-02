@@ -37,6 +37,7 @@ never reorder it.
     startLevel: 1,                 // optional, level for new players (default 1)
     maxLevel: 20,                  // optional, the game's top level (default 50, BrainGames.MAX_LEVEL)
     noLevels: true,                // optional, one game with no levels and no end (trios): ctx.endless is true, except in the daily training, where it must finish; noLevels: 'match' = no levels, but every game ends with a winner (mahbusa)
+    options: { pref: 'rummyPlayers', def: 4, title, hint, choices: [{ value, label }] }, // optional, a choice shown in the settings; the game reads BrainGames.state.prefs[pref]
     noDrop: true,                  // optional, a level reached is never lowered (a game decided partly by luck: dominoes)
     isNew: true,                   // optional, the game card shows a "חדש" label and comes first in its skill group; the topic tile counts it. Only for games added in the last month (user): remove it from older ones
     levelPicker: true,             // optional, the intro screen shows the level path so the player picks a level there

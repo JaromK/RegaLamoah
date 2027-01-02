@@ -1,5 +1,6 @@
 /* פיצוחים — after the quiz show of the Israeli Educational Television (1985–1995): a hive of 5 × 4 letters. Pick a
-   letter, answer a question whose answer begins with it, and the place is yours; a wrong answer passes the question to
+   place, answer a question (the letter the answer begins with is told with it, not written on the hive: that only
+   confused, user, 2027-01-02) and the place is yours; a wrong answer passes the question to
    the other side; a place nobody solved in three questions turns black. The player (blue) needs a path from the right
    side to the left, the computer (red) from the top to the bottom. Questions: js/hive-questions.js. Untimed. */
 (function () {
@@ -9,8 +10,8 @@
   /* know: how often the computer knows an answer; plan: how often it picks its place well; opts: answers to choose from
      (0 = the answer is built from letters, with `extra` letters that do not belong) */
   function spec(level) {
-    var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1)), t = (L - 1) / 99;
-    return { know: 0.15 + 0.57 * t, plan: 0.1 + 0.9 * t, opts: L <= 10 ? 3 : L <= 50 ? 4 : 0, extra: Math.round(1 + 5 * Math.max(0, L - 51) / 49) };
+    var L = Math.max(1, Math.min(100, Math.round(Number(level)) || 1)), t = (L - 1) / 99, g = Math.pow(t, 0.7); // g: the computer grows faster in the first levels (user, 2027-01-02: it was very weak)
+    return { know: 0.62 + 0.3 * g, plan: 0.7 + 0.3 * g, opts: L <= 10 ? 3 : L <= 50 ? 4 : 0, extra: Math.round(1 + 5 * Math.max(0, L - 51) / 49) };
   }
 
   // the six places around a place (every second row stands half a place to the side)
@@ -99,12 +100,12 @@
     tagline: 'השעשועון מהטלוויזיה: ענו על שאלות וחצו את הכוורת',
     benefit: 'ידע כללי, שליפת מילים ותכנון',
     instructions: [
-      'בחרו אות בכוורת, וענו על שאלה: התשובה תמיד מתחילה באות שבחרתם. עניתם נכון? המשבצת שלכם, והיא נצבעת בכחול.',
+      'בחרו משבצת בכוורת, וענו על שאלה. ליד השאלה כתובה האות שבה מתחילה התשובה. עניתם נכון? המשבצת שלכם, והיא נצבעת בכחול.',
       'אתם הכחולים: צריך ליצור דרך של משבצות כחולות שנוגעות זו בזו, מהצד הימני אל הצד השמאלי.',
       'המחשב הוא האדום, והוא מנסה ליצור דרך מלמעלה למטה. משחקים פעם אתם ופעם הוא.',
       'מי שטועה, השאלה עוברת לצד השני. משבצת שאף אחד לא פתר בשלוש שאלות נצבעת בשחור.',
       'מי שמסיים דרך ראשון מנצח. אם כל הדרכים נחסמו, מנצח מי שיש לו יותר משבצות. יש "רמז". אין שעון.',
-      'ברמות הראשונות בוחרים תשובה מרשימה. מרמה 51 בונים אותה מאותיות.'
+      'בכל רמה המחשב יודע יותר תשובות, ובוחר משבצות טוב יותר. ברמות הראשונות בוחרים תשובה מרשימה. מרמה 51 בונים אותה מאותיות.'
     ],
     css: css,
     tutorial: {
@@ -114,10 +115,10 @@
       steps: [
         { say: 'אתם הכחולים. צריך דרך של משבצות כחולות שנוגעות זו בזו, מהצד הימני אל הצד השמאלי. שלוש כבר שלכם.', show: '.hq-hive' },
         { say: 'המחשב הוא האדום, והוא מנסה לחצות מלמעלה למטה.', show: '.hq-hive' },
-        { say: 'כדי לקבל משבצת עונים על שאלה. בחרו את האות המסומנת, שממשיכה את הדרך.', tap: cell(13), wait: function (b) { return !!right(b); } },
-        { say: 'התשובה תמיד מתחילה באות שבחרתם. החיה הגבוהה בעולם היא הגירפה. לחצו עליה.', tap: right, wait: function (b) { return b.__hq.own[13] === 1; },
-          why: 'נכון! המשבצת נצבעה בכחול. עכשיו תור המחשב לבחור אות.' },
-        { say: function (b) { return right(b) && b.__hq.steal ? 'המחשב בחר ש כדי לחסום אתכם, וטעה. כשצד אחד טועה, השאלה עוברת לשני: זו ההזדמנות שלכם! לחצו על התשובה.' : 'תור המחשב. הוא בוחר אות, וקורא את השאלה…'; },
+        { say: 'כדי לקבל משבצת עונים על שאלה. בחרו את המשבצת המסומנת, שממשיכה את הדרך.', tap: cell(13), wait: function (b) { return !!right(b); } },
+        { say: 'ליד השאלה כתובה האות שבה מתחילה התשובה. החיה הגבוהה בעולם היא הגירפה. לחצו עליה.', tap: right, wait: function (b) { return b.__hq.own[13] === 1; },
+          why: 'נכון! המשבצת נצבעה בכחול. עכשיו תור המחשב לבחור משבצת.' },
+        { say: function (b) { return right(b) && b.__hq.steal ? 'המחשב בחר משבצת כדי לחסום אתכם, וטעה. כשצד אחד טועה, השאלה עוברת לשני: זו ההזדמנות שלכם! לחצו על התשובה.' : 'תור המחשב. הוא בוחר משבצת, וקורא את השאלה…'; },
           tap: function (b) { return b.__hq.steal ? right(b) : null; }, wait: function (b) { return b.__hq.own[14] === 1; },
           why: 'חציתם את הכוורת מצד לצד, וניצחתם! במשחק האמיתי מתחילים מכוורת ריקה, ואתם בוחרים ראשונים.' }
       ]
@@ -133,7 +134,7 @@
       ctx.setProgress(1, 1);
       for (i = 0; i < N; i++) (function (i) {
         var r = Math.floor(i / C);
-        cells.push(el('button', { class: 'hq-cell', type: 'button', style: { '--r': r, '--c': i % C, '--o': r % 2 }, onclick: function () { choose(i); } }, el('span', null, G.letters[i])));
+        cells.push(el('button', { class: 'hq-cell', type: 'button', style: { '--r': r, '--c': i % C, '--o': r % 2 }, onclick: function () { choose(i); } }, el('span')));
       })(i);
       var hive = el('div', { class: 'hq-hive' }, cells), panel = el('div', { class: 'hq-panel' });
       root.classList.add('g-split');
@@ -145,13 +146,13 @@
         cells.forEach(function (b, i) {
           b.className = 'hq-cell is-' + G.own[i] + (G.at === i ? ' is-now' : '') + (tip === i ? ' is-tip' : '') + (path && path.indexOf(i) !== -1 ? ' is-win' : '');
           b.disabled = !(G.turn === 1 && G.at < 0 && !G.over && !G.own[i]);
-          b.setAttribute('aria-label', G.letters[i] + ': ' + ['פנויה', 'שלכם', 'של המחשב', 'שחורה'][G.own[i]]);
+          b.setAttribute('aria-label', 'משבצת ' + (i + 1) + ': ' + ['פנויה', 'שלכם', 'של המחשב', 'שחורה'][G.own[i]]);
         });
       }
       function fill(kids) { panel.innerHTML = ''; kids.forEach(function (k) { if (k) panel.appendChild(k); }); fit(); }
       function myTurn() {
         G.turn = 1; G.at = -1; G.steal = false; tip = -1; draw();
-        ctx.setStatus('תורכם: בחרו אות בכוורת');
+        ctx.setStatus('תורכם: בחרו משבצת בכוורת');
         fill([el('p', { class: 'hq-rule' }, 'אתם כחולים: מהצד הימני לשמאלי. המחשב אדום: מלמעלה למטה.'),
           el('div', { class: 'g-actions hq-acts' }, el('button', { class: 'btn btn-secondary', type: 'button', onclick: hintPlace }, 'רמז'))]);
         setTimeout(fit, 0);
@@ -160,7 +161,7 @@
         if (G.turn !== 1 || G.at >= 0 || G.over) return;
         hints++;
         var b = best(G.own, 1, ctx); tip = b.i; draw();
-        ctx.setStatus('רמז: בחרו ' + G.letters[b.i] + ' (סגול). ' + (b.win ? 'היא משלימה לכם דרך מצד לצד!' : b.save ? 'למחשב חסרה רק משבצת אחת, וזו חוסמת אותו.'
+        ctx.setStatus('רמז: בחרו את המשבצת הסגולה. ' + (b.win ? 'היא משלימה לכם דרך מצד לצד!' : b.save ? 'למחשב חסרה רק משבצת אחת, וזו חוסמת אותו.'
           : b.mine && b.block ? 'היא מקדמת את הדרך שלכם, וגם מאריכה את הדרך של המחשב.' : b.mine ? 'היא מקדמת את הדרך שלכם מצד לצד.' : b.block ? 'היא חוסמת את הדרך של המחשב.' : 'היא קרובה לאמצע, ומשם אפשר להמשיך לכל כיוון.'));
       }
       // a question for a letter: one not asked before in this game, and as long as possible not in earlier games either
@@ -255,13 +256,13 @@
       function result(x, ok, passed) {
         var steal = G.steal;
         if (ok) {
-          take(1); ctx.sound('good'); ctx.setStatus('נכון! ' + G.letters[G.at] + ' שלכם');
+          take(1); ctx.sound('good'); ctx.setStatus('נכון! המשבצת שלכם');
           ctx.wait(T ? 300 : 1300).then(function () { after(steal ? 1 : 2); }); return;
         }
         ctx.sound('bad');
         if (!steal && Math.random() < sp.know) { // the question passes to the computer
           ctx.setStatus(passed ? 'השאלה עוברת למחשב…' : 'לא נכון. השאלה עוברת למחשב…');
-          ctx.wait(1500).then(function () { take(2); reveal(x, 'המחשב ענה "' + x.a + '", וזה נכון. ' + G.letters[G.at] + ' שלו', 2); }); return;
+          ctx.wait(1500).then(function () { take(2); reveal(x, 'המחשב ענה "' + x.a + '", וזה נכון. המשבצת שלו', 2); }); return;
         }
         var black = fail();
         reveal(x, (passed ? '' : 'לא נכון. ') + (steal ? '' : 'גם המחשב לא ידע. ') + 'התשובה: ' + x.a + (black ? '. שלוש שאלות בלי פתרון, והמשבצת שחורה' : '. המשבצת נשארת פנויה'), steal ? 1 : 2);
@@ -285,15 +286,15 @@
       }
       function computer() {
         G.turn = 2; G.at = -1; draw();
-        ctx.setStatus('המחשב בוחר אות…'); fill([el('p', { class: 'hq-rule' }, 'אם המחשב יטעה, השאלה תעבור אליכם.')]);
+        ctx.setStatus('המחשב בוחר משבצת…'); fill([el('p', { class: 'hq-rule' }, 'אם המחשב יטעה, השאלה תעבור אליכם.')]);
         ctx.wait(T ? 500 : 1000).then(function () {
           var open = []; G.own.forEach(function (o, i) { if (!o) open.push(i); });
           G.at = T ? T.cpu : Math.random() < sp.plan ? best(G.own, 2, ctx).i : ctx.pick(open);
           var x = question(G.at); draw(); ctx.sound('tap');
-          ctx.setStatus('המחשב בחר ' + G.letters[G.at] + ', והוא חושב…');
+          ctx.setStatus('המחשב בחר משבצת (בסגול), והוא חושב…');
           fill([ask(x)]);
           return ctx.wait(T ? 1500 : 3200).then(function () {
-            if (!T && Math.random() < sp.know) { take(2); reveal(x, 'המחשב ענה "' + x.a + '", וזה נכון. ' + G.letters[G.at] + ' שלו', 1); return; }
+            if (!T && Math.random() < sp.know) { take(2); reveal(x, 'המחשב ענה "' + x.a + '", וזה נכון. המשבצת שלו', 1); return; }
             ctx.sound('tap'); answer(x, true);
           });
         });

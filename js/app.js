@@ -391,6 +391,15 @@
       el('p', { class: 'settings-hint' }, 'העיגול המלא הוא הרמה הנוכחית, והעיגולים המסומנים הם רמות שכבר הגעתם אליהן. הרמה עדיין עולה ויורדת לבד לפי ההצלחה.')
     ]);
 
+    // a game's own choice (its `options`): { pref, def, title, hint, choices }
+    var optionParts = {};
+    BG.all().forEach(function (g) {
+      var o = g.options; if (!o) return;
+      optionParts[g.id] = settingsSection(o.title, [
+        optionGroup(o.title, o.choices, p[o.pref] === undefined ? o.def : p[o.pref], function (v) { p[o.pref] = v; BG.save(); }),
+        o.hint ? el('p', { class: 'settings-hint' }, o.hint) : null
+      ]);
+    });
     var bookPart = book && book.settings(function () { dirty = true; }); // start the book again
     var dialog = el('dialog', { class: 'settings', 'aria-labelledby': 'settings-title' }, el('div', { class: 'settings-body' }, [
       el('div', { class: 'settings-head' }, [
@@ -415,9 +424,8 @@
         // takes effect from the next game started, so a running round never changes mid-way
         el('p', { class: 'settings-hint' }, 'כשהשעון כבוי אין שום לחץ זמן. כשהוא פועל רואים כמה זמן עבר, וזמן הזכירה מוגבל. השינוי חל מהמשחק הבא.')
       ]),
-      bookPart ? settingsSection('הספר: השעון של יפו', bookPart) : null,
-      levelSection
-    ]));
+      bookPart ? settingsSection('הספר: השעון של יפו', bookPart) : null
+    ].concat(Object.keys(optionParts).map(function (id) { return optionParts[id]; }), [levelSection])));
 
     dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); }); // backdrop
     dialog.addEventListener('close', function () {
@@ -428,6 +436,8 @@
     document.body.appendChild(dialog);
     dialog.showModal();
     dialogEntry = 1; setDepth(want); // opened by a tap: back closes it
+    var own = optionParts[opts.gameId || (screenGame && screenGame.id)];
+    if (own) own.scrollIntoView({ block: 'start' });
     if ((opts.gameId || screenGame) && !(BG.getGame(opts.gameId || screenGame.id) || {}).noLevels) levelSection.scrollIntoView({ block: 'start' });
   }
 
