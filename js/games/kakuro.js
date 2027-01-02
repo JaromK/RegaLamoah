@@ -288,11 +288,31 @@
       var move = null; // the arrow keys, for the board on show
       ctx.arrows(function (dx, dy) { if (move) move(dx, dy); });
       var round = 0, solved = 0;
+      /* the game in progress is kept, as in בניינים (user, 2027-01-02): the level, which board of it, and the board with
+         every number, small number, hint and undo step. Not the guided round; the ordinary game, free play and the day's
+         workout each keep their own; gone when the level ends; a game of another level is not resumed. */
+      var KEEP = !ctx.tutorial && !ctx.test, SKEY = 'rega-lamoach-keep', SLOT = ctx.endless ? 'kakuro-free' : ctx.daily ? 'kakuro-daily' : 'kakuro';
+      function kept() { try { var o = JSON.parse(localStorage.getItem(SKEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+      function keep(data) {
+        if (!KEEP) return;
+        var o = kept();
+        if (data) o[SLOT] = data; else delete o[SLOT];
+        try { localStorage.setItem(SKEY, JSON.stringify(o)); } catch (e) { /* storage may be off */ }
+      }
+      var resume = KEEP ? kept()[SLOT] : null;
+      if (resume && resume.level !== level) resume = null;
+      if (!resume) keep(null); // a game of another level: start afresh
       // clue cells show each sum with an arrow (see css)
 
       function nextRound() {
+        if (resume) {
+          var R = resume; resume = null; solved = R.solved || 0;
+          if (R.next) round = R.round - 1; // the last board was solved: on to the next one
+          else { round = R.round; ctx.setProgress(round, ROUNDS); play(R.P, R); return; }
+        }
         round++;
         if (round > ROUNDS && !ctx.endless) {
+          keep(null);
           ctx.finish({ correct: solved, total: ROUNDS, note: 'פתרתם ' + solved + ' מתוך ' + ROUNDS + (ROUNDS === 1 ? ' לוח' : ' לוחות') });
           return;
         }
@@ -302,12 +322,15 @@
         play(P);
       }
 
-      function play(P) {
+      function play(P, R) { // R: a kept game to go on with
         root.innerHTML = '';
         var val = Object.assign({}, P.fixed), sel = -1, hints = 0, done = false;
         var more = {}; // more cells picked with sel, by dragging over them: a number goes in all of them
         var notes = {}, noteMode = false, focus = null; // focus = the hinted cell { k, step, bad }
         var undoStack = []; // { val, notes, sel } before each change, for "בטל"
+        if (R) { val = R.val; notes = R.notes || {}; hints = R.hints || 0; undoStack = R.undo || []; }
+        // after every change: the whole state, for coming back to it
+        function store() { if (!done) keep({ level: level, round: round, solved: solved, P: P, val: val, notes: notes, hints: hints, undo: undoStack.slice(-30) }); }
         var across = {}, down = {};
         P.runs.forEach(function (run) { (run.dir === 'a' ? across : down)[run.clue] = run.sum; });
         var btn = {}, kids = [], clueNum = {}; // clueNum[clue + dir]: the number's span
@@ -362,6 +385,7 @@
         var comboBtn = el('button', { class: 'btn btn-quiet btn-sm', type: 'button', onclick: function () { hideTip(); setCombos(true); } }, 'צירופים');
         var actions = el('div', { class: 'g-actions kk-actions' }, [undoBtn, clearBtn, noteBtn, comboBtn, hintBtn, showBtn]);
         ctx.lastResort(showBtn, hintBtn); // the solution only after trying (two hints)
+        for (var h = 0; h < Math.min(hints, 2); h++) showBtn.__lastResort(); // the hints of a kept game count
         var tip = el('p', { class: 'kk-tip', 'aria-live': 'polite' });
         var gotIt = el('button', { class: 'btn btn-primary', type: 'button', onclick: function () { ctx.sound('tap'); hideTip(); } }, 'הבנתי');
         var tipBox = el('div', { class: 'kk-tipbox', hidden: true }, [tip, gotIt]);
@@ -369,7 +393,7 @@
         // the board as big as the screen allows (on a computer the board's own rule beside the pad decides)
         function fitBoard() { if (window.innerWidth < 900) ctx.fitSize(grid, '--kw', 'min(calc(100vw - 1.6rem), 30rem)', 250); }
         setTimeout(fitBoard, 0);
-        ctx.setStatus('בחרו משבצת, ואז מספר');
+        ctx.setStatus(R ? 'חזרתם ללוח שהתחלתם, בדיוק כפי שהשארתם אותו' : 'בחרו משבצת, ואז מספר');
         sel = -1; // the player picks where to start
         render();
 
@@ -475,6 +499,7 @@
           hintBtn.disabled = showBtn.disabled = done;
           undoBtn.disabled = done || !undoStack.length;
           clearBtn.disabled = done || !P.cells.some(function (k) { return (val[k] && !P.fixed[k]) || notes[k]; });
+          store();
         }
         // the arrow keys move the picked square (skipping squares that cannot be picked)
         function stepTo(r0, c0, dr, dc, R, Cn, ok) {
@@ -775,6 +800,8 @@
           hideTip(); focus = null;
           var ok = hints <= (P.cells.length > 20 ? 3 : 2);
           if (ok) solved++;
+          // solved: the kept game goes on at the next board (so coming back now does not bring this one again)
+          if (round < ROUNDS || ctx.endless) keep({ level: level, round: round + 1, solved: solved, next: true }); else keep(null);
           grid.classList.add('kk-done');
           render();
           ctx.setStatus(hints === 99 ? 'זה הפתרון' : ok ? 'מצוין! כל הסכומים נכונים' : 'הלוח פתור, בעזרת רמזים');

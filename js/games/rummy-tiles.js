@@ -86,11 +86,13 @@
     }
     return out;
   }
-  // the chain of moves that lays the most tiles (a joker is kept unless it is needed), within `cap` looks
-  function best(st0, top, ways, cap) {
+  // the chain of moves that lays the most tiles (a joker is kept unless it is needed), within `cap` looks;
+  // must: jokers that have to be laid in this turn come before anything else
+  function best(st0, top, ways, cap, must) {
     var top1 = { v: 0, way: [] }, seen = {}, looks = 0;
     (function go(st, way, laid, jokers) {
       var v = laid - jokers * 1.6 + (st.rack.length ? 0 : 50);
+      if (must) must.forEach(function (t) { if (st.rack.indexOf(t) === -1) v += 100; });
       if (v > top1.v + 1e-9) top1 = { v: v, way: way };
       if (looks++ > cap || !st.rack.length) return;
       steps(st, top, ways).sort(function (a, b) { return b.use.length - a.use.length || a.take.length - b.take.length; }).forEach(function (m) {
@@ -150,6 +152,7 @@
       'מותר גם לסדר מחדש את השולחן: לחצו על אבן שעל השולחן, ואז על המקום החדש שלה. בסוף התור כל הקבוצות צריכות להיות שלמות.',
       'סיימתם להניח? "סיים תור". אין מה להניח? "קח אבן", והתור עובר.',
       'הקופה נגמרה ואף אחד לא יכול להניח? מנצח מי שנשארו לו פחות נקודות ביד.',
+      "יש לכם האבן שהג'וקר שעל השולחן מחליף? צרפו אותה לקבוצה שלו, והג'וקר עובר אליכם. חייבים להניח אותו שוב באותו תור.",
       "ג'וקר (★) מחליף כל אבן. אם הוא נשאר ביד בסוף, הוא נספר כמו 30 נקודות.",
       'המספרים הם מ-1 עד 13, ולכל אחד 14 אבנים בהתחלה. בהנחה הראשונה שלכם צריך לפחות 30 נקודות (סכום המספרים), ורק מהאבנים שלכם. יש "רמז", "↶ בטל" ו"סדר". אין שעון.'
     ],
@@ -183,6 +186,18 @@
       function fit() { ctx.fitSize(table, '--th', '24rem', 120); }
       setTimeout(fit, 0);
       function sort() { G.rack.sort(function (a, b) { return J(a) || J(b) ? (J(a) ? 1 : 0) - (J(b) ? 1 : 0) : byColour ? K(a) - K(b) || N(a) - N(b) : N(a) - N(b) || K(a) - K(b); }); }
+      // jokers freed from the table: they wait on the player's rack and must be laid again in this turn (user, 2027-01-02)
+      function freed() { return G.turn === 0 && base ? G.rack.filter(function (t) { return J(t) && base.rack.indexOf(t) === -1; }) : []; }
+      // tiles joining a set: a tile that the joker stands for takes its place, and the joker is free
+      function join(s, add) {
+        var a = arrange(s.slice(), top), free = [];
+        if (a && !add.some(J)) add.forEach(function (t) {
+          for (var i = 0; i < a.list.length; i++) if (J(a.list[i]) && a.val[i] === N(t) && free.indexOf(a.list[i]) === -1) { free.push(a.list[i]); return; }
+        });
+        var now = minus(s, free).concat(add);
+        return free.length && whole(now, top) ? { set: now, free: free } : { set: s.concat(add), free: [] };
+      }
+      function joins(s, add) { return whole(join(s, add).set, top); }
       function placed() { return base ? base.rack.length - G.rack.length : 0; }
       function firstWorth() { return G.sets.slice(base.sets.length).reduce(function (a, s) { return a + worthOf(s, top); }, 0); }
       function tile(t, extra, fn) {
@@ -195,7 +210,7 @@
         var keep = table.scrollTop; table.innerHTML = '';
         table.classList.toggle('is-many', G.sets.reduce(function (a, s) { return a + s.length; }, 0) > 27);
         G.sets.forEach(function (s, k) {
-          var ok = whole(s, top), fits = sel.length && !inSet(k) && whole(s.concat(sel), top);
+          var ok = whole(s, top), fits = sel.length && !inSet(k) && joins(s, sel);
           table.appendChild(el('div', { class: 'ru-set' + (ok ? '' : ' is-bad') + (my && fits ? ' is-go' : '') + (tip && tip.to === k ? ' is-tip' : ''), 'data-k': k, onclick: function () { toSet(k); } },
             s.map(function (t) {
               return tile(t, (sel.indexOf(t) !== -1 ? ' is-sel' : '') + (tip && tip.tiles.indexOf(t) !== -1 ? ' is-tip' : '') + (fresh.indexOf(t) !== -1 ? ' is-fresh' : '') + (base && base.rack.indexOf(t) !== -1 ? ' is-mine' : ''),
@@ -205,8 +220,8 @@
         var makes = sel.length && whole(sel, top);
         var add = el('button', { class: 'ru-new' + (my && makes ? ' is-go' : '') + (tip && tip.to === -1 ? ' is-tip' : ''), type: 'button', onclick: toNew }, '＋ קבוצה חדשה');
         add.disabled = !my; table.appendChild(add); table.scrollTop = keep;
-        rackEl.innerHTML = ''; rackEl.classList.toggle('is-many', G.rack.length > 16);
-        G.rack.forEach(function (t) { var b = tile(t, (sel.indexOf(t) !== -1 ? ' is-sel' : '') + (tip && tip.tiles.indexOf(t) !== -1 ? ' is-tip' : '') + (t === G.got ? ' is-fresh' : ''), function () { pick(t); }); b.disabled = !my; rackEl.appendChild(b); });
+        var must = freed(); rackEl.innerHTML = ''; rackEl.classList.toggle('is-many', G.rack.length > 16);
+        G.rack.forEach(function (t) { var b = tile(t, (sel.indexOf(t) !== -1 ? ' is-sel' : '') + (tip && tip.tiles.indexOf(t) !== -1 ? ' is-tip' : '') + (t === G.got || must.indexOf(t) !== -1 ? ' is-fresh' : ''), function () { pick(t); }); b.disabled = !my; rackEl.appendChild(b); });
         hintBtn.disabled = !my; undoBtn.disabled = !my || !past.length; sortBtn.disabled = G.over;
         mainBtn.disabled = !my; mainBtn.textContent = past.length ? 'סיים תור' : G.pile.length ? 'קח אבן' : 'דלג'; mainBtn.classList.toggle('is-tip', !!(tip && tip.main));
         var f = rackEl.offsetHeight + '|' + acts.offsetHeight; if (f !== fitted) { fitted = f; fit(); }
@@ -224,16 +239,23 @@
       }
       function saySel() {
         if (!sel.length) { ctx.setStatus('לחצו על אבנים שמתאימות זו לזו'); return; }
-        var to = G.sets.some(function (s, k) { return !inSet(k) && whole(s.concat(sel), top); });
+        var to = G.sets.some(function (s, k) { return !inSet(k) && joins(s, sel); });
         ctx.setStatus(whole(sel, top) ? 'יש לכם קבוצה! לחצו "קבוצה חדשה"' : to && G.opened ? 'אפשר לצרף לקבוצה שעל השולחן, או לבחור עוד אבנים' : sel.length < 3 ? 'בחרו עוד אבנים, עד שיש לפחות 3' : 'האבנים האלה עוד לא קבוצה: אותו צבע ברצף, או אותו מספר בצבעים שונים');
       }
       function onTable(t, k) {
         if (G.turn || G.busy || G.over) return;
         // with tiles chosen, a press on a set they fit (or one that is not whole yet) lays them there; otherwise the tile joins the choice
         var hinted = tip && tip.tiles.indexOf(t) !== -1;
-        if (sel.length && !hinted && sel.indexOf(t) === -1 && !inSet(k) && (whole(G.sets[k].concat(sel), top) || !whole(G.sets[k], top))) return toSet(k);
+        if (sel.length && !hinted && sel.indexOf(t) === -1 && !inSet(k) && (joins(G.sets[k], sel) || !whole(G.sets[k], top))) return toSet(k);
         var mineNow = base.rack.indexOf(t) !== -1;
         if (!G.opened && !mineNow) { ctx.sound('bad'); ctx.setStatus('את השולחן אפשר לסדר רק אחרי ההנחה הראשונה שלכם'); return; }
+        if (J(t) && !hinted && sel.indexOf(t) === -1) { // a joker taken off the table waits on the rack
+          past.push({ rack: G.rack.slice(), sets: G.sets.map(function (s) { return s.slice(); }) });
+          G.rack.push(t); G.sets[k] = minus(G.sets[k], [t]); if (sel.length) sel.push(t);
+          tip = null; fresh = []; sort(); ctx.sound('tap'); draw();
+          ctx.setStatus("הג'וקר אצלכם" + (mineNow ? '. ' : ', וצריך להניח אותו בתור הזה. ') + (whole(G.sets[k], top) ? 'לחצו על אבנים שמתאימות לו' : 'הקבוצה באדום צריכה השלמה'));
+          return;
+        }
         if (!hinted) tip = null;
         var i = sel.indexOf(t); if (i >= 0) sel.splice(i, 1); else sel.push(t);
         ctx.sound('tap'); draw(); ctx.setStatus(sel.length && whole(sel, top) ? 'יש לכם קבוצה! לחצו "קבוצה חדשה"' : sel.length ? 'בחרו עוד אבנים שמתאימות, או לחצו לאן להעביר' : 'לחצו על אבנים שמתאימות זו לזו');
@@ -242,7 +264,9 @@
         past.push({ rack: G.rack.slice(), sets: G.sets.map(function (s) { return s.slice(); }) });
         var moved = sel.slice(); G.rack = minus(G.rack, moved);
         G.sets = G.sets.map(function (s, i) { return i === k ? s : minus(s, moved); });
-        if (k < 0) G.sets.push(moved); else G.sets[k] = G.sets[k].concat(moved);
+        var free = [];
+        if (k < 0) G.sets.push(moved); else { var j = join(G.sets[k], moved); G.sets[k] = j.set; free = j.free; }
+        if (free.length) { G.rack = G.rack.concat(free); sort(); }
         G.sets = G.sets.map(function (s) { var a = arrange(s, top); return a ? a.list : s; });
         // the sets of before keep their places while the first lay is counted
         if (G.opened) G.sets = G.sets.filter(function (s) { return s.length; });
@@ -251,6 +275,7 @@
         if (k < 0) table.scrollTop = table.scrollHeight;
         var bad = G.sets.filter(function (s) { return !whole(s, top); }).length;
         if (!G.rack.length && !bad && ready()) return finishTurn();
+        if (freed().length && !bad) { ctx.setStatus(free.length ? "שחררתם את הג'וקר! הוא אצלכם (בצהוב), וצריך להניח אותו בתור הזה" : "הג'וקר הצהוב עוד אצלכם. צריך להניח אותו בתור הזה"); return; }
         ctx.setStatus(bad ? 'הקבוצה באדום עוד לא שלמה. השלימו אותה, או לחצו "↶ בטל"' : !G.opened ? 'הנחתם ' + firstWorth() + ' נקודות' + (firstWorth() >= need ? '. אפשר להמשיך, או "סיים תור"' : ' מתוך 30') : 'יפה! אפשר להניח עוד, או ללחוץ "סיים תור"');
       }
       function toSet(k) {
@@ -279,6 +304,7 @@
         }
         var bad = G.sets.filter(function (s) { return s.length && !whole(s, top); }).length;
         if (bad) { ctx.sound('bad'); draw(); ctx.setStatus((bad === 1 ? 'הקבוצה באדום לא שלמה' : 'הקבוצות באדום לא שלמות') + ': צריך 3 אבנים או יותר, ברצף באותו צבע או אותו מספר. השלימו, או "↶ בטל"'); return; }
+        if (freed().length) { ctx.sound('bad'); draw(); ctx.setStatus("את הג'וקר ששחררתם (בצהוב) חייבים להניח בתור הזה. צרפו אותו לקבוצה, או לחצו \"↶ בטל\""); return; }
         if (!placed()) { ctx.sound('bad'); ctx.setStatus('סידרתם את השולחן, אבל צריך גם להניח אבן שלכם. אם אין, לחצו "↶ בטל" ואז "קח אבן"'); return; }
         if (!ready()) { ctx.sound('bad'); ctx.setStatus('בהנחה הראשונה צריך 30 נקודות, והנחתם ' + firstWorth() + '. הניחו עוד, או "↶ בטל" ו"קח אבן"'); return; }
         finishTurn();
@@ -318,7 +344,15 @@
         hints++; sel = [];
         var bad = G.sets.filter(function (s) { return s.length && !whole(s, top); });
         if (bad.length) { tip = { tiles: bad[0].slice(), to: -2 }; draw(); ctx.setStatus('רמז: הקבוצה המסומנת לא שלמה. הכי פשוט: לחצו "↶ בטל", ואז שוב "רמז"'); return; }
-        var way = G.opened ? best({ rack: G.rack, sets: G.sets }, top, 3, 220) : opening(G.rack, top, Math.max(1, need - firstWorth())), m = way[0];
+        var must = freed();
+        var way = must.length ? best({ rack: must.concat(minus(G.rack, must)), sets: G.sets }, top, 3, 220, must) : G.opened ? best({ rack: G.rack, sets: G.sets }, top, 3, 220) : opening(G.rack, top, Math.max(1, need - firstWorth())), m = way[0];
+        if (must.length && !way.some(function (x) { return x.use.some(J); })) { // no new set for the joker: at the end of one on the table
+          var at0 = -1; G.sets.forEach(function (s, i) { if (at0 < 0 && whole(s.concat([must[0]]), top)) at0 = i; });
+          tip = at0 < 0 ? null : { tiles: [must[0]], to: at0 }; draw();
+          if (tip && table.children[at0]) table.scrollTop = table.children[at0].offsetTop - table.offsetTop - 40;
+          ctx.setStatus(tip ? "רמז: הג'וקר יכול להצטרף לקבוצה המסומנת. לחצו עליו, ואז על הקבוצה" : "רמז: אין כרגע מקום לג'וקר. לחצו \"↶ בטל\"");
+          return;
+        }
         if (!m) {
           tip = { tiles: [], to: -2, main: true }; 
           if (past.length && !ready()) { tip = null; draw(); ctx.setStatus('רמז: אין לכם עוד קבוצה כדי להגיע ל-30 נקודות. לחצו "↶ בטל", ואז "קח אבן"'); return; }
@@ -327,7 +361,7 @@
         var to = m.to, set = arrange(m.use.concat(m.take), top); tip = { tiles: m.use.concat(m.take), to: to }; draw();
         var at = to >= 0 ? table.children[to] : table.lastChild; if (at) table.scrollTop = at.offsetTop - table.offsetTop - 40;
         var jk = m.use.some(J) ? " הג'וקר ממלא את החסר." : '';
-        ctx.setStatus('רמז: ' + (m.kind === 'add' ? name(m.use[0]) + (arrange(G.sets[to].concat(m.use), top).run ? ' ממשיך את הסדרה המסומנת' : ' משלים את הקבוצה המסומנת לרביעייה') + '. לחצו עליו, ואז על הקבוצה'
+        ctx.setStatus('רמז: ' + (m.kind === 'add' && join(G.sets[to], m.use).free.length ? name(m.use[0]) + " יכול להחליף את הג'וקר שבקבוצה המסומנת. לחצו עליו, ואז על הקבוצה, והג'וקר יעבור אליכם" : m.kind === 'add' ? name(m.use[0]) + (arrange(G.sets[to].concat(m.use), top).run ? ' ממשיך את הסדרה המסומנת' : ' משלים את הקבוצה המסומנת לרביעייה') + '. לחצו עליו, ואז על הקבוצה'
           : m.kind === 'split' ? 'יש לכם עוד ' + name(m.use[0]) + ', אז אפשר לחלק את הסדרה לשתיים. לחצו על כל הסגולות, ואז "קבוצה חדשה"'
           : m.kind === 'borrow' ? 'בשולחן יש אבן מיותרת: הקבוצה שלה נשארת שלמה גם בלעדיה. עם ' + (m.use.length === 1 ? 'האבן שלכם' : 'האבנים שלכם') + ' יוצאת קבוצה. לחצו על כל הסגולות, ואז "קבוצה חדשה"'
           : (set.run ? 'יש לכם סדרה: ' + set.val.join(', ') + ' ' + COL[K(m.use.filter(function (t) { return !J(t); })[0])] : 'יש לכם ' + (m.use.length === 4 ? 'ארבע' : 'שלוש') + ' אבנים של ' + set.val[0] + ' בצבעים שונים') + '.' + jk + ' לחצו על כולן, ואז "קבוצה חדשה"'));

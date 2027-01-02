@@ -180,6 +180,8 @@
       root.__mb = G; // read by the guided round and the automated tests
       var past = [], tip = [], was = [], hints = 0, token = 0;
       ctx.setProgress(1, 1);
+      var game = 0; // "מהתחלה" starts another game: what the last one was still waiting to do is dropped
+      function pause(ms) { var my = game; return new Promise(function (go) { ctx.wait(ms).then(function () { if (my === game) go(); }); }); }
 
       var pts = [], mid = el('div', { class: 'mb-mid' }), kids = [];
       function point(p, low, k) {
@@ -193,6 +195,9 @@
       var hintBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: hint }, 'רמז');
       var undoBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: undo }, '↶ בטל');
       var acts = el('div', { class: 'g-actions mb-acts' }, [hintBtn, undoBtn]);
+      var newBtn = el('button', { class: 'btn btn-quiet', type: 'button', onclick: restart }, 'מהתחלה');
+      ctx.confirmTap(newBtn, 'בטוחים? לחצו שוב');
+      if (!T) acts.appendChild(newBtn);
       root.appendChild(info); root.appendChild(boardEl); root.appendChild(acts);
       if (T) ways();
       startTurn();
@@ -245,6 +250,11 @@
       }
       function dice() { var a = ctx.randInt(1, 6), b = ctx.randInt(1, 6); return a === b ? [a, a, a, a] : [a, b]; }
       function four(r) { return r[0] === r[1] ? [r[0], r[0], r[0], r[0]] : r.slice(); }
+      function restart() { // a new game from the first place (user, 2027-01-02)
+        if (G.over) return;
+        game++; token++; G.s = board(MEN); was = []; hints = 0; ctx.sound('tap');
+        startTurn(); ctx.setStatus('משחק חדש. תורכם: הטילו קוביות');
+      }
       function startTurn() {
         if (jammed(G.s)) return end(2);
         G.turn = 0; G.dice = []; G.rolled = []; G.sel = -1; G.busy = false; past = []; tip = []; draw();
@@ -254,7 +264,7 @@
         if (G.turn !== 0 || G.rolled.length || G.over) return;
         var w = boardEl.querySelector('.mb-way'); if (w) w.parentNode.remove();
         was = []; G.dice = T ? four(T.dice.shift()) : dice(); G.rolled = G.dice.slice(); ctx.sound('tap'); draw();
-        if (!legal(G.s, 0, G.dice).length) { G.busy = true; draw(); ctx.setStatus('יצא ' + names() + ', ואין לכם לאן לזוז. התור עובר למחשב'); ctx.wait(2600).then(computer); return; }
+        if (!legal(G.s, 0, G.dice).length) { G.busy = true; draw(); ctx.setStatus('יצא ' + names() + ', ואין לכם לאן לזוז. התור עובר למחשב'); pause(2600).then(computer); return; }
         ctx.setStatus((G.rolled.length === 4 ? 'דאבל ' + G.rolled[0] + '! ארבעה מהלכים. ' : 'יצא ' + names() + '. ') + 'לחצו על כלי שלכם');
       }
       function names() { return G.rolled.length === 4 ? 'דאבל ' + G.rolled[0] : G.rolled[0] + ' ו-' + G.rolled[1]; }
@@ -296,7 +306,7 @@
         if (can) { ctx.setStatus((locked ? 'כלאתם כלי אדום! ' : '') + 'נשאר: ' + G.dice.join(', ') + '. לחצו על כלי'); return; }
         ctx.setStatus((locked ? 'כלאתם כלי אדום! ' : '') + (G.dice.length ? 'אין מהלך לקובייה שנשארה. ' : '') + 'עכשיו תור המחשב');
         // a moment in which the last move can still be taken back
-        var my = ++token; ctx.wait(1700).then(function () { if (my === token && !G.over) computer(); });
+        var my = ++token; pause(1700).then(function () { if (my === token && !G.over) computer(); });
       }
       function undo() {
         if (G.turn !== 0 || !past.length || G.over) return;
@@ -308,10 +318,10 @@
         G.dice = T ? four(T.cpu.shift()) : dice(); G.rolled = G.dice.slice(); draw();
         ctx.setStatus('המחשב הטיל ' + names());
         var best = choose(G.s, 1, G.dice), ms = best ? best.moves : [];
-        if (!ms.length) { ctx.setStatus('המחשב הטיל ' + names() + ', ואין לו לאן לזוז'); ctx.wait(2400).then(startTurn); return; }
+        if (!ms.length) { ctx.setStatus('המחשב הטיל ' + names() + ', ואין לו לאן לזוז'); pause(2400).then(startTurn); return; }
         var k = 0, caught = 0, trail = [];
-        ctx.wait(1000).then(function step() {
-          if (k >= ms.length) return ctx.wait(300).then(function () {
+        pause(1000).then(function step() {
+          if (k >= ms.length) return pause(300).then(function () {
             startTurn(); was = trail; draw();
             ctx.setStatus((caught ? 'המחשב כלא ' + (caught === 1 ? 'כלי שלכם' : caught + ' כלים שלכם') + '. ' : '') + 'תורכם: הטילו קוביות');
           });
@@ -320,7 +330,7 @@
           if (m.q !== 24 && G.s.pin[m.q] === 0 && had !== 0) caught++;
           was = [m.p, m.q]; trail = trail.concat(was); ctx.sound('tap'); draw();
           if (G.s.out[1] === G.s.men) return end(1);
-          return ctx.wait(900).then(step);
+          return pause(900).then(step);
         });
       }
       /* a hint: the first move of the best way to play the roll, and what it is good for */
@@ -343,7 +353,7 @@
         G.over = true; token++; draw();
         var o = G.s.out, jam = who === 2, tie = jam && o[0] === o[1], win = who === 0 || (jam && o[0] > o[1]), mars = who < 2 && o[1 - who] === 0;
         ctx.setStatus(jam ? 'שני הצדדים כלואים, ואף אחד לא יכול לזוז. ' + (tie ? 'תיקו!' : win ? 'הוצאתם יותר כלים, וניצחתם!' : 'המחשב הוציא יותר כלים, והפעם הוא ניצח') : (win ? 'הוצאתם את כל הכלים ראשונים. ניצחתם!' : 'המחשב הוציא את כל הכלים שלו. הפעם הוא ניצח') + (mars && win ? ' וזה מארס!' : ''));
-        if (T) { ctx.wait(400).then(function () { ctx.finish({ correct: 1, total: 1 }); }); return; }
+        if (T) { pause(400).then(function () { ctx.finish({ correct: 1, total: 1 }); }); return; }
         ctx.feedback(win, win ? (mars ? 'מארס! ניצחתם!' : 'ניצחתם!') : tie ? 'תיקו' : 'הפעם המחשב ניצח').then(function () { acts.innerHTML = ''; return ctx.next('לסיכום', acts); })
           .then(function () { ctx.finish({ correct: win ? 1 : 0, total: 1, note: 'הוצאתם ' + G.s.out[0] + ' כלים, המחשב ' + G.s.out[1] }); });
       }
